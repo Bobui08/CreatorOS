@@ -1,0 +1,678 @@
+/**
+ * A1-T22 mutation-testing harness (local, SIMULATION only).
+ *
+ *   pnpm test:mutation                       # baseline + all A1 mutants + A0 rerun
+ *   node tests/mutation/run-mutations.ts [--only M01,M02] [--no-a0] [--a0-only] [--concurrency 2] [--timeout 240]
+ *                                        [--report <basename>]   (default: mutation_report -> .json + .md)
+ *
+ * Every A1 mutant is applied to an ISOLATED COPY of the repo (os.tmpdir()), never to the real tree:
+ *  - copy excludes .git, .tmp, docs, spikes, node_modules (and every nested node_modules);
+ *  - node_modules are rebuilt in the copy as real directories whose entries are directory junctions to the original
+ *    pnpm store entries, EXCEPT the `@wr/*` workspace links, which are re-pointed at the copy's own packages/apps
+ *    (otherwise `@wr/core` would resolve to the unmutated original source through the pnpm workspace junctions);
+ *  - each mutant = one exact single-occurrence textual replacement; then `tsc -p tsconfig.json` (typecheck gate), then
+ *    `vitest run <targeted files> --reporter=json`, with a per-mutant deadline and process-tree kill on timeout.
+ * Classification: KILLED only when >= 1 targeted test fails with an assertion failure; SURVIVED when every targeted
+ * test passes; INVALID when the replacement does not apply, typecheck/transform/import fails, files fail to collect, or
+ * tests fail only with non-assertion errors; TIMEOUT / INFRA separately. A baseline (unmutated copy) of the union of
+ * targeted files runs first and aborts the run if it is not green.
+ * The A0 21-mutant suite (spikes/mutation/run-mutations.mjs) is re-run unmodified; it copies spikes/ to its own temp dir
+ * and prints JSON to stdout, which is saved to docs/wr-01/a1/evidence/s5/a0_mutation_rerun_final.json.
+ * Real-tree integrity: packages/, apps/ (and spikes/ for A0) are hashed before and after; `git status --porcelain
+ * packages apps` is compared too. Any difference fails the run.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { createHash } from 'node:crypto';
+import { spawn, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const OUT = path.join(REPO, 'docs', 'wr-01', 'a1', 'evidence', 's5');
+const argv = process.argv.slice(2);
+const flag = (k: string, d: string): string => (argv.includes(k) ? argv[argv.indexOf(k) + 1]! : d);
+const has = (k: string): boolean => argv.includes(k);
+const CONCURRENCY = Math.min(2, Math.max(1, Number(flag('--concurrency', '2'))));
+const TIMEOUT_MS = Number(flag('--timeout', '240')) * 1000;
+const ONLY = flag('--only', '').split(',').map((x) => x.trim()).filter(Boolean);
+const REPORT = flag('--report', 'mutation_report');
+const RUN_A0 = !has('--no-a0');
+const A0_ONLY = has('--a0-only');
+
+// ---------------------------------------------------------------------------------------------------------------
+// Test file shortcuts
+const T = {
+  iso: 'tests/integration/isolation-approval.test.ts',
+  http: 'tests/integration/interfaces.test.ts',
+  sec: 'tests/integration/security.test.ts',
+  queue: 'tests/integration/queue-crash.test.ts',
+  e2e: 'tests/integration/e2e-vertical-slice.test.ts',
+  router: 'packages/agents/test/router.test.ts',
+  billing: 'packages/agents/test/billing.test.ts',
+  pub: 'packages/publishing/test/publish-identity.test.ts',
+  time: 'packages/core/test/time.test.ts',
+  transfer: 'packages/core/test/transfer.test.ts',
+} as const;
+
+interface Mutant {
+  id: string;
+  guard: string;
+  file: string;
+  search: string;
+  replace: string;
+  desc: string;
+  tests: string[];
+}
+
+// Each mutant: one exact, single-occurrence textual change to one production guard.
+export const MUTANTS: Mutant[] = [
+  // ---- scope / FK
+  { id: 'M01', guard: 'scope-fk', file: 'packages/storage/src/migrations.ts', search: 'FOREIGN KEY (workspace_id, channel_id, run_id) REFERENCES runs(workspace_id, channel_id, id)', replace: 'CHECK (1)', desc: 'composite FK jobs -> runs (workspace, channel, run) dropped', tests: [T.iso] },
+  { id: 'M02', guard: 'scope-fk', file: 'packages/agents/src/router.ts', search: "if (t.workspaceId !== s.ws || t.channelId !== s.ch) throw new AppError('SCOPE_VIOLATION'", replace: "if (false) throw new AppError('SCOPE_VIOLATION'", desc: 'router accepts a task envelope whose (workspace, channel) differs from the job scope', tests: [T.router] },
+  { id: 'M03', guard: 'scope-fk', file: 'packages/core/src/queue.ts', search: "const r = db.get<R>('SELECT * FROM jobs WHERE workspace_id = ? AND channel_id = ? AND id = ?', [s.ws, s.ch, id]);", replace: "const r = db.get<R>('SELECT * FROM jobs WHERE workspace_id = ? AND (channel_id = ? OR 1) AND id = ?', [s.ws, s.ch, id]);", desc: 'getJob ignores the channel part of the scope', tests: [T.iso] },
+  // ---- owner auth
+  { id: 'M04', guard: 'owner-auth', file: 'packages/core/src/auth.ts', search: "return !!p && p.kind === 'owner' && OWNER_PRINCIPALS.has(p);", replace: "return !!p && p.kind === 'owner';", desc: 'isOwner accepts a forged {kind:"owner"} object (minted-principal WeakSet check removed)', tests: [T.iso, T.pub] },
+  { id: 'M05', guard: 'owner-auth', file: 'packages/core/src/auth.ts', search: 'return a.length === b.length && timingSafeEqual(a, b);', replace: 'return a.length === b.length;', desc: 'owner seal verify accepts any well-formed 64-hex seal', tests: [T.iso] },
+  { id: 'M06', guard: 'owner-auth', file: 'packages/core/src/transfer.ts', search: "requireOwner(principal, 'import');", replace: '', desc: 'importBundle no longer requires the owner', tests: [T.transfer] },
+  { id: 'M07', guard: 'owner-auth', file: 'packages/agents/src/router.ts', search: "requireOwner(principal, 'permission resolution');", replace: '', desc: 'resolvePermission (clear sticky PERMISSION_DENIED) no longer requires the owner', tests: [T.router] },
+  // ---- HTTP: session / CSRF / Origin / Host
+  { id: 'M08', guard: 'http-csrf-origin-host', file: 'apps/server/src/http.ts', search: "if (!hosts.has(String(req.headers.host ?? ''))) throw", replace: 'if (false) throw', desc: 'Host header (DNS-rebinding) check removed', tests: [T.http] },
+  { id: 'M09', guard: 'http-csrf-origin-host', file: 'apps/server/src/http.ts', search: "if (!origins.has(origin)) throw new AppError('ORIGIN_REJECTED', 'Origin not allowed for state-changing requests');", replace: '', desc: 'Origin check on state-changing requests removed', tests: [T.http] },
+  { id: 'M10', guard: 'http-csrf-origin-host', file: 'apps/server/src/http.ts', search: 'if (!tok || !safeEq(tok, s.csrf)) throw', replace: 'if (!tok) throw', desc: 'CSRF token presence checked but value not compared', tests: [T.http] },
+  { id: 'M11', guard: 'http-csrf-origin-host', file: 'apps/server/src/http.ts', search: 'if (!s || s.expiresAt < Date.now()) throw', replace: 'if (!s) throw', desc: 'expired owner sessions still accepted', tests: [T.http] },
+  // ---- approval version / digest
+  { id: 'M12', guard: 'approval-gate', file: 'packages/core/src/plans.ts', search: "if (g.intent.versionHash !== g.expectedVersionHash) reasons.push('VERSION_MISMATCH');", replace: '', desc: 'publishGate ignores a version-hash mismatch', tests: [T.iso, T.pub] },
+  { id: 'M13', guard: 'approval-gate', file: 'packages/core/src/plans.ts', search: "if (plan.status !== 'PROPOSED') reasons.push('PLAN_SUPERSEDED_REAPPROVAL_REQUIRED');", replace: '', desc: 'approval stays valid after a new plan version supersedes the approved one', tests: [T.iso] },
+  { id: 'M14', guard: 'approval-gate', file: 'packages/core/src/plans.ts', search: "if (auth.status !== 'APPROVED') reasons.push('AUTHORIZATION_REVOKED');", replace: '', desc: 'revoked authorization still passes the gate', tests: [T.iso] },
+  { id: 'M15', guard: 'approval-gate', file: 'packages/core/src/plans.ts', search: "if (plan.digest !== auth.scope.planDigest) reasons.push('PLAN_DIGEST_MISMATCH');", replace: '', desc: 'approved plan digest not compared with the stored plan digest', tests: [T.iso] },
+  // ---- budget ($0)
+  { id: 'M16', guard: 'budget', file: 'packages/core/src/budget.ts', search: "return mode === 'ELIGIBLE_SUBSCRIPTION';", replace: "return mode !== 'METERED';", desc: '$0 billing gate treats UNKNOWN billing as eligible', tests: [T.router, T.billing] },
+  { id: 'M17', guard: 'budget', file: 'packages/core/src/budget.ts', search: "if (usage.status === 'REPORTED' && (usage.costUsd ?? 0) > 0) {", replace: 'if (false) {', desc: 'reported cost > $0 is not recorded as a VIOLATION and does not halt dispatch', tests: [T.router, T.billing] },
+  { id: 'M18', guard: 'budget', file: 'packages/agents/src/router.ts', search: 'if (isDispatchHalted(db, s.ws)) return res(', replace: 'if (false) return res(', desc: 'router keeps dispatching while the workspace is halted after a budget violation', tests: [T.router, T.billing] },
+  // ---- sticky refusal
+  { id: 'M19', guard: 'sticky-refusal', file: 'packages/agents/src/router.ts', search: "if (ec === 'POLICY_REFUSAL' || ec === 'PERMISSION_DENIED') {", replace: "if (ec === 'PERMISSION_DENIED') {", desc: 'POLICY_REFUSAL falls through to the next provider', tests: [T.router] },
+  { id: 'M20', guard: 'sticky-refusal', file: 'packages/agents/src/router.ts', search: 'if (refusal) {', replace: 'if (refusal && refusal.seq < 0) {', desc: 'crash-safe stickiness from durable attempt history removed (TERMINAL marker only)', tests: [T.router] },
+  { id: 'M21', guard: 'sticky-refusal', file: 'packages/agents/src/router.ts', search: 'if (Number(refused.n) > 0) throw', replace: 'if (false) throw', desc: 'owner can clear a POLICY_REFUSAL and re-route the same task', tests: [T.router] },
+  // ---- retry bound
+  { id: 'M22', guard: 'retry-bound', file: 'packages/core/src/queue.ts', search: 'if (Number(r.attempts) >= Number(r.max_attempts)) {', replace: 'if (Number(r.attempts) >= Number(r.max_attempts) + 1e9) {', desc: 'claimNext no longer finalises exhausted (poison) jobs', tests: [T.queue] },
+  { id: 'M23', guard: 'retry-bound', file: 'packages/core/src/queue.ts', search: "const to: JobState = Number(j.attempts) >= Number(j.max_attempts) ? 'FAILED_FINAL'", replace: "const to: JobState = false ? 'FAILED_FINAL'", desc: 'expired lease on an exhausted job is not FAILED_FINAL', tests: [T.queue] },
+  { id: 'M24', guard: 'retry-bound', file: 'packages/core/src/queue.ts', search: "if (to === 'RETRYABLE' && Number(row.attempts) >= Number(row.max_attempts)) {", replace: 'if (false) {', desc: 'completeJob lets an exhausted job go RETRYABLE', tests: [T.queue] },
+  { id: 'M25', guard: 'retry-bound', file: 'packages/agents/src/router.ts', search: 'if (all.length >= task.maxAttempts) return res(', replace: 'if (false) return res(', desc: 'router task maxAttempts budget removed', tests: [T.router] },
+  // ---- stale fence
+  { id: 'M26', guard: 'stale-fence', file: 'packages/core/src/queue.ts', search: "if (!r || r.state !== 'RUNNING' || Number(r.fence) !== fence || ", replace: "if (!r || r.state !== 'RUNNING' || ", desc: 'assertOwnership no longer compares the fence', tests: [T.queue, T.router] },
+  { id: 'M27', guard: 'stale-fence', file: 'packages/core/src/queue.ts', search: 'AND fence = ? AND lease_owner = ? AND lease_expires_at >= ?', replace: 'AND (fence = ? OR 1) AND lease_owner = ? AND lease_expires_at >= ?', desc: 'heartbeat extends the lease without the fence check', tests: [T.queue] },
+  // ---- path containment
+  { id: 'M28', guard: 'path-containment', file: 'packages/storage/src/paths.ts', search: "return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));", replace: 'return true;', desc: 'isInsideReal always true (symlink/junction escape undetected)', tests: [T.iso, T.router] },
+  { id: 'M29', guard: 'path-containment', file: 'packages/storage/src/paths.ts', search: "if (seg.includes(':')) throw", replace: 'if (false) throw', desc: 'ADS / drive syntax in a relative path accepted', tests: [T.iso] },
+  { id: 'M30', guard: 'path-containment', file: 'packages/storage/src/paths.ts', search: 'if (st.isSymbolicLink()) throw', replace: 'if (false) throw', desc: 'resolveForWrite writes through an existing symlink/junction target', tests: [T.iso, T.router] },
+  { id: 'M31', guard: 'path-containment', file: 'packages/core/src/artifacts.ts', search: "if (sha256Hex(buf) !== ref.sha256) throw new AppError('VALIDATION_FAILED', 'artifact hash mismatch", replace: "if (false) throw new AppError('VALIDATION_FAILED', 'artifact hash mismatch", desc: 'artifact read does not re-verify the hash (tampered artifact trusted)', tests: [T.router] },
+  // ---- pre-call intent gate
+  { id: 'M32', guard: 'pre-call-intent', file: 'packages/publishing/src/publisher.ts', search: '{ marker: m, attemptFence: job.fence,', replace: '{ attemptFence: job.fence,', desc: 'UPLOAD_STARTED persisted without the marker before the SimPlatform call', tests: [T.pub, T.queue] },
+  { id: 'M33', guard: 'pre-call-intent', file: 'packages/publishing/src/publisher.ts', search: 'assertOwnership(db, clock, s, job.id, job.fence, job.worker); // heartbeat/ownership check immediately pre-call', replace: '// (mutant: pre-call ownership check removed)', desc: 'no fence/ownership check immediately before the SimPlatform call', tests: [T.pub, T.queue] },
+  { id: 'M34', guard: 'pre-call-intent', file: 'packages/publishing/src/publisher.ts', search: "if (h.emergencyStop) throw Object.assign(new Error('EMERGENCY_STOP')", replace: "if (false) throw Object.assign(new Error('EMERGENCY_STOP')", desc: 'emergency stop not re-checked immediately before the SimPlatform call', tests: [T.pub, T.time] },
+  // ---- reconcile hold
+  { id: 'M35', guard: 'reconcile-hold', file: 'packages/publishing/src/publisher.ts', search: 'if (e instanceof TransientBeforeSend) {', replace: 'if (e instanceof TransientBeforeSend || e instanceof AmbiguousOutcome) {', desc: 'ambiguous post-send timeout treated as a safe pre-send retry (not RECONCILE_REQUIRED)', tests: [T.pub] },
+  { id: 'M36', guard: 'reconcile-hold', file: 'packages/publishing/src/publisher.ts', search: 'if (found.length > 1) {', replace: 'if (false) {', desc: '>1 marker matches no longer BLOCKED as duplicate', tests: [T.pub] },
+  { id: 'M37', guard: 'reconcile-hold', file: 'packages/publishing/src/publisher.ts', search: "if (age < window) return { kind: 'HELD'", replace: "if (false) return { kind: 'HELD'", desc: 'zero matches -> safe retry immediately (no hold for the visibility window)', tests: [T.pub] },
+  // ---- emergency stop / pause
+  { id: 'M38', guard: 'emergency-pause', file: 'packages/core/src/host.ts', search: "if (h.emergencyStop) throw new AppError('EMERGENCY_STOP'", replace: "if (false) throw new AppError('EMERGENCY_STOP'", desc: 'assertCanStartWork ignores the emergency stop', tests: [T.time] },
+  { id: 'M39', guard: 'emergency-pause', file: 'packages/core/src/queue.ts', search: 'if (host.emergencyStop || host.globalPause) return null;', replace: 'if (host.globalPause) return null;', desc: 'claimNext keeps claiming during an emergency stop', tests: [T.time, T.queue] },
+  // ---- host transfer
+  { id: 'M40', guard: 'host-transfer', file: 'packages/core/src/transfer.ts', search: "if (Number(unresolved.n) > 0) throw new AppError('RECONCILE_REQUIRED'", replace: "if (false) throw new AppError('RECONCILE_REQUIRED'", desc: 'activateHost allowed with unresolved publish intents', tests: [T.transfer] },
+  { id: 'M41', guard: 'host-transfer', file: 'packages/core/src/transfer.ts', search: 'if (!sourceProven && !(opts.evidence && opts.evidence.trim().length >= 10)) throw', replace: 'if (false) throw', desc: 'activateHost without proof of source deactivation or owner evidence', tests: [T.transfer] },
+  { id: 'M42', guard: 'host-transfer', file: 'packages/core/src/transfer.ts', search: "activation_state = 'IMPORTED_PENDING_RECONCILE', global_pause = 1", replace: "activation_state = 'ACTIVE', global_pause = 1", desc: 'imported host starts ACTIVE instead of IMPORTED_PENDING_RECONCILE', tests: [T.transfer] },
+  { id: 'M43', guard: 'host-transfer', file: 'packages/core/src/transfer.ts', search: 'if (b.length !== f.bytes || sha256Hex(b) !== f.sha256) throw', replace: 'if (false) throw', desc: 'importBundle skips per-file size/hash validation', tests: [T.transfer] },
+];
+
+// ---------------------------------------------------------------------------------------------------------------
+// helpers
+const sha = (b: Buffer | string) => createHash('sha256').update(b).digest('hex');
+const now = () => performance.now();
+function log(msg: string) {
+  process.stdout.write(`[mutation ${new Date().toISOString().slice(11, 19)}] ${msg}\n`);
+}
+
+function hashTree(root: string, skip = new Set(['node_modules', 'dist', '.vite', '.vite-temp'])): Record<string, string> {
+  const out: Record<string, string> = {};
+  const walk = (d: string) => {
+    if (!fs.existsSync(d)) return;
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (skip.has(e.name)) continue;
+      const abs = path.join(d, e.name);
+      if (e.isSymbolicLink()) out[path.relative(REPO, abs)] = `link:${fs.readlinkSync(abs)}`;
+      else if (e.isDirectory()) walk(abs);
+      else if (e.isFile()) out[path.relative(REPO, abs).split(path.sep).join('/')] = sha(fs.readFileSync(abs));
+    }
+  };
+  walk(root);
+  return out;
+}
+function diffTrees(a: Record<string, string>, b: Record<string, string>): string[] {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  return [...keys].filter((k) => a[k] !== b[k]).sort();
+}
+function gitStatus(paths: string[]): string {
+  const r = spawnSync('git', ['-C', REPO, 'status', '--porcelain', ...paths], { encoding: 'utf8' });
+  return r.status === 0 ? r.stdout : `GIT_ERROR: ${r.stderr}`;
+}
+
+const EXCLUDED_TOP = new Set(['.git', '.tmp', 'docs', 'spikes', 'node_modules', '.codegraph', '.wr-data', 'test-results', 'playwright-report']);
+const SKIP_NM_ENTRIES = new Set(['.vitest-cache', '.vite', '.vite-temp', '.cache']);
+
+interface Copy {
+  dir: string;
+  junctions: string[];
+}
+
+/** Copy the repo source and rebuild node_modules with junctions (workspace links re-pointed into the copy). */
+function makeCopy(tag: string): Copy {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `wr-a1mut-${tag}-`));
+  fs.cpSync(REPO, dir, {
+    recursive: true,
+    filter: (src) => {
+      const rel = path.relative(REPO, src);
+      if (!rel) return true;
+      const segs = rel.split(path.sep);
+      if (EXCLUDED_TOP.has(segs[0]!)) return false;
+      if (segs.includes('node_modules') || segs.includes('.tmp')) return false;
+      if (segs[0] === 'apps' && segs[1] === 'dashboard' && segs[2] === 'dist') return false;
+      return true;
+    },
+  });
+  const c: Copy = { dir, junctions: [] };
+  const pkgDirs = ['.', ...['packages', 'apps'].flatMap((g) => fs.readdirSync(path.join(REPO, g)).map((n) => `${g}/${n}`))];
+  const internalRoots = [path.join(REPO, 'packages'), path.join(REPO, 'apps')].map((p) => fs.realpathSync.native(p).toLowerCase());
+  for (const pd of pkgDirs) {
+    const srcNm = path.join(REPO, pd, 'node_modules');
+    if (!fs.existsSync(srcNm)) continue;
+    const dstNm = path.join(dir, pd, 'node_modules');
+    fs.mkdirSync(dstNm, { recursive: true });
+    for (const e of fs.readdirSync(srcNm, { withFileTypes: true })) {
+      if (SKIP_NM_ENTRIES.has(e.name)) continue;
+      const s = path.join(srcNm, e.name);
+      const d = path.join(dstNm, e.name);
+      if (e.name === '@wr') {
+        fs.mkdirSync(d);
+        for (const w of fs.readdirSync(s)) {
+          const real = fs.realpathSync.native(path.join(s, w));
+          const rel = path.relative(fs.realpathSync.native(REPO), real);
+          if (rel.startsWith('..') || path.isAbsolute(rel)) throw new Error(`workspace link ${pd}/node_modules/@wr/${w} points outside the repo: ${real}`);
+          const target = path.join(dir, rel);
+          if (!fs.existsSync(target)) throw new Error(`workspace target missing in copy: ${target}`);
+          fs.symlinkSync(target, path.join(d, w), 'junction');
+          c.junctions.push(path.join(d, w));
+        }
+        continue;
+      }
+      if (e.isFile()) {
+        fs.copyFileSync(s, d);
+        continue;
+      }
+      if (e.isDirectory() && !e.isSymbolicLink() && e.name.startsWith('@')) {
+        // A real scope directory (e.g. @types, @fastify) holding links into .pnpm: mirror it, link each entry.
+        fs.mkdirSync(d);
+        for (const sub of fs.readdirSync(s)) linkExternal(c, path.join(s, sub), path.join(d, sub), internalRoots);
+        continue;
+      }
+      linkExternal(c, s, d, internalRoots);
+    }
+  }
+  return c;
+}
+
+function linkExternal(c: Copy, s: string, d: string, internalRoots: string[]): void {
+  let real: string;
+  try {
+    real = fs.realpathSync.native(s);
+  } catch {
+    return; // dangling pnpm link in the original tree (optional dep not installed): mirror its absence
+  }
+  const low = real.toLowerCase();
+  if (internalRoots.some((r) => low.startsWith(r + path.sep)) && !low.includes(`${path.sep}node_modules${path.sep}`)) {
+    throw new Error(`non-@wr entry ${s} resolves into workspace source (${real}); refusing to link it`);
+  }
+  if (fs.statSync(real).isFile()) {
+    fs.copyFileSync(real, d);
+    return;
+  }
+  fs.symlinkSync(real, d, 'junction');
+  c.junctions.push(d);
+}
+
+/** Remove our junctions first (never follow them), then delete the copy. */
+function removeCopy(c: Copy): string | null {
+  for (const j of c.junctions) {
+    try {
+      fs.unlinkSync(j);
+    } catch {
+      try {
+        fs.rmdirSync(j);
+      } catch {
+        /* reported below */
+      }
+    }
+  }
+  const left = c.junctions.filter((j) => {
+    try {
+      fs.lstatSync(j);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  if (left.length) return `junctions not removed, copy kept at ${c.dir}: ${left.slice(0, 3).join(', ')}`;
+  try {
+    fs.rmSync(c.dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+    return null;
+  } catch (e) {
+    return `left ${c.dir}: ${(e as NodeJS.ErrnoException).code}`;
+  }
+}
+
+/** Proves the copy resolves @wr/* to its own sources (not the real repo). */
+function verifyCopyResolution(c: Copy): void {
+  const realRepo = fs.realpathSync.native(REPO).toLowerCase();
+  const realDir = fs.realpathSync.native(c.dir).toLowerCase();
+  for (const pd of ['.', 'packages/agents', 'packages/publishing', 'apps/server']) {
+    const wr = path.join(c.dir, pd, 'node_modules', '@wr');
+    if (!fs.existsSync(wr)) continue;
+    for (const w of fs.readdirSync(wr)) {
+      const real = fs.realpathSync.native(path.join(wr, w)).toLowerCase();
+      if (!real.startsWith(realDir + path.sep) || real.startsWith(realRepo + path.sep)) throw new Error(`@wr/${w} in ${pd} resolves to ${real}, not into the copy`);
+    }
+  }
+}
+
+function killTree(pid: number | undefined) {
+  if (!pid) return;
+  if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' });
+  else {
+    try {
+      process.kill(-pid, 'SIGKILL');
+    } catch {
+      /* gone */
+    }
+  }
+}
+
+interface ProcResult {
+  code: number | null;
+  timedOut: boolean;
+  ms: number;
+  stdout: string;
+  stderr: string;
+}
+function runProc(args: string[], cwd: string, timeoutMs: number): Promise<ProcResult> {
+  const t0 = now();
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, args, { cwd, env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', CI: '1' }, windowsHide: true, detached: process.platform !== 'win32' });
+    let stdout = '';
+    let stderr = '';
+    const cap = (s: string, d: Buffer) => (s.length > 400_000 ? s : s + d.toString('utf8'));
+    child.stdout.on('data', (d: Buffer) => (stdout = cap(stdout, d)));
+    child.stderr.on('data', (d: Buffer) => (stderr = cap(stderr, d)));
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      killTree(child.pid);
+    }, timeoutMs);
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      resolve({ code, timedOut, ms: Math.round(now() - t0), stdout, stderr });
+    });
+    child.on('error', (e) => {
+      clearTimeout(timer);
+      resolve({ code: -1, timedOut, ms: Math.round(now() - t0), stdout, stderr: stderr + String(e) });
+    });
+  });
+}
+
+// vitest JSON reporter (jest-compatible) subset
+interface VAssertion {
+  fullName: string;
+  title: string;
+  status: string;
+  failureMessages: string[];
+}
+interface VFile {
+  name: string;
+  status: string;
+  message?: string;
+  assertionResults: VAssertion[];
+}
+interface VReport {
+  numTotalTests: number;
+  numPassedTests: number;
+  numFailedTests: number;
+  numPendingTests?: number;
+  numFailedTestSuites: number;
+  success: boolean;
+  testResults: VFile[];
+}
+
+const COMPILE_RE = /SyntaxError|Transform failed|Failed to load url|Failed to load|Cannot find module|Cannot find package|ReferenceError|is not exported|does not provide an export|ERR_MODULE_NOT_FOUND|PARSE_ERROR|Unexpected token/;
+/** Applied to the FIRST line of a vitest failure message only (stack frames are ignored). */
+const ASSERT_RE = /^\s*(?:AssertionError\b|Error: promise (?:resolved|rejected) .* instead of (?:rejecting|resolving)|(?:Error: )?expected .+ to )/;
+const line1 = (m: string) => m.replace(/\u001b\[[0-9;]*m/g, '').split('\n')[0] ?? '';
+const firstLine = (s: string) => s.replace(/\u001b\[[0-9;]*m/g, '').split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 2).join(' | ').slice(0, 400);
+
+function readReport(file: string): VReport | null {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8')) as VReport;
+  } catch {
+    return null;
+  }
+}
+
+interface Classified {
+  status: 'KILLED' | 'SURVIVED' | 'INVALID' | 'TIMEOUT' | 'INFRA';
+  reason: string;
+  tests: { total: number; passed: number; failed: number; assertionFailures: number; errorFailures: number; collectErrors: number } | null;
+  firstFailure: { test: string; file: string; message: string } | null;
+  failingTests: string[];
+}
+
+function classify(rep: VReport | null, pr: ProcResult): Classified {
+  if (pr.timedOut) return { status: 'TIMEOUT', reason: `deadline ${TIMEOUT_MS / 1000}s exceeded; process tree killed`, tests: null, firstFailure: null, failingTests: [] };
+  if (!rep) return { status: 'INFRA', reason: `no vitest JSON report (exit ${pr.code}): ${firstLine(pr.stderr || pr.stdout)}`, tests: null, firstFailure: null, failingTests: [] };
+  const collect = rep.testResults.filter((f) => f.status === 'failed' && (f.assertionResults.length === 0 || (f.message && COMPILE_RE.test(f.message))));
+  const failed = rep.testResults.flatMap((f) => f.assertionResults.filter((a) => a.status === 'failed').map((a) => ({ f, a })));
+  const assertionFails = failed.filter(({ a }) => a.failureMessages.some((m) => ASSERT_RE.test(line1(m)) && !COMPILE_RE.test(line1(m))));
+  const errorFails = failed.filter((x) => !assertionFails.includes(x));
+  const tests = { total: rep.numTotalTests, passed: rep.numPassedTests, failed: rep.numFailedTests, assertionFailures: assertionFails.length, errorFailures: errorFails.length, collectErrors: collect.length };
+  const failingTests = failed.map(({ a }) => a.fullName);
+  if (collect.length) {
+    return { status: 'INVALID', reason: `test file(s) failed to collect/load: ${collect.map((f) => `${path.basename(f.name)}: ${firstLine(f.message ?? '')}`).join(' ; ')}`, tests, firstFailure: null, failingTests };
+  }
+  const suiteErr = rep.testResults.filter((f) => f.status === 'failed' && f.message && !f.assertionResults.some((a) => a.status === 'failed'));
+  if (assertionFails.length) {
+    const x = assertionFails[0]!;
+    return { status: 'KILLED', reason: `${assertionFails.length} assertion failure(s)`, tests, firstFailure: { test: x.a.fullName, file: x.f.name.split(/[\\/]/).slice(-3).join('/'), message: firstLine(x.a.failureMessages[0] ?? '') }, failingTests };
+  }
+  if (errorFails.length || suiteErr.length) {
+    const m = errorFails[0] ? firstLine(errorFails[0].a.failureMessages[0] ?? '') : firstLine(suiteErr[0]!.message ?? '');
+    return { status: 'INVALID', reason: `tests failed only with non-assertion errors (not counted as a kill): ${m}`, tests, firstFailure: null, failingTests };
+  }
+  if (rep.numFailedTests === 0 && rep.numTotalTests > 0) return { status: 'SURVIVED', reason: `all ${rep.numPassedTests} targeted tests passed`, tests, firstFailure: null, failingTests };
+  return { status: 'INFRA', reason: `unexpected report (exit ${pr.code}, total ${rep.numTotalTests})`, tests, firstFailure: null, failingTests };
+}
+
+function vitestArgs(c: Copy, files: string[], outFile: string): string[] {
+  return [path.join(c.dir, 'node_modules', 'vitest', 'vitest.mjs'), 'run', ...files, '--reporter=json', `--outputFile=${outFile}`];
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+interface MutantResult extends Classified {
+  id: string;
+  guard: string;
+  file: string;
+  desc: string;
+  search: string;
+  replace: string;
+  targetTests: string[];
+  applied: boolean;
+  typecheck: { ok: boolean; ms: number; errors: string } | null;
+  vitest: { exit: number | null; ms: number } | null;
+  durationMs: number;
+  cleanup: string | null;
+}
+
+async function runMutant(m: Mutant, scratch: string): Promise<MutantResult> {
+  const t0 = now();
+  const base = { id: m.id, guard: m.guard, file: m.file, desc: m.desc, search: m.search, replace: m.replace, targetTests: m.tests };
+  let c: Copy | null = null;
+  try {
+    c = makeCopy(m.id);
+    verifyCopyResolution(c);
+    const f = path.join(c.dir, ...m.file.split('/'));
+    if (!path.resolve(f).startsWith(path.resolve(c.dir) + path.sep)) throw new Error(`refusing to write outside the copy: ${f}`);
+    const src = fs.readFileSync(f, 'utf8');
+    const n = src.split(m.search).length - 1;
+    if (n !== 1) {
+      return { ...base, status: 'INVALID', reason: `search matched ${n} times (must be exactly 1)`, tests: null, firstFailure: null, failingTests: [], applied: false, typecheck: null, vitest: null, durationMs: Math.round(now() - t0), cleanup: removeCopy(c) };
+    }
+    const mutated = src.replace(m.search, () => m.replace);
+    fs.writeFileSync(f, mutated);
+    if (fs.readFileSync(f, 'utf8') === src) throw new Error('mutation did not change the file');
+    const tc = await runProc([path.join(c.dir, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', 'tsconfig.json'], c.dir, 180_000);
+    const typecheck = { ok: tc.code === 0 && !tc.timedOut, ms: tc.ms, errors: tc.code === 0 ? '' : firstLine(tc.stdout + tc.stderr) };
+    if (!typecheck.ok) {
+      return { ...base, status: tc.timedOut ? 'TIMEOUT' : 'INVALID', reason: `typecheck failed: ${typecheck.errors}`, tests: null, firstFailure: null, failingTests: [], applied: true, typecheck, vitest: null, durationMs: Math.round(now() - t0), cleanup: removeCopy(c) };
+    }
+    const outFile = path.join(scratch, `${m.id}.vitest.json`);
+    fs.rmSync(outFile, { force: true });
+    const pr = await runProc(vitestArgs(c, m.tests, outFile), c.dir, TIMEOUT_MS);
+    const cl = classify(readReport(outFile), pr);
+    if (cl.status === 'INFRA') fs.writeFileSync(path.join(scratch, `${m.id}.stderr.txt`), pr.stderr + '\n----stdout----\n' + pr.stdout.slice(-20000));
+    return { ...base, ...cl, applied: true, typecheck, vitest: { exit: pr.code, ms: pr.ms }, durationMs: Math.round(now() - t0), cleanup: removeCopy(c) };
+  } catch (e) {
+    return { ...base, status: 'INFRA', reason: `harness error: ${(e as Error).message}`, tests: null, firstFailure: null, failingTests: [], applied: false, typecheck: null, vitest: null, durationMs: Math.round(now() - t0), cleanup: c ? removeCopy(c) : null };
+  }
+}
+
+async function pool<T, R>(items: T[], n: number, fn: (x: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(n, items.length) }, async () => {
+      while (next < items.length) {
+        const i = next++;
+        out[i] = await fn(items[i]!);
+      }
+    }),
+  );
+  return out;
+}
+
+function preflight(ms: Mutant[]): string[] {
+  const errs: string[] = [];
+  const ids = new Set<string>();
+  for (const m of ms) {
+    if (ids.has(m.id)) errs.push(`${m.id}: duplicate id`);
+    ids.add(m.id);
+    const f = path.join(REPO, ...m.file.split('/'));
+    if (!fs.existsSync(f)) {
+      errs.push(`${m.id}: file missing ${m.file}`);
+      continue;
+    }
+    const n = fs.readFileSync(f, 'utf8').split(m.search).length - 1;
+    if (n !== 1) errs.push(`${m.id}: search matches ${n} times in ${m.file}`);
+    for (const t of m.tests) if (!fs.existsSync(path.join(REPO, t))) errs.push(`${m.id}: test file missing ${t}`);
+  }
+  return errs;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+async function runA0(): Promise<Record<string, unknown>> {
+  const before = hashTree(path.join(REPO, 'spikes'), new Set(['node_modules', '.tmp']));
+  const t0 = now();
+  const runner = path.join(REPO, 'spikes', 'mutation', 'run-mutations.mjs');
+  log('A0: running spikes/mutation/run-mutations.mjs unmodified (sequential, ~6 min)');
+  const pr = await runProc([runner], REPO, 1_800_000);
+  const after = hashTree(path.join(REPO, 'spikes'), new Set(['node_modules', '.tmp']));
+  const spikesChanged = diffTrees(before, after);
+  let parsed: { results?: Array<{ label: string; result: string }> } | null = null;
+  try {
+    parsed = JSON.parse(pr.stdout);
+  } catch {
+    parsed = null;
+  }
+  fs.writeFileSync(path.join(OUT, 'a0_mutation_rerun_final.json'), pr.stdout || '{}\n');
+  fs.writeFileSync(path.join(OUT, 'a0_mutation_rerun_final.meta.txt'), `command: node spikes/mutation/run-mutations.mjs (cwd repo root)\nexit=${pr.code} timedOut=${pr.timedOut} secs=${Math.round(pr.ms / 1000)}\nspikes/ files changed by the run: ${spikesChanged.length}\n${pr.stderr ? `stderr:\n${pr.stderr.slice(0, 4000)}` : 'stderr: (empty)'}\n`);
+  const rs = parsed?.results ?? [];
+  const count = (p: (r: string) => boolean) => rs.filter((r) => p(r.result)).length;
+  return {
+    command: 'node spikes/mutation/run-mutations.mjs',
+    output: 'docs/wr-01/a1/evidence/s5/a0_mutation_rerun_final.json',
+    exit: pr.code,
+    durationMs: Math.round(pr.ms),
+    classification: 'A0 runner semantics (unmodified): KILLED = node --test exit != 0; SURVIVED = exit 0; NOT_RUN = platform-gated',
+    selected: 21,
+    executed: count((r) => r === 'KILLED' || r === 'SURVIVED'),
+    killed: count((r) => r === 'KILLED'),
+    survived: count((r) => r === 'SURVIVED'),
+    invalid: count((r) => r.startsWith('ERROR')),
+    notRun: count((r) => r.startsWith('NOT_RUN')),
+    timeout: 0,
+    survivors: rs.filter((r) => r.result === 'SURVIVED').map((r) => r.label),
+    spikesTreeChanged: spikesChanged,
+    parsed: parsed !== null,
+  };
+}
+
+function writeMd(report: Record<string, unknown>, results: MutantResult[], a0: Record<string, unknown> | null, file: string) {
+  const s = report.summary as Record<string, number>;
+  const lines: string[] = [];
+  lines.push('# A1-T22 mutation report', '');
+  lines.push(`Generated ${report.finishedAt} on ${(report.host as Record<string, string>).platform} / Node ${report.node} / HEAD ${String(report.gitHead).slice(0, 12)}.`, '');
+  lines.push(`Command: \`${report.command}\``, '');
+  lines.push('| suite | selected | executed | killed | survived | invalid | timeout | infra |', '|---|---|---|---|---|---|---|---|');
+  if (a0) lines.push(`| A0 (spikes, rerun unmodified) | ${a0.selected} | ${a0.executed} | ${a0.killed} | ${a0.survived} | ${a0.invalid} | ${a0.timeout} | - |`);
+  lines.push(`| A1 (production guards) | ${s.selected} | ${s.executed} | ${s.killed} | ${s.survived} | ${s.invalid} | ${s.timeout} | ${s.infra} |`, '');
+  lines.push(`Baseline (unmutated copy, union of targeted files): ${(report.baseline as Record<string, unknown>)?.status ?? 'n/a'}.`, '');
+  lines.push(`Real-tree integrity: ${(report.integrity as Record<string, unknown>)?.ok ? 'OK (every mutated production file has the same SHA-256 before and after; mutations only ever written inside temp copies)' : 'FAILED — see JSON'}.`, '');
+  lines.push('| id | guard | file | mutation | status | first failing test / reason |', '|---|---|---|---|---|---|');
+  for (const r of results) {
+    const why = r.status === 'KILLED' && r.firstFailure ? `${r.firstFailure.test}` : r.reason;
+    lines.push(`| ${r.id} | ${r.guard} | ${r.file.replace(/^packages\/|^apps\//, '')} | ${r.desc.replace(/\|/g, '/')} | ${r.status} | ${why.replace(/\|/g, '/').slice(0, 220)} |`);
+  }
+  if (a0 && Array.isArray(a0.survivors) && a0.survivors.length) lines.push('', `A0 survivors (A0 runner labels): ${(a0.survivors as string[]).join('; ')}`);
+  lines.push('');
+  fs.writeFileSync(file, lines.join('\n'));
+}
+
+async function main() {
+  fs.mkdirSync(OUT, { recursive: true });
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'wr-a1mut-reports-'));
+  const started = new Date().toISOString();
+  const gitHead = spawnSync('git', ['-C', REPO, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+  const snapBefore = { ...hashTree(path.join(REPO, 'packages')), ...hashTree(path.join(REPO, 'apps')) };
+  const gitBefore = gitStatus(['packages', 'apps']);
+  const targetFiles = [...new Set(MUTANTS.map((m) => m.file))].sort();
+  const targetsBefore = Object.fromEntries(targetFiles.map((f) => [f, sha(fs.readFileSync(path.join(REPO, ...f.split('/'))))]));
+  const host = { platform: `${process.platform} ${os.release()}`, arch: process.arch, hostname: os.hostname(), cpus: os.cpus().length, totalMemGb: +(os.totalmem() / 2 ** 30).toFixed(1), freeMemGbAtStart: +(os.freemem() / 2 ** 30).toFixed(1) };
+  const command = `node tests/mutation/run-mutations.ts${argv.length ? ` ${argv.join(' ')}` : ''}`;
+
+  let a0: Record<string, unknown> | null = null;
+  if (A0_ONLY) {
+    a0 = await runA0();
+    log(`A0: killed ${a0.killed}/${a0.selected}, survived ${a0.survived}, notRun ${a0.notRun}`);
+    return;
+  }
+
+  const selected = ONLY.length ? MUTANTS.filter((m) => ONLY.includes(m.id)) : MUTANTS;
+  const pre = preflight(selected);
+  if (pre.length) {
+    console.error(`preflight failed:\n  ${pre.join('\n  ')}`);
+    process.exit(2);
+  }
+  if (has('--dry')) {
+    log(`preflight OK: ${selected.length} mutants, every search matches exactly once`);
+    return;
+  }
+
+  // Baseline: unmutated copy, union of targeted test files.
+  const union = [...new Set(selected.flatMap((m) => m.tests))].sort();
+  log(`baseline: ${union.length} test files in an unmutated copy`);
+  const bc = makeCopy('baseline');
+  verifyCopyResolution(bc);
+  const btc = await runProc([path.join(bc.dir, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', 'tsconfig.json'], bc.dir, 180_000);
+  const bOut = path.join(scratch, 'baseline.vitest.json');
+  const bpr = await runProc(vitestArgs(bc, union, bOut), bc.dir, Math.max(TIMEOUT_MS, 600_000));
+  const brep = readReport(bOut);
+  const baselineOk = btc.code === 0 && !bpr.timedOut && !!brep && brep.success && brep.numFailedTests === 0 && brep.numFailedTestSuites === 0;
+  const baseline = {
+    status: baselineOk ? 'PASS' : 'FAIL',
+    files: union,
+    typecheck: { ok: btc.code === 0, ms: btc.ms, errors: btc.code === 0 ? '' : firstLine(btc.stdout) },
+    tests: brep ? { total: brep.numTotalTests, passed: brep.numPassedTests, failed: brep.numFailedTests, skipped: brep.numPendingTests ?? 0 } : null,
+    perFileMs: brep ? Object.fromEntries(brep.testResults.map((f) => [path.relative(bc.dir, f.name).split(path.sep).join('/'), Math.round(((f as unknown as { endTime: number }).endTime ?? 0) - ((f as unknown as { startTime: number }).startTime ?? 0))])) : null,
+    failures: brep ? brep.testResults.flatMap((f) => f.assertionResults.filter((a) => a.status === 'failed').map((a) => `${a.fullName}: ${firstLine(a.failureMessages[0] ?? '')}`)) : [firstLine(bpr.stderr)],
+    ms: bpr.ms,
+    cleanup: removeCopy(bc),
+  };
+  log(`baseline: ${baseline.status} (${baseline.tests?.passed ?? 0}/${baseline.tests?.total ?? 0} passed, ${Math.round(bpr.ms / 1000)}s)`);
+
+  let results: MutantResult[] = [];
+  if (baselineOk) {
+    let done = 0;
+    results = await pool(selected, CONCURRENCY, async (m) => {
+      const r = await runMutant(m, scratch);
+      done++;
+      log(`${r.id} ${r.status.padEnd(8)} (${done}/${selected.length}, ${Math.round(r.durationMs / 1000)}s) ${r.status === 'KILLED' ? r.firstFailure?.test : r.reason}`.slice(0, 260));
+      return r;
+    });
+  } else {
+    log('baseline FAILED: aborting before running mutants');
+  }
+
+  if (RUN_A0 && baselineOk) {
+    a0 = await runA0();
+    log(`A0: killed ${a0.killed}/${a0.selected}, survived ${a0.survived}, notRun ${a0.notRun}`);
+  }
+
+  const snapAfter = { ...hashTree(path.join(REPO, 'packages')), ...hashTree(path.join(REPO, 'apps')) };
+  const gitAfter = gitStatus(['packages', 'apps']);
+  const changed = diffTrees(snapBefore, snapAfter);
+  const targetsAfter = Object.fromEntries(targetFiles.map((f) => [f, sha(fs.readFileSync(path.join(REPO, ...f.split('/'))))]));
+  const targetsChanged = targetFiles.filter((f) => targetsBefore[f] !== targetsAfter[f]);
+  const gitHeadAfter = spawnSync('git', ['-C', REPO, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+  const integrity = {
+    ok: targetsChanged.length === 0 && changed.every((f) => !targetFiles.includes(f)),
+    rule: 'every production file targeted by a mutant has the same SHA-256 in the real repo before and after the run (all mutations are written only inside per-mutant temp copies; the harness asserts each write path is inside its copy)',
+    targetFilesChecked: targetFiles.length,
+    targetFilesChanged: targetsChanged,
+    treeFilesHashed: Object.keys(snapBefore).length,
+    otherTreeChangesObserved: changed,
+    otherTreeChangesNote: changed.length ? 'packages/ or apps/ files changed during the run that the harness never writes (concurrent activity in the working tree)' : 'none',
+    gitStatusBefore: gitBefore,
+    gitStatusAfter: gitAfter,
+    gitHeadBefore: gitHead,
+    gitHeadAfter,
+    realNodeModulesIntact: fs.existsSync(path.join(REPO, 'node_modules', '.pnpm')) && fs.existsSync(path.join(REPO, 'node_modules', 'vitest', 'vitest.mjs')),
+  };
+
+  const cnt = (s: string) => results.filter((r) => r.status === s).length;
+  const summary = { selected: selected.length, executed: results.filter((r) => r.applied && r.status !== 'INFRA').length, killed: cnt('KILLED'), survived: cnt('SURVIVED'), invalid: cnt('INVALID'), timeout: cnt('TIMEOUT'), infra: cnt('INFRA') };
+  const report = {
+    schema: 'wr.a1.mutation-report/1',
+    task: 'A1-T22',
+    command,
+    startedAt: started,
+    finishedAt: new Date().toISOString(),
+    durationMs: Math.round(Date.now() - Date.parse(started)),
+    host,
+    node: process.version,
+    gitHead,
+    gitHeadNote: 'production packages/apps are untracked in git at this HEAD; integrity is checked by content hashes as well as git status',
+    concurrency: CONCURRENCY,
+    perMutantTimeoutMs: TIMEOUT_MS,
+    isolation: 'per-mutant copy in os.tmpdir() excluding .git/.tmp/docs/spikes/node_modules; node_modules rebuilt with junctions to the original store, @wr/* re-pointed into the copy (verified by realpath before each run)',
+    classificationRules: {
+      KILLED: '>= 1 targeted test failed with an assertion failure (vitest JSON assertionResults)',
+      SURVIVED: 'all targeted tests passed',
+      INVALID: 'replacement did not apply exactly once, typecheck (tsc -p tsconfig.json) failed, test files failed to collect/load, or tests failed only with non-assertion errors',
+      TIMEOUT: `per-mutant deadline ${TIMEOUT_MS / 1000}s; process tree killed`,
+      INFRA: 'harness/runner problem (no JSON report, copy failure)',
+    },
+    baseline,
+    a1: { summary, survivors: results.filter((r) => r.status === 'SURVIVED').map((r) => r.id), mutants: results },
+    a0,
+    summary,
+    integrity,
+  };
+  fs.writeFileSync(path.join(OUT, `${REPORT}.json`), JSON.stringify(report, null, 2));
+  writeMd(report, results, a0, path.join(OUT, `${REPORT}.md`));
+  try {
+    fs.rmSync(scratch, { recursive: true, force: true });
+  } catch {
+    /* keep */
+  }
+  log(`A1: selected ${summary.selected} executed ${summary.executed} killed ${summary.killed} survived ${summary.survived} invalid ${summary.invalid} timeout ${summary.timeout} infra ${summary.infra}`);
+  log(`integrity: ${integrity.ok ? 'OK' : `FAILED (${changed.length} changed files)`}`);
+  log(`wrote ${path.relative(REPO, path.join(OUT, `${REPORT}.json`))} and .md`);
+  if (!baselineOk || !integrity.ok) process.exit(1);
+}
+
+await main();

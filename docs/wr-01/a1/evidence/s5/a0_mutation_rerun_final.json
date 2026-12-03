@@ -1,0 +1,154 @@
+{
+  "ranAt": "2026-12-03T10:06:13.102Z",
+  "platform": "win32",
+  "node": "v24.15.0",
+  "results": [
+    {
+      "label": "policy refusal re-routed to alternate",
+      "file": "router/router.ts",
+      "result": "KILLED",
+      "failingTests": "3",
+      "exit": 1
+    },
+    {
+      "label": "stale attempt fencing removed",
+      "file": "router/router.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "$0 billing gate removed",
+      "file": "router/router.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "unbounded transient retry",
+      "file": "router/router.ts",
+      "result": "KILLED",
+      "failingTests": "2",
+      "exit": 1
+    },
+    {
+      "label": "cross-channel identity check removed",
+      "file": "router/contracts.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "agents may receive publishing tools",
+      "file": "router/contracts.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "process-tree kill reduced to direct child (Windows)",
+      "file": "router/proc.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "completion fencing removed",
+      "file": "queue/queue.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "side-effect uniqueness removed (expected possibly SURVIVED: fencing alone prevents dup)",
+      "file": "queue/queue.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "QA UNKNOWN treated as PASS",
+      "file": "e2e/domain.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "wrong-account guard removed",
+      "file": "e2e/domain.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "blind retry after ambiguous timeout",
+      "file": "e2e/domain.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "agent can mint approval",
+      "file": "e2e/domain.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "missed-slot grace removed (catch-up)",
+      "file": "e2e/time.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "F-01 refusal not sticky across calls",
+      "file": "router/router.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "F-02 shared output dir across attempts",
+      "file": "router/router.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "F-03 attempt budget per call only",
+      "file": "router/router.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "F-06 path/junction containment removed",
+      "file": "router/router.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "F-03 job retry bound removed",
+      "file": "queue/queue.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "wrong-channel guard removed",
+      "file": "e2e/domain.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    },
+    {
+      "label": "approval window guard removed",
+      "file": "e2e/domain.ts",
+      "result": "KILLED",
+      "failingTests": "1",
+      "exit": 1
+    }
+  ]
+}

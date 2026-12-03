@@ -91,6 +91,21 @@ describe('A1-T05 isolation', () => {
       console.warn('A1-T05-04 junction case NOT_RUN: junction creation failed on this host');
     }
   });
+
+  it('A1-T05-05 resolveForWrite refuses a write target that is itself a junction/link, even with a safe parent (A1-T22 gap)', () => {
+    const root = tmpDir();
+    const outside = tmpDir();
+    fs.mkdirSync(path.join(root, 'a'));
+    const target = path.join(root, 'a', 'x');
+    try {
+      fs.symlinkSync(outside, target, 'junction');
+    } catch {
+      console.warn('A1-T05-05 NOT_RUN: junction creation failed on this host');
+      return;
+    }
+    expect(code(() => resolveForWrite(root, 'a/x'))).toBe('PATH_ESCAPE');
+    expect(fs.readdirSync(outside)).toEqual([]);
+  });
 });
 
 describe('A1-T06 approval and gate', () => {
@@ -180,6 +195,20 @@ describe('A1-T06 approval and gate', () => {
     ]);
     const forged = getAuthorization(svc.db, s, forgedId);
     expect(publishGate(svc.db, authority, clock, { ...base, auth: forged })).toContain('SEAL_INVALID');
+    svc.close();
+  }, 60_000);
+
+  it('A1-T06-05 direct-DB threat model: the approved plan version rewritten under a genuine seal is caught by PLAN_DIGEST_MISMATCH (A1-T22 gap)', async () => {
+    const { svc, clock, base, authority, s, plan } = await released();
+    expect(publishGate(svc.db, authority, clock, base)).toEqual([]);
+    const body = structuredClone(plan.body);
+    body.slots[0]!.topic = 'substituted topic';
+    // An attacker with direct DB access removes the immutability trigger and swaps the approved version's content.
+    svc.db.exec('DROP TRIGGER plans_immutable');
+    svc.db.run('UPDATE plans SET body_json = ?, digest = ? WHERE workspace_id = ? AND channel_id = ? AND plan_id = ? AND version = ?', [JSON.stringify(body), digest(body), s.ws, s.ch, plan.planId, plan.version]);
+    const reasons = publishGate(svc.db, authority, clock, base);
+    expect(reasons).not.toContain('SEAL_INVALID');
+    expect(reasons).toContain('PLAN_DIGEST_MISMATCH');
     svc.close();
   }, 60_000);
 });

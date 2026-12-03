@@ -1,0 +1,805 @@
+{
+  "schema": "wr.a1.mutation-report/1",
+  "task": "A1-T22",
+  "command": "node tests/mutation/run-mutations.ts --no-a0 --only M02,M08,M09,M10,M11,M15,M17,M18,M20,M22,M23,M24,M26,M27,M30,M33,M34 --report mutation_rerun_gaps",
+  "startedAt": "2026-12-03T09:43:01.094Z",
+  "finishedAt": "2026-12-03T09:48:38.951Z",
+  "durationMs": 337857,
+  "host": {
+    "platform": "win32 10.0.26340",
+    "arch": "x64",
+    "hostname": "DESKTOP-HCELT23",
+    "cpus": 12,
+    "totalMemGb": 23.8,
+    "freeMemGbAtStart": 10.4
+  },
+  "node": "v24.15.0",
+  "gitHead": "b8beb4870963411e3a3e7615852d4961b2bc040f",
+  "gitHeadNote": "production packages/apps are untracked in git at this HEAD; integrity is checked by content hashes as well as git status",
+  "concurrency": 2,
+  "perMutantTimeoutMs": 240000,
+  "isolation": "per-mutant copy in os.tmpdir() excluding .git/.tmp/docs/spikes/node_modules; node_modules rebuilt with junctions to the original store, @wr/* re-pointed into the copy (verified by realpath before each run)",
+  "classificationRules": {
+    "KILLED": ">= 1 targeted test failed with an assertion failure (vitest JSON assertionResults)",
+    "SURVIVED": "all targeted tests passed",
+    "INVALID": "replacement did not apply exactly once, typecheck (tsc -p tsconfig.json) failed, test files failed to collect/load, or tests failed only with non-assertion errors",
+    "TIMEOUT": "per-mutant deadline 240s; process tree killed",
+    "INFRA": "harness/runner problem (no JSON report, copy failure)"
+  },
+  "baseline": {
+    "status": "PASS",
+    "files": [
+      "packages/agents/test/billing.test.ts",
+      "packages/agents/test/router.test.ts",
+      "packages/core/test/time.test.ts",
+      "packages/publishing/test/publish-identity.test.ts",
+      "tests/integration/interfaces.test.ts",
+      "tests/integration/isolation-approval.test.ts",
+      "tests/integration/queue-crash.test.ts"
+    ],
+    "typecheck": {
+      "ok": true,
+      "ms": 5957,
+      "errors": ""
+    },
+    "tests": {
+      "total": 106,
+      "passed": 106,
+      "failed": 0,
+      "skipped": 0
+    },
+    "perFileMs": {
+      "tests/integration/interfaces.test.ts": 1614,
+      "tests/integration/isolation-approval.test.ts": 4388,
+      "tests/integration/queue-crash.test.ts": 21503,
+      "packages/agents/test/billing.test.ts": 582,
+      "packages/agents/test/router.test.ts": 24969,
+      "packages/core/test/time.test.ts": 3795,
+      "packages/publishing/test/publish-identity.test.ts": 1840
+    },
+    "failures": [],
+    "ms": 27348,
+    "cleanup": null
+  },
+  "a1": {
+    "summary": {
+      "selected": 17,
+      "executed": 17,
+      "killed": 17,
+      "survived": 0,
+      "invalid": 0,
+      "timeout": 0,
+      "infra": 0
+    },
+    "survivors": [],
+    "mutants": [
+      {
+        "id": "M02",
+        "guard": "scope-fk",
+        "file": "packages/agents/src/router.ts",
+        "desc": "router accepts a task envelope whose (workspace, channel) differs from the job scope",
+        "search": "if (t.workspaceId !== s.ws || t.channelId !== s.ch) throw new AppError('SCOPE_VIOLATION'",
+        "replace": "if (false) throw new AppError('SCOPE_VIOLATION'",
+        "targetTests": [
+          "packages/agents/test/router.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 42,
+          "passed": 41,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T09 router: A0 spike ports (C2-01..C2-30) A1-T09 C2-23 invalid task envelopes rejected before dispatch",
+          "file": "agents/test/router.test.ts",
+          "message": "Error: promise resolved \"{ status: 'SUCCEEDED', …(6) }\" instead of rejecting | at _Assertion.__VITEST_REJECTS__ (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2179:33)"
+        },
+        "failingTests": [
+          "A1-T09 router: A0 spike ports (C2-01..C2-30) A1-T09 C2-23 invalid task envelopes rejected before dispatch"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 10293,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 33348
+        },
+        "durationMs": 44188,
+        "cleanup": null
+      },
+      {
+        "id": "M08",
+        "guard": "http-csrf-origin-host",
+        "file": "apps/server/src/http.ts",
+        "desc": "Host header (DNS-rebinding) check removed",
+        "search": "if (!hosts.has(String(req.headers.host ?? ''))) throw",
+        "replace": "if (false) throw",
+        "targetTests": [
+          "tests/integration/interfaces.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T16 interfaces share one service; A1-T06 transport trust A1-T06-HTTP wrong login token, missing CSRF, wrong Origin, wrong Host (DNS rebinding) are all rejected",
+          "file": "tests/integration/interfaces.test.ts",
+          "message": "AssertionError: non-loopback Host must be rejected: expected 200 to be 403 // Object.is equality | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M08-bG1KMu/tests/integration/interfaces.test.ts:68:69"
+        },
+        "failingTests": [
+          "A1-T16 interfaces share one service; A1-T06 transport trust A1-T06-HTTP wrong login token, missing CSRF, wrong Origin, wrong Host (DNS rebinding) are all rejected"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 10287,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 5993
+        },
+        "durationMs": 16815,
+        "cleanup": null
+      },
+      {
+        "id": "M09",
+        "guard": "http-csrf-origin-host",
+        "file": "apps/server/src/http.ts",
+        "desc": "Origin check on state-changing requests removed",
+        "search": "if (!origins.has(origin)) throw new AppError('ORIGIN_REJECTED', 'Origin not allowed for state-changing requests');",
+        "replace": "",
+        "targetTests": [
+          "tests/integration/interfaces.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T16 interfaces share one service; A1-T06 transport trust A1-T06-HTTP wrong login token, missing CSRF, wrong Origin, wrong Host (DNS rebinding) are all rejected",
+          "file": "tests/integration/interfaces.test.ts",
+          "message": "AssertionError: foreign Origin must be rejected: expected 200 to be 403 // Object.is equality | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M09-lzZ1iZ/tests/integration/interfaces.test.ts:62:64"
+        },
+        "failingTests": [
+          "A1-T16 interfaces share one service; A1-T06 transport trust A1-T06-HTTP wrong login token, missing CSRF, wrong Origin, wrong Host (DNS rebinding) are all rejected"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9319,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 5721
+        },
+        "durationMs": 16074,
+        "cleanup": null
+      },
+      {
+        "id": "M10",
+        "guard": "http-csrf-origin-host",
+        "file": "apps/server/src/http.ts",
+        "desc": "CSRF token presence checked but value not compared",
+        "search": "if (!tok || !safeEq(tok, s.csrf)) throw",
+        "replace": "if (!tok) throw",
+        "targetTests": [
+          "tests/integration/interfaces.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T16 interfaces share one service; A1-T06 transport trust A1-T06-HTTP wrong login token, missing CSRF, wrong Origin, wrong Host (DNS rebinding) are all rejected",
+          "file": "tests/integration/interfaces.test.ts",
+          "message": "AssertionError: wrong CSRF value must be rejected: expected 200 to be 403 // Object.is equality | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M10-ZSMGTc/tests/integration/interfaces.test.ts:59:69"
+        },
+        "failingTests": [
+          "A1-T16 interfaces share one service; A1-T06 transport trust A1-T06-HTTP wrong login token, missing CSRF, wrong Origin, wrong Host (DNS rebinding) are all rejected"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 13065,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 7747
+        },
+        "durationMs": 21329,
+        "cleanup": null
+      },
+      {
+        "id": "M11",
+        "guard": "http-csrf-origin-host",
+        "file": "apps/server/src/http.ts",
+        "desc": "expired owner sessions still accepted",
+        "search": "if (!s || s.expiresAt < Date.now()) throw",
+        "replace": "if (!s) throw",
+        "targetTests": [
+          "tests/integration/interfaces.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T16 interfaces share one service; A1-T06 transport trust A1-T06-HTTP-expiry an expired owner session is rejected for reads and mutations (A1-T22 gap)",
+          "file": "tests/integration/interfaces.test.ts",
+          "message": "AssertionError: expected 200 to be 401 // Object.is equality | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M11-wHiplv/tests/integration/interfaces.test.ts:92:29"
+        },
+        "failingTests": [
+          "A1-T16 interfaces share one service; A1-T06 transport trust A1-T06-HTTP-expiry an expired owner session is rejected for reads and mutations (A1-T22 gap)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 12168,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 6730
+        },
+        "durationMs": 19746,
+        "cleanup": null
+      },
+      {
+        "id": "M15",
+        "guard": "approval-gate",
+        "file": "packages/core/src/plans.ts",
+        "desc": "approved plan digest not compared with the stored plan digest",
+        "search": "if (plan.digest !== auth.scope.planDigest) reasons.push('PLAN_DIGEST_MISMATCH');",
+        "replace": "",
+        "targetTests": [
+          "tests/integration/isolation-approval.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 10,
+          "passed": 9,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T06 approval and gate A1-T06-05 direct-DB threat model: the approved plan version rewritten under a genuine seal is caught by PLAN_DIGEST_MISMATCH (A1-T22 gap)",
+          "file": "tests/integration/isolation-approval.test.ts",
+          "message": "AssertionError: expected [] to include 'PLAN_DIGEST_MISMATCH' | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1792:15)"
+        },
+        "failingTests": [
+          "A1-T06 approval and gate A1-T06-05 direct-DB threat model: the approved plan version rewritten under a genuine seal is caught by PLAN_DIGEST_MISMATCH (A1-T22 gap)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 10385,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 8066
+        },
+        "durationMs": 19238,
+        "cleanup": null
+      },
+      {
+        "id": "M17",
+        "guard": "budget",
+        "file": "packages/core/src/budget.ts",
+        "desc": "reported cost > $0 is not recorded as a VIOLATION and does not halt dispatch",
+        "search": "if (usage.status === 'REPORTED' && (usage.costUsd ?? 0) > 0) {",
+        "replace": "if (false) {",
+        "targetTests": [
+          "packages/agents/test/router.test.ts",
+          "packages/agents/test/billing.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 46,
+          "passed": 45,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T11 billing / $0 guard A1-T11-02 a reported charge > $0 persists a VIOLATION + alert, halts dispatch, adopts nothing and never falls back or retries",
+          "file": "agents/test/billing.test.ts",
+          "message": "AssertionError: expected 'SUCCEEDED' to be 'BLOCKED' // Object.is equality | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M17-dOM16G/packages/agents/test/billing.test.ts:41:22"
+        },
+        "failingTests": [
+          "A1-T11 billing / $0 guard A1-T11-02 a reported charge > $0 persists a VIOLATION + alert, halts dispatch, adopts nothing and never falls back or retries"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 10387,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 29476
+        },
+        "durationMs": 40492,
+        "cleanup": null
+      },
+      {
+        "id": "M18",
+        "guard": "budget",
+        "file": "packages/agents/src/router.ts",
+        "desc": "router keeps dispatching while the workspace is halted after a budget violation",
+        "search": "if (isDispatchHalted(db, s.ws)) return res(",
+        "replace": "if (false) return res(",
+        "targetTests": [
+          "packages/agents/test/router.test.ts",
+          "packages/agents/test/billing.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 46,
+          "passed": 45,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T11 billing / $0 guard A1-T11-02 a reported charge > $0 persists a VIOLATION + alert, halts dispatch, adopts nothing and never falls back or retries",
+          "file": "agents/test/billing.test.ts",
+          "message": "AssertionError: expected 'SUCCEEDED' to be 'BLOCKED' // Object.is equality | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M18-SztUZU/packages/agents/test/billing.test.ts:56:23"
+        },
+        "failingTests": [
+          "A1-T11 billing / $0 guard A1-T11-02 a reported charge > $0 persists a VIOLATION + alert, halts dispatch, adopts nothing and never falls back or retries"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9340,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 29552
+        },
+        "durationMs": 39469,
+        "cleanup": null
+      },
+      {
+        "id": "M20",
+        "guard": "sticky-refusal",
+        "file": "packages/agents/src/router.ts",
+        "desc": "crash-safe stickiness from durable attempt history removed (TERMINAL marker only)",
+        "search": "if (refusal) {",
+        "replace": "if (refusal && refusal.seq < 0) {",
+        "targetTests": [
+          "packages/agents/test/router.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 42,
+          "passed": 41,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T09 router: A0 spike ports (C2-01..C2-30) A1-T09 C2-27 (F-01) refusal is sticky: re-routing later (new router, reopened DB) never dispatches to an alternate",
+          "file": "agents/test/router.test.ts",
+          "message": "AssertionError: expected { status: 'SUCCEEDED', …(6) } to match object { status: 'WAITING_HUMAN', …(2) } | (4 matching properties omitted from actual)"
+        },
+        "failingTests": [
+          "A1-T09 router: A0 spike ports (C2-01..C2-30) A1-T09 C2-27 (F-01) refusal is sticky: re-routing later (new router, reopened DB) never dispatches to an alternate"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 10033,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 30667
+        },
+        "durationMs": 41388,
+        "cleanup": null
+      },
+      {
+        "id": "M22",
+        "guard": "retry-bound",
+        "file": "packages/core/src/queue.ts",
+        "desc": "claimNext no longer finalises exhausted (poison) jobs",
+        "search": "if (Number(r.attempts) >= Number(r.max_attempts)) {",
+        "replace": "if (Number(r.attempts) >= Number(r.max_attempts) + 1e9) {",
+        "targetTests": [
+          "tests/integration/queue-crash.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 12,
+          "passed": 11,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T07 queue with real OS processes A1-T07-05 the claim path enforces the budget too: a queued job whose attempts already reached max_attempts is finalised, never claimed",
+          "file": "tests/integration/queue-crash.test.ts",
+          "message": "AssertionError: expected { s: { ws: 'ws-main', …(1) }, …(9) } to be null | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M22-BHFe53/tests/integration/queue-crash.test.ts:136:94"
+        },
+        "failingTests": [
+          "A1-T07 queue with real OS processes A1-T07-05 the claim path enforces the budget too: a queued job whose attempts already reached max_attempts is finalised, never claimed"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9199,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 27520
+        },
+        "durationMs": 37510,
+        "cleanup": null
+      },
+      {
+        "id": "M23",
+        "guard": "retry-bound",
+        "file": "packages/core/src/queue.ts",
+        "desc": "expired lease on an exhausted job is not FAILED_FINAL",
+        "search": "const to: JobState = Number(j.attempts) >= Number(j.max_attempts) ? 'FAILED_FINAL'",
+        "replace": "const to: JobState = false ? 'FAILED_FINAL'",
+        "targetTests": [
+          "tests/integration/queue-crash.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 12,
+          "passed": 11,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T07 queue with real OS processes A1-T07-03 lease expiry on the last allowed attempt: the recovery sweep itself finalises the job (FAILED_FINAL, not RETRYABLE)",
+          "file": "tests/integration/queue-crash.test.ts",
+          "message": "AssertionError: expected { workspaceId: 'ws-main', …(20) } to match object { state: 'FAILED_FINAL', …(1) } | (19 matching properties omitted from actual)"
+        },
+        "failingTests": [
+          "A1-T07 queue with real OS processes A1-T07-03 lease expiry on the last allowed attempt: the recovery sweep itself finalises the job (FAILED_FINAL, not RETRYABLE)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 12191,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 33134
+        },
+        "durationMs": 45896,
+        "cleanup": null
+      },
+      {
+        "id": "M24",
+        "guard": "retry-bound",
+        "file": "packages/core/src/queue.ts",
+        "desc": "completeJob lets an exhausted job go RETRYABLE",
+        "search": "if (to === 'RETRYABLE' && Number(row.attempts) >= Number(row.max_attempts)) {",
+        "replace": "if (false) {",
+        "targetTests": [
+          "tests/integration/queue-crash.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 12,
+          "passed": 11,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T07 queue with real OS processes A1-T07-04 completeJob(RETRYABLE) on the last allowed attempt returns and persists FAILED_FINAL",
+          "file": "tests/integration/queue-crash.test.ts",
+          "message": "AssertionError: expected 'RETRYABLE' to be 'FAILED_FINAL' // Object.is equality | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M24-U4eNlR/tests/integration/queue-crash.test.ts:127:108"
+        },
+        "failingTests": [
+          "A1-T07 queue with real OS processes A1-T07-04 completeJob(RETRYABLE) on the last allowed attempt returns and persists FAILED_FINAL"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 12414,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 31484
+        },
+        "durationMs": 44802,
+        "cleanup": null
+      },
+      {
+        "id": "M26",
+        "guard": "stale-fence",
+        "file": "packages/core/src/queue.ts",
+        "desc": "assertOwnership no longer compares the fence",
+        "search": "if (!r || r.state !== 'RUNNING' || Number(r.fence) !== fence || ",
+        "replace": "if (!r || r.state !== 'RUNNING' || ",
+        "targetTests": [
+          "tests/integration/queue-crash.test.ts",
+          "packages/agents/test/router.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 54,
+          "passed": 53,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T07 queue with real OS processes A1-T07-06 stale fence with the SAME worker id: after its lease expired and it re-claimed, the old attempt cannot complete or heartbeat",
+          "file": "tests/integration/queue-crash.test.ts",
+          "message": "AssertionError: expected function to throw an error, but it didn't | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M26-9fbDAg/tests/integration/queue-crash.test.ts:155:99"
+        },
+        "failingTests": [
+          "A1-T07 queue with real OS processes A1-T07-06 stale fence with the SAME worker id: after its lease expired and it re-claimed, the old attempt cannot complete or heartbeat"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 11329,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 38885
+        },
+        "durationMs": 51016,
+        "cleanup": null
+      },
+      {
+        "id": "M27",
+        "guard": "stale-fence",
+        "file": "packages/core/src/queue.ts",
+        "desc": "heartbeat extends the lease without the fence check",
+        "search": "AND fence = ? AND lease_owner = ? AND lease_expires_at >= ?",
+        "replace": "AND (fence = ? OR 1) AND lease_owner = ? AND lease_expires_at >= ?",
+        "targetTests": [
+          "tests/integration/queue-crash.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 12,
+          "passed": 11,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T07 queue with real OS processes A1-T07-06 stale fence with the SAME worker id: after its lease expired and it re-claimed, the old attempt cannot complete or heartbeat",
+          "file": "tests/integration/queue-crash.test.ts",
+          "message": "AssertionError: expected true to be false // Object.is equality | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M27-ujsnfa/tests/integration/queue-crash.test.ts:154:78"
+        },
+        "failingTests": [
+          "A1-T07 queue with real OS processes A1-T07-06 stale fence with the SAME worker id: after its lease expired and it re-claimed, the old attempt cannot complete or heartbeat"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 12553,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 33949
+        },
+        "durationMs": 47108,
+        "cleanup": null
+      },
+      {
+        "id": "M30",
+        "guard": "path-containment",
+        "file": "packages/storage/src/paths.ts",
+        "desc": "resolveForWrite writes through an existing symlink/junction target",
+        "search": "if (st.isSymbolicLink()) throw",
+        "replace": "if (false) throw",
+        "targetTests": [
+          "tests/integration/isolation-approval.test.ts",
+          "packages/agents/test/router.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 52,
+          "passed": 51,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T05 isolation A1-T05-05 resolveForWrite refuses a write target that is itself a junction/link, even with a safe parent (A1-T22 gap)",
+          "file": "tests/integration/isolation-approval.test.ts",
+          "message": "AssertionError: expected 'NO_ERROR' to be 'PATH_ESCAPE' // Object.is equality | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M30-HCRpIj/tests/integration/isolation-approval.test.ts:106:54"
+        },
+        "failingTests": [
+          "A1-T05 isolation A1-T05-05 resolveForWrite refuses a write target that is itself a junction/link, even with a safe parent (A1-T22 gap)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 11305,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 34049
+        },
+        "durationMs": 45857,
+        "cleanup": null
+      },
+      {
+        "id": "M33",
+        "guard": "pre-call-intent",
+        "file": "packages/publishing/src/publisher.ts",
+        "desc": "no fence/ownership check immediately before the SimPlatform call",
+        "search": "assertOwnership(db, clock, s, job.id, job.fence, job.worker); // heartbeat/ownership check immediately pre-call",
+        "replace": "// (mutant: pre-call ownership check removed)",
+        "targetTests": [
+          "packages/publishing/test/publish-identity.test.ts",
+          "tests/integration/queue-crash.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 30,
+          "passed": 29,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) A1-T12-19 pre-call fence: a worker holding a stale fence cannot start an upload; no call, intent untouched (A1-T22 gap)",
+          "file": "publishing/test/publish-identity.test.ts",
+          "message": "AssertionError: expected 'NO_THROW' to be 'STALE_FENCE' // Object.is equality | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M33-rUM4aD/packages/publishing/test/publish-identity.test.ts:107:96"
+        },
+        "failingTests": [
+          "A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) A1-T12-19 pre-call fence: a worker holding a stale fence cannot start an upload; no call, intent untouched (A1-T22 gap)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 11278,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 29112
+        },
+        "durationMs": 40954,
+        "cleanup": null
+      },
+      {
+        "id": "M34",
+        "guard": "pre-call-intent",
+        "file": "packages/publishing/src/publisher.ts",
+        "desc": "emergency stop not re-checked immediately before the SimPlatform call",
+        "search": "if (h.emergencyStop) throw Object.assign(new Error('EMERGENCY_STOP')",
+        "replace": "if (false) throw Object.assign(new Error('EMERGENCY_STOP')",
+        "targetTests": [
+          "packages/publishing/test/publish-identity.test.ts",
+          "packages/core/test/time.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 31,
+          "passed": 30,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) A1-T12-20 pre-call emergency stop: a stop raised after the job was claimed prevents the upload call (A1-T22 gap)",
+          "file": "publishing/test/publish-identity.test.ts",
+          "message": "AssertionError: expected 'NO_THROW' to be 'non-AppError: EMERGENCY_STOP' // Object.is equality | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M34-mcBuqE/packages/publishing/test/publish-identity.test.ts:117:96"
+        },
+        "failingTests": [
+          "A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) A1-T12-20 pre-call emergency stop: a stop raised after the job was claimed prevents the upload call (A1-T22 gap)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9331,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 8307
+        },
+        "durationMs": 18226,
+        "cleanup": null
+      }
+    ]
+  },
+  "a0": null,
+  "summary": {
+    "selected": 17,
+    "executed": 17,
+    "killed": 17,
+    "survived": 0,
+    "invalid": 0,
+    "timeout": 0,
+    "infra": 0
+  },
+  "integrity": {
+    "ok": true,
+    "rule": "every production file targeted by a mutant has the same SHA-256 in the real repo before and after the run (all mutations are written only inside per-mutant temp copies; the harness asserts each write path is inside its copy)",
+    "targetFilesChecked": 12,
+    "targetFilesChanged": [],
+    "treeFilesHashed": 135,
+    "otherTreeChangesObserved": [],
+    "otherTreeChangesNote": "none",
+    "gitStatusBefore": " M packages/publishing/test/publish-identity.test.ts\n?? apps/dashboard/\n?? packages/publishing/test/auth-failure.test.ts\n",
+    "gitStatusAfter": " M packages/publishing/test/publish-identity.test.ts\n?? apps/dashboard/\n?? packages/publishing/test/auth-failure.test.ts\n",
+    "gitHeadBefore": "b8beb4870963411e3a3e7615852d4961b2bc040f",
+    "gitHeadAfter": "b8beb4870963411e3a3e7615852d4961b2bc040f",
+    "realNodeModulesIntact": true
+  }
+}

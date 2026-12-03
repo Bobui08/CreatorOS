@@ -53,16 +53,22 @@ describe('A1-T16 interfaces share one service; A1-T06 transport trust', () => {
     const { cookie, csrf } = await login();
     const body = { channel: WORK_REWIRED.channel, brand: WORK_REWIRED.brand, accounts: [] };
     const noCsrf = await app.inject({ method: 'POST', url: '/api/channels', headers: { ...O, cookie }, payload: body });
+    expect(noCsrf.statusCode, 'missing CSRF must be rejected').toBe(403);
     expect(noCsrf.json().error.code).toBe('CSRF_FAILED');
     const badCsrf = await app.inject({ method: 'POST', url: '/api/channels', headers: { ...O, cookie, 'x-wr-csrf': `${csrf.slice(0, -2)}xx` }, payload: body });
+    expect(badCsrf.statusCode, 'wrong CSRF value must be rejected').toBe(403);
     expect(badCsrf.json().error.code).toBe('CSRF_FAILED');
     const evil = await app.inject({ method: 'POST', url: '/api/channels', headers: { ...H, origin: 'http://evil.example', cookie, 'x-wr-csrf': csrf }, payload: body });
+    expect(evil.statusCode, 'foreign Origin must be rejected').toBe(403);
     expect(evil.json().error.code).toBe('ORIGIN_REJECTED');
     const noOrigin = await app.inject({ method: 'POST', url: '/api/channels', headers: { ...H, cookie, 'x-wr-csrf': csrf }, payload: body });
+    expect(noOrigin.statusCode, 'missing Origin must be rejected').toBe(403);
     expect(noOrigin.json().error.code).toBe('ORIGIN_REJECTED');
     const rebind = await app.inject({ method: 'GET', url: '/api/channels', headers: { host: 'attacker.example:4499', cookie } });
+    expect(rebind.statusCode, 'non-loopback Host must be rejected').toBe(403);
     expect(rebind.json().error.code).toBe('ORIGIN_REJECTED');
     const noSession = await app.inject({ method: 'POST', url: '/api/channels', headers: { ...O, 'x-wr-csrf': csrf }, payload: body });
+    expect(noSession.statusCode, 'no session must be rejected').toBe(401);
     expect(noSession.json().error.code).toBe('UNAUTHENTICATED');
     // A forged "owner" field in the body is not an identity: schema is strict and rejects unknown keys.
     const forged = await app.inject({ method: 'POST', url: '/api/channels', headers: { ...O, cookie, 'x-wr-csrf': csrf }, payload: { ...body, actor: 'owner' } });
@@ -70,6 +76,26 @@ describe('A1-T16 interfaces share one service; A1-T06 transport trust', () => {
     const ok = await app.inject({ method: 'POST', url: '/api/channels', headers: { ...O, cookie, 'x-wr-csrf': csrf }, payload: body });
     expect(ok.statusCode).toBe(200);
     expect(String((await app.inject({ method: 'POST', url: '/api/session', headers: O, payload: { loginToken: LOGIN } })).headers['set-cookie'])).toMatch(/HttpOnly.*SameSite=Strict|SameSite=Strict.*HttpOnly/i);
+  });
+
+  it('A1-T06-HTTP-expiry an expired owner session is rejected for reads and mutations (A1-T22 gap)', async () => {
+    const { svc } = newService();
+    const app = await buildHttp(svc, { port: PORT, loginToken: LOGIN, controlToken: 'control-token-0123456789', dashboardDir: null, sessionTtlMs: 200 });
+    closers.push(() => svc.close(), () => app.close());
+    const r = await app.inject({ method: 'POST', url: '/api/session', headers: O, payload: { loginToken: LOGIN } });
+    expect(r.statusCode).toBe(200);
+    const cookie = String(r.headers['set-cookie']).split(';')[0]!;
+    const csrf = r.json().data.csrfToken as string;
+    expect((await app.inject({ method: 'GET', url: '/api/channels', headers: { ...H, cookie } })).statusCode).toBe(200);
+    await new Promise((res) => setTimeout(res, 400));
+    const read = await app.inject({ method: 'GET', url: '/api/channels', headers: { ...H, cookie } });
+    expect(read.statusCode).toBe(401);
+    expect(read.json().error.code).toBe('UNAUTHENTICATED');
+    const body = { channel: WORK_REWIRED.channel, brand: WORK_REWIRED.brand, accounts: [] };
+    const write = await app.inject({ method: 'POST', url: '/api/channels', headers: { ...O, cookie, 'x-wr-csrf': csrf }, payload: body });
+    expect(write.statusCode).toBe(401);
+    expect(write.json().error.code).toBe('UNAUTHENTICATED');
+    expect((await app.inject({ method: 'GET', url: '/api/session', headers: { ...H, cookie } })).json().data).toEqual({ authenticated: false });
   });
 
   it('A1-T16-02 HTTP full owner flow: channel → fixture plan → approve → simulated run; live run refused', async () => {

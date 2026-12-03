@@ -1,0 +1,8 @@
+{
+  "name": "@wr/dashboard",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@wr/contracts": "workspace:*","react": "19.2.9","react-dom": "19.2.9" }
+}

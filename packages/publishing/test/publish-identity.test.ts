@@ -100,6 +100,26 @@ describe('A1-T12 publish identity, idempotency guard and reconcile (SIMULATED pl
     expect(x.db.get<{ calls: number }>('SELECT calls FROM sim_calls WHERE platform = ? AND marker = ?', ['youtube', 'wr-blind-marker'])!.calls).toBe(2);
   });
 
+  it('A1-T12-19 pre-call fence: a worker holding a stale fence cannot start an upload; no call, intent untouched (A1-T22 gap)', () => {
+    const x = h();
+    const sim = x.sim();
+    const stale = { ...x.job, fence: x.job.fence - 1 };
+    expect(codeOf(() => executePublish(x.db, x.clock, sim, x.s, x.intentId, stale, SLOT_UTC))).toBe('STALE_FENCE');
+    expect(simCallCount(x.db)).toBe(0);
+    expect(remoteObjectCount(x.db)).toBe(0);
+    expect(getIntent(x.db, x.s, x.intentId)).toMatchObject({ state: 'LOCAL_QUEUED', marker: null });
+  });
+
+  it('A1-T12-20 pre-call emergency stop: a stop raised after the job was claimed prevents the upload call (A1-T22 gap)', () => {
+    const x = h();
+    const sim = x.sim();
+    x.svc.emergencyStop(x.svc.ownerPrincipal(), true, 'stop between claim and call');
+    expect(codeOf(() => executePublish(x.db, x.clock, sim, x.s, x.intentId, x.job, SLOT_UTC))).toBe('non-AppError: EMERGENCY_STOP');
+    expect(simCallCount(x.db)).toBe(0);
+    expect(remoteObjectCount(x.db)).toBe(0);
+    expect(getIntent(x.db, x.s, x.intentId)).toMatchObject({ state: 'LOCAL_QUEUED', marker: null });
+  });
+
   it('A1-T12-06 ambiguous outcome is held as RECONCILE_REQUIRED; a second execute makes no second call', () => {
     const x = h();
     const sim = x.sim({ youtube: ['ambiguous-after-create', 'ok'] });

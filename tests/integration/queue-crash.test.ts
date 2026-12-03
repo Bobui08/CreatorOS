@@ -98,6 +98,65 @@ describe('A1-T07 queue with real OS processes', () => {
     expect(completeJob(svc2.db, clock, c2.s, c2.id, c2.fence, 'w2', { to: 'SUCCEEDED' })).toBe('SUCCEEDED');
     svc2.close();
   });
+
+  // A1-T22 gap tests: each layer of the durable attempt budget is checked on its own (not only end-to-end).
+  function oneAttemptResearchJob() {
+    const ctx = newService();
+    const owner = ctx.svc.ownerPrincipal();
+    seedTwoChannels(ctx.svc, owner);
+    const run = ctx.svc.startRun(owner, WS, 'work-rewired', { planId: 'plan-dec', includePublish: false });
+    const id = `${run.runId}-research`;
+    ctx.svc.db.run('UPDATE jobs SET max_attempts = 1 WHERE workspace_id = ? AND channel_id = ? AND id = ?', [sA.ws, sA.ch, id]);
+    return { ...ctx, id };
+  }
+
+  it('A1-T07-03 lease expiry on the last allowed attempt: the recovery sweep itself finalises the job (FAILED_FINAL, not RETRYABLE)', () => {
+    const { svc, clock, id } = oneAttemptResearchJob();
+    const c = claimNext(svc.db, clock, { worker: 'w1', leaseMs: 1_000, kinds: ['research'] })!;
+    expect(c.id).toBe(id);
+    clock.advance(5_000);
+    expect(claimNext(svc.db, clock, { worker: 'sweep', leaseMs: 1_000, kinds: ['analytics'] })).toBeNull(); // sweep only
+    expect(getJob(svc.db, sA, id)).toMatchObject({ state: 'FAILED_FINAL', reason: 'LEASE_EXPIRED_ATTEMPTS_EXHAUSTED' });
+    svc.close();
+  });
+
+  it('A1-T07-04 completeJob(RETRYABLE) on the last allowed attempt returns and persists FAILED_FINAL', () => {
+    const { svc, clock, id } = oneAttemptResearchJob();
+    const c = claimNext(svc.db, clock, { worker: 'w1', leaseMs: 60_000, kinds: ['research'] })!;
+    expect(c.id).toBe(id);
+    expect(completeJob(svc.db, clock, c.s, c.id, c.fence, 'w1', { to: 'RETRYABLE', reason: 'transient' })).toBe('FAILED_FINAL');
+    expect(getJob(svc.db, sA, id)).toMatchObject({ state: 'FAILED_FINAL', reason: 'ATTEMPT_BUDGET_EXHAUSTED (transient)' });
+    svc.close();
+  });
+
+  it('A1-T07-05 the claim path enforces the budget too: a queued job whose attempts already reached max_attempts is finalised, never claimed', () => {
+    const { svc, clock, id } = oneAttemptResearchJob();
+    // e.g. a row restored from a bundle/older build with its budget already used up (direct DB state)
+    svc.db.run('UPDATE jobs SET attempts = 1 WHERE workspace_id = ? AND channel_id = ? AND id = ?', [sA.ws, sA.ch, id]);
+    expect(claimNext(svc.db, clock, { worker: 'w1', leaseMs: 60_000, kinds: ['research'] })).toBeNull();
+    expect(getJob(svc.db, sA, id)).toMatchObject({ state: 'FAILED_FINAL', reason: 'ATTEMPT_BUDGET_EXHAUSTED', attempts: 1 });
+    svc.close();
+  });
+
+  it('A1-T07-06 stale fence with the SAME worker id: after its lease expired and it re-claimed, the old attempt cannot complete or heartbeat', () => {
+    const { svc, clock } = newService();
+    const owner = svc.ownerPrincipal();
+    seedTwoChannels(svc, owner);
+    svc.startRun(owner, WS, 'work-rewired', { planId: 'plan-dec', includePublish: false });
+    const old = claimNext(svc.db, clock, { worker: 'w1', leaseMs: 1_000, kinds: ['research'] })!;
+    clock.advance(5_000); // lease lost
+    expect(claimNext(svc.db, clock, { worker: 'sweep', leaseMs: 1_000, kinds: ['analytics'] })).toBeNull();
+    clock.advance(10 * 60_000); // past the retry backoff
+    const cur = claimNext(svc.db, clock, { worker: 'w1', leaseMs: 60_000, kinds: ['research'] })!;
+    expect(cur.id).toBe(old.id);
+    expect(cur.fence).toBe(old.fence + 1);
+    // Same job, same worker id, older fence: ownership must be decided by the fence alone.
+    expect(heartbeat(svc.db, clock, old.s, old.id, old.fence, 'w1', 60_000)).toBe(false);
+    expect(() => completeJob(svc.db, clock, old.s, old.id, old.fence, 'w1', { to: 'SUCCEEDED' })).toThrow(expect.objectContaining({ code: 'STALE_FENCE' }));
+    expect(getJob(svc.db, sA, cur.id)).toMatchObject({ state: 'RUNNING', fence: cur.fence });
+    expect(completeJob(svc.db, clock, cur.s, cur.id, cur.fence, 'w1', { to: 'SUCCEEDED' })).toBe('SUCCEEDED');
+    svc.close();
+  });
 });
 
 describe('A1-T08 crash recovery with real process termination', () => {
