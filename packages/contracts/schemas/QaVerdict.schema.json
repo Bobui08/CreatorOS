@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "checkedBy": {
+      "enum": [
+        "deterministic-fixture",
+        "independent-reviewer"
+      ],
+      "type": "string"
+    },
+    "evidenceRef": {
+      "maxLength": 300,
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "FIXTURE_ONLY",
+        "REAL"
+      ],
+      "type": "string"
+    },
+    "verdict": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "verdict",
+    "scope",
+    "evidenceRef",
+    "checkedBy"
+  ],
+  "title": "QaVerdict",
+  "type": "object"
+}

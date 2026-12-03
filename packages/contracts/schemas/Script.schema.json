@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "beats": {
+      "items": {
+        "maxLength": 500,
+        "type": "string"
+      },
+      "maxItems": 30,
+      "minItems": 1,
+      "type": "array"
+    },
+    "channelId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "cta": {
+      "maxLength": 200,
+      "type": "string"
+    },
+    "hook": {
+      "maxLength": 300,
+      "type": "string"
+    },
+    "schemaId": {
+      "const": "wr.script/1",
+      "type": "string"
+    },
+    "taskId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 200,
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaId",
+    "taskId",
+    "channelId",
+    "title",
+    "hook",
+    "beats",
+    "cta"
+  ],
+  "title": "Script",
+  "type": "object"
+}

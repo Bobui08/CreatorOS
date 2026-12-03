@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "enum": [
+    "LOCAL_QUEUED",
+    "UPLOAD_STARTED",
+    "UPLOAD_ACCEPTED",
+    "PROCESSING",
+    "REMOTE_SCHEDULED",
+    "PUBLISHED",
+    "RECONCILE_REQUIRED",
+    "MANUAL_REQUIRED",
+    "MANUAL_DONE",
+    "BLOCKED",
+    "MISSED_SCHEDULE",
+    "CANCELLED"
+  ],
+  "title": "IntentState",
+  "type": "string"
+}

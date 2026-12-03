@@ -1,0 +1,8 @@
+{
+  "name": "@wr/server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@wr/contracts": "workspace:*","@wr/service": "workspace:*","@wr/core": "workspace:*","@wr/planner": "workspace:*","@wr/storage": "workspace:*","zod": "4.6.7","fastify": "5.12.8","@fastify/cookie": "11.1.5" }
+}

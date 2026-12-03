@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bannedClaims": {
+      "items": {
+        "maxLength": 120,
+        "type": "string"
+      },
+      "maxItems": 50,
+      "type": "array"
+    },
+    "disclosurePolicy": {
+      "maxLength": 500,
+      "type": "string"
+    },
+    "palette": {
+      "items": {
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "type": "string"
+      },
+      "maxItems": 8,
+      "type": "array"
+    },
+    "pillars": {
+      "items": {
+        "maxLength": 80,
+        "type": "string"
+      },
+      "maxItems": 12,
+      "minItems": 1,
+      "type": "array"
+    },
+    "rightsPolicy": {
+      "maxLength": 500,
+      "type": "string"
+    },
+    "voice": {
+      "maxLength": 500,
+      "type": "string"
+    }
+  },
+  "required": [
+    "voice",
+    "palette",
+    "pillars",
+    "rightsPolicy",
+    "disclosurePolicy",
+    "bannedClaims"
+  ],
+  "title": "BrandProfile",
+  "type": "object"
+}

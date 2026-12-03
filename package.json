@@ -1,0 +1,56 @@
+{
+  "name": "wr-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "WR-01 Work Rewired Studio - local-first content operating system (A1 core, simulation only)",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@10.17.1",
+  "engines": {
+    "node": ">=24.11.0 <25",
+    "pnpm": ">=10.17.0 <11"
+  },
+  "scripts": {
+    "wr": "node apps/cli/src/main.ts",
+    "dev": "pnpm build:dashboard && node apps/cli/src/main.ts start --foreground",
+    "build:dashboard": "vite build apps/dashboard",
+    "build": "pnpm typecheck && pnpm build:dashboard",
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/dashboard/tsconfig.json",
+    "lint": "node scripts/lint.mjs",
+    "test": "vitest run",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "test:stress": "node tests/stress/run-stress.ts",
+    "test:mutation": "node tests/mutation/run-mutations.ts",
+    "test:a0": "cd spikes && node --test router/router.test.ts queue/queue.test.ts e2e/e2e.test.ts",
+    "schemas:export": "node packages/contracts/scripts/export-schemas.ts",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build:dashboard"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@playwright/test": "1.65.0",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.1"
+  },
+  "dependencies": {
+    "@wr/contracts": "workspace:*",
+    "@wr/core": "workspace:*",
+    "@wr/storage": "workspace:*",
+    "@wr/agents": "workspace:*",
+    "@wr/research": "workspace:*",
+    "@wr/planner": "workspace:*",
+    "@wr/production": "workspace:*",
+    "@wr/publishing": "workspace:*",
+    "@wr/analytics": "workspace:*",
+    "@wr/testing": "workspace:*",
+    "@wr/service": "workspace:*",
+    "@wr/server": "workspace:*",
+    "@wr/cli": "workspace:*",
+    "@wr/mcp": "workspace:*",
+    "@wr/worker": "workspace:*"
+  }
+}

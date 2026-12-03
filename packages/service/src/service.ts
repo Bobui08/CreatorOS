@@ -1,0 +1,411 @@
+import path from 'node:path';
+import fs from 'node:fs';
+import {
+  AppError, ChannelInputSchema, BrandProfileSchema, Id, ProviderId as ProviderIdSchema, VERIFIED_INTENT_STATES,
+  type BrandProfile, type ChannelInput, type ProviderId, type JobState,
+} from '@wr/contracts';
+import {
+  ArtifactStore, OwnerAuthority, FakeKeychain, activateHost, addAccount, addBrandRevision, approvePlan, audit, budgetSummary, claimNext, completeJob, createChannel,
+  createRun, createWorkspace, displayTimes, editChannel, ensureHostState, enqueueJob, exportBundle, getAuthorization, getBrandRevision, getChannel, getHostState, getJob,
+  getPlan, heartbeat, isOwner, jobCounts, listAccounts, listAttempts, listAuthorizations, listChannels, listJobs, listPlans, newId, proposePlan, requireOwner,
+  revokeAuthorization, setChannelPaused, slotToUtc, systemClock, transitionJob, workspaceExists, correlationId as newCorrelationId, assertCanStartWork,
+  type Clock, type Keychain, type Principal, type Claimed,
+} from '@wr/core';
+import { openDb, migrate, scope, type Db, type Scope } from '@wr/storage';
+import { discoverProviders, providerCircuit, reconnectProvider, resolvePermission } from '@wr/agents';
+import { getIntent, listIntents, reconcileIntent, SimPlatform, regateIntent, setIntentState } from '@wr/publishing';
+import { listSnapshots } from '@wr/analytics';
+import { DEFAULT_SCENARIO, executeJob, planDag, runContext, slotUtc, latestRelease, type Scenario } from './workflow.ts';
+
+export interface ServiceOptions {
+  dataDir: string;
+  clock?: Clock;
+  /** null for least-privilege processes (MCP): cannot mint owner principals or verify approval seals. */
+  withOwnerAuthority: boolean;
+  workspaceId?: string;
+  keychain?: Keychain;
+}
+
+const DEFAULT_WS = 'ws-main';
+
+/**
+ * The single application service. Dashboard (via HTTP), CLI and MCP all call these methods; every method validates
+ * its inputs, authorizes the principal, enforces channel scope and writes an audit event for mutations.
+ */
+export class AppService {
+  readonly db: Db;
+  readonly clock: Clock;
+  readonly dataDir: string;
+  readonly store: ArtifactStore;
+  readonly workspaceId: string;
+  readonly keychain: Keychain;
+  private readonly authority: OwnerAuthority | null;
+  crashAt: string | null = null;
+
+  constructor(o: ServiceOptions) {
+    this.dataDir = path.resolve(o.dataDir);
+    fs.mkdirSync(this.dataDir, { recursive: true });
+    this.clock = o.clock ?? systemClock;
+    this.db = openDb(path.join(this.dataDir, 'wr.db'));
+    migrate(this.db);
+    ensureHostState(this.db, this.clock);
+    this.store = new ArtifactStore(path.join(this.dataDir, 'artifacts'));
+    this.authority = o.withOwnerAuthority ? OwnerAuthority.loadOrCreate(this.dataDir) : null;
+    this.workspaceId = o.workspaceId ?? DEFAULT_WS;
+    this.keychain = o.keychain ?? new FakeKeychain();
+    if (!workspaceExists(this.db, this.workspaceId)) createWorkspace(this.db, this.clock, this.workspaceId, 'Main workspace');
+  }
+  close() {
+    this.db.close();
+  }
+  /** Only trusted owner entrypoints (CLI with key file, authenticated HTTP session) obtain this. */
+  ownerPrincipal(sessionId = 'owner'): Principal {
+    if (!this.authority) throw new AppError('FORBIDDEN', 'this process has no owner authority');
+    return this.authority.mintOwner(sessionId);
+  }
+  get hasOwnerAuthority() {
+    return !!this.authority;
+  }
+
+  private sc(ws: string, ch: string): Scope {
+    const s = scope(ws, ch);
+    getChannel(this.db, s); // existence within this workspace; never a default channel
+    return s;
+  }
+  private log(p: Principal, s: { ws: string; ch: string | null }, action: string, target: string, detail: Record<string, unknown> = {}, corr = newCorrelationId()) {
+    audit(this.db, this.clock, { ws: s.ws, ch: s.ch, principal: p, action, target, detail, correlationId: corr });
+  }
+
+  // ---------- health / system ----------
+  health() {
+    const h = getHostState(this.db);
+    return { ok: true, mode: 'SIMULATION' as const, livePublishing: false as const, liveAgents: false as const, workspaceId: this.workspaceId, host: { activationState: h.activationState, emergencyStop: h.emergencyStop, globalPause: h.globalPause, hostId: h.hostId }, time: this.clock.nowIso() };
+  }
+  overview(_p: Principal, ws = this.workspaceId) {
+    const chans = listChannels(this.db, ws);
+    const h = getHostState(this.db);
+    return {
+      mode: 'SIMULATION', livePublishing: false, host: h,
+      jobs: jobCounts(this.db, ws),
+      channels: chans.map((c) => ({ id: c.id, name: c.name, jobs: jobCounts(this.db, ws, c.id), paused: this.channelPaused(scope(ws, c.id)) })),
+      alerts: this.db.all(`SELECT id, kind, message, created_at FROM alerts WHERE workspace_id = ? AND acknowledged_at IS NULL ORDER BY created_at DESC LIMIT 20`, [ws]),
+      budget: budgetSummary(this.db, ws),
+      remoteSchedules: this.remoteSchedules(ws),
+    };
+  }
+  private channelPaused(s: Scope): boolean {
+    return this.db.get<{ paused: number }>('SELECT paused FROM channels WHERE workspace_id = ? AND id = ?', [s.ws, s.ch])?.paused === 1;
+  }
+  setPaused(p: Principal, paused: boolean) {
+    requireOwner(p, 'system pause');
+    this.db.run('UPDATE host_state SET global_pause = ?, updated_at = ? WHERE id = 1', [paused ? 1 : 0, this.clock.nowIso()]);
+    this.log(p, { ws: this.workspaceId, ch: null }, paused ? 'system.pause' : 'system.resume', 'host');
+    return getHostState(this.db);
+  }
+  /** Persisted kill switch. Blocks new claims and every pre-call publish check. Cannot cancel accepted remote schedules. */
+  emergencyStop(p: Principal, on: boolean, reason = 'owner emergency stop') {
+    requireOwner(p, 'emergency stop');
+    this.db.run('UPDATE host_state SET emergency_stop = ?, emergency_reason = ?, updated_at = ? WHERE id = 1', [on ? 1 : 0, on ? reason.slice(0, 300) : null, this.clock.nowIso()]);
+    this.log(p, { ws: this.workspaceId, ch: null }, on ? 'system.emergency_stop' : 'system.emergency_clear', 'host', { reason });
+    return { host: getHostState(this.db), remoteSchedulesStillLive: this.remoteSchedules(this.workspaceId), note: 'Remote schedules already accepted by a platform can still go live; A1 has only SIMULATED schedules.' };
+  }
+  remoteSchedules(ws: string) {
+    return this.db.all<{ channel_id: string; id: string; destination: string; remote_id: string; remote_scheduled_for: string }>(
+      `SELECT channel_id, id, destination, remote_id, remote_scheduled_for FROM publish_intents WHERE workspace_id = ? AND state = 'REMOTE_SCHEDULED' ORDER BY remote_scheduled_for`, [ws],
+    ).map((r) => ({ ...r, simulated: true }));
+  }
+  activateHost(p: Principal, opts: { evidence?: string; reclaim?: boolean }) {
+    activateHost(this.db, this.clock, p, opts);
+    this.log(p, { ws: this.workspaceId, ch: null }, 'host.activate', 'host', opts);
+    return getHostState(this.db);
+  }
+
+  // ---------- channels ----------
+  listChannels(_p: Principal, ws = this.workspaceId) {
+    return listChannels(this.db, ws).map((c) => ({ ...c, paused: this.channelPaused(scope(ws, c.id)), accounts: listAccounts(this.db, scope(ws, c.id)), brand: getBrandRevision(this.db, scope(ws, c.id)) }));
+  }
+  getChannel(_p: Principal, ws: string, ch: string) {
+    const s = this.sc(ws, ch);
+    return { ...getChannel(this.db, s), paused: this.channelPaused(s), accounts: listAccounts(this.db, s), brand: getBrandRevision(this.db, s) };
+  }
+  createChannel(p: Principal, ws: string, input: ChannelInput, brand: BrandProfile, accounts: Array<{ id: string; platform: string; displayName: string }> = []) {
+    requireOwner(p, 'channel creation');
+    const c = createChannel(this.db, this.clock, ws, ChannelInputSchema.parse(input), BrandProfileSchema.parse(brand));
+    for (const a of accounts) addAccount(this.db, this.clock, scope(ws, c.id), { ...a, externalId: null, verification: 'UNVERIFIED' });
+    this.log(p, { ws, ch: c.id }, 'channel.create', c.id, { name: c.name });
+    return this.getChannel(p, ws, c.id);
+  }
+  editChannel(p: Principal, ws: string, ch: string, patch: unknown) {
+    requireOwner(p, 'channel edit');
+    const c = editChannel(this.db, this.clock, this.sc(ws, ch), patch);
+    this.log(p, { ws, ch }, 'channel.edit', ch, { patch });
+    return c;
+  }
+  reviseBrand(p: Principal, ws: string, ch: string, profile: BrandProfile) {
+    requireOwner(p, 'brand revision');
+    const r = addBrandRevision(this.db, this.clock, this.sc(ws, ch), profile);
+    this.log(p, { ws, ch }, 'brand.revise', `${ch}@r${r.revision}`);
+    return r;
+  }
+  addAccount(p: Principal, ws: string, ch: string, a: { id: string; platform: string; displayName: string }) {
+    requireOwner(p, 'account mapping');
+    const r = addAccount(this.db, this.clock, this.sc(ws, ch), { ...a, externalId: null, verification: 'UNVERIFIED' });
+    this.log(p, { ws, ch }, 'account.add', a.id, { platform: a.platform, verification: 'UNVERIFIED' });
+    return r;
+  }
+  pauseChannel(p: Principal, ws: string, ch: string, paused: boolean) {
+    requireOwner(p, 'channel pause');
+    setChannelPaused(this.db, this.clock, this.sc(ws, ch), paused);
+    this.log(p, { ws, ch }, paused ? 'channel.pause' : 'channel.resume', ch);
+  }
+
+  // ---------- plans / approvals ----------
+  proposePlan(p: Principal, ws: string, ch: string, planId: string, body: unknown) {
+    Id.parse(planId);
+    const plan = proposePlan(this.db, this.clock, this.sc(ws, ch), p, planId, body);
+    this.log(p, { ws, ch }, 'plan.propose', `${planId}@v${plan.version}`, { digest: plan.digest });
+    return plan;
+  }
+  listPlans(_p: Principal, ws: string, ch: string) {
+    return listPlans(this.db, this.sc(ws, ch));
+  }
+  getPlan(_p: Principal, ws: string, ch: string, planId: string, version?: number) {
+    return getPlan(this.db, this.sc(ws, ch), planId, version);
+  }
+  approvePlan(p: Principal, ws: string, ch: string, planId: string, version: number) {
+    requireOwner(p, 'plan approval');
+    if (!this.authority) throw new AppError('FORBIDDEN', 'no owner authority');
+    const a = approvePlan(this.db, this.clock, this.authority, p, this.sc(ws, ch), planId, version);
+    this.log(p, { ws, ch }, 'plan.approve', a.id, { planId, version, scopeDigest: a.scopeDigest });
+    return a;
+  }
+  revoke(p: Principal, ws: string, ch: string, authId: string) {
+    requireOwner(p, 'approval revocation');
+    const a = revokeAuthorization(this.db, this.clock, p, this.sc(ws, ch), authId);
+    this.log(p, { ws, ch }, 'plan.revoke', authId);
+    return a;
+  }
+  listAuthorizations(_p: Principal, ws: string, ch: string) {
+    return listAuthorizations(this.db, this.sc(ws, ch));
+  }
+  /** Calendar: every slot of the latest plan version(s) with UTC + display times and approval/publish status. */
+  calendar(_p: Principal, ws: string, ch: string) {
+    const s = this.sc(ws, ch);
+    const channel = getChannel(this.db, s);
+    const auths = listAuthorizations(this.db, s).filter((a) => a.status === 'APPROVED' && Date.parse(a.expiresAt) > this.clock.nowMs());
+    const plans = listPlans(this.db, s).filter((pl) => pl.status === 'PROPOSED');
+    const intents = listIntents(this.db, s);
+    return plans.flatMap((pl) =>
+      pl.body.slots.map((slot) => {
+        const t = slotToUtc(slot.localDate, slot.localTime, pl.body.timezone, slot.offsetPolicy);
+        const approved = auths.find((a) => a.scope.planId === pl.planId && a.scope.planVersion === pl.version);
+        return {
+          planId: pl.planId, planVersion: pl.version, slotId: slot.slotId, topic: slot.topic, platforms: slot.platforms, format: slot.format,
+          local: `${slot.localDate} ${slot.localTime}`, timezone: pl.body.timezone, utc: t.ok ? new Date(t.utcMs).toISOString() : null,
+          display: t.ok ? displayTimes(t.utcMs, channel.displayZones) : null, status: approved ? 'APPROVED' : 'DRAFT', authorizationId: approved?.id ?? null,
+          intents: intents.filter((i) => i.slotId === slot.slotId).map((i) => ({ destination: i.destination, state: i.state, simulated: true })),
+        };
+      }),
+    );
+  }
+
+  // ---------- runs / jobs ----------
+  /**
+   * Start a SIMULATED run for one slot. Publishing stages require the owner and a current authorization; agents/MCP can
+   * only request production-only simulations (no publish jobs).
+   */
+  startRun(p: Principal, ws: string, ch: string, o: { planId: string; version?: number; slotId?: string; includePublish?: boolean; scenario?: Partial<Scenario>; live?: boolean }) {
+    const s = this.sc(ws, ch);
+    if (o.live) throw new AppError('LIVE_DISABLED', 'live runs are disabled in A1 (simulation only)');
+    assertCanStartWork(this.db, { sideEffect: false });
+    const includePublish = o.includePublish ?? isOwner(p);
+    if (includePublish) requireOwner(p, 'starting a run with (simulated) publishing');
+    const plan = getPlan(this.db, s, o.planId, o.version);
+    const slot = o.slotId ? plan.body.slots.find((x) => x.slotId === o.slotId) : plan.body.slots[0];
+    if (!slot) throw new AppError('NOT_FOUND', 'slot not found in plan');
+    let authId: string | null = null;
+    if (includePublish) {
+      const a = listAuthorizations(this.db, s).find((x) => x.status === 'APPROVED' && x.scope.planId === plan.planId && x.scope.planVersion === plan.version && Date.parse(x.expiresAt) > this.clock.nowMs());
+      if (!a) throw new AppError('APPROVAL_REQUIRED', 'no current owner authorization for this plan version');
+      authId = a.id;
+    }
+    const scenario: Scenario = { ...DEFAULT_SCENARIO, ...(o.scenario ?? {}) };
+    if (scenario.useLiveAdapters && !isOwner(p)) throw new AppError('FORBIDDEN', 'not allowed');
+    const runId = newId('run');
+    this.db.tx(() => {
+      createRun(this.db, this.clock, s, { id: runId, planId: plan.planId, planVersion: plan.version, authorizationId: authId, slotId: slot.slotId, scenario: scenario as unknown as Record<string, unknown>, includePublish, createdBy: p.kind });
+      for (const j of planDag(runId, slot.platforms, includePublish)) enqueueJob(this.db, this.clock, s, { id: j.id, runId, kind: j.kind, destination: j.destination ?? null, dependsOn: j.dependsOn, maxAttempts: j.maxAttempts, sideEffect: !!j.sideEffect });
+    });
+    this.log(p, { ws, ch }, 'run.start', runId, { planId: plan.planId, version: plan.version, slotId: slot.slotId, includePublish, mode: 'SIMULATION' });
+    return { runId, slotId: slot.slotId, includePublish, jobs: listJobs(this.db, s, { runId }) };
+  }
+  listJobs(_p: Principal, ws: string, ch: string, f: { state?: string; runId?: string } = {}) {
+    return listJobs(this.db, this.sc(ws, ch), f);
+  }
+  jobDetail(_p: Principal, ws: string, ch: string, id: string) {
+    const s = this.sc(ws, ch);
+    const j = getJob(this.db, s, id);
+    const taskId = `${j.runId}-${j.kind}`;
+    return {
+      job: { ...j, payload: undefined },
+      attempts: listAttempts(this.db, s, id),
+      agentAttempts: this.db.all('SELECT seq, provider, job_fence, error_class, outcome, usage_json, exit_code, started_at, ended_at FROM agent_attempts WHERE workspace_id = ? AND channel_id = ? AND task_id = ? ORDER BY seq', [s.ws, s.ch, taskId]),
+      checkpoint: this.db.get('SELECT task_id, task_digest, phase, terminal_status, terminal_reason, job_fence, updated_at FROM checkpoints WHERE workspace_id = ? AND channel_id = ? AND task_id = ?', [s.ws, s.ch, taskId]) ?? null,
+    };
+  }
+  jobAction(p: Principal, ws: string, ch: string, id: string, action: 'pause' | 'resume' | 'retry' | 'cancel' | 'resolve-permission' | 'mark-manual-done') {
+    requireOwner(p, `job ${action}`);
+    const s = this.sc(ws, ch);
+    const j = getJob(this.db, s, id);
+    let to: JobState;
+    switch (action) {
+      case 'pause': to = transitionJob(this.db, this.clock, s, id, 'PAUSED', { allowFrom: ['QUEUED', 'RETRYABLE'], reason: 'paused by owner' }); break;
+      case 'resume': to = transitionJob(this.db, this.clock, s, id, 'QUEUED', { allowFrom: ['PAUSED'], reason: 'resumed by owner' }); break;
+      case 'cancel': to = transitionJob(this.db, this.clock, s, id, 'CANCELLED', { reason: 'cancelled by owner' }); break;
+      case 'retry': {
+        if (j.state === 'WAITING_HUMAN') throw new AppError('FORBIDDEN', 'WAITING_HUMAN needs resolve-permission (permission issues) or cancel (policy refusals)');
+        if (this.db.get<{ v: string }>(`SELECT value_json AS v FROM settings WHERE workspace_id = ? AND key = 'dispatch_halted'`, [ws])?.v === 'true' && (j.kind === 'research' || j.kind === 'script')) throw new AppError('COST_NOT_AUTHORIZED', 'dispatch halted after a budget violation; owner must review the alert first');
+        to = transitionJob(this.db, this.clock, s, id, 'QUEUED', { allowFrom: ['BLOCKED', 'WAITING_AGENT', 'FAILED_FINAL'], grantAttempts: j.state === 'FAILED_FINAL' || j.attempts >= j.maxAttempts ? 2 : 0, reason: 'retry granted by owner' });
+        if (j.kind === 'research' || j.kind === 'script') this.db.run(`DELETE FROM checkpoints WHERE workspace_id = ? AND channel_id = ? AND task_id = ? AND phase = 'TERMINAL' AND terminal_status = 'BLOCKED' AND terminal_reason = 'UNKNOWN_ERROR_NEEDS_DIAGNOSIS'`, [s.ws, s.ch, `${j.runId}-${j.kind}`]);
+        break;
+      }
+      case 'resolve-permission':
+        resolvePermission(this.db, this.clock, p, s, `${j.runId}-${j.kind}`);
+        to = transitionJob(this.db, this.clock, s, id, 'QUEUED', { allowFrom: ['WAITING_HUMAN'], grantAttempts: 1, reason: 'permission resolved by owner' });
+        break;
+      case 'mark-manual-done': {
+        const intent = listIntents(this.db, s).find((i) => i.destination === j.destination && i.state === 'MANUAL_REQUIRED' && j.runId && i.contentId === runContext(this.db, s, j.runId).contentId);
+        if (!intent) throw new AppError('CONFLICT', 'no MANUAL_REQUIRED destination for this job');
+        setIntentState(this.db, this.clock, s, intent.id, 'MANUAL_REQUIRED', 'MANUAL_DONE', { reason: 'owner confirmed manual post (owner evidence)' });
+        to = j.state;
+        break;
+      }
+    }
+    this.log(p, { ws, ch }, `job.${action}`, id, { from: j.state, to });
+    return getJob(this.db, s, id);
+  }
+
+  // ---------- publishing ----------
+  publishPreview(_p: Principal, ws: string, ch: string, runId: string) {
+    const s = this.sc(ws, ch);
+    const rc = runContext(this.db, s, runId);
+    const rel = latestRelease(this.db, s, rc.contentId);
+    return {
+      mode: 'SIMULATION', runId, contentId: rc.contentId, slot: rc.slot, release: rel?.release ?? null, releaseDigest: rel?.digest ?? null,
+      intents: listIntents(this.db, s, rc.contentId), authorization: rc.run.authorizationId ? getAuthorization(this.db, s, rc.run.authorizationId) : null,
+      nativeScheduleWarning: 'SIMULATED: real native scheduling capability is unverified (A5). Nothing is sent to any platform in A1.',
+    };
+  }
+  /** Read-only reconcile against the SIMULATED platform; may move held jobs forward. Owner or system worker. */
+  reconcile(p: Principal, ws: string, ch: string, intentId: string, opts: { visibilityWindowMs?: number } = {}) {
+    if (!isOwner(p) && p.kind !== 'system' && p.kind !== 'worker') throw new AppError('FORBIDDEN', 'reconcile requires owner or system');
+    const s = this.sc(ws, ch);
+    const i = getIntent(this.db, s, intentId);
+    const job = this.db.get<{ run_id: string; id: string }>(`SELECT run_id, id FROM jobs WHERE workspace_id = ? AND channel_id = ? AND kind = 'publish' AND destination = ? AND run_id IN (SELECT id FROM runs WHERE workspace_id = ? AND channel_id = ? AND slot_id = ?) ORDER BY created_at DESC LIMIT 1`, [s.ws, s.ch, i.destination, s.ws, s.ch, i.slotId]);
+    const rc = job ? runContext(this.db, s, job.run_id) : null;
+    const expected = i.remoteScheduledFor; // intended schedule persisted with the intent before the call
+    const platform = new SimPlatform(this.db, this.clock, { faults: {}, visibilityDelayMs: rc?.scenario.visibilityDelayMs ?? 0 });
+    const out = reconcileIntent(this.db, this.clock, platform, s, intentId, expected, opts);
+    if (job) {
+      const cur = getJob(this.db, s, job.id);
+      if (cur.state === 'RECONCILE_REQUIRED') {
+        if (out.kind === 'VERIFIED' || out.kind === 'ALREADY_VERIFIED') transitionJob(this.db, this.clock, s, job.id, 'SUCCEEDED', { reason: `reconciled: ${out.kind}` });
+        else if (out.kind === 'SAFE_TO_RETRY') transitionJob(this.db, this.clock, s, job.id, 'RETRYABLE', { reason: out.reason });
+        else if (out.kind === 'BLOCKED') transitionJob(this.db, this.clock, s, job.id, 'BLOCKED', { reason: out.reason });
+      }
+    }
+    this.log(p, { ws, ch }, 'publish.reconcile', intentId, { outcome: out.kind, reason: 'reason' in out ? out.reason : null });
+    return { outcome: out, intent: getIntent(this.db, s, intentId) };
+  }
+  /** Reconcile every held destination (worker startup: reconcile before processing the local due queue). */
+  reconcilePending(p: Principal) {
+    const rows = this.db.all<{ workspace_id: string; channel_id: string; id: string }>(`SELECT workspace_id, channel_id, id FROM publish_intents WHERE state IN ('UPLOAD_STARTED','UPLOAD_ACCEPTED','PROCESSING','RECONCILE_REQUIRED')`);
+    const stale = this.db.all<{ workspace_id: string; channel_id: string; id: string; run_id: string; destination: string }>(`SELECT workspace_id, channel_id, id, run_id, destination FROM jobs WHERE state = 'RECONCILE_REQUIRED' AND kind = 'publish'`);
+    const results = rows.map((r) => ({ intent: r.id, ...this.reconcile(p, r.workspace_id, r.channel_id, r.id).outcome }));
+    // Jobs held as RECONCILE_REQUIRED whose intent never left LOCAL_QUEUED (crash before the call): safe to retry.
+    for (const j of stale) {
+      const s = scope(j.workspace_id, j.channel_id);
+      // The reconcile pass above may already have moved this job (VERIFIED -> SUCCEEDED, SAFE_TO_RETRY -> RETRYABLE).
+      if (getJob(this.db, s, j.id).state !== 'RECONCILE_REQUIRED') continue;
+      const rc = runContext(this.db, s, j.run_id);
+      const i = listIntents(this.db, s, rc.contentId).find((x) => x.destination === j.destination);
+      if (!i || i.state === 'LOCAL_QUEUED') transitionJob(this.db, this.clock, s, j.id, 'RETRYABLE', { reason: 'no call was made before the crash' });
+      else if (VERIFIED_INTENT_STATES.has(i.state)) transitionJob(this.db, this.clock, s, j.id, 'SUCCEEDED', { reason: 'destination already verified' });
+    }
+    return results;
+  }
+  regate(p: Principal, ws: string, ch: string, intentId: string, newVersionHash: string) {
+    const r = regateIntent(this.db, this.clock, p, this.sc(ws, ch), intentId, newVersionHash);
+    this.log(p, { ws, ch }, 'publish.regate', intentId);
+    return r;
+  }
+  listIntents(_p: Principal, ws: string, ch: string) {
+    return listIntents(this.db, this.sc(ws, ch));
+  }
+
+  // ---------- agents / analytics / audit / budget ----------
+  agentStatus(_p: Principal, ws = this.workspaceId, opts: { discover?: boolean } = {}) {
+    const snaps = opts.discover ? discoverProviders(this.clock.nowIso()) : this.db.all<{ snapshot_json: string }>(
+      `SELECT snapshot_json FROM capability_snapshots c WHERE workspace_id = ? AND created_at = (SELECT max(created_at) FROM capability_snapshots WHERE workspace_id = c.workspace_id AND provider = c.provider)`, [ws]).map((r) => JSON.parse(r.snapshot_json));
+    if (opts.discover) for (const sn of snaps) this.db.run('INSERT OR REPLACE INTO capability_snapshots(workspace_id, provider, snapshot_json, created_at) VALUES (?,?,?,?)', [ws, sn.provider, JSON.stringify(sn), this.clock.nowIso()]);
+    return {
+      liveAdapters: 'DISABLED (A1: fixture providers only)',
+      fixtureOrder: DEFAULT_SCENARIO.providerOrder,
+      providers: (['claude', 'antigravity', 'codex'] as const).map((id) => ({ id, label: 'FIXTURE', circuit: providerCircuit(this.db, this.clock, ws, id), capability: snaps.find((x: { provider: string }) => x.provider === id) ?? null })),
+      dispatchHalted: budgetSummary(this.db, ws).dispatchHalted,
+    };
+  }
+  reconnectProvider(p: Principal, provider: string) {
+    const id = ProviderIdSchema.parse(provider) as ProviderId;
+    reconnectProvider(this.db, this.clock, p, this.workspaceId, id);
+    this.log(p, { ws: this.workspaceId, ch: null }, 'agent.reconnect', id);
+  }
+  analytics(_p: Principal, ws: string, ch: string) {
+    return listSnapshots(this.db, this.sc(ws, ch));
+  }
+  auditLog(_p: Principal, ws = this.workspaceId, limit = 200) {
+    return this.db.all('SELECT seq, channel_id, actor, action, target, detail_json, correlation_id, created_at FROM audit_events WHERE workspace_id = ? ORDER BY seq DESC LIMIT ?', [ws, Math.min(1000, Math.max(1, limit))]);
+  }
+  budget(_p: Principal, ws = this.workspaceId) {
+    return budgetSummary(this.db, ws);
+  }
+  clearDispatchHalt(p: Principal, note: string) {
+    requireOwner(p, 'clearing a budget halt');
+    this.db.run(`UPDATE settings SET value_json = 'false', updated_at = ? WHERE workspace_id = ? AND key = 'dispatch_halted'`, [this.clock.nowIso(), this.workspaceId]);
+    this.db.run(`UPDATE alerts SET acknowledged_at = ? WHERE workspace_id = ? AND kind = 'BUDGET_VIOLATION' AND acknowledged_at IS NULL`, [this.clock.nowIso(), this.workspaceId]);
+    this.log(p, { ws: this.workspaceId, ch: null }, 'budget.clear_halt', 'dispatch', { note });
+  }
+
+  // ---------- transfer ----------
+  async exportWorkspace(p: Principal, outDir: string, opts: { deactivateSource: boolean; evidence?: string }) {
+    const r = await exportBundle(this.db, this.clock, p, { dataDir: this.dataDir, artifactsRoot: this.store.root, outDir: path.resolve(outDir), workspaceId: this.workspaceId, deactivateSource: opts.deactivateSource, evidence: opts.evidence });
+    this.log(p, { ws: this.workspaceId, ch: null }, 'transfer.export', path.basename(outDir), { deactivated: r.manifest.sourceDeactivated, artifacts: r.manifest.artifacts.length });
+    return r;
+  }
+
+  // ---------- worker ----------
+  claim(worker: string, leaseMs: number, only?: Scope): Claimed | null {
+    return claimNext(this.db, this.clock, { worker, leaseMs, only });
+  }
+  heartbeat(c: Claimed, worker: string, leaseMs: number) {
+    return heartbeat(this.db, this.clock, c.s, c.id, c.fence, worker, leaseMs);
+  }
+  /** Execute a claimed job and apply its fenced completion. Exceptions become RETRYABLE with a safe reason. */
+  async execute(c: Claimed, worker: string): Promise<JobState | 'STALE'> {
+    let out;
+    try {
+      out = await executeJob({ db: this.db, clock: this.clock, store: this.store, authority: this.authority, crashAt: this.crashAt }, c, worker);
+    } catch (e) {
+      if (e instanceof AppError && e.code === 'STALE_FENCE') return 'STALE';
+      const msg = e instanceof AppError ? `${e.code}: ${e.message}` : 'INTERNAL_ERROR';
+      out = { to: 'RETRYABLE' as JobState, reason: msg.slice(0, 300) };
+    }
+    if (process.env.WR_FAULT_INJECTION === '1' && this.crashAt === 'before-commit') process.exit(137);
+    try {
+      return completeJob(this.db, this.clock, c.s, c.id, c.fence, worker, out);
+    } catch (e) {
+      if (e instanceof AppError && e.code === 'STALE_FENCE') return 'STALE';
+      throw e;
+    }
+  }
+}

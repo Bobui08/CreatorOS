@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "budget": {
+      "additionalProperties": false,
+      "properties": {
+        "maxUsd": {
+          "const": 0,
+          "type": "number"
+        },
+        "reservationId": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reservationId",
+        "maxUsd"
+      ],
+      "type": "object"
+    },
+    "channelId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "checkpointRef": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "deadlineMs": {
+      "maximum": 3600000,
+      "minimum": 100,
+      "type": "integer"
+    },
+    "dependencies": {
+      "items": {
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+        "type": "string"
+      },
+      "maxItems": 32,
+      "type": "array"
+    },
+    "expectedOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "maxLength": 240,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxBytes": {
+          "exclusiveMinimum": 0,
+          "maximum": 2000000,
+          "type": "integer"
+        },
+        "schemaId": {
+          "enum": [
+            "wr.research-notes/1",
+            "wr.script/1",
+            "wr.review/1",
+            "wr.metadata/1"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "schemaId",
+        "file",
+        "maxBytes"
+      ],
+      "type": "object"
+    },
+    "inputs": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes": {
+            "maximum": 5000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ref": {
+            "maxLength": 240,
+            "minLength": 1,
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "sha256",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "maxItems": 32,
+      "type": "array"
+    },
+    "instructions": {
+      "maxLength": 20000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "maxAttempts": {
+      "maximum": 12,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "networkPolicy": {
+      "enum": [
+        "none",
+        "vendor-model-only"
+      ],
+      "type": "string"
+    },
+    "permittedPaths": {
+      "additionalProperties": false,
+      "properties": {
+        "read": {
+          "items": {
+            "maxLength": 240,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 8,
+          "type": "array"
+        },
+        "write": {
+          "items": {
+            "maxLength": 240,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "read",
+        "write"
+      ],
+      "type": "object"
+    },
+    "permittedTools": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$",
+        "type": "string"
+      },
+      "maxItems": 16,
+      "type": "array"
+    },
+    "providerPreferences": {
+      "items": {
+        "enum": [
+          "claude",
+          "antigravity",
+          "codex"
+        ],
+        "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "type": "array"
+    },
+    "role": {
+      "enum": [
+        "research",
+        "script",
+        "scene",
+        "review",
+        "metadata"
+      ],
+      "type": "string"
+    },
+    "runId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": "wr.agent-task/1.0",
+      "type": "string"
+    },
+    "stage": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "taskId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "workspaceId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "workspaceId",
+    "channelId",
+    "runId",
+    "taskId",
+    "stage",
+    "role",
+    "instructions",
+    "inputs",
+    "expectedOutput",
+    "permittedPaths",
+    "permittedTools",
+    "networkPolicy",
+    "providerPreferences",
+    "deadlineMs",
+    "maxAttempts",
+    "budget",
+    "checkpointRef",
+    "dependencies"
+  ],
+  "title": "TaskEnvelope",
+  "type": "object"
+}

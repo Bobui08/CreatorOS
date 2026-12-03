@@ -1,0 +1,438 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "attemptId": {
+          "maxLength": 128,
+          "type": "string"
+        },
+        "channelId": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        "endedAt": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+          "type": "string"
+        },
+        "error": {
+          "type": "null"
+        },
+        "evidenceRefs": {
+          "items": {
+            "maxLength": 300,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "type": "array"
+        },
+        "exitCode": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": -9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fence": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "outputs": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "bytes": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "ref": {
+                "maxLength": 240,
+                "minLength": 1,
+                "type": "string"
+              },
+              "sha256": {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ref",
+              "sha256",
+              "bytes"
+            ],
+            "type": "object"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "type": "array"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "enum": [
+                "claude",
+                "antigravity",
+                "codex"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runId": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "wr.agent-result/1.0",
+          "type": "string"
+        },
+        "sessionId": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "startedAt": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+          "type": "string"
+        },
+        "status": {
+          "const": "SUCCEEDED",
+          "type": "string"
+        },
+        "taskId": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        "usage": {
+          "additionalProperties": false,
+          "properties": {
+            "costUsd": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "enum": [
+                "REPORTED",
+                "UNKNOWN"
+              ],
+              "type": "string"
+            },
+            "tokens": {
+              "anyOf": [
+                {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "costUsd",
+            "tokens",
+            "reason"
+          ],
+          "type": "object"
+        },
+        "workspaceId": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "workspaceId",
+        "channelId",
+        "runId",
+        "taskId",
+        "provider",
+        "sessionId",
+        "attemptId",
+        "fence",
+        "exitCode",
+        "startedAt",
+        "endedAt",
+        "usage",
+        "evidenceRefs",
+        "status",
+        "outputs",
+        "error"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "attemptId": {
+          "maxLength": 128,
+          "type": "string"
+        },
+        "channelId": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        "endedAt": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+          "type": "string"
+        },
+        "error": {
+          "additionalProperties": false,
+          "properties": {
+            "errorClass": {
+              "enum": [
+                "QUOTA_EXHAUSTED",
+                "RATE_LIMIT",
+                "AUTH_REQUIRED",
+                "UNSUPPORTED_CAPABILITY",
+                "TRANSIENT_NETWORK",
+                "TIMEOUT",
+                "INVALID_OUTPUT",
+                "POLICY_REFUSAL",
+                "PERMISSION_DENIED",
+                "CONTEXT_LENGTH",
+                "BILLING_NOT_AUTHORIZED",
+                "UNKNOWN"
+              ],
+              "type": "string"
+            },
+            "message": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "retryable": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "errorClass",
+            "message",
+            "retryable"
+          ],
+          "type": "object"
+        },
+        "evidenceRefs": {
+          "items": {
+            "maxLength": 300,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "type": "array"
+        },
+        "exitCode": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": -9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fence": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "outputs": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "bytes": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "ref": {
+                "maxLength": 240,
+                "minLength": 1,
+                "type": "string"
+              },
+              "sha256": {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ref",
+              "sha256",
+              "bytes"
+            ],
+            "type": "object"
+          },
+          "maxItems": 0,
+          "type": "array"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "enum": [
+                "claude",
+                "antigravity",
+                "codex"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runId": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "wr.agent-result/1.0",
+          "type": "string"
+        },
+        "sessionId": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "startedAt": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "WAITING_AGENT",
+            "WAITING_HUMAN",
+            "BLOCKED",
+            "FAILED"
+          ],
+          "type": "string"
+        },
+        "taskId": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        "usage": {
+          "additionalProperties": false,
+          "properties": {
+            "costUsd": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "enum": [
+                "REPORTED",
+                "UNKNOWN"
+              ],
+              "type": "string"
+            },
+            "tokens": {
+              "anyOf": [
+                {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "costUsd",
+            "tokens",
+            "reason"
+          ],
+          "type": "object"
+        },
+        "workspaceId": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "workspaceId",
+        "channelId",
+        "runId",
+        "taskId",
+        "provider",
+        "sessionId",
+        "attemptId",
+        "fence",
+        "exitCode",
+        "startedAt",
+        "endedAt",
+        "usage",
+        "evidenceRefs",
+        "status",
+        "outputs",
+        "error"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "ResultEnvelope"
+}

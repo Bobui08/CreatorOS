@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "code": {
+      "enum": [
+        "VALIDATION_FAILED",
+        "NOT_FOUND",
+        "SCOPE_VIOLATION",
+        "UNAUTHENTICATED",
+        "FORBIDDEN",
+        "CSRF_FAILED",
+        "ORIGIN_REJECTED",
+        "CONFLICT",
+        "ILLEGAL_TRANSITION",
+        "STALE_FENCE",
+        "VERSION_MISMATCH",
+        "APPROVAL_REQUIRED",
+        "GATE_BLOCKED",
+        "EMERGENCY_STOP",
+        "PAUSED",
+        "LIVE_DISABLED",
+        "COST_NOT_AUTHORIZED",
+        "PATH_ESCAPE",
+        "UNSAFE_DB_LOCATION",
+        "SCHEMA_TOO_NEW",
+        "MIGRATION_FAILED",
+        "TRANSFER_REJECTED",
+        "HOST_INACTIVE",
+        "RECONCILE_REQUIRED",
+        "NOT_IMPLEMENTED",
+        "INTERNAL"
+      ],
+      "type": "string"
+    },
+    "correlationId": {
+      "maxLength": 64,
+      "type": "string"
+    },
+    "details": {
+      "items": {
+        "maxLength": 500,
+        "type": "string"
+      },
+      "maxItems": 50,
+      "type": "array"
+    },
+    "evidenceId": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "message": {
+      "maxLength": 2000,
+      "type": "string"
+    },
+    "retryable": {
+      "type": "boolean"
+    },
+    "state": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "retryable",
+    "correlationId",
+    "evidenceId",
+    "state"
+  ],
+  "title": "ApiError",
+  "type": "object"
+}

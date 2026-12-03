@@ -1,8 +1,29 @@
-# artifacts stay outside Git (spec §7); hashes recorded in evidence
+# media / generated
 *.mp4
 *.jpg
+*.webm
 spikes/render-probe/**/lib/
-spikes/.tmp/
 spikes/render-probe/**/.hyperframes/
+**/.hyperframes/
+# scratch / runtime
+spikes/.tmp/
+.tmp/
+.wr-data/
+apps/dashboard/dist/
+test-results/
+playwright-report/
+# sqlite
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+# deps / secrets / os
 node_modules/
 .env
+.env.*
+*.key
+*.pem
+.DS_Store
+Thumbs.db

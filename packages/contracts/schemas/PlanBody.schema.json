@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "maxPerDay": {
+      "maximum": 6,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "notes": {
+      "maxLength": 2000,
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": "wr.plan/1.0",
+      "type": "string"
+    },
+    "slots": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "claimType": {
+            "enum": [
+              "educational",
+              "experiment",
+              "comparison",
+              "news"
+            ],
+            "type": "string"
+          },
+          "evidenceRefs": {
+            "items": {
+              "maxLength": 300,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "format": {
+            "enum": [
+              "short",
+              "long"
+            ],
+            "type": "string"
+          },
+          "localDate": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "localTime": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          },
+          "monetization": {
+            "enum": [
+              "none",
+              "ads",
+              "affiliate",
+              "own-product"
+            ],
+            "type": "string"
+          },
+          "offsetPolicy": {
+            "enum": [
+              "earlier",
+              "later"
+            ],
+            "type": "string"
+          },
+          "pillar": {
+            "maxLength": 80,
+            "type": "string"
+          },
+          "platforms": {
+            "items": {
+              "enum": [
+                "youtube",
+                "facebook",
+                "tiktok"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array"
+          },
+          "slotId": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "type": "string"
+          },
+          "topic": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "slotId",
+          "localDate",
+          "localTime",
+          "topic",
+          "pillar",
+          "format",
+          "platforms",
+          "claimType",
+          "monetization",
+          "evidenceRefs"
+        ],
+        "type": "object"
+      },
+      "maxItems": 200,
+      "type": "array"
+    },
+    "timezone": {
+      "maxLength": 64,
+      "minLength": 3,
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "window": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "type": "string"
+        },
+        "start": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "title",
+    "timezone",
+    "window",
+    "maxPerDay",
+    "slots",
+    "notes"
+  ],
+  "title": "PlanBody",
+  "type": "object"
+}

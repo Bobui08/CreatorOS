@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "enum": [
+    "QUEUED",
+    "RUNNING",
+    "RETRYABLE",
+    "SUCCEEDED",
+    "WAITING_AGENT",
+    "WAITING_HUMAN",
+    "BLOCKED",
+    "RECONCILE_REQUIRED",
+    "MANUAL_REQUIRED",
+    "PAUSED",
+    "FAILED_FINAL",
+    "CANCELLED"
+  ],
+  "title": "JobState",
+  "type": "string"
+}

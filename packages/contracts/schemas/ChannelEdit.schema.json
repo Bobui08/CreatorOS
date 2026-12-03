@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "displayZones": {
+      "items": {
+        "maxLength": 64,
+        "minLength": 3,
+        "type": "string"
+      },
+      "maxItems": 4,
+      "type": "array"
+    },
+    "handle": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "locale": {
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "type": "string"
+    },
+    "niche": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "targetAge": {
+      "anyOf": [
+        {
+          "maxLength": 32,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "targetGeo": {
+      "maxLength": 32,
+      "type": "string"
+    },
+    "timezone": {
+      "maxLength": 64,
+      "minLength": 3,
+      "type": "string"
+    }
+  },
+  "title": "ChannelEdit",
+  "type": "object"
+}

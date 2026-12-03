@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authorizationId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "authorizationScopeDigest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "channelId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "contentId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "createdAt": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+      "type": "string"
+    },
+    "master": {
+      "additionalProperties": false,
+      "properties": {
+        "artifactId": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        "label": {
+          "enum": [
+            "SIMULATED_RENDER",
+            "REAL_RENDER"
+          ],
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifactId",
+        "sha256",
+        "label"
+      ],
+      "type": "object"
+    },
+    "qa": {
+      "additionalProperties": false,
+      "properties": {
+        "checkedBy": {
+          "enum": [
+            "deterministic-fixture",
+            "independent-reviewer"
+          ],
+          "type": "string"
+        },
+        "evidenceRef": {
+          "maxLength": 300,
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "FIXTURE_ONLY",
+            "REAL"
+          ],
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNKNOWN"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "verdict",
+        "scope",
+        "evidenceRef",
+        "checkedBy"
+      ],
+      "type": "object"
+    },
+    "rights": {
+      "enum": [
+        "CLEARED",
+        "UNKNOWN"
+      ],
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": "wr.release/1.0",
+      "type": "string"
+    },
+    "slotId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "variants": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "metadataHash": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "youtube",
+              "facebook",
+              "tiktok"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "metadataHash"
+        ],
+        "type": "object"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "type": "array"
+    },
+    "version": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+    },
+    "workspaceId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "workspaceId",
+    "channelId",
+    "contentId",
+    "version",
+    "slotId",
+    "master",
+    "variants",
+    "qa",
+    "rights",
+    "authorizationId",
+    "authorizationScopeDigest",
+    "createdAt"
+  ],
+  "title": "Release",
+  "type": "object"
+}

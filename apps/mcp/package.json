@@ -1,0 +1,8 @@
+{
+  "name": "@wr/mcp",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@wr/contracts": "workspace:*","@wr/service": "workspace:*","@wr/core": "workspace:*","@wr/research": "workspace:*","@wr/planner": "workspace:*","@modelcontextprotocol/sdk": "1.32.2","zod": "4.6.7" }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bytes": {
+      "maximum": 5000000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "ref": {
+      "maxLength": 240,
+      "minLength": 1,
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ref",
+    "sha256",
+    "bytes"
+  ],
+  "title": "InputRef",
+  "type": "object"
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "caption": {
+      "maxLength": 2200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "consentChecklist": {
+      "items": {
+        "maxLength": 200,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "coverTimestampMs": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "disclosure": {
+      "additionalProperties": false,
+      "properties": {
+        "aiGenerated": {
+          "type": "boolean"
+        },
+        "brandedContent": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "aiGenerated",
+        "brandedContent"
+      ],
+      "type": "object"
+    },
+    "manualScheduleNote": {
+      "maxLength": 300,
+      "type": "string"
+    },
+    "platform": {
+      "const": "tiktok",
+      "type": "string"
+    }
+  },
+  "required": [
+    "platform",
+    "caption",
+    "coverTimestampMs",
+    "disclosure",
+    "consentChecklist",
+    "manualScheduleNote"
+  ],
+  "title": "TikTokVariant",
+  "type": "object"
+}

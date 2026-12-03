@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "es2024",
+    "lib": ["es2024"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "types": ["node"]
+  },
+  "include": ["apps/server/src", "apps/worker/src", "apps/cli/src", "apps/mcp/src", "packages/*/src", "packages/*/scripts", "packages/*/test", "tests/**/*.ts", "vitest.config.ts"],
+  "exclude": ["node_modules", "spikes", "apps/dashboard"]
+}
