@@ -1139,3 +1139,37 @@ tr.r-subrow td {
     min-width: 160px;
   }
 }
+
+/* ---- A3 monthly planner ---- */
+.planner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+.planner-day {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px;
+  min-height: 64px;
+  overflow-wrap: anywhere;
+}
+.planner-content {
+  border-color: var(--accent);
+}
+.planner-rest,
+.planner-buffer {
+  opacity: 0.8;
+}
+@media (max-width: 640px) {
+  .planner-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.planner-labels .tag {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.planner-zoom-day {
+  grid-template-columns: minmax(0, 1fr);
+}

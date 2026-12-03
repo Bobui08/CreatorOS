@@ -23,7 +23,8 @@
     "test:mutation": "node tests/mutation/run-mutations.ts",
     "test:a0": "cd spikes && node --test router/router.test.ts queue/queue.test.ts e2e/e2e.test.ts",
     "schemas:export": "node packages/contracts/scripts/export-schemas.ts",
-    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build:dashboard"
+    "schemas:check": "node packages/contracts/scripts/export-schemas.ts --check",
+    "verify": "pnpm lint && pnpm typecheck && pnpm schemas:check && pnpm test && pnpm build:dashboard"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

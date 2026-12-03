@@ -1,0 +1,167 @@
+{
+  "seed": 11,
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26340",
+    "cpus": 12,
+    "freeMemMb": 10379,
+    "node": "v24.15.0"
+  },
+  "burst": {
+    "claimableJobs": 40,
+    "processes": 6,
+    "totalClaims": 40,
+    "duplicateClaims": 0,
+    "workersThatClaimed": 5,
+    "perWorker": [
+      {
+        "worker": "b0",
+        "claims": 0,
+        "busyRetries": 0
+      },
+      {
+        "worker": "b1",
+        "claims": 11,
+        "busyRetries": 0
+      },
+      {
+        "worker": "b2",
+        "claims": 12,
+        "busyRetries": 0
+      },
+      {
+        "worker": "b3",
+        "claims": 6,
+        "busyRetries": 0
+      },
+      {
+        "worker": "b4",
+        "claims": 8,
+        "busyRetries": 0
+      },
+      {
+        "worker": "b5",
+        "claims": 3,
+        "busyRetries": 0
+      }
+    ],
+    "dbAttempts": 40,
+    "runningWithFence1": 40,
+    "wallMs": 782,
+    "exitCodes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "totalJobs": 122,
+  "states": {
+    "BLOCKED": 2,
+    "CANCELLED": 3,
+    "SUCCEEDED": 117
+  },
+  "byKind": [
+    {
+      "kind": "COLLECT",
+      "state": "BLOCKED",
+      "n": 2
+    },
+    {
+      "kind": "EXPORT",
+      "state": "SUCCEEDED",
+      "n": 10
+    },
+    {
+      "kind": "IMPORT_COMMIT",
+      "state": "SUCCEEDED",
+      "n": 80
+    },
+    {
+      "kind": "OUTLIERS",
+      "state": "CANCELLED",
+      "n": 2
+    },
+    {
+      "kind": "OUTLIERS",
+      "state": "SUCCEEDED",
+      "n": 8
+    },
+    {
+      "kind": "SCORE",
+      "state": "SUCCEEDED",
+      "n": 10
+    },
+    {
+      "kind": "TRENDS",
+      "state": "CANCELLED",
+      "n": 1
+    },
+    {
+      "kind": "TRENDS",
+      "state": "SUCCEEDED",
+      "n": 9
+    }
+  ],
+  "perChannel": {
+    "work-rewired": {
+      "evidence": 81,
+      "expectedEvidence": 81,
+      "foreignEvidence": 0,
+      "importsCommitted": 40,
+      "importsStuck": 0,
+      "importEffects": 40,
+      "exportRuns": 5,
+      "exportsMissing": []
+    },
+    "bep-nha-fixture": {
+      "evidence": 81,
+      "expectedEvidence": 81,
+      "foreignEvidence": 0,
+      "importsCommitted": 40,
+      "importsStuck": 0,
+      "importEffects": 40,
+      "exportRuns": 5,
+      "exportsMissing": []
+    }
+  },
+  "killedWorkerPids": [
+    8708,
+    14996
+  ],
+  "workerExitCodes": [
+    null,
+    null,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "workerErrors": [],
+  "malformedImport": "VALIDATION_FAILED",
+  "retriedCollect": {
+    "state": "BLOCKED",
+    "attempts": 2
+  },
+  "maxAttemptsAnyJob": 2,
+  "latencyMs": {
+    "p50": 1506,
+    "p95": 1644,
+    "max": 4721
+  },
+  "diskBytes": 1303022,
+  "harnessRssMb": 87,
+  "restartPassesOpenJobs": [
+    0
+  ],
+  "abandonedLeases": 2,
+  "leaseExpiredAttempts": 2,
+  "totalAttempts": 122,
+  "maxFence": 2,
+  "wallMs": 14067,
+  "violations": []
+}

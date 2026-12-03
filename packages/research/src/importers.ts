@@ -299,14 +299,17 @@ function parseTrends(bytes: Uint8Array, now: string, meta: Record<string, string
   const gran = ({ Week: 'week', Day: 'day', Month: 'month' } as const)[first as 'Week' | 'Day' | 'Month'];
   if (!gran) c0.err(first.slice(0, 64), 'UNSUPPORTED_LAYOUT', 'first column must be Week, Day or Month (Interest over time export)');
   const terms: string[] = [];
+  // FRR N-6: a meta geo without a known export label cannot be cross-checked against the header, so it is refused
+  // (file-level) instead of being trusted: a mislabelled export can never feed a US (or any country) demand series.
+  const label = GEO_LABEL[geo];
+  if (geo && !label && !c0.errors.some((e) => e.column === 'meta.geo')) c0.err('meta.geo', 'GEO_UNKNOWN', `meta geo ${inertText(geo, 12)} has no known export label (${Object.keys(GEO_LABEL).join('|')}); it cannot be cross-checked and is refused`);
   header.slice(1).forEach((h) => {
     const m = /^(.+?): \((.+)\)$/.exec(h);
     if (!m) {
       c0.err(h.slice(0, 64), 'BAD_HEADER', 'term header must look like "<term>: (<Geo>)"');
       return;
     }
-    const label = GEO_LABEL[geo];
-    if (label && m[2] !== label && m[2] !== 'Worldwide') c0.err(h.slice(0, 64), 'GEO_MISMATCH', `header geo "${inertText(m[2]!, 40)}" does not match meta geo ${geo}`);
+    if (label && m[2] !== label) c0.err(h.slice(0, 64), 'GEO_MISMATCH', `header geo "${inertText(m[2]!, 40)}" does not match meta geo ${geo}`);
     if (m[2] === 'Worldwide' && geo !== 'WORLD') c0.err(h.slice(0, 64), 'GEO_MISMATCH', 'export is Worldwide; it cannot be recorded as a country series');
     terms.push(inertText(m[1]!.trim(), 120));
   });

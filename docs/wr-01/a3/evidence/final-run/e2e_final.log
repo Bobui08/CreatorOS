@@ -1,0 +1,43 @@
+
+> wr-studio@0.1.0 test:e2e E:\Downloads\wr-studio
+> playwright test -c tests/e2e/playwright.config.ts
+
+
+Running 34 tests using 1 worker
+
+  ok  1 [desktop] › tests\e2e\dashboard.spec.ts:117:3 › WR Studio dashboard (real backend, SIMULATION) › header shows workspace, channel, SIMULATION MODE and live publishing disabled (732ms)
+  ok  2 [desktop] › tests\e2e\dashboard.spec.ts:134:3 › WR Studio dashboard (real backend, SIMULATION) › creates a NEW (second) channel through the UI (5.6s)
+  ok  3 [desktop] › tests\e2e\dashboard.spec.ts:168:3 › WR Studio dashboard (real backend, SIMULATION) › proposes a FIXTURE plan in Calendar and approves it in Review (digest / version / scope) (9.0s)
+  ok  4 [desktop] › tests\e2e\dashboard.spec.ts:212:3 › WR Studio dashboard (real backend, SIMULATION) › starts a simulated run; Jobs filter, detail (attempts) and pause/resume/cancel controls (9.1s)
+  ok  5 [desktop] › tests\e2e\dashboard.spec.ts:270:3 › WR Studio dashboard (real backend, SIMULATION) › server STOP + restart on the same data dir: state persists and the run resumes (10.6s)
+  ok  6 [desktop] › tests\e2e\dashboard.spec.ts:350:3 › WR Studio dashboard (real backend, SIMULATION) › gate reasons: a revoked approval holds publish jobs; held job can be cancelled (5.3s)
+  ok  7 [desktop] › tests\e2e\dashboard.spec.ts:408:3 › WR Studio dashboard (real backend, SIMULATION) › Agent Health renders with live adapters disabled (4.1s)
+  ok  8 [desktop] › tests\e2e\dashboard.spec.ts:422:3 › WR Studio dashboard (real backend, SIMULATION) › Settings/Operations: kill switch visible and works, disabled future actions show a reason (5.5s)
+  ok  9 [desktop] › tests\e2e\dashboard.spec.ts:460:3 › WR Studio dashboard (real backend, SIMULATION) › Overview reflects persisted jobs for both channels (4.2s)
+  ok 10 [desktop] › tests\e2e\planner.spec.ts:100:3 › Monthly planner (real backend, FIXTURE, AI OFF, simulation only) › P1 pin snapshot and propose a draft with unknown capacity: NOT_READY, reasons shown, approve disabled (5.4s)
+  ok 11 [desktop] › tests\e2e\planner.spec.ts:130:3 › Monthly planner (real backend, FIXTURE, AI OFF, simulation only) › P2 known capacity + rights cleared: READY v2; diff is material; owner approves (simulation); revoke (5.1s)
+  ok 12 [desktop] › tests\e2e\planner.spec.ts:154:3 › Monthly planner (real backend, FIXTURE, AI OFF, simulation only) › P3 reject the draft version with a reason; nothing published (991ms)
+  ok 13 [desktop] › tests\e2e\research.spec.ts:99:3 › Market Research workspace (real backend, FIXTURE, no network) › R1 research header: FIXTURE badge, manual-import-only mode, publishing simulation-only (915ms)
+  ok 14 [desktop] › tests\e2e\research.spec.ts:115:3 › Market Research workspace (real backend, FIXTURE, no network) › R2 imports through the UI: channels, videos (valid rows only), hostile evidence rendered inert (8.0s)
+  ok 15 [desktop] › tests\e2e\research.spec.ts:131:3 › Market Research workspace (real backend, FIXTURE, no network) › R3 outlier run from the UI: known answer ratio 4 for the target (4.6s)
+  ok 16 [desktop] › tests\e2e\research.spec.ts:143:3 › Market Research workspace (real backend, FIXTURE, no network) › R4 candidates: CLI proposal (agent path) → score in UI → owner review → A3 export (11.5s)
+  ok 17 [desktop] › tests\e2e\research.spec.ts:182:3 › Market Research workspace (real backend, FIXTURE, no network) › R5 profile change in the UI: invalid JSON refused locally, valid edit saved as a new revision (4.6s)
+  ok 18 [mobile] › tests\e2e\dashboard.spec.ts:117:3 › WR Studio dashboard (real backend, SIMULATION) › header shows workspace, channel, SIMULATION MODE and live publishing disabled (711ms)
+  ok 19 [mobile] › tests\e2e\dashboard.spec.ts:134:3 › WR Studio dashboard (real backend, SIMULATION) › creates a NEW (second) channel through the UI (5.7s)
+  ok 20 [mobile] › tests\e2e\dashboard.spec.ts:168:3 › WR Studio dashboard (real backend, SIMULATION) › proposes a FIXTURE plan in Calendar and approves it in Review (digest / version / scope) (9.3s)
+  ok 21 [mobile] › tests\e2e\dashboard.spec.ts:212:3 › WR Studio dashboard (real backend, SIMULATION) › starts a simulated run; Jobs filter, detail (attempts) and pause/resume/cancel controls (9.1s)
+  ok 22 [mobile] › tests\e2e\dashboard.spec.ts:270:3 › WR Studio dashboard (real backend, SIMULATION) › server STOP + restart on the same data dir: state persists and the run resumes (11.8s)
+  ok 23 [mobile] › tests\e2e\dashboard.spec.ts:350:3 › WR Studio dashboard (real backend, SIMULATION) › gate reasons: a revoked approval holds publish jobs; held job can be cancelled (5.2s)
+  ok 24 [mobile] › tests\e2e\dashboard.spec.ts:408:3 › WR Studio dashboard (real backend, SIMULATION) › Agent Health renders with live adapters disabled (4.2s)
+  ok 25 [mobile] › tests\e2e\dashboard.spec.ts:422:3 › WR Studio dashboard (real backend, SIMULATION) › Settings/Operations: kill switch visible and works, disabled future actions show a reason (5.7s)
+  ok 26 [mobile] › tests\e2e\dashboard.spec.ts:460:3 › WR Studio dashboard (real backend, SIMULATION) › Overview reflects persisted jobs for both channels (4.2s)
+  ok 27 [mobile] › tests\e2e\planner.spec.ts:100:3 › Monthly planner (real backend, FIXTURE, AI OFF, simulation only) › P1 pin snapshot and propose a draft with unknown capacity: NOT_READY, reasons shown, approve disabled (5.6s)
+  ok 28 [mobile] › tests\e2e\planner.spec.ts:130:3 › Monthly planner (real backend, FIXTURE, AI OFF, simulation only) › P2 known capacity + rights cleared: READY v2; diff is material; owner approves (simulation); revoke (5.6s)
+  ok 29 [mobile] › tests\e2e\planner.spec.ts:154:3 › Monthly planner (real backend, FIXTURE, AI OFF, simulation only) › P3 reject the draft version with a reason; nothing published (1.3s)
+  ok 30 [mobile] › tests\e2e\research.spec.ts:99:3 › Market Research workspace (real backend, FIXTURE, no network) › R1 research header: FIXTURE badge, manual-import-only mode, publishing simulation-only (954ms)
+  ok 31 [mobile] › tests\e2e\research.spec.ts:115:3 › Market Research workspace (real backend, FIXTURE, no network) › R2 imports through the UI: channels, videos (valid rows only), hostile evidence rendered inert (8.3s)
+  ok 32 [mobile] › tests\e2e\research.spec.ts:131:3 › Market Research workspace (real backend, FIXTURE, no network) › R3 outlier run from the UI: known answer ratio 4 for the target (4.5s)
+  ok 33 [mobile] › tests\e2e\research.spec.ts:143:3 › Market Research workspace (real backend, FIXTURE, no network) › R4 candidates: CLI proposal (agent path) → score in UI → owner review → A3 export (11.3s)
+  ok 34 [mobile] › tests\e2e\research.spec.ts:182:3 › Market Research workspace (real backend, FIXTURE, no network) › R5 profile change in the UI: invalid JSON refused locally, valid edit saved as a new revision (4.7s)
+
+  34 passed (3.8m)

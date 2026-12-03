@@ -4,7 +4,7 @@
  *  Phase B (workflow): >=136 workflow jobs across 2 channels executed by 6 OS worker processes, with fixture faults
  *    (provider quota fallback, transient FB failure, ambiguous YT outcome), a shared logical job (same slot run twice),
  *    2 workers force-killed mid-run (expired leases), replacement workers, then a full queue restart pass.
- * Writes docs/wr-01/a1/evidence/s5/stress_<seed>.json and prints a summary. Exit 1 on any invariant violation.
+ * Writes stress_<seed>.json to .tmp/runs/a1-stress-<id>/ (or --out <dir>) and prints a summary. Exit 1 on any invariant violation.
  *   node tests/stress/run-stress.ts [--seeds 11,23,37] [--workers 6]
  */
 import fs from 'node:fs';
@@ -19,11 +19,14 @@ import { listIntents, SimPlatform } from '@wr/publishing';
 import { AppService, type Scenario } from '@wr/service';
 import { fixturePlan } from '@wr/planner';
 import { WORK_REWIRED, FIXTURE_CHANNEL_B } from '@wr/testing';
+import { resolveOutDir } from '../run-dir.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WORKER = path.join(ROOT, 'apps', 'worker', 'src', 'index.ts');
 const BURST = path.join(ROOT, 'tests', 'stress', 'claim-burst.ts');
-const OUT = path.join(ROOT, 'docs', 'wr-01', 'a1', 'evidence', 's5');
+// CR-A2-05: isolated run dir by default; committed evidence only with an explicit --out <dir>.
+const OUT = resolveOutDir('a1-stress');
+console.log(`[a1-stress] reports -> ${path.relative(ROOT, OUT)}`);
 const argv = process.argv.slice(2);
 const flag = (k: string, d: string) => (argv.includes(k) ? argv[argv.indexOf(k) + 1]! : d);
 const SEEDS = flag('--seeds', '11,23,37').split(',').map(Number);

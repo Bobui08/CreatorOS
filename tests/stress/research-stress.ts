@@ -13,7 +13,7 @@
  *  - Phase A burst: 6 OS processes released by a file barrier contend for 40 claimable research jobs (claim only).
  * Rate-limit / unavailable-source branches need a network transport and are covered in-process by the integration
  * tests (injected transport), not here: stress makes no external traffic.
- * Writes docs/wr-01/a2/evidence/s8/research_stress_<seed>.json (+ summary). Exit 1 on any violation.
+ * Writes research_stress_<seed>.json to .tmp/runs/research-stress-<id>/ (or --out <dir>) (+ summary). Exit 1 on any violation.
  *   node tests/stress/research-stress.ts [--seeds 11,23,37] [--workers 6]
  */
 import fs from 'node:fs';
@@ -24,11 +24,14 @@ import { fileURLToPath } from 'node:url';
 import { acquireHeavyLock } from '../heavy-lock.ts';
 import { AppService } from '@wr/service';
 import { FX_PROFILE_A, FX_PROFILE_B, WORK_REWIRED, FIXTURE_CHANNEL_B } from '@wr/testing';
+import { resolveOutDir } from '../run-dir.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WORKER = path.join(ROOT, 'apps', 'worker', 'src', 'index.ts');
 const BURST = path.join(ROOT, 'tests', 'stress', 'research-claim-burst.ts');
-const OUT = path.join(ROOT, 'docs', 'wr-01', 'a2', 'evidence', 's8');
+// CR-A2-05: isolated run dir by default; committed evidence only with an explicit --out <dir>.
+const OUT = resolveOutDir('research-stress');
+console.log(`[research-stress] reports -> ${path.relative(ROOT, OUT)}`);
 const argv = process.argv.slice(2);
 const flag = (k: string, d: string) => (argv.includes(k) ? argv[argv.indexOf(k) + 1]! : d);
 const SEEDS = flag('--seeds', '11,23,37').split(',').map(Number);

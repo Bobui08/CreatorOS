@@ -191,6 +191,8 @@ const STATE_TONE: Record<string, string> = {
   // intents / plans / misc
   LOCAL_QUEUED: 'info', UPLOAD_STARTED: 'warn', UPLOAD_ACCEPTED: 'info', PROCESSING: 'info', REMOTE_SCHEDULED: 'accent', PUBLISHED: 'ok', MANUAL_DONE: 'ok',
   MISSED_SCHEDULE: 'danger', APPROVED: 'ok', DRAFT: 'muted', REVOKED: 'muted', PROPOSED: 'info', SUPERSEDED: 'muted', ACTIVE: 'ok', OPEN: 'danger', CLOSED: 'ok',
+  // A3 planner readiness
+  READY: 'ok', NOT_READY: 'warn',
 };
 export function StateChip({ state, testId }: { state: string; testId?: string }) {
   const tone = STATE_TONE[state] ?? 'muted';

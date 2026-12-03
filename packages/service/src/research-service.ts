@@ -41,6 +41,8 @@ export const RunRequestSchema = z
     kind: z.enum(['OUTLIERS', 'TRENDS', 'SCORE', 'EXPORT']),
     cutoff: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/).optional(),
     outlierConfig: OutlierConfigSchema.optional(),
+    /** A3 (CR-A2-02): build a fresh run even when an identical request (same kind + cutoff) already exists. */
+    rebuild: z.boolean().optional(),
   })
   .strict();
 export const CollectRequestSchema = z
@@ -251,7 +253,9 @@ export class ResearchService {
     this.requireProfile(s);
     const cutoff = v.cutoff ?? this.clock.nowIso();
     if (cutoff > this.clock.nowIso()) throw new AppError('VALIDATION_FAILED', 'cutoff cannot be in the future');
-    const payload = { cutoff, outlierConfig: v.outlierConfig ?? null };
+    // Same kind + cutoff is idempotent (returns the existing job). `rebuild` adds the request instant so a re-export at the
+    // same cutoff after review/config changes produces a new run, file and digest (and therefore a new snapshot).
+    const payload = { cutoff, outlierConfig: v.outlierConfig ?? null, ...(v.rebuild ? { rebuildAt: this.clock.nowIso() } : {}) };
     const job = enqueueResearchJob(this.db, this.clock, s, { id: newId('rj'), kind: v.kind, payload, idemKey: `${v.kind}:${sha256Hex(canonicalJson(payload)).slice(0, 24)}`, createdBy: p.kind });
     this.log(p, s, 'research.run.request', job.job.id, { kind: v.kind, cutoff, created: job.created });
     return job;
@@ -361,9 +365,13 @@ export class ResearchService {
     if (v.body.language !== prof.body.locale) throw new AppError('VALIDATION_FAILED', `candidate language ${v.body.language} differs from profile locale ${prof.body.locale}`);
     if (!prof.body.pillars.includes(v.body.pillar)) throw new AppError('VALIDATION_FAILED', `pillar ${v.body.pillar} is not in the research profile`);
     const digest = sha256Hex(canonicalJson(v.body));
+    let unchanged = false;
     const rev = this.db.tx(() => {
       const last = this.db.get<R>('SELECT revision, digest, created_by FROM research_candidates WHERE workspace_id = ? AND channel_id = ? AND candidate_id = ? ORDER BY revision DESC LIMIT 1', [s.ws, s.ch, v.candidateId]);
-      if (last && last.digest === digest) return Number(last.revision);
+      if (last && last.digest === digest) {
+        unchanged = true; // S0-02: identical body -> existing revision, nothing written
+        return Number(last.revision);
+      }
       if (last && !isOwner(p)) {
         // R2-04 (re-review N-2): a non-owner may not supersede a candidate the owner has touched: any revision whose
         // latest review is not UNREVIEWED, or a latest revision written by the owner.
@@ -382,7 +390,8 @@ export class ResearchService {
       ]);
       return next;
     });
-    this.log(p, s, 'research.candidate.propose', `${v.candidateId}@${rev}`, { digest });
+    // S0-02: a no-op re-propose is audited as such, never as a new proposal.
+    this.log(p, s, unchanged ? 'research.candidate.propose.unchanged' : 'research.candidate.propose', `${v.candidateId}@${rev}`, { digest });
     return this.getCandidate(p, ws, ch, v.candidateId, rev);
   }
   getCandidate(_p: Principal, ws: string, ch: string, candidateId: string, revision?: number): Candidate {
@@ -540,8 +549,16 @@ export class ResearchService {
         const P = pv.parsed;
         if (P.schemaId === 'wr.youtube-channels/1') {
           for (const r of P.rows) {
+            const coId = `co-${sha256Hex(`${r.competitorId}|${r.observedAt}`).slice(0, 24)}`;
+            // FRR N-4: a channel snapshot correction (same competitor + observed_at, different values) is reported on the
+            // receipt like the video path; the original observation stays immutable.
+            const prevCo = this.db.get<R>('SELECT body_json FROM research_competitors WHERE workspace_id = ? AND channel_id = ? AND id = ?', [c.s.ws, c.s.ch, coId]);
+            if (prevCo && String(prevCo.body_json) !== JSON.stringify(r)) {
+              conflicts.push(`channel:${r.competitorId}@${r.observedAt}`);
+              continue;
+            }
             ins('INSERT OR IGNORE INTO research_competitors(workspace_id, channel_id, id, competitor_id, observed_at, import_id, evidence_class, body_json, created_at) VALUES (?,?,?,?,?,?,?,?,?)', [
-              c.s.ws, c.s.ch, `co-${sha256Hex(`${r.competitorId}|${r.observedAt}`).slice(0, 24)}`, r.competitorId, r.observedAt, importId, ec, JSON.stringify(r), now,
+              c.s.ws, c.s.ch, coId, r.competitorId, r.observedAt, importId, ec, JSON.stringify(r), now,
             ]);
           }
         } else if (P.schemaId === 'wr.youtube-videos/1') {

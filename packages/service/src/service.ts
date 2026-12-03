@@ -8,7 +8,7 @@ import {
   ArtifactStore, OwnerAuthority, FakeKeychain, activateHost, addAccount, addBrandRevision, approvePlan, audit, authorizationProblems, budgetSummary, claimNext, completeJob, createChannel,
   createRun, createWorkspace, displayTimes, editChannel, ensureHostState, enqueueJob, exportBundle, getAuthorization, getBrandRevision, getChannel, getHostState, getJob,
   getPlan, heartbeat, isOwner, jobCounts, listAccounts, listAttempts, listAuthorizations, listChannels, listJobs, listPlans, newId, proposePlan, requireOwner,
-  revokeAuthorization, setChannelPaused, slotToUtc, systemClock, transitionJob, workspaceExists, correlationId as newCorrelationId, assertCanStartWork,
+  revokeAuthorization, snapshotProblems, executedCandidates, setChannelPaused, slotToUtc, systemClock, transitionJob, workspaceExists, correlationId as newCorrelationId, assertCanStartWork,
   type Clock, type Keychain, type Principal, type Claimed,
 } from '@wr/core';
 import { openDb, migrate, scope, type Db, type Scope } from '@wr/storage';
@@ -17,6 +17,7 @@ import { getIntent, listIntents, reconcileIntent, SimPlatform, regateIntent, set
 import { listSnapshots } from '@wr/analytics';
 import { DEFAULT_SCENARIO, executeJob, planDag, runContext, slotUtc, latestRelease, type Scenario } from './workflow.ts';
 import { ResearchService } from './research-service.ts';
+import { PlannerService, type StrategyProvider } from './planner-service.ts';
 
 export interface ServiceOptions {
   dataDir: string;
@@ -25,6 +26,8 @@ export interface ServiceOptions {
   withOwnerAuthority: boolean;
   workspaceId?: string;
   keychain?: Keychain;
+  /** A3 strategy providers (tests inject FIXTURE providers; none = AI OFF, the default). LIVE providers are refused in A3. */
+  strategyProviders?: readonly StrategyProvider[];
 }
 
 const DEFAULT_WS = 'ws-main';
@@ -44,6 +47,8 @@ export class AppService {
   crashAt: string | null = null;
   /** WR-01.A2 market intelligence (same Db, same principals, own tables and job queue). */
   readonly research: ResearchService;
+  /** WR-01.A3 rolling planner (deterministic; optional bounded strategy advice, OFF by default). */
+  readonly planner: PlannerService;
 
   constructor(o: ServiceOptions) {
     this.dataDir = path.resolve(o.dataDir);
@@ -58,6 +63,7 @@ export class AppService {
     this.keychain = o.keychain ?? new FakeKeychain();
     if (!workspaceExists(this.db, this.workspaceId)) createWorkspace(this.db, this.clock, this.workspaceId, 'Main workspace');
     this.research = new ResearchService(this.db, this.clock, this.store);
+    this.planner = new PlannerService(this.db, this.clock, this.store, this.research, o.strategyProviders ?? []);
   }
   close() {
     this.db.close();
@@ -183,6 +189,10 @@ export class AppService {
     this.log(p, { ws, ch }, 'plan.approve', a.id, { planId, version, scopeDigest: a.scopeDigest });
     return a;
   }
+  /** A3: per-version readiness, snapshot integrity, rejection and approval problems (verified with this process's authority). */
+  planStatus(p: Principal, ws: string, ch: string, planId: string) {
+    return this.planner.planStatus(p, ws, ch, planId, this.authority);
+  }
   revoke(p: Principal, ws: string, ch: string, authId: string) {
     requireOwner(p, 'approval revocation');
     const a = revokeAuthorization(this.db, this.clock, p, this.sc(ws, ch), authId);
@@ -234,7 +244,20 @@ export class AppService {
     const plan = getPlan(this.db, s, o.planId, o.version);
     const slot = o.slotId ? plan.body.slots.find((x) => x.slotId === o.slotId) : plan.body.slots[0];
     if (!slot) throw new AppError('NOT_FOUND', 'slot not found in plan');
+    // A3: a DRAFT/HOLD slot never starts work, and a plan whose pinned research snapshot is missing/tampered fails closed.
+    if (slot.readiness !== undefined && slot.readiness !== 'READY') throw new AppError('CONFLICT', `SLOT_NOT_READY: ${(slot.readinessReasons ?? []).slice(0, 3).join('; ')}`);
+    if (plan.body.a3) {
+      const sp = snapshotProblems(this.db, s, plan.body.a3.researchSnapshot);
+      if (sp.length) throw new AppError('VALIDATION_FAILED', `pinned research snapshot invalid: ${sp.join(',')}`);
+    }
     let authId: string | null = null;
+    if (plan.body.a3 && !includePublish) {
+      // A3 (re-review P1-1): even a production-only simulation of a planner slot needs a currently valid owner approval
+      // of this exact version, so an agent cannot run a rejected, superseded or never-approved version and block the
+      // candidate for the approved one.
+      const ok = listAuthorizations(this.db, s).some((x) => x.status === 'APPROVED' && x.scope.planId === plan.planId && x.scope.planVersion === plan.version && authorizationProblems(this.db, this.authority, this.clock, s, x).length === 0);
+      if (!ok) throw new AppError('APPROVAL_REQUIRED', 'a planner slot runs only from a plan version with a valid owner approval');
+    }
     if (includePublish) {
       // R-02: verify the seal (and every other gate condition) here, not only status/expiry, so a run is never started on
       // an approval the publish gate will reject.
@@ -250,6 +273,13 @@ export class AppService {
     if (scenario.useLiveAdapters && !isOwner(p)) throw new AppError('FORBIDDEN', 'not allowed');
     const runId = newId('run');
     this.db.tx(() => {
+      // A3: a candidate (one master asset) is published once per channel across plan revisions and plans, whatever date
+      // it moves to, unless every earlier publish run of it was cancelled or failed for good. Production-only runs
+      // (render first) never block the later publish run.
+      if (plan.body.a3 && slot.candidateRef) {
+        const dup = executedCandidates(this.db, s).get(slot.candidateRef.candidateId);
+        if (dup) throw new AppError('CONFLICT', `SLOT_ALREADY_RUN: candidate ${slot.candidateRef.candidateId} already has run ${dup.runId} (${dup.planId} v${dup.planVersion} ${dup.slotId}); a revised plan never re-executes it`);
+      }
       createRun(this.db, this.clock, s, { id: runId, planId: plan.planId, planVersion: plan.version, authorizationId: authId, slotId: slot.slotId, scenario: scenario as unknown as Record<string, unknown>, includePublish, createdBy: p.kind });
       for (const j of planDag(runId, slot.platforms, includePublish)) enqueueJob(this.db, this.clock, s, { id: j.id, runId, kind: j.kind, destination: j.destination ?? null, dependsOn: j.dependsOn, maxAttempts: j.maxAttempts, sideEffect: !!j.sideEffect });
     });

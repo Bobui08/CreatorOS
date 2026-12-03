@@ -1,0 +1,4 @@
+[a1-stress] reports -> docs\wr-01\a3\evidence\stress-a1
+seed 11: PASS (burst 40/40 by 6 procs; workflow 145 jobs {"SUCCEEDED":145})
+seed 23: PASS (burst 40/40 by 4 procs; workflow 145 jobs {"SUCCEEDED":145})
+seed 37: PASS (burst 40/40 by 6 procs; workflow 145 jobs {"SUCCEEDED":145})

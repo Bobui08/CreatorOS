@@ -1,0 +1,4 @@
+[research-stress] reports -> docs\wr-01\a3\evidence\stress-research
+seed 11: PASS (122 jobs {"BLOCKED":2,"CANCELLED":3,"SUCCEEDED":117}, lease-expired 2, 14067 ms)
+seed 23: PASS (122 jobs {"BLOCKED":2,"CANCELLED":3,"SUCCEEDED":117}, lease-expired 2, 13738 ms)
+seed 37: PASS (122 jobs {"BLOCKED":2,"CANCELLED":3,"SUCCEEDED":117}, lease-expired 2, 13762 ms)

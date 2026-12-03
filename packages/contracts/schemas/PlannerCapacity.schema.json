@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bufferDays": {
+      "maximum": 7,
+      "minimum": 3,
+      "type": "integer"
+    },
+    "demoAvailable": {
+      "additionalProperties": {
+        "enum": [
+          "YES",
+          "NO",
+          "UNKNOWN"
+        ],
+        "type": "string"
+      },
+      "default": {},
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "maxConcurrentRender": {
+      "maximum": 4,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "maxPerDay": {
+      "maximum": 6,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "maxPostsPerWeek": {
+      "maximum": 42,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "minutesPerItem": {
+      "additionalProperties": false,
+      "properties": {
+        "long": {
+          "additionalProperties": false,
+          "properties": {
+            "basis": {
+              "enum": [
+                "MEASURED",
+                "ESTIMATED",
+                "UNKNOWN"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 10000,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "basis"
+          ],
+          "type": "object"
+        },
+        "short": {
+          "additionalProperties": false,
+          "properties": {
+            "basis": {
+              "enum": [
+                "MEASURED",
+                "ESTIMATED",
+                "UNKNOWN"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 10000,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "basis"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "short",
+        "long"
+      ],
+      "type": "object"
+    },
+    "ownerMinutesPerWeek": {
+      "anyOf": [
+        {
+          "maximum": 10080,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "renderMinutesPerDay": {
+      "anyOf": [
+        {
+          "maximum": 1440,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rightsCleared": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "safetyMargin": {
+      "maximum": 0.9,
+      "minimum": 0,
+      "type": "number"
+    }
+  },
+  "required": [
+    "ownerMinutesPerWeek",
+    "minutesPerItem",
+    "maxPostsPerWeek",
+    "maxPerDay",
+    "maxConcurrentRender",
+    "renderMinutesPerDay",
+    "safetyMargin",
+    "bufferDays",
+    "rightsCleared"
+  ],
+  "title": "PlannerCapacity",
+  "type": "object"
+}

@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "capacity": {
+      "additionalProperties": false,
+      "properties": {
+        "bufferDays": {
+          "maximum": 7,
+          "minimum": 3,
+          "type": "integer"
+        },
+        "demoAvailable": {
+          "additionalProperties": {
+            "enum": [
+              "YES",
+              "NO",
+              "UNKNOWN"
+            ],
+            "type": "string"
+          },
+          "default": {},
+          "propertyNames": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "maxConcurrentRender": {
+          "maximum": 4,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "maxPerDay": {
+          "maximum": 6,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "maxPostsPerWeek": {
+          "maximum": 42,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "minutesPerItem": {
+          "additionalProperties": false,
+          "properties": {
+            "long": {
+              "additionalProperties": false,
+              "properties": {
+                "basis": {
+                  "enum": [
+                    "MEASURED",
+                    "ESTIMATED",
+                    "UNKNOWN"
+                  ],
+                  "type": "string"
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000,
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "basis"
+              ],
+              "type": "object"
+            },
+            "short": {
+              "additionalProperties": false,
+              "properties": {
+                "basis": {
+                  "enum": [
+                    "MEASURED",
+                    "ESTIMATED",
+                    "UNKNOWN"
+                  ],
+                  "type": "string"
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000,
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "basis"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "short",
+            "long"
+          ],
+          "type": "object"
+        },
+        "ownerMinutesPerWeek": {
+          "anyOf": [
+            {
+              "maximum": 10080,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "renderMinutesPerDay": {
+          "anyOf": [
+            {
+              "maximum": 1440,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rightsCleared": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "safetyMargin": {
+          "maximum": 0.9,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "ownerMinutesPerWeek",
+        "minutesPerItem",
+        "maxPostsPerWeek",
+        "maxPerDay",
+        "maxConcurrentRender",
+        "renderMinutesPerDay",
+        "safetyMargin",
+        "bufferDays",
+        "rightsCleared"
+      ],
+      "type": "object"
+    },
+    "days": {
+      "default": 30,
+      "maximum": 31,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "experimentVariable": {
+      "default": "topic",
+      "enum": [
+        "topic",
+        "hook",
+        "format",
+        "time",
+        "none"
+      ],
+      "type": "string"
+    },
+    "formats": {
+      "items": {
+        "enum": [
+          "short",
+          "long"
+        ],
+        "type": "string"
+      },
+      "maxItems": 2,
+      "minItems": 1,
+      "type": "array"
+    },
+    "planId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "platforms": {
+      "items": {
+        "enum": [
+          "youtube",
+          "tiktok",
+          "facebook"
+        ],
+        "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "type": "array"
+    },
+    "publishTime": {
+      "default": "18:00",
+      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+      "type": "string"
+    },
+    "snapshotId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "startDate": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "type": "string"
+    },
+    "strategy": {
+      "default": "OFF",
+      "enum": [
+        "OFF",
+        "FIXTURE"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "planId",
+    "snapshotId",
+    "startDate",
+    "platforms",
+    "formats",
+    "capacity"
+  ],
+  "title": "PlannerRequest",
+  "type": "object"
+}

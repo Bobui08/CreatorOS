@@ -8,6 +8,7 @@ import { AppService, runWorker } from '@wr/service';
 import { fixturePlan } from '@wr/planner';
 import { WORK_REWIRED } from '@wr/testing';
 import { RESEARCH_USAGE, researchCmd } from './research-cmd.ts';
+import { PLANNER_USAGE, plannerCmd } from './planner-cmd.ts';
 
 /**
  * `wr` — owner CLI over the same AppService the dashboard uses (spec §12.5). The owner principal comes from the local
@@ -24,7 +25,7 @@ export interface CliIo {
 }
 
 /** Flags that never take a value: `wr --json jobs list x` must not read `jobs` as the value of --json. */
-const BOOLEAN_FLAGS = new Set(['json', 'help', 'simulate', 'fixture', 'foreground', 'no-worker', 'no-publish', 'deactivate-source', 'discover', 'reclaim', 'live', 'wait']);
+const BOOLEAN_FLAGS = new Set(['json', 'help', 'simulate', 'fixture', 'foreground', 'no-worker', 'no-publish', 'deactivate-source', 'discover', 'reclaim', 'live', 'wait', 'rebuild']);
 
 export function parse(argv: string[]) {
   const pos: string[] = [];
@@ -59,6 +60,8 @@ const USAGE = `wr — WR Studio (SIMULATION MODE; live publishing and live agent
   wr audit [--limit N] | budget
 
 ${RESEARCH_USAGE}
+
+${PLANNER_USAGE}
 
 Global: --data <dir> (default .wr-data or $WR_DATA_DIR), --json, --ws <workspaceId>`;
 
@@ -224,6 +227,8 @@ export async function runCli(argv: string[], io: CliIo = { out: (s) => process.s
         return show(svc.budget(owner, ws)), 0;
       case 'research':
         return await researchCmd(svc, owner, ws, [sub, ...rest].filter((x): x is string => x !== undefined), flags, show, readJson);
+      case 'planner':
+        return await plannerCmd(svc, owner, ws, [sub, ...rest].filter((x): x is string => x !== undefined), flags, show, readJson);
     }
     io.err(`unknown command: ${pos.join(' ')}\n\n${USAGE}`);
     return 2;

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { api, chPath } from '../api.ts';
 import type { CalendarSlot, Plan } from '../types.ts';
+import { MonthlyPlanner } from './MonthlyPlanner.tsx';
 import { NeedChannel, ResourceView, Section, StateChip, Tag, short, useAction, useApp, useResource } from '../ui.tsx';
 
 const today = () => {
@@ -31,6 +32,7 @@ export function CalendarView() {
   return (
     <div className="view" data-testid="view-calendar">
       <h1 className="view-title">Calendar</h1>
+      <MonthlyPlanner channelId={channelId} />
       <Section
         title={
           <>

@@ -1,0 +1,3 @@
+wr.db mtime 2026-12-03 20:13:28.111895300 +0700
+wr.db-wal bytes 0
+schema_version 3

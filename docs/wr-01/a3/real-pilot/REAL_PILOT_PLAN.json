@@ -1,0 +1,432 @@
+{
+  "generatedBy": "node tests/planner/pilot.ts --real (temp copy of .wr-data; original untouched)",
+  "planId": "real-pilot-month",
+  "version": 1,
+  "digest": "91ea291159a1f23f9628af25a6920ac2da26ea3d2f92909083e098e5c174ba0f",
+  "summary": {
+    "contentSlots": 0,
+    "readySlots": 0,
+    "draftSlots": 0,
+    "renders": 0,
+    "destinations": 0,
+    "restDays": 0,
+    "productionDays": 0,
+    "researchDays": 30
+  },
+  "strategy": {
+    "status": "OFF",
+    "callId": null,
+    "cacheHit": false,
+    "calls": 0
+  },
+  "top3ByConservativeScore": [
+    {
+      "candidateId": "free-local-voiceover-vs-elevenlabs",
+      "title": "Free Local Voiceover vs ElevenLabs Starter: A Blind Listening Test",
+      "priority": "HOLD",
+      "conservativeScore": 43.75,
+      "coverage": 0.8,
+      "holdReasons": [
+        "DEMO_REQUIRED_UNAVAILABLE"
+      ]
+    },
+    {
+      "candidateId": "zapier-make-n8n-solo",
+      "title": "Zapier vs Make vs n8n for a One-Person Business",
+      "priority": "HOLD",
+      "conservativeScore": 41.75,
+      "coverage": 0.8,
+      "holdReasons": [
+        "DEMO_REQUIRED_UNAVAILABLE"
+      ]
+    },
+    {
+      "candidateId": "local-ai-vs-20-subscription",
+      "title": "Can a Free Local AI Replace a $20/Month Chatbot? A Fair Test",
+      "priority": "HOLD",
+      "conservativeScore": 41.5,
+      "coverage": 0.8,
+      "holdReasons": [
+        "ESSENTIAL_CLAIM_UNVERIFIED:Whether a local model is \"good enough\" for these tasks on th",
+        "DEMO_REQUIRED_UNAVAILABLE"
+      ]
+    }
+  ],
+  "body": {
+    "schemaVersion": "wr.plan/1.1",
+    "title": "real-pilot-month: 2026-12-07..2027-01-05 (REAL, draft)",
+    "timezone": "America/New_York",
+    "window": {
+      "start": "2026-12-07",
+      "end": "2027-01-05"
+    },
+    "maxPerDay": 1,
+    "slots": [],
+    "notes": "Deterministic planner/1 from research snapshot rs-8nonw405jp7x (REAL). REAL research snapshot. EXPLORATORY DRAFT — not a production calendar. Publish time 18:00 America/New_York is a configurable hypothesis, not a proven best time. No performance guarantee.",
+    "a3": {
+      "plannerVersion": "planner/1",
+      "researchSnapshot": {
+        "snapshotId": "rs-8nonw405jp7x",
+        "contentSha256": "99424475fb3cce8ef240ef2a465b20447945819ffe05e0c7a42290b10aadd9ad",
+        "exportDigest": "cf82d03f53f7da9a2e16245cbf4133a5598dff33c76e724a4b5ed133f5f9fad2",
+        "asOf": "2026-12-03T13:13:27.548Z",
+        "cutoffSemantics": "evidence and candidate revisions as of asOf; review status, profile/config, source status and outlier run as of export build time (createdAt of the export run)"
+      },
+      "profileRevision": 1,
+      "dataClass": "REAL",
+      "readiness": "NOT_READY",
+      "readinessReasons": [
+        "CAPACITY_UNKNOWN: owner time or per-format minutes unknown",
+        "NO_CONTENT_SLOTS: no eligible candidate in the pinned snapshot",
+        "UNRESOLVED: No Google Trends export imported: demand is not measured by search interest.",
+        "UNRESOLVED: No competitor outlier ratios (video metric snapshots missing or too few peers): competitorEvidence stays unknown.",
+        "UNRESOLVED: Source youtube: PARTIAL — Automated collection POLICY_BLOCKED (ToS/robots); Data API needs an owner API key (AUTH_REQUIRED, not configured). Manual CSV capture only.",
+        "UNRESOLVED: Source github: NOT_RUN — Allowlisted read-only adapter; disabled until the owner enables public read. 60 requests/hour unauthenticated.",
+        "UNRESOLVED: Source hackernews: NOT_RUN — Allowlisted read-only adapter; disabled until the owner enables public read.",
+        "UNRESOLVED: Source reddit: PARTIAL — No automated collection by policy; owner may record paraphrased pain points + thread link (no usernames).",
+        "UNRESOLVED: Source creator-tools: NOT_RUN — Only owner-provided exports; no subscription purchased, no connected account."
+      ],
+      "capacity": {
+        "ownerMinutesPerWeek": null,
+        "minutesPerItem": {
+          "short": {
+            "value": null,
+            "basis": "UNKNOWN"
+          },
+          "long": {
+            "value": null,
+            "basis": "UNKNOWN"
+          }
+        },
+        "maxPostsPerWeek": 3,
+        "maxPerDay": 1,
+        "maxConcurrentRender": 1,
+        "renderMinutesPerDay": null,
+        "safetyMargin": 0.2,
+        "bufferDays": 3,
+        "demoAvailable": {},
+        "rightsCleared": null
+      },
+      "capacityMath": {
+        "capacityKnown": false,
+        "basis": "UNKNOWN",
+        "ownerMinutesPerWeek": null,
+        "safetyMargin": 0.2,
+        "budgetMinutesPerWeek": null,
+        "minutesPerItemConservative": null,
+        "capacityPostsPerWeek": null,
+        "maxPostsPerWeek": 3,
+        "advicePostsPerWeek": null,
+        "postsPerWeek": 2,
+        "targetPostsInHorizon": 8,
+        "renders": 0,
+        "destinations": 0,
+        "maxConcurrentRender": 1,
+        "renderMinutesPerDay": null
+      },
+      "days": [
+        {
+          "localDate": "2026-12-07",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-08",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-09",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-10",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-11",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-12",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-13",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-14",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-15",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-16",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-17",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-18",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-19",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-20",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-21",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-22",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-23",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-24",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-25",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-26",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-27",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-28",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-29",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-30",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2026-12-31",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2027-01-01",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2027-01-02",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2027-01-03",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2027-01-04",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        },
+        {
+          "localDate": "2027-01-05",
+          "kind": "RESEARCH",
+          "slotIds": [],
+          "note": "no eligible candidate: resolve holds / import missing evidence (see unresolved)"
+        }
+      ],
+      "rejected": [
+        {
+          "ref": "free-local-voiceover-vs-elevenlabs@1",
+          "reason": "HOLD: DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "zapier-make-n8n-solo@1",
+          "reason": "HOLD: DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "local-ai-vs-20-subscription@1",
+          "reason": "HOLD: ESSENTIAL_CLAIM_UNVERIFIED:Whether a local model is \"good enough\" for these tasks on th; DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "ai-subscription-audit@1",
+          "reason": "HOLD: DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "local-transcription-whisper@1",
+          "reason": "HOLD: ESSENTIAL_CLAIM_UNVERIFIED:Accuracy on the owner's audio.; DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "self-host-n8n-real-costs@1",
+          "reason": "HOLD: DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "why-local-ai-feels-dumb@1",
+          "reason": "HOLD: ESSENTIAL_CLAIM_UNVERIFIED:Specific settings that improve output on the owner machine.; DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "free-tier-map-dec-2026@1",
+          "reason": "HOLD: DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "what-can-my-laptop-run@1",
+          "reason": "HOLD: ESSENTIAL_CLAIM_UNVERIFIED:Around 16GB RAM can run roughly 7-8B models (secondary sourc; DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "solo-freelancer-agent-setup@1",
+          "reason": "HOLD: DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "ollama-vs-lm-studio@1",
+          "reason": "HOLD: DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "rigged-best-ai-tool-lists@1",
+          "reason": "LOW_PRIORITY: not eligible for scheduling"
+        },
+        {
+          "ref": "descript-free-vs-diy@1",
+          "reason": "HOLD: DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "comfyui-first-thumbnail-concept@1",
+          "reason": "HOLD: ESSENTIAL_CLAIM_UNVERIFIED:Owner hardware can run it at acceptable speed.; DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "obsidian-local-ai-second-brain@1",
+          "reason": "HOLD: ESSENTIAL_CLAIM_UNVERIFIED:A local model can usefully query the owner's vault.; DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "chatgpt-style-ui-for-local-models@1",
+          "reason": "HOLD: ESSENTIAL_CLAIM_UNVERIFIED:Ease of setup for non-developers.; DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "private-ai-meeting-notes@1",
+          "reason": "HOLD: ESSENTIAL_CLAIM_UNVERIFIED:Accuracy and setup effort on owner hardware.; DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "estimate-automation-cost@1",
+          "reason": "LOW_PRIORITY: not eligible for scheduling"
+        },
+        {
+          "ref": "local-dictation@1",
+          "reason": "HOLD: DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "chatgpt-go-vs-plus@1",
+          "reason": "HOLD: STALE_EVIDENCE:OpenAI said it planned to test ads in Free and Go in the US;; ESSENTIAL_CLAIM_UNVERIFIED:Current ad status in Go.; DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "chatbot-plans-for-freelancers@1",
+          "reason": "HOLD: ESSENTIAL_CLAIM_UNVERIFIED:Google AI Pro is $19.99/month in the US (search snippets onl; DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "gemini-free-tier-change@1",
+          "reason": "HOLD: ESSENTIAL_CLAIM_UNVERIFIED:Official US Gemini plan details.; DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "year-end-ai-renewal-check@1",
+          "reason": "HOLD: DEMAND_EVIDENCE_MISSING"
+        },
+        {
+          "ref": "clone-your-own-voice-disclosure@1",
+          "reason": "HOLD: DEMAND_EVIDENCE_MISSING; STALE_EVIDENCE:Cloning your own voice for voiceovers does not require discl; STALE_EVIDENCE:Disclosure alone does not limit reach or monetization per Yo"
+        },
+        {
+          "ref": "zapier-free-100-tasks@1",
+          "reason": "HOLD: DEMAND_EVIDENCE_MISSING; DEMO_REQUIRED_UNAVAILABLE"
+        },
+        {
+          "ref": "faceless-ai-monetization-policy@1",
+          "reason": "HOLD: DEMAND_EVIDENCE_MISSING; STALE_EVIDENCE:YPP eligibility: 1,000 subs + 4,000 watch hours/12 months, o; STALE_EVIDENCE:Mass-produced/template AI content without creator perspectiv"
+        },
+        {
+          "ref": "notion-ai-who-should-pay@1",
+          "reason": "HOLD: DEMAND_EVIDENCE_MISSING"
+        }
+      ],
+      "strategy": {
+        "mode": "OFF",
+        "callId": null,
+        "cacheHit": false,
+        "applied": false,
+        "notes": "AI strategy OFF: deterministic plan only"
+      },
+      "labels": [
+        "REAL research snapshot",
+        "EXPLORATORY DRAFT — not a production calendar"
+      ]
+    }
+  }
+}

@@ -4,7 +4,8 @@
  *   pnpm test:mutation                       # baseline + all A1 mutants + A0 rerun
  *   node tests/mutation/run-mutations.ts [--only M01,M02] [--no-a0] [--a0-only] [--concurrency 2] [--timeout 240]
  *                                        [--report <basename>]   (default: mutation_report -> .json + .md)
- *                                        [--out <dir>]           (default docs/wr-01/a1/evidence/s5; A2 uses docs/wr-01/a2/evidence/s8)
+ *                                        [--out <dir>]           (default: isolated .tmp/runs/mutation-<stamp>-<pid>; accepted
+ *                                                                 evidence only via an explicit --out, CR-A2-05)
  *
  * Every A1 mutant is applied to an ISOLATED COPY of the repo (os.tmpdir()), never to the real tree:
  *  - copy excludes .git, .tmp, docs, spikes, node_modules (and every nested node_modules);
@@ -18,7 +19,7 @@
  * tests fail only with non-assertion errors; TIMEOUT / INFRA separately. A baseline (unmutated copy) of the union of
  * targeted files runs first and aborts the run if it is not green.
  * The A0 21-mutant suite (spikes/mutation/run-mutations.mjs) is re-run unmodified; it copies spikes/ to its own temp dir
- * and prints JSON to stdout, which is saved to docs/wr-01/a1/evidence/s5/a0_mutation_rerun_final.json.
+ * and prints JSON to stdout, which is saved to <out>/a0_mutation_rerun_final.json.
  * Real-tree integrity: packages/, apps/ (and spikes/ for A0) are hashed before and after; `git status --porcelain
  * packages apps` is compared too. Any difference fails the run.
  */
@@ -29,12 +30,13 @@ import { createHash } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { acquireHeavyLock } from '../heavy-lock.ts';
+import { resolveOutDir } from '../run-dir.ts';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const argv = process.argv.slice(2);
 const flag = (k: string, d: string): string => (argv.includes(k) ? argv[argv.indexOf(k) + 1]! : d);
 const has = (k: string): boolean => argv.includes(k);
-const OUT = path.resolve(REPO, flag('--out', path.join('docs', 'wr-01', 'a1', 'evidence', 's5')));
+const OUT = resolveOutDir('mutation', argv);
 const CONCURRENCY = Math.min(2, Math.max(1, Number(flag('--concurrency', '2'))));
 const TIMEOUT_MS = Number(flag('--timeout', '240')) * 1000;
 const ONLY = flag('--only', '').split(',').map((x) => x.trim()).filter(Boolean);
@@ -59,7 +61,10 @@ const T = {
   research: 'tests/integration/research.test.ts',
   rif: 'tests/integration/research-interfaces.test.ts',
   rfx: 'tests/integration/research-review-fixes.test.ts',
+  r1: 'tests/integration/research-r1.test.ts',
   rsrc: 'tests/integration/research-sources.test.ts',
+  planner: 'tests/integration/planner.test.ts',
+  pif: 'tests/integration/planner-interfaces.test.ts',
 } as const;
 
 interface Mutant {
@@ -161,6 +166,42 @@ export const MUTANTS: Mutant[] = [
   { id: 'M70', guard: 'a2-claims', file: 'packages/research/src/evidence.ts', search: 'if (values.size > 1) {', replace: 'if (values.size > 2) {', desc: 'two simultaneous contradictory values no longer reported as a conflict', tests: [T.research] },
   { id: 'M71', guard: 'a2-scope', file: 'packages/service/src/research-service.ts', search: "if (!prof.body.pillars.includes(v.body.pillar)) throw", replace: 'if (false) throw', desc: 'candidate pillar outside the research profile accepted', tests: [T.research, T.rfx] },
   { id: 'M81', guard: 'a2-score', file: 'packages/research/src/scoring.ts', search: "conservative! >= cfg.researchMoreMin || coverage < cfg.highPriority.coverageMin) priority = 'RESEARCH_MORE'", replace: "conservative! >= cfg.researchMoreMin) priority = 'RESEARCH_MORE'", desc: 'incomplete evidence ranked LOW_PRIORITY instead of RESEARCH_MORE (G-07)', tests: [T.rfx] },
+  { id: 'M82', guard: 'a2r1-network', file: 'packages/research/src/fetch.ts', search: 'lookup: guardedLookup as never, ', replace: '', desc: 'guarded DNS lookup no longer wired into the HTTPS transport (CR-A2-03)', tests: [T.r1] },
+  { id: 'M83', guard: 'a2r1-network', file: 'packages/research/src/fetch.ts', search: 'if (bad || list.length === 0) return cb(', replace: 'if (bad) return cb(', desc: 'empty DNS answer accepted by the guarded lookup (FRR N-5)', tests: [T.r1] },
+  { id: 'M84', guard: 'a2r1-import', file: 'packages/service/src/research-service.ts', search: 'if (prevCo && String(prevCo.body_json) !== JSON.stringify(r)) {', replace: 'if (false) {', desc: 'channel snapshot correction dropped silently (FRR N-4)', tests: [T.r1] },
+  { id: 'M85', guard: 'a2r1-import', file: 'packages/research/src/importers.ts', search: 'if (geo && !label && ', replace: 'if (false && ', desc: 'unknown Trends meta geo accepted without a header cross-check (FRR N-6)', tests: [T.r1] },
+  { id: 'M86', guard: 'a2r1-youtube', file: 'packages/research/src/youtube-api.ts', search: 'if (!o.ownerConfirmed) reasons.push(', replace: 'if (false) reasons.push(', desc: 'YouTube API adapter runs without the explicit owner flag', tests: [T.r1] },
+  { id: 'M87', guard: 'a2r1-youtube', file: 'packages/research/src/youtube-api.ts', search: 'if (used + 1 > cap) throw', replace: 'if (false) throw', desc: 'per-run YouTube quota hard cap not enforced (retries uncounted)', tests: [T.r1] },
+  { id: 'M88', guard: 'a2r1-youtube', file: 'packages/research/src/youtube-api.ts', search: 'if (hit && age >= 0 && age <= ttl) {', replace: 'if (hit && age < 0 && age > ttl) {', desc: 'YouTube request cache ignored (repeat run spends quota again)', tests: [T.r1] },
+  { id: 'M89', guard: 'a2r1-network', file: 'packages/research/src/fetch.ts', search: 'if (opts.apiKey !== undefined && !route.credentialHeader) throw', replace: 'if (false) throw', desc: 'API key may be sent to a route without a credential header', tests: [T.r1] },
+  // ---- WR-01.A3 planner / snapshot gates (CR-A2-02) ----
+  { id: 'M90', guard: 'a3-snapshot', file: 'packages/core/src/plans.ts', search: "if (sp.length) throw new AppError('VALIDATION_FAILED', `pinned research snapshot invalid", replace: "if (false) throw new AppError('VALIDATION_FAILED', `pinned research snapshot invalid", desc: 'plan approved although its pinned research snapshot is corrupt', tests: [T.planner] },
+  { id: 'M91', guard: 'a3-snapshot', file: 'packages/core/src/plans.ts', search: 'reasons.push(...snapshotProblems(db, s, plan.body.a3.researchSnapshot), ...a3FreshnessProblems', replace: 'reasons.push(...a3FreshnessProblems', desc: 'existing approval stays valid after its pinned snapshot is corrupted', tests: [T.planner] },
+  { id: 'M92', guard: 'a3-readiness', file: 'packages/core/src/plans.ts', search: "if (plan.body.a3.readiness !== 'READY' || plan.body.slots.some((x) => x.readiness !== 'READY')) throw", replace: 'if (Date.now() < 0) throw', desc: 'exploratory/draft plan (unknown capacity) can be approved', tests: [T.planner, T.pif] },
+  { id: 'M93', guard: 'a3-readiness', file: 'packages/core/src/plans.ts', search: 'if (planRejection(db, s, planId, version)) throw', replace: 'if (false) throw', desc: 'owner-rejected plan version can still be approved', tests: [T.planner] },
+  { id: 'M94', guard: 'a3-readiness', file: 'packages/service/src/service.ts', search: "if (slot.readiness !== undefined && slot.readiness !== 'READY') throw", replace: 'if (Date.now() < 0) throw', desc: 'run can start on a DRAFT slot', tests: [T.planner] },
+  { id: 'M95', guard: 'a3-strategy', file: 'packages/service/src/planner-service.ts', search: "if (prov.label !== 'FIXTURE') {", replace: "if (prov.label !== 'FIXTURE' && Date.now() < 0) {", desc: 'LIVE strategy provider invoked (no billing/consent)', tests: [T.planner] },
+  { id: 'M96', guard: 'a3-strategy', file: 'packages/service/src/planner-service.ts', search: "const ok = ledger.find((x) => x.outcome === 'OK' && x.output_json);", replace: "const ok = ledger.find((x) => x.outcome === 'NEVER' && x.output_json);", desc: 'strategy cache ignored: unchanged digest pays for another call', tests: [T.planner] },
+  { id: 'M97', guard: 'a3-strategy', file: 'packages/service/src/planner-service.ts', search: "if (ledger.some((x) => x.outcome === 'POLICY_REFUSAL')) return", replace: 'if (Date.now() < 0) return', desc: 'policy refusal retried or shopped to another provider (not sticky per digest)', tests: [T.planner] },
+  { id: 'M98', guard: 'a3-strategy', file: 'packages/service/src/planner-service.ts', search: 'const budget = STRATEGY_LIMITS.maxCallsPerDigest + Math.min(', replace: 'const budget = 5 + Math.min(', desc: 'strategy call budget (1 call + 1 repair per digest) not enforced', tests: [T.planner] },
+  { id: 'M99', guard: 'a3-eligibility', file: 'packages/planner/src/monthly.ts', search: "else if (x.score.priority !== 'HIGH_PRIORITY' && x.score.priority !== 'RESEARCH_MORE') rejected.push(", replace: 'else if (false) rejected.push(', desc: 'HOLD candidate scheduled because of a high score', tests: [T.planner] },
+  { id: 'M100', guard: 'a3-time', file: 'packages/planner/src/monthly.ts', search: 'if (startDate < todayLocal) throw', replace: 'if (Date.now() < 0) throw', desc: 'plan backdated before today (PAST_START)', tests: [T.planner, T.pif] },
+  { id: 'M101', guard: 'a3-novelty', file: 'packages/planner/src/monthly.ts', search: 'else if (i.alreadyPlanned.has(x.candidate.candidateId)) rejected.push(', replace: 'else if (false) rejected.push(', desc: 'candidate scheduled again by an overlapping plan (ALREADY_PLANNED)', tests: [T.planner] },
+  { id: 'M102', guard: 'a2-review', file: 'packages/service/src/research-service.ts', search: "if (String(last.created_by) === 'owner') throw", replace: "if (String(last.created_by) === 'never') throw", desc: 'agent supersedes an owner-written candidate revision (S0-01)', tests: [T.rfx] },
+  { id: 'M103', guard: 'a3-owner', file: 'packages/service/src/planner-service.ts', search: "requireOwner(p, 'plan rejection');", replace: '', desc: 'non-owner may reject a plan version', tests: [T.planner, T.pif] },
+  { id: 'M104', guard: 'a3-snapshot', file: 'packages/service/src/planner-service.ts', search: 'if (sha256Hex(canonicalJson(body)) !== stored || stored !== run.inputDigest || stored !== out.digest) throw', replace: 'if (false) throw', desc: 'edited export file pinned as a snapshot', tests: [T.planner] },
+  { id: 'M105', guard: 'a3-readiness', file: 'packages/planner/src/monthly.ts', search: "exp.dataClass !== 'MIXED' && !profileChanged;", replace: "exp.dataClass !== 'MIXED';", desc: 'plan READY although the research profile changed after the snapshot', tests: [T.planner] },
+  { id: 'M106', guard: 'a3-readiness', file: 'packages/planner/src/monthly.ts', search: 'if (c.body.recheckAt.slice(0, 10) < i.todayLocal) reasons.push(', replace: 'if (false) reasons.push(', desc: 'candidate past its recheckAt scheduled as READY', tests: [T.planner] },
+  { id: 'M107', guard: 'a3-execution', file: 'packages/core/src/plans.ts', search: "j.state NOT IN ('CANCELLED','FAILED_FINAL'))`,", replace: "j.state = 'NEVER')`,", desc: 'a candidate already published is published again (other date, plan or revision) and is planned again', tests: [T.planner] },
+  { id: 'M108', guard: 'a3-execution', file: 'packages/service/src/service.ts', search: "if (!ok) throw new AppError('APPROVAL_REQUIRED', 'a planner slot runs only", replace: "if (Date.now() < 0) throw new AppError('APPROVAL_REQUIRED', 'a planner slot runs only", desc: 'production-only run from a rejected/unapproved plan version blocks the approved one (re-review P1-1)', tests: [T.planner] },
+  { id: 'M109', guard: 'a3-readiness', file: 'packages/core/src/plans.ts', search: 'if (fresh.length) throw', replace: 'if (Date.now() < 0) throw', desc: 'plan approved after the research profile changed (re-review P1-2)', tests: [T.planner] },
+  { id: 'M110', guard: 'a3-readiness', file: 'packages/core/src/plans.ts', search: ', ...a3FreshnessProblems(db, clock, s, plan));', replace: ');', desc: 'existing approval stays valid after profile change / recheckAt (re-review P1-2)', tests: [T.planner] },
+  { id: 'M111', guard: 'a3-owner', file: 'packages/service/src/planner-service.ts', search: "requireOwner(p, 'research snapshot creation');", replace: '', desc: 'agent pins a research snapshot (re-review P2-1)', tests: [T.planner] },
+  { id: 'M112', guard: 'a3-strategy', file: 'packages/service/src/planner-service.ts', search: 'if (invalid >= budget) break;', replace: 'invalid = 0;', desc: 'invalid output fails over with a fresh budget per provider (re-review P2-2)', tests: [T.planner] },
+  { id: 'M113', guard: 'a3-strategy', file: 'packages/service/src/planner-service.ts', search: 'const scrub = (t: string) => t.replace(', replace: 'const scrub = (t: string) => t || t.replace(', desc: 'links in candidate text reach the model input (re-review P3)', tests: [T.planner] },
+  { id: 'M114', guard: 'a3-novelty', file: 'packages/service/src/planner-service.ts', search: 'for (const cid of executedCandidates(this.db, s).keys()) alreadyPlanned.add(cid);', replace: '', desc: 'already executed candidate planned again (re-review P2-3)', tests: [T.planner] },
+  { id: 'M115', guard: 'a3-time', file: 'packages/planner/src/monthly.ts', search: 'no later valid time that date; not placed` });\n        continue;', replace: 'no later valid time that date; not placed` });', desc: 'slot placed at a non-existent 23:xx DST-gap time (re-review P3-e)', tests: [T.planner] },
+  { id: 'M116', guard: 'a3-execution', file: 'packages/core/src/plans.ts', search: ' AND r.include_publish = 1', replace: '', desc: 'production-only (render-first) run blocks the later publish run of the same candidate (re-re-review P1-1)', tests: [T.planner] },
   { id: 'M72', guard: 'a2-transfer', file: 'packages/core/src/transfer.ts', search: "if (Number(rRunning.n) > 0) throw", replace: 'if (false) throw', desc: 'transfer export taken while a research job is RUNNING (A2-F03)', tests: [T.rsrc] },
   { id: 'M73', guard: 'a2-import', file: 'packages/service/src/research-service.ts', search: "AND j.state IN ('CANCELLED','FAILED_FINAL','BLOCKED')", replace: "AND j.state IN ('NONE')", desc: 'cancelled/failed import commit keeps the file locked as a phantom duplicate (R2-01)', tests: [T.rfx] },
   { id: 'M74', guard: 'a2-import', file: 'packages/service/src/research-service.ts', search: "const fileLevel = (rec.errors as { row: number }[]).some((e) => e.row === 0);", replace: 'const fileLevel = false;', desc: 'broken header committed under VALID_ROWS_ONLY (R2-02)', tests: [T.rfx] },
@@ -551,7 +592,7 @@ async function runA0(): Promise<Record<string, unknown>> {
   const count = (p: (r: string) => boolean) => rs.filter((r) => p(r.result)).length;
   return {
     command: 'node spikes/mutation/run-mutations.mjs',
-    output: 'docs/wr-01/a1/evidence/s5/a0_mutation_rerun_final.json',
+    output: path.relative(REPO, path.join(OUT, 'a0_mutation_rerun_final.json')).split(path.sep).join('/'),
     exit: pr.code,
     durationMs: Math.round(pr.ms),
     classification: 'A0 runner semantics (unmodified): KILLED = node --test exit != 0; SURVIVED = exit 0; NOT_RUN = platform-gated',

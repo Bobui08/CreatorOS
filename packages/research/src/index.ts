@@ -34,3 +34,4 @@ export const fixtureResearch: ResearchProvider = {
     return [{ url: 'fixture://evidence/1', retrievedAt: null, publishedAt: null, region: 'US', excerpt: `FIXTURE evidence for "${topic.slice(0, 120)}" (no real research in A1)`, gaps: ['no live source (A2)'], label: 'FIXTURE' }];
   },
 };
+export * from './youtube-api.ts';

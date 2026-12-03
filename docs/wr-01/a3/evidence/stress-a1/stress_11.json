@@ -1,0 +1,135 @@
+{
+  "seed": 11,
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26340",
+    "cpus": 12,
+    "freeMemMb": 10481,
+    "node": "v24.15.0"
+  },
+  "burst": {
+    "claimableJobs": 40,
+    "processes": 6,
+    "totalClaims": 40,
+    "distinctJobs": 40,
+    "duplicateClaims": 0,
+    "workersThatClaimed": 6,
+    "perWorker": [
+      {
+        "worker": "b0",
+        "claims": 4,
+        "busyRetries": 0
+      },
+      {
+        "worker": "b1",
+        "claims": 5,
+        "busyRetries": 0
+      },
+      {
+        "worker": "b2",
+        "claims": 10,
+        "busyRetries": 0
+      },
+      {
+        "worker": "b3",
+        "claims": 10,
+        "busyRetries": 0
+      },
+      {
+        "worker": "b4",
+        "claims": 1,
+        "busyRetries": 0
+      },
+      {
+        "worker": "b5",
+        "claims": 10,
+        "busyRetries": 0
+      }
+    ],
+    "dbAttempts": 40,
+    "runningWithFence1": 40,
+    "wallMs": 789,
+    "exitCodes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "workflow": {
+    "runs": 17,
+    "totalJobs": 145,
+    "states": {
+      "SUCCEEDED": 145
+    },
+    "queuedWaitingOnHeldUpstream": {},
+    "failedJobs": [],
+    "failedAttempts": [],
+    "notAccounted": [],
+    "duplicateReceipts": 0,
+    "crossChannelAgentAttempts": 0,
+    "artifactsOutsideOwnChannel": 0,
+    "staleCommits": 0,
+    "leaseExpiredAttempts": 0,
+    "totalAttempts": 154,
+    "maxFence": 2,
+    "killedWorkerPids": [
+      54088,
+      36924
+    ],
+    "workerExitCodes": [
+      null,
+      null,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "restartPassesOpenJobs": [
+      0
+    ],
+    "remote": {
+      "intentsWithMarker": 32,
+      "maxObjectsPerMarker": 1,
+      "verifiedIntents": 32,
+      "verifiedWithExactlyOneObject": 32,
+      "heldIntents": []
+    },
+    "sharedLogicalJob": {
+      "intentsForSharedSlot": 3,
+      "secondRunPublishJobs": [
+        {
+          "kind": "publish",
+          "destination": "youtube",
+          "state": "SUCCEEDED",
+          "reason": "destination already REMOTE_SCHEDULED (never replayed)"
+        },
+        {
+          "kind": "publish",
+          "destination": "facebook",
+          "state": "SUCCEEDED",
+          "reason": "destination already REMOTE_SCHEDULED (never replayed)"
+        },
+        {
+          "kind": "publish",
+          "destination": "tiktok",
+          "state": "SUCCEEDED",
+          "reason": "destination already MANUAL_REQUIRED (never replayed)"
+        }
+      ]
+    },
+    "latencyMs": {
+      "p50": 2668,
+      "p95": 4264,
+      "max": 4775
+    },
+    "wallMs": 10814,
+    "diskBytes": 952404,
+    "harnessRssMb": 89
+  },
+  "violations": []
+}

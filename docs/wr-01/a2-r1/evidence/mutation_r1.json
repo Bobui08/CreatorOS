@@ -1,0 +1,427 @@
+{
+  "schema": "wr.a1.mutation-report/1",
+  "task": "A1-T22",
+  "command": "node tests/mutation/run-mutations.ts --only M82,M83,M84,M85,M86,M87,M88,M89 --no-a0 --out docs/wr-01/a2-r1/evidence --report mutation_r1",
+  "startedAt": "2026-12-03T16:05:54.206Z",
+  "finishedAt": "2026-12-03T16:07:33.959Z",
+  "durationMs": 99753,
+  "host": {
+    "platform": "win32 10.0.26340",
+    "arch": "x64",
+    "hostname": "DESKTOP-HCELT23",
+    "cpus": 12,
+    "totalMemGb": 23.8,
+    "freeMemGbAtStart": 12.3
+  },
+  "node": "v24.15.0",
+  "gitHead": "b5c99dfd6f403f7434c8c9d87868ee46e8759142",
+  "gitHeadNote": "working tree differs from HEAD in 24 path(s) under packages/apps/tests (mutants ran against the working tree; the commit that adds this report contains it): apps/cli/src/research-cmd.ts, packages/contracts/src/index.ts, packages/contracts/src/schemas.ts, packages/core/src/plans.ts, packages/planner/src/index.ts, packages/research/src/fetch.ts, packages/research/src/importers.ts, packages/research/src/index.ts, packages/research/src/sources.ts, packages/service/src/index.ts, packages/service/src/research-service.ts, packages/service/src/service.ts, packages/storage/src/migrations.ts, tests/backtest/synthetic-replay.ts, tests/mutation/run-mutations.ts, tests/stress/research-stress.ts, tests/stress/run-stress.ts, packages/contracts/src/planner.ts, packages/planner/src/monthly.ts, packages/research/src/youtube-api.ts, packages/service/src/planner-service.ts, tests/integration/planner.test.ts, tests/integration/research-r1.test.ts, tests/run-dir.ts",
+  "concurrency": 2,
+  "perMutantTimeoutMs": 240000,
+  "isolation": "per-mutant copy in os.tmpdir() excluding .git/.tmp/docs/spikes/node_modules; node_modules rebuilt with junctions to the original store, @wr/* re-pointed into the copy (verified by realpath before each run)",
+  "classificationRules": {
+    "KILLED": ">= 1 targeted test failed with an assertion failure (vitest JSON assertionResults)",
+    "SURVIVED": "all targeted tests passed",
+    "INVALID": "replacement did not apply exactly once, typecheck (tsc -p tsconfig.json) failed, test files failed to collect/load, or tests failed only with non-assertion errors",
+    "TIMEOUT": "per-mutant deadline 240s; process tree killed",
+    "INFRA": "harness/runner problem (no JSON report, copy failure)"
+  },
+  "baseline": {
+    "status": "PASS",
+    "files": [
+      "tests/integration/research-r1.test.ts"
+    ],
+    "typecheck": {
+      "ok": true,
+      "ms": 9379,
+      "errors": ""
+    },
+    "tests": {
+      "total": 11,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "perFileMs": {
+      "tests/integration/research-r1.test.ts": 428
+    },
+    "failures": [],
+    "ms": 4169,
+    "cleanup": null
+  },
+  "a1": {
+    "summary": {
+      "selected": 8,
+      "executed": 8,
+      "killed": 8,
+      "survived": 0,
+      "invalid": 0,
+      "timeout": 0,
+      "infra": 0
+    },
+    "survivors": [],
+    "mutants": [
+      {
+        "id": "M82",
+        "guard": "a2r1-network",
+        "file": "packages/research/src/fetch.ts",
+        "desc": "guarded DNS lookup no longer wired into the HTTPS transport (CR-A2-03)",
+        "search": "lookup: guardedLookup as never, ",
+        "replace": "",
+        "targetTests": [
+          "tests/integration/research-r1.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 11,
+          "passed": 10,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "CR-A2-03 guarded DNS is wired into the HTTPS transport request options: guarded lookup, no shared keep-alive agent, port 443, only allowlisted extra headers",
+          "file": "tests/integration/research-r1.test.ts",
+          "message": "AssertionError: expected undefined to be [Function guarded] // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M82-KJbjdB/tests/integration/research-r1.test.ts:139:31"
+        },
+        "failingTests": [
+          "CR-A2-03 guarded DNS is wired into the HTTPS transport request options: guarded lookup, no shared keep-alive agent, port 443, only allowlisted extra headers"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 26110,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 6424
+        },
+        "durationMs": 33304,
+        "cleanup": null
+      },
+      {
+        "id": "M83",
+        "guard": "a2r1-network",
+        "file": "packages/research/src/fetch.ts",
+        "desc": "empty DNS answer accepted by the guarded lookup (FRR N-5)",
+        "search": "if (bad || list.length === 0) return cb(",
+        "replace": "if (bad) return cb(",
+        "targetTests": [
+          "tests/integration/research-r1.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 11,
+          "passed": 10,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "CR-A2-03 guarded DNS is wired into the HTTPS transport guarded lookup: empty answers, mixed public/private answers and rebinding are refused",
+          "file": "tests/integration/research-r1.test.ts",
+          "message": "AssertionError: expected undefined to be 'EBLOCKEDADDR' // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M83-xjnxwv/tests/integration/research-r1.test.ts:170:41"
+        },
+        "failingTests": [
+          "CR-A2-03 guarded DNS is wired into the HTTPS transport guarded lookup: empty answers, mixed public/private answers and rebinding are refused"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24301,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 5912
+        },
+        "durationMs": 31533,
+        "cleanup": null
+      },
+      {
+        "id": "M84",
+        "guard": "a2r1-import",
+        "file": "packages/service/src/research-service.ts",
+        "desc": "channel snapshot correction dropped silently (FRR N-4)",
+        "search": "if (prevCo && String(prevCo.body_json) !== JSON.stringify(r)) {",
+        "replace": "if (false) {",
+        "targetTests": [
+          "tests/integration/research-r1.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 11,
+          "passed": 10,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "FRR N-4 channel snapshot corrections a corrected channel snapshot (same competitor + observed_at, different values) is reported; the original stays",
+          "file": "tests/integration/research-r1.test.ts",
+          "message": "AssertionError: expected '' to match /CONFLICTING_SNAPSHOT.*channel:fx-alph…/ | at <HOME>/AppData/Local/Temp/wr-a1mut-M84-KRHfl2/tests/integration/research-r1.test.ts:85:28"
+        },
+        "failingTests": [
+          "FRR N-4 channel snapshot corrections a corrected channel snapshot (same competitor + observed_at, different values) is reported; the original stays"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 14187,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 5780
+        },
+        "durationMs": 20749,
+        "cleanup": null
+      },
+      {
+        "id": "M85",
+        "guard": "a2r1-import",
+        "file": "packages/research/src/importers.ts",
+        "desc": "unknown Trends meta geo accepted without a header cross-check (FRR N-6)",
+        "search": "if (geo && !label && ",
+        "replace": "if (false && ",
+        "targetTests": [
+          "tests/integration/research-r1.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 11,
+          "passed": 10,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "FRR N-6 Trends geo cross-check an unknown meta geo is refused at file level, so it can never feed a country demand series",
+          "file": "tests/integration/research-r1.test.ts",
+          "message": "AssertionError: expected [] to include 'GEO_UNKNOWN' | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1792:15)"
+        },
+        "failingTests": [
+          "FRR N-6 Trends geo cross-check an unknown meta geo is refused at file level, so it can never feed a country demand series"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 14332,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 5767
+        },
+        "durationMs": 20848,
+        "cleanup": null
+      },
+      {
+        "id": "M86",
+        "guard": "a2r1-youtube",
+        "file": "packages/research/src/youtube-api.ts",
+        "desc": "YouTube API adapter runs without the explicit owner flag",
+        "search": "if (!o.ownerConfirmed) reasons.push(",
+        "replace": "if (false) reasons.push(",
+        "targetTests": [
+          "tests/integration/research-r1.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 11,
+          "passed": 10,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A2.R1 YouTube Data API v3 adapter (disabled by default, mock transport) BLOCKED by default and whenever one gate is closed; zero transport calls",
+          "file": "tests/integration/research-r1.test.ts",
+          "message": "AssertionError: expected [ Array(2) ] to deeply equal [ 'PUBLIC_READ_OFF', …(2) ] | at <HOME>/AppData/Local/Temp/wr-a1mut-M86-RzcDY8/tests/integration/research-r1.test.ts:281:77"
+        },
+        "failingTests": [
+          "A2.R1 YouTube Data API v3 adapter (disabled by default, mock transport) BLOCKED by default and whenever one gate is closed; zero transport calls"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 10392,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 4527
+        },
+        "durationMs": 15757,
+        "cleanup": null
+      },
+      {
+        "id": "M87",
+        "guard": "a2r1-youtube",
+        "file": "packages/research/src/youtube-api.ts",
+        "desc": "per-run YouTube quota hard cap not enforced (retries uncounted)",
+        "search": "if (used + 1 > cap) throw",
+        "replace": "if (false) throw",
+        "targetTests": [
+          "tests/integration/research-r1.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 11,
+          "passed": 10,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A2.R1 YouTube Data API v3 adapter (disabled by default, mock transport) per-run quota hard cap counts retries; errors are redacted",
+          "file": "tests/integration/research-r1.test.ts",
+          "message": "AssertionError: expected undefined to be 'RATE_LIMITED' // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M87-DDmWZd/tests/integration/research-r1.test.ts:369:34"
+        },
+        "failingTests": [
+          "A2.R1 YouTube Data API v3 adapter (disabled by default, mock transport) per-run quota hard cap counts retries; errors are redacted"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 10101,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 4564
+        },
+        "durationMs": 15478,
+        "cleanup": null
+      },
+      {
+        "id": "M88",
+        "guard": "a2r1-youtube",
+        "file": "packages/research/src/youtube-api.ts",
+        "desc": "YouTube request cache ignored (repeat run spends quota again)",
+        "search": "if (hit && age >= 0 && age <= ttl) {",
+        "replace": "if (hit && age < 0 && age > ttl) {",
+        "targetTests": [
+          "tests/integration/research-r1.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 11,
+          "passed": 10,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A2.R1 YouTube Data API v3 adapter (disabled by default, mock transport) cache hit = zero transport calls and keeps the original observed_at; TTL expiry refetches; cache never holds the key",
+          "file": "tests/integration/research-r1.test.ts",
+          "message": "AssertionError: expected 12 to be 6 // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M88-2uN1bs/tests/integration/research-r1.test.ts:348:26"
+        },
+        "failingTests": [
+          "A2.R1 YouTube Data API v3 adapter (disabled by default, mock transport) cache hit = zero transport calls and keeps the original observed_at; TTL expiry refetches; cache never holds the key"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 10308,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 4206
+        },
+        "durationMs": 15151,
+        "cleanup": null
+      },
+      {
+        "id": "M89",
+        "guard": "a2r1-network",
+        "file": "packages/research/src/fetch.ts",
+        "desc": "API key may be sent to a route without a credential header",
+        "search": "if (opts.apiKey !== undefined && !route.credentialHeader) throw",
+        "replace": "if (false) throw",
+        "targetTests": [
+          "tests/integration/research-r1.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 11,
+          "passed": 10,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "CR-A2-03 guarded DNS is wired into the HTTPS transport URL policy, redirects, size, rate limits and bounded retries (mock transport)",
+          "file": "tests/integration/research-r1.test.ts",
+          "message": "AssertionError: expected 'NO_ERROR' to be 'NETWORK_BLOCKED' // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M89-ye21LW/tests/integration/research-r1.test.ts:197:125"
+        },
+        "failingTests": [
+          "CR-A2-03 guarded DNS is wired into the HTTPS transport URL policy, redirects, size, rate limits and bounded retries (mock transport)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 10123,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 4125
+        },
+        "durationMs": 14949,
+        "cleanup": null
+      }
+    ]
+  },
+  "a0": null,
+  "summary": {
+    "selected": 8,
+    "executed": 8,
+    "killed": 8,
+    "survived": 0,
+    "invalid": 0,
+    "timeout": 0,
+    "infra": 0
+  },
+  "integrity": {
+    "ok": true,
+    "rule": "every production file targeted by a mutant has the same SHA-256 in the real repo before and after the run (all mutations are written only inside per-mutant temp copies; the harness asserts each write path is inside its copy)",
+    "targetFilesChecked": 26,
+    "targetFilesChanged": [],
+    "treeFilesHashed": 184,
+    "otherTreeChangesObserved": [
+      "packages/contracts/schemas/Plan.schema.json",
+      "packages/contracts/schemas/PlanA3.schema.json",
+      "packages/contracts/schemas/PlanBody.schema.json",
+      "packages/contracts/schemas/PlanSlot.schema.json",
+      "packages/contracts/schemas/PlannerCapacity.schema.json",
+      "packages/contracts/schemas/PlannerRequest.schema.json",
+      "packages/contracts/schemas/ResearchSnapshot.schema.json",
+      "packages/contracts/schemas/StrategyAdvice.schema.json"
+    ],
+    "otherTreeChangesNote": "packages/ or apps/ files changed during the run that the harness never writes (concurrent activity in the working tree)",
+    "gitStatusBefore": " M apps/cli/src/research-cmd.ts\n M packages/contracts/src/index.ts\n M packages/contracts/src/schemas.ts\n M packages/core/src/plans.ts\n M packages/planner/src/index.ts\n M packages/research/src/fetch.ts\n M packages/research/src/importers.ts\n M packages/research/src/index.ts\n M packages/research/src/sources.ts\n M packages/service/src/index.ts\n M packages/service/src/research-service.ts\n M packages/service/src/service.ts\n M packages/storage/src/migrations.ts\n?? packages/contracts/src/planner.ts\n?? packages/planner/src/monthly.ts\n?? packages/research/src/youtube-api.ts\n?? packages/service/src/planner-service.ts\n",
+    "gitStatusAfter": " M apps/cli/src/research-cmd.ts\n M packages/contracts/schemas/Plan.schema.json\n M packages/contracts/schemas/PlanBody.schema.json\n M packages/contracts/schemas/PlanSlot.schema.json\n M packages/contracts/src/index.ts\n M packages/contracts/src/schemas.ts\n M packages/core/src/plans.ts\n M packages/planner/src/index.ts\n M packages/research/src/fetch.ts\n M packages/research/src/importers.ts\n M packages/research/src/index.ts\n M packages/research/src/sources.ts\n M packages/service/src/index.ts\n M packages/service/src/research-service.ts\n M packages/service/src/service.ts\n M packages/storage/src/migrations.ts\n?? packages/contracts/schemas/PlanA3.schema.json\n?? packages/contracts/schemas/PlannerCapacity.schema.json\n?? packages/contracts/schemas/PlannerRequest.schema.json\n?? packages/contracts/schemas/ResearchSnapshot.schema.json\n?? packages/contracts/schemas/StrategyAdvice.schema.json\n?? packages/contracts/src/planner.ts\n?? packages/planner/src/monthly.ts\n?? packages/research/src/youtube-api.ts\n?? packages/service/src/planner-service.ts\n",
+    "gitHeadBefore": "b5c99dfd6f403f7434c8c9d87868ee46e8759142",
+    "gitHeadAfter": "b5c99dfd6f403f7434c8c9d87868ee46e8759142",
+    "realNodeModulesIntact": true
+  }
+}

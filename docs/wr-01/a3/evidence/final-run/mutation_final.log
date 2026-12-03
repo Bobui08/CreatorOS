@@ -1,0 +1,124 @@
+[mutation 16:59:23] heavy-suite lease 873a7166-ea9f-4fbf-a3ba-4aa95d49454e
+[mutation 16:59:23] baseline: 16 test files in an unmutated copy
+[mutation 17:00:07] baseline: PASS (193/193 passed, 35s)
+[mutation 17:00:23] M01 KILLED   (1/116, 15s) A1-T05 isolation A1-T05-02 cross-channel reads/writes via the service are rejected; composite FKs reject cross-workspace rows
+[mutation 17:00:37] M03 KILLED   (2/116, 15s) A1-T05 isolation A1-T05-02 cross-channel reads/writes via the service are rejected; composite FKs reject cross-workspace rows
+[mutation 17:00:41] M02 KILLED   (3/116, 33s) A1-T09 router: A0 spike ports (C2-01..C2-30) A1-T09 C2-23 invalid task envelopes rejected before dispatch
+[mutation 17:00:53] M04 KILLED   (4/116, 16s) A1-T06 approval and gate A1-T06-03 only a minted owner principal can approve; forged/other principals are rejected at the service
+[mutation 17:00:56] M05 KILLED   (5/116, 15s) A1-T06 approval and gate A1-T06-01 the gate passes only for the exact approved scope and blocks every listed violation
+[mutation 17:01:10] M06 KILLED   (6/116, 17s) A1-T14 backup / restore A1-T14-04 import requires the owner
+[mutation 17:01:24] M08 KILLED   (7/116, 14s) A1-T16 interfaces share one service; A1-T06 transport trust A1-T06-HTTP wrong login token, missing CSRF, wrong Origin, wrong Host (DNS rebinding) are all rejected
+[mutation 17:01:28] M07 KILLED   (8/116, 32s) A1-T09 router: providers, capability, circuits and owner controls A1-T09 resolvePermission: owner only; CONFLICT when the task is not waiting for a human
+[mutation 17:01:39] M09 KILLED   (9/116, 14s) A1-T16 interfaces share one service; A1-T06 transport trust A1-T06-HTTP wrong login token, missing CSRF, wrong Origin, wrong Host (DNS rebinding) are all rejected
+[mutation 17:01:43] M10 KILLED   (10/116, 15s) A1-T16 interfaces share one service; A1-T06 transport trust A1-T06-HTTP wrong login token, missing CSRF, wrong Origin, wrong Host (DNS rebinding) are all rejected
+[mutation 17:01:53] M11 KILLED   (11/116, 14s) A1-T16 interfaces share one service; A1-T06 transport trust A1-T06-HTTP-expiry an expired owner session is rejected for reads and mutations (A1-T22 gap)
+[mutation 17:01:58] M12 KILLED   (12/116, 15s) A1-T06 approval and gate A1-T06-01 the gate passes only for the exact approved scope and blocks every listed violation
+[mutation 17:02:09] M13 KILLED   (13/116, 16s) A1-T06 approval and gate A1-T06-02 revoked approval and a new plan version (changed content) block the gate; re-approval required
+[mutation 17:02:14] M14 KILLED   (14/116, 16s) A1-T06 approval and gate A1-T06-02 revoked approval and a new plan version (changed content) block the gate; re-approval required
+[mutation 17:02:25] M15 KILLED   (15/116, 15s) A1-T06 approval and gate A1-T06-05 direct-DB threat model: the approved plan version rewritten under a genuine seal is caught by PLAN_DIGEST_MISMATCH (A1-T22 gap)
+[mutation 17:02:47] M16 KILLED   (16/116, 33s) A1-T11 billing / $0 guard A1-T11-01 METERED and UNKNOWN billing modes are refused before any process is spawned
+[mutation 17:02:57] M17 KILLED   (17/116, 32s) A1-T11 billing / $0 guard A1-T11-02 a reported charge > $0 persists a VIOLATION + alert, halts dispatch, adopts nothing and never falls back or retries
+[mutation 17:03:19] M18 KILLED   (18/116, 32s) A1-T11 billing / $0 guard A1-T11-02 a reported charge > $0 persists a VIOLATION + alert, halts dispatch, adopts nothing and never falls back or retries
+[mutation 17:03:30] M19 KILLED   (19/116, 32s) A1-T09 router: A0 spike ports (C2-01..C2-30) A1-T09 C2-10 POLICY_REFUSAL stops; never routed to an alternate
+[mutation 17:03:51] M20 KILLED   (20/116, 32s) A1-T09 router: A0 spike ports (C2-01..C2-30) A1-T09 C2-27 (F-01) refusal is sticky: re-routing later (new router, reopened DB) never dispatches to an alternate
+[mutation 17:04:01] M21 KILLED   (21/116, 32s) A1-T09 router: A0 spike ports (C2-01..C2-30) A1-T09 C2-27 (F-01) refusal is sticky: re-routing later (new router, reopened DB) never dispatches to an alternate
+[mutation 17:04:29] M22 KILLED   (22/116, 38s) A1-T07 queue with real OS processes A1-T07-05 the claim path enforces the budget too: a queued job whose attempts already reached max_attempts is finalised, never claimed
+[mutation 17:04:42] M23 KILLED   (23/116, 40s) A1-T07 queue with real OS processes A1-T07-03 lease expiry on the last allowed attempt: the recovery sweep itself finalises the job (FAILED_FINAL, not RETRYABLE)
+[mutation 17:05:05] M24 KILLED   (24/116, 36s) A1-T07 queue with real OS processes A1-T07-04 completeJob(RETRYABLE) on the last allowed attempt returns and persists FAILED_FINAL
+[mutation 17:05:25] M25 KILLED   (25/116, 43s) A1-T09 router: A0 spike ports (C2-01..C2-30) A1-T09 C2-24 global maxAttempts bounds total work across providers
+[mutation 17:05:44] M26 KILLED   (26/116, 38s) A1-T07 queue with real OS processes A1-T07-06 stale fence with the SAME worker id: after its lease expired and it re-claimed, the old attempt cannot complete or heartbeat
+[mutation 17:06:01] M27 KILLED   (27/116, 36s) A1-T07 queue with real OS processes A1-T07-06 stale fence with the SAME worker id: after its lease expired and it re-claimed, the old attempt cannot complete or heartbeat
+[mutation 17:06:16] M29 KILLED   (28/116, 14s) A1-T05 isolation A1-T05-04 path escape: traversal, absolute, ADS, reserved names, and a real Windows junction are rejected
+[mutation 17:06:18] M28 KILLED   (29/116, 34s) A1-T05 isolation A1-T05-04 path escape: traversal, absolute, ADS, reserved names, and a real Windows junction are rejected
+[mutation 17:06:53] M30 KILLED   (30/116, 38s) A1-T05 isolation A1-T05-05 resolveForWrite refuses a write target that is itself a junction/link, even with a safe parent (A1-T22 gap)
+[mutation 17:06:55] M31 KILLED   (31/116, 37s) A1-T09 router: A0 spike ports (C2-01..C2-30) A1-T09 C2-21 tampered adopted artifact is not trusted on resume (redone, new artifact)
+[mutation 17:07:31] M32 KILLED   (32/116, 38s) A1-T08 crash recovery with real process termination A1-T08 crash before-intent: worker killed, restart, reconcile; exactly one remote object; no blind replay
+[mutation 17:07:32] M33 KILLED   (33/116, 37s) A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) A1-T12-19 pre-call fence: a worker holding a stale fence cannot start an upload; no call, intent untouched (A1-T22 gap)
+[mutation 17:07:47] M34 KILLED   (34/116, 16s) A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) A1-T12-20 pre-call emergency stop: a stop raised after the job was claimed prevents the upload call (A1-T22 gap)
+[mutation 17:07:47] M35 KILLED   (35/116, 15s) A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) A1-T12-06 ambiguous outcome is held as RECONCILE_REQUIRED; a second execute makes no second call
+[mutation 17:08:01] M36 KILLED   (36/116, 15s) A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) A1-T12-08 reconcile with more than one marker match -> BLOCKED duplicate; nothing deleted
+[mutation 17:08:02] M37 KILLED   (37/116, 15s) A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) A1-T12-09 reconcile with zero visible matches is HELD until the visibility window passes, then a safe retry
+[mutation 17:08:19] M38 KILLED   (38/116, 17s) A1-T13 schedule enforcement in the service A1-T13-11 global pause and emergency stop block claims (and new runs); resume restores claiming
+[mutation 17:08:37] M39 KILLED   (39/116, 34s) A1-T13 schedule enforcement in the service A1-T13-11 global pause and emergency stop block claims (and new runs); resume restores claiming
+[mutation 17:08:38] M40 KILLED   (40/116, 19s) A1-T15 host transfer A1-T15-01 export with deactivateSource: source becomes DEACTIVATED and refuses new side-effecting work
+[mutation 17:08:54] M41 KILLED   (41/116, 17s) A1-T15 host transfer A1-T15-03 source NOT deactivated (dual-activation risk): activation needs explicit owner evidence (>= 10 chars)
+[mutation 17:08:55] M42 KILLED   (42/116, 17s) A1-T14 backup / restore A1-T14-03 import into a fresh dir restores logical parity and starts paused + pending reconcile
+[mutation 17:09:10] M44 KILLED   (43/116, 14s) Independent review R-01 / R-02 (host transfer restore path) R-01 + R-02 CLI: export -> import -> reconcile -> activate works; imported approval is REAPPROVAL_REQUIRED (SEAL_INVALID) until revoke + approve
+[mutation 17:09:11] M43 KILLED   (44/116, 17s) A1-T14 backup / restore A1-T14-05 tampered artifact file is rejected
+[mutation 17:09:28] M45 KILLED   (45/116, 19s) Independent review R-01 / R-02 (host transfer restore path) R-01 + R-02 CLI: export -> import -> reconcile -> activate works; imported approval is REAPPROVAL_REQUIRED (SEAL_INVALID) until revoke + approve
+[mutation 17:09:29] M46 KILLED   (46/116, 18s) Independent review R-03 / R-04 (gate and approvals) R-03 a temporary gate refusal blocks only the job; the intent stays LOCAL_QUEUED and an owner Retry publishes once the cause is gone
+[mutation 17:09:45] M47 KILLED   (47/116, 16s) Independent review R-03 / R-04 (gate and approvals) R-04 a non-owner cannot supersede an owner-approved plan by re-proposing the same planId; the owner still can
+[mutation 17:10:01] M49 KILLED   (48/116, 16s) A1-T11 billing / $0 guard A1-T11-05 (review R-06) a charge reported to a worker that lost its lease is still recorded: VIOLATION, alert, halt, attempt row; nothing adopted
+[mutation 17:10:04] M48 KILLED   (49/116, 35s) Independent review R-05 / R-07 / R-10 (queue and publish identity) R-05 a side-effect job whose lease expires on its LAST attempt is held RECONCILE_REQUIRED, never FAILED_FINAL
+[mutation 17:10:15] M50 KILLED   (50/116, 15s) Independent review R-05 / R-07 / R-10 (queue and publish identity) R-07 a cancel request never turns RECONCILE_REQUIRED into CANCELLED; owner cancel of a held job is refused
+[mutation 17:10:18] M51 KILLED   (51/116, 14s) A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) A1-T12-13 crash after intent persist (afterIntent) leaves UPLOAD_STARTED + marker; recovered by reconcile after restart, never by blind re-send
+[mutation 17:10:30] M52 KILLED   (52/116, 15s) Independent review R-09 / R-11 (worker loop, export ordering) R-09 the worker loop re-runs reconcilePending periodically, not only at startup
+[mutation 17:10:33] M53 KILLED   (53/116, 15s) Independent review R-05 / R-07 / R-10 (queue and publish identity) R-10 re-gate is refused for a BLOCKED intent with a marker after duplicates; allowed after a definite AUTH_REQUIRED (N-2)
+[mutation 17:10:44] M54 KILLED   (54/116, 14s) A2-T11/T12/T13 trends and scoring A2-T13 demographic proxies stay unmeasured: missing evidence id -> hold; candidate cannot cite another channel’s evidence
+[mutation 17:10:47] M55 KILLED   (55/116, 14s) A2-T03/T16/T17 scope, jobs, permissions A2-T17 agents/MCP: read and propose only; import, commit, run, review, public-read and job actions are owner-only
+[mutation 17:10:58] M56 KILLED   (56/116, 14s) A2-T18 research interfaces (CLI, MCP, HTTP) share one service A2-T18-MCP research tools: read/list/propose only; owner actions absent and refused; outputs bounded
+[mutation 17:11:01] M57 KILLED   (57/116, 14s) A2-T18 research interfaces (CLI, MCP, HTTP) share one service A2-T18-MCP research tools: read/list/propose only; owner actions absent and refused; outputs bounded
+[mutation 17:11:13] M58 KILLED   (58/116, 14s) A2-T18 research interfaces (CLI, MCP, HTTP) share one service A2-T18-CLI owner workflow: profile → import preview/commit --wait → propose → score → export --out
+[mutation 17:11:16] M59 KILLED   (59/116, 14s) A2-T14/T15 hostile input and network policy A2-T14 SSRF guard: private/loopback/link-local/metadata IPv4/IPv6 blocked; only allowlisted https routes; redirects and oversize refused
+[mutation 17:11:27] M60 KILLED   (60/116, 14s) A2-T14/T15 hostile input and network policy A2-T14 SSRF guard: private/loopback/link-local/metadata IPv4/IPv6 blocked; only allowlisted https routes; redirects and oversize refused
+[mutation 17:11:30] M61 KILLED   (61/116, 14s) A2-T14/T15 hostile input and network policy A2-T14 SSRF guard: private/loopback/link-local/metadata IPv4/IPv6 blocked; only allowlisted https routes; redirects and oversize refused
+[mutation 17:11:41] M62 KILLED   (62/116, 14s) A2-T03/T16/T17 scope, jobs, permissions A2-T16 crash before adoption -> lease expiry -> retry adopts exactly once; stale worker cannot adopt; cancel and owner retry
+[mutation 17:11:44] M63 KILLED   (63/116, 14s) A2-T07/T08 dedup, provenance, freshness, conflicts A2-T07 identical file twice -> one receipt committed, no new observations; concurrent duplicate commit -> single adoption; later snapshot is new
+[mutation 17:11:55] M64 KILLED   (64/116, 14s) A2-T14/T15 hostile input and network policy A2-T14/T15 injected instructions, HTML and formula payloads stay inert text; export CSV neutralizes formulas; URLs sanitized
+[mutation 17:11:58] M65 KILLED   (65/116, 14s) A2-T09/T10 outlier engine A2-T09 known answer: median 1500 over 11 peers (target excluded), ratio exactly 4, HIGH confidence; exclusions explained
+[mutation 17:12:09] M66 KILLED   (66/116, 14s) A2-T09/T10 outlier engine A2-T10 replay has no look-ahead: later snapshots and late corrections are invisible at an earlier cutoff
+[mutation 17:12:12] M67 KILLED   (67/116, 14s) A2-T09/T10 outlier engine A2-T09 known answer: median 1500 over 11 peers (target excluded), ratio exactly 4, HIGH confidence; exclusions explained
+[mutation 17:12:24] M68 KILLED   (68/116, 14s) A2-T11/T12/T13 trends and scoring A2-T12 exact weighted score, coverage, conservative ranking, holds beat high scores, invalid weights rejected, near-duplicates flagged
+[mutation 17:12:26] M69 KILLED   (69/116, 14s) A2-T11/T12/T13 trends and scoring A2-T12 exact weighted score, coverage, conservative ranking, holds beat high scores, invalid weights rejected, near-duplicates flagged
+[mutation 17:12:39] M70 KILLED   (70/116, 15s) A2-T07/T08 dedup, provenance, freshness, conflicts A2-T08 simultaneous different prices = CONFLICT; older different price = legit change; unknown date = unknown freshness; syndication not independent
+[mutation 17:12:41] M71 KILLED   (71/116, 14s) A2 review fixes R2-04 an agent cannot silently supersede an owner-reviewed candidate
+[mutation 17:12:52] M81 KILLED   (72/116, 13s) A2 review fixes G-07 incomplete evidence is RESEARCH_MORE, not LOW_PRIORITY (spec §6); G-11 Worldwide Trends export importable as WORLD
+[mutation 17:12:54] M82 KILLED   (73/116, 13s) CR-A2-03 guarded DNS is wired into the HTTPS transport request options: guarded lookup, no shared keep-alive agent, port 443, only allowlisted extra headers
+[mutation 17:13:05] M83 KILLED   (74/116, 13s) CR-A2-03 guarded DNS is wired into the HTTPS transport guarded lookup: empty answers, mixed public/private answers and rebinding are refused
+[mutation 17:13:07] M84 KILLED   (75/116, 13s) FRR N-4 channel snapshot corrections a corrected channel snapshot (same competitor + observed_at, different values) is reported; the original stays
+[mutation 17:13:18] M85 KILLED   (76/116, 13s) FRR N-6 Trends geo cross-check an unknown meta geo is refused at file level, so it can never feed a country demand series
+[mutation 17:13:20] M86 KILLED   (77/116, 13s) A2.R1 YouTube Data API v3 adapter (disabled by default, mock transport) BLOCKED by default and whenever one gate is closed; zero transport calls
+[mutation 17:13:32] M87 KILLED   (78/116, 14s) A2.R1 YouTube Data API v3 adapter (disabled by default, mock transport) per-run quota hard cap counts retries; errors are redacted
+[mutation 17:13:33] M88 KILLED   (79/116, 14s) A2.R1 YouTube Data API v3 adapter (disabled by default, mock transport) cache hit = zero transport calls and keeps the original observed_at; TTL expiry refetches; cache never holds the key
+[mutation 17:13:45] M89 KILLED   (80/116, 13s) CR-A2-03 guarded DNS is wired into the HTTPS transport URL policy, redirects, size, rate limits and bounded retries (mock transport)
+[mutation 17:13:49] M90 KILLED   (81/116, 15s) WR-01.A3 snapshots and planner A3-T03 snapshot pins exact export bytes; idempotent; tamper/missing fail closed; same-cutoff re-export after a review change -> new digest
+[mutation 17:14:00] M91 KILLED   (82/116, 15s) WR-01.A3 snapshots and planner A3-T03 snapshot pins exact export bytes; idempotent; tamper/missing fail closed; same-cutoff re-export after a review change -> new digest
+[mutation 17:14:04] M92 KILLED   (83/116, 15s) A3-T23 planner interfaces (CLI, MCP, HTTP) A3-T23-CLI owner: export → snapshot → propose → status → calendar → re-propose → diff → reject; approve refused for a draft
+[mutation 17:14:16] M93 KILLED   (84/116, 16s) WR-01.A3 snapshots and planner A3-T12/T16 unknown capacity keeps every slot DRAFT and the plan unapprovable; READY plan: owner approve, agent cannot; reject; revoke
+[mutation 17:14:20] M94 KILLED   (85/116, 15s) WR-01.A3 snapshots and planner A3-T12/T16 unknown capacity keeps every slot DRAFT and the plan unapprovable; READY plan: owner approve, agent cannot; reject; revoke
+[mutation 17:14:31] M95 KILLED   (86/116, 14s) WR-01.A3 snapshots and planner A3-T20 AI strategy: OFF = 0 calls; FIXTURE 1 call then cache hit; repair at most once; refusal sticky; quota fails over; LIVE refused; payload capped
+[mutation 17:14:34] M96 KILLED   (87/116, 14s) WR-01.A3 snapshots and planner A3-T20 AI strategy: OFF = 0 calls; FIXTURE 1 call then cache hit; repair at most once; refusal sticky; quota fails over; LIVE refused; payload capped
+[mutation 17:14:45] M97 KILLED   (88/116, 15s) WR-01.A3 snapshots and planner A3-T20 AI strategy: OFF = 0 calls; FIXTURE 1 call then cache hit; repair at most once; refusal sticky; quota fails over; LIVE refused; payload capped
+[mutation 17:14:48] M98 KILLED   (89/116, 14s) WR-01.A3 snapshots and planner A3-T20 AI strategy: OFF = 0 calls; FIXTURE 1 call then cache hit; repair at most once; refusal sticky; quota fails over; LIVE refused; payload capped
+[mutation 17:15:01] M99 KILLED   (90/116, 15s) WR-01.A3 snapshots and planner A3-T11 timezone: DST gap moved and reported, year rollover, no past start
+[mutation 17:15:04] M100 KILLED   (91/116, 16s) A3-T23 planner interfaces (CLI, MCP, HTTP) A3-T23-HTTP planner routes: session + CSRF; snapshot → propose → status → approve (owner) → reject refused while approved
+[mutation 17:15:17] M101 KILLED   (92/116, 15s) WR-01.A3 snapshots and planner A3-T13 novelty: a candidate already planned by another live plan and duplicate titles are not scheduled again
+[mutation 17:15:17] M102 KILLED   (93/116, 13s) A2 review fixes R2-04 an agent cannot silently supersede an owner-reviewed candidate
+[mutation 17:15:32] M103 KILLED   (94/116, 16s) A3-T23 planner interfaces (CLI, MCP, HTTP) A3-T23-MCP planner tools: list/propose/status/diff only; no approve/reject/snapshot-create; service refuses MCP owner actions
+[mutation 17:15:33] M104 KILLED   (95/116, 16s) WR-01.A3 snapshots and planner A3-T03 snapshot pins exact export bytes; idempotent; tamper/missing fail closed; same-cutoff re-export after a review change -> new digest
+[mutation 17:15:48] M105 KILLED   (96/116, 16s) WR-01.A3 snapshots and planner A3-T04/T17/T18/T19 pinned plan ignores later research; agent/MCP cannot supersede an approved plan; material revision invalidates the old approval
+[mutation 17:15:49] M106 KILLED   (97/116, 15s) WR-01.A3 snapshots and planner A3-T11 timezone: DST gap moved and reported, year rollover, no past start
+[mutation 17:16:03] M107 KILLED   (98/116, 15s) WR-01.A3 snapshots and planner A3-T04/T17/T18/T19 pinned plan ignores later research; agent/MCP cannot supersede an approved plan; material revision invalidates the old approval
+[mutation 17:16:04] M108 KILLED   (99/116, 15s) WR-01.A3 snapshots and planner A3-T12/T16 unknown capacity keeps every slot DRAFT and the plan unapprovable; READY plan: owner approve, agent cannot; reject; revoke
+[mutation 17:16:19] M109 KILLED   (100/116, 16s) WR-01.A3 snapshots and planner A3-T04/T17/T18/T19 pinned plan ignores later research; agent/MCP cannot supersede an approved plan; material revision invalidates the old approval
+[mutation 17:16:20] M110 KILLED   (101/116, 16s) WR-01.A3 snapshots and planner A3-T04/T17/T18/T19 pinned plan ignores later research; agent/MCP cannot supersede an approved plan; material revision invalidates the old approval
+[mutation 17:16:39] M111 KILLED   (102/116, 20s) WR-01.A3 snapshots and planner A3-T12/T16 unknown capacity keeps every slot DRAFT and the plan unapprovable; READY plan: owner approve, agent cannot; reject; revoke
+[mutation 17:16:40] M112 KILLED   (103/116, 19s) WR-01.A3 snapshots and planner A3-T20 AI strategy: OFF = 0 calls; FIXTURE 1 call then cache hit; repair at most once; refusal sticky; quota fails over; LIVE refused; payload capped
+[mutation 17:16:54] M113 KILLED   (104/116, 15s) WR-01.A3 snapshots and planner A3-T20 AI strategy: OFF = 0 calls; FIXTURE 1 call then cache hit; repair at most once; refusal sticky; quota fails over; LIVE refused; payload capped
+[mutation 17:16:55] M114 KILLED   (105/116, 15s) WR-01.A3 snapshots and planner A3-T04/T17/T18/T19 pinned plan ignores later research; agent/MCP cannot supersede an approved plan; material revision invalidates the old approval
+[mutation 17:17:10] M115 KILLED   (106/116, 16s) WR-01.A3 snapshots and planner A3-T11 timezone: DST gap moved and reported, year rollover, no past start
+[mutation 17:17:11] M116 KILLED   (107/116, 16s) WR-01.A3 snapshots and planner A3-T04/T17/T18/T19 pinned plan ignores later research; agent/MCP cannot supersede an approved plan; material revision invalidates the old approval
+[mutation 17:17:23] M72 KILLED   (108/116, 13s) A2-T02 backup/restore covers research tables and staged/exported research artifacts A2-T02 transfer bundle: research rows + _research files restored byte-identical; logical digest equal
+[mutation 17:17:24] M73 KILLED   (109/116, 13s) A2 review fixes R2-01 cancelled import commit releases the file: import REJECTED (CANCELLED), the same bytes can be re-imported
+[mutation 17:17:36] M74 KILLED   (110/116, 13s) A2 review fixes R2-02 header/file-level errors reject the batch even with VALID_ROWS_ONLY (duplicate views column)
+[mutation 17:17:38] M75 KILLED   (111/116, 13s) A2 review fixes R2-03 a corrected snapshot (same video + observedAt, different values) is reported, never silently dropped
+[mutation 17:17:50] M76 KILLED   (112/116, 13s) A2 review fixes R2-04 an agent cannot silently supersede an owner-reviewed candidate
+[mutation 17:17:52] M77 KILLED   (113/116, 14s) A2 review fixes R2-05 scoring at an old cutoff uses the revision that existed then (deterministic replay)
+[mutation 17:18:03] M78 KILLED   (114/116, 13s) A2 review fixes R2-06/R2-07 SSRF: hex NAT64, 6to4, IPv4-compatible, SIIT, Teredo blocked; DNS hook refuses loopback answers
+[mutation 17:18:05] M79 KILLED   (115/116, 13s) A2 review fixes R2-06/R2-07 SSRF: hex NAT64, 6to4, IPv4-compatible, SIIT, Teredo blocked; DNS hook refuses loopback answers
+[mutation 17:18:16] M80 KILLED   (116/116, 13s) A2-T03/T16/T17 scope, jobs, permissions A2-T17 agents/MCP: read and propose only; import, commit, run, review, public-read and job actions are owner-only
+[mutation 17:18:21] A0: running spikes/mutation/run-mutations.mjs unmodified (sequential, ~6 min)
+[mutation 17:22:36] A0: killed 21/21, survived 0, notRun 0
+[mutation 17:22:36] A1: selected 116 executed 116 killed 116 survived 0 invalid 0 timeout 0 infra 0
+[mutation 17:22:36] integrity: OK
+[mutation 17:22:36] wrote docs\wr-01\a3\evidence\mutation\mutation_final.json and .md

@@ -15,8 +15,10 @@ export const MCP_TOOLS = [
   'channels.list', 'plan.propose', 'research.propose', 'production.request_simulation', 'jobs.status',
   // A2 (read/list/propose/status only; bounded outputs; no import, run, review, collect or network capability)
   'research.status', 'research.evidence.list', 'research.competitors.list', 'research.outliers.latest', 'research.candidates.list', 'research.candidate.get', 'research.candidate.propose',
+  // A3 (list/propose/status/diff only; no snapshot creation, rejection, approval, revocation or live strategy)
+  'planner.snapshots.list', 'planner.plan.propose', 'planner.plan.status', 'planner.plan.diff',
 ] as const;
-export const FORBIDDEN_MCP_CAPABILITIES = ['plan.approve', 'plan.revoke', 'publish', 'publish.reconcile', 'jobs.retry', 'jobs.cancel', 'emergency', 'budget', 'secrets', 'channel.create', 'host.activate'] as const;
+export const FORBIDDEN_MCP_CAPABILITIES = ['plan.approve', 'plan.revoke', 'plan.reject', 'planner.snapshot.create', 'publish', 'publish.reconcile', 'jobs.retry', 'jobs.cancel', 'emergency', 'budget', 'secrets', 'channel.create', 'host.activate'] as const;
 
 export function buildMcp(svc: AppService): McpServer {
   if (svc.hasOwnerAuthority) throw new AppError('FORBIDDEN', 'MCP must run without owner authority');
@@ -97,6 +99,22 @@ export function buildMcp(svc: AppService): McpServer {
     const c = R.proposeCandidate(p, ws, a.channelId, { candidateId: a.candidateId, body: a.body });
     return { candidateId: c.candidateId, revision: c.revision, digest: c.digest, note: 'PROPOSED — owner review only; not a calendar or approval' };
   }));
+
+  // ---- WR-01.A3 planner: an agent may propose a draft plan version and read status/diff; only the owner approves.
+  const PL = svc.planner;
+  server.registerTool('planner.snapshots.list', { description: 'Pinned research snapshots for a channel (read-only).', inputSchema: { channelId: Id } }, (a) => wrap(() => PL.listSnapshots(p, ws, a.channelId).slice(0, 50)));
+  server.registerTool('planner.plan.propose', {
+    description: 'Propose a deterministic 30-day plan version from a pinned snapshot (strategy OFF or FIXTURE only). A proposal is never an approval; it cannot replace an owner-approved plan.',
+    inputSchema: { channelId: Id, request: z.record(z.string(), z.unknown()) },
+  }, (a) => wrap(async () => {
+    const r = await PL.proposeMonthlyPlan(p, ws, a.channelId, a.request);
+    return { planId: r.plan.planId, version: r.plan.version, digest: r.plan.digest, readiness: r.plan.body.a3?.readiness, summary: r.summary, strategy: r.strategy, note: 'PROPOSED — owner approval required; simulation only' };
+  }));
+  server.registerTool('planner.plan.status', { description: 'Plan versions with readiness, snapshot integrity, rejection and approval problems (read-only).', inputSchema: { channelId: Id, planId: Id } }, (a) => wrap(() => svc.planStatus(p, ws, a.channelId, a.planId)));
+  server.registerTool('planner.plan.diff', {
+    description: 'Material diff between two plan versions (read-only).',
+    inputSchema: { channelId: Id, planId: Id, from: z.number().int().positive(), to: z.number().int().positive() },
+  }, (a) => wrap(() => PL.diff(p, ws, a.channelId, a.planId, a.from, a.to)));
 
   return server;
 }

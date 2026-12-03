@@ -109,21 +109,58 @@ export const PlanSlotSchema = z
     claimType: z.enum(CLAIM_TYPES),
     monetization: z.enum(MONETIZATION),
     evidenceRefs: z.array(Text(300)).max(20),
+    // ---- A3 (wr.plan/1.1) optional fields; absent in wr.plan/1.0 bodies, so A1 digests are unchanged ----
+    /** Research candidate this slot executes (exact immutable revision from the pinned research snapshot). */
+    candidateRef: z.object({ candidateId: Id, revision: z.number().int().positive() }).strict().optional(),
+    /** READY only when evidence, capacity, demo and rights gates pass; DRAFT/HOLD slots can never start a run. */
+    readiness: z.enum(['READY', 'DRAFT', 'HOLD']).optional(),
+    readinessReasons: z.array(Text(200)).max(12).optional(),
+    title: Text(200).optional(),
+    hookConcept: Text(300).optional(),
+    durationSec: z.number().int().positive().max(7200).nullable().optional(),
+    disclosures: z.array(Text(40)).max(8).optional(),
+    /** One master asset per slot: one render, `platforms` are separate publication destinations (A3-T15). */
+    masterAssetKey: Text(120).optional(),
+    experiment: z.object({ variable: z.enum(['topic', 'hook', 'format', 'time', 'none']), hypothesis: Text(300), windows: z.array(z.enum(['24h', '72h', '7d', '28d'])).max(4) }).strict().optional(),
   })
   .strict();
 export type PlanSlot = z.infer<typeof PlanSlotSchema>;
 
+/** A3 planner metadata pinned inside a wr.plan/1.1 body (covered by the plan digest, hence by the owner approval). */
+export const PlanA3Schema = z
+  .object({
+    plannerVersion: Text(40),
+    researchSnapshot: z.object({ snapshotId: Id, contentSha256: Sha256, exportDigest: Sha256, asOf: IsoInstant, cutoffSemantics: Text(300) }).strict(),
+    profileRevision: z.number().int().positive(),
+    dataClass: z.enum(['FIXTURE', 'REAL', 'MIXED']),
+    readiness: z.enum(['READY', 'NOT_READY']),
+    readinessReasons: z.array(Text(300)).max(30),
+    capacity: z.record(z.string().max(40), z.unknown()),
+    capacityMath: z.record(z.string().max(40), z.unknown()),
+    days: z.array(z.object({ localDate: LocalDate, kind: z.enum(['CONTENT', 'REST', 'RESEARCH', 'PRODUCTION', 'BUFFER']), slotIds: z.array(Id).max(6), note: Text(200) }).strict()).max(31),
+    rejected: z.array(z.object({ ref: Text(120), reason: Text(300) }).strict()).max(60),
+    strategy: z.object({ mode: z.enum(['OFF', 'FIXTURE', 'LIVE']), callId: Id.nullable(), cacheHit: z.boolean(), applied: z.boolean(), notes: Text(500) }).strict(),
+    labels: z.array(Text(120)).max(10),
+  })
+  .strict();
+export type PlanA3 = z.infer<typeof PlanA3Schema>;
+
 export const PlanBodySchema = z
   .object({
-    schemaVersion: z.literal('wr.plan/1.0'),
+    schemaVersion: z.enum(['wr.plan/1.0', 'wr.plan/1.1']),
     title: Text(200).min(1),
     timezone: IanaZone,
     window: z.object({ start: LocalDate, end: LocalDate }).strict(),
     maxPerDay: z.number().int().min(0).max(6),
     slots: z.array(PlanSlotSchema).max(200),
     notes: Text(2000),
+    a3: PlanA3Schema.optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((b, ctx) => {
+    if (b.schemaVersion === 'wr.plan/1.1' && !b.a3) ctx.addIssue({ code: 'custom', message: 'wr.plan/1.1 requires the a3 block (pinned research snapshot)' });
+    if (b.schemaVersion === 'wr.plan/1.0' && b.a3) ctx.addIssue({ code: 'custom', message: 'the a3 block requires schemaVersion wr.plan/1.1' });
+  });
 export type PlanBody = z.infer<typeof PlanBodySchema>;
 
 export const PlanSchema = z

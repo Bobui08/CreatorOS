@@ -2,6 +2,25 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "candidateRef": {
+      "additionalProperties": false,
+      "properties": {
+        "candidateId": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        "revision": {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "candidateId",
+        "revision"
+      ],
+      "type": "object"
+    },
     "claimType": {
       "enum": [
         "educational",
@@ -11,6 +30,26 @@
       ],
       "type": "string"
     },
+    "disclosures": {
+      "items": {
+        "maxLength": 40,
+        "type": "string"
+      },
+      "maxItems": 8,
+      "type": "array"
+    },
+    "durationSec": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "maximum": 7200,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "evidenceRefs": {
       "items": {
         "maxLength": 300,
@@ -19,11 +58,53 @@
       "maxItems": 20,
       "type": "array"
     },
+    "experiment": {
+      "additionalProperties": false,
+      "properties": {
+        "hypothesis": {
+          "maxLength": 300,
+          "type": "string"
+        },
+        "variable": {
+          "enum": [
+            "topic",
+            "hook",
+            "format",
+            "time",
+            "none"
+          ],
+          "type": "string"
+        },
+        "windows": {
+          "items": {
+            "enum": [
+              "24h",
+              "72h",
+              "7d",
+              "28d"
+            ],
+            "type": "string"
+          },
+          "maxItems": 4,
+          "type": "array"
+        }
+      },
+      "required": [
+        "variable",
+        "hypothesis",
+        "windows"
+      ],
+      "type": "object"
+    },
     "format": {
       "enum": [
         "short",
         "long"
       ],
+      "type": "string"
+    },
+    "hookConcept": {
+      "maxLength": 300,
       "type": "string"
     },
     "localDate": {
@@ -32,6 +113,10 @@
     },
     "localTime": {
       "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+      "type": "string"
+    },
+    "masterAssetKey": {
+      "maxLength": 120,
       "type": "string"
     },
     "monetization": {
@@ -67,8 +152,28 @@
       "minItems": 1,
       "type": "array"
     },
+    "readiness": {
+      "enum": [
+        "READY",
+        "DRAFT",
+        "HOLD"
+      ],
+      "type": "string"
+    },
+    "readinessReasons": {
+      "items": {
+        "maxLength": 200,
+        "type": "string"
+      },
+      "maxItems": 12,
+      "type": "array"
+    },
     "slotId": {
       "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 200,
       "type": "string"
     },
     "topic": {

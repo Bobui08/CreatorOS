@@ -1,0 +1,510 @@
+{
+  "generatedBy": "node tests/planner/pilot.ts --fixture",
+  "clock": "2026-12-02T12:00:00.000Z (FakeClock)",
+  "planId": "fixture-month",
+  "version": 1,
+  "digest": "39847df26eb58df3956e5de74e3fea20006dacb88b524cce8e79e86d86c2d154",
+  "summary": {
+    "contentSlots": 5,
+    "readySlots": 5,
+    "draftSlots": 0,
+    "renders": 5,
+    "destinations": 15,
+    "restDays": 18,
+    "productionDays": 7,
+    "researchDays": 0
+  },
+  "strategy": {
+    "status": "OFF",
+    "callId": null,
+    "cacheHit": false,
+    "calls": 0
+  },
+  "body": {
+    "schemaVersion": "wr.plan/1.1",
+    "title": "fixture-month: 2026-12-07..2027-01-05 (FIXTURE)",
+    "timezone": "America/New_York",
+    "window": {
+      "start": "2026-12-07",
+      "end": "2027-01-05"
+    },
+    "maxPerDay": 1,
+    "slots": [
+      {
+        "slotId": "s-20261210-1",
+        "localDate": "2026-12-10",
+        "localTime": "18:00",
+        "topic": "FIXTURE: Run a local model on an old laptop",
+        "pillar": "free-local-ai",
+        "format": "short",
+        "platforms": [
+          "youtube",
+          "facebook",
+          "tiktok"
+        ],
+        "claimType": "educational",
+        "monetization": "ads",
+        "evidenceRefs": [
+          "evidence://ev-ecae2032c638df9db7b85a96"
+        ],
+        "candidateRef": {
+          "candidateId": "fx-c1",
+          "revision": 1
+        },
+        "readiness": "READY",
+        "readinessReasons": [],
+        "title": "FIXTURE: Run a local model on an old laptop",
+        "hookConcept": "Laptop fan spins up as the model answers",
+        "durationSec": null,
+        "disclosures": [
+          "AI_ASSISTANCE"
+        ],
+        "masterAssetKey": "master-fx-c1-r1",
+        "experiment": {
+          "variable": "topic",
+          "hypothesis": "topic effect on stayed-to-watch and US share (cohort vs channel median at same age)",
+          "windows": [
+            "24h",
+            "72h",
+            "7d",
+            "28d"
+          ]
+        }
+      },
+      {
+        "slotId": "s-20261215-1",
+        "localDate": "2026-12-15",
+        "localTime": "18:00",
+        "topic": "FIXTURE: Automate invoices with free tools",
+        "pillar": "free-local-ai",
+        "format": "short",
+        "platforms": [
+          "youtube",
+          "facebook",
+          "tiktok"
+        ],
+        "claimType": "educational",
+        "monetization": "ads",
+        "evidenceRefs": [
+          "evidence://ev-ecae2032c638df9db7b85a96"
+        ],
+        "candidateRef": {
+          "candidateId": "fx-c2",
+          "revision": 1
+        },
+        "readiness": "READY",
+        "readinessReasons": [],
+        "title": "FIXTURE: Automate invoices with free tools",
+        "hookConcept": "Laptop fan spins up as the model answers",
+        "durationSec": null,
+        "disclosures": [
+          "AI_ASSISTANCE"
+        ],
+        "masterAssetKey": "master-fx-c2-r1",
+        "experiment": {
+          "variable": "topic",
+          "hypothesis": "topic effect on stayed-to-watch and US share (cohort vs channel median at same age)",
+          "windows": [
+            "24h",
+            "72h",
+            "7d",
+            "28d"
+          ]
+        }
+      },
+      {
+        "slotId": "s-20261220-1",
+        "localDate": "2026-12-20",
+        "localTime": "18:00",
+        "topic": "FIXTURE: Five free AI tools compared",
+        "pillar": "free-local-ai",
+        "format": "short",
+        "platforms": [
+          "youtube",
+          "facebook",
+          "tiktok"
+        ],
+        "claimType": "educational",
+        "monetization": "ads",
+        "evidenceRefs": [
+          "evidence://ev-ecae2032c638df9db7b85a96"
+        ],
+        "candidateRef": {
+          "candidateId": "fx-c3",
+          "revision": 1
+        },
+        "readiness": "READY",
+        "readinessReasons": [],
+        "title": "FIXTURE: Five free AI tools compared",
+        "hookConcept": "Laptop fan spins up as the model answers",
+        "durationSec": null,
+        "disclosures": [
+          "AI_ASSISTANCE"
+        ],
+        "masterAssetKey": "master-fx-c3-r1",
+        "experiment": {
+          "variable": "topic",
+          "hypothesis": "topic effect on stayed-to-watch and US share (cohort vs channel median at same age)",
+          "windows": [
+            "24h",
+            "72h",
+            "7d",
+            "28d"
+          ]
+        }
+      },
+      {
+        "slotId": "s-20261226-1",
+        "localDate": "2026-12-26",
+        "localTime": "18:00",
+        "topic": "FIXTURE: Offline transcription in practice",
+        "pillar": "free-local-ai",
+        "format": "short",
+        "platforms": [
+          "youtube",
+          "facebook",
+          "tiktok"
+        ],
+        "claimType": "educational",
+        "monetization": "ads",
+        "evidenceRefs": [
+          "evidence://ev-ecae2032c638df9db7b85a96"
+        ],
+        "candidateRef": {
+          "candidateId": "fx-c4",
+          "revision": 1
+        },
+        "readiness": "READY",
+        "readinessReasons": [],
+        "title": "FIXTURE: Offline transcription in practice",
+        "hookConcept": "Laptop fan spins up as the model answers",
+        "durationSec": null,
+        "disclosures": [
+          "AI_ASSISTANCE"
+        ],
+        "masterAssetKey": "master-fx-c4-r1",
+        "experiment": {
+          "variable": "topic",
+          "hypothesis": "topic effect on stayed-to-watch and US share (cohort vs channel median at same age)",
+          "windows": [
+            "24h",
+            "72h",
+            "7d",
+            "28d"
+          ]
+        }
+      },
+      {
+        "slotId": "s-20261231-1",
+        "localDate": "2026-12-31",
+        "localTime": "18:00",
+        "topic": "FIXTURE: Private AI notes app setup",
+        "pillar": "free-local-ai",
+        "format": "short",
+        "platforms": [
+          "youtube",
+          "facebook",
+          "tiktok"
+        ],
+        "claimType": "educational",
+        "monetization": "ads",
+        "evidenceRefs": [
+          "evidence://ev-ecae2032c638df9db7b85a96"
+        ],
+        "candidateRef": {
+          "candidateId": "fx-c5",
+          "revision": 1
+        },
+        "readiness": "READY",
+        "readinessReasons": [],
+        "title": "FIXTURE: Private AI notes app setup",
+        "hookConcept": "Laptop fan spins up as the model answers",
+        "durationSec": null,
+        "disclosures": [
+          "AI_ASSISTANCE"
+        ],
+        "masterAssetKey": "master-fx-c5-r1",
+        "experiment": {
+          "variable": "topic",
+          "hypothesis": "topic effect on stayed-to-watch and US share (cohort vs channel median at same age)",
+          "windows": [
+            "24h",
+            "72h",
+            "7d",
+            "28d"
+          ]
+        }
+      }
+    ],
+    "notes": "Deterministic planner/1 from research snapshot rs-rzhohowzcfgf (FIXTURE). FIXTURE plan — simulation only. READY for owner review (simulation only; live publishing disabled). Publish time 18:00 America/New_York is a configurable hypothesis, not a proven best time. No performance guarantee.",
+    "a3": {
+      "plannerVersion": "planner/1",
+      "researchSnapshot": {
+        "snapshotId": "rs-rzhohowzcfgf",
+        "contentSha256": "bb70b830923266c7b9560e3f2a5579ec9431844a2e1f7979304026ce86260033",
+        "exportDigest": "1c30ba7c054c5dc1f79ab3ed99de2886aed8a4a655d3f7f89a3575df68fec482",
+        "asOf": "2026-12-02T12:03:30.000Z",
+        "cutoffSemantics": "evidence and candidate revisions as of asOf; review status, profile/config, source status and outlier run as of export build time (createdAt of the export run)"
+      },
+      "profileRevision": 1,
+      "dataClass": "FIXTURE",
+      "readiness": "READY",
+      "readinessReasons": [
+        "UNRESOLVED: No Google Trends export imported: demand is not measured by search interest.",
+        "UNRESOLVED: No competitor outlier ratios (video metric snapshots missing or too few peers): competitorEvidence stays unknown.",
+        "UNRESOLVED: Source youtube: PARTIAL — Scraping POLICY_BLOCKED (ToS/robots). Read-only Data API v3 adapter is off: needs public read + owner API key (AUTH_REQUIRED, not configured) + explicit owner flag. Manual CSV capture meanwhile.",
+        "UNRESOLVED: Source github: NOT_RUN — Allowlisted read-only adapter; disabled until the owner enables public read. 60 requests/hour unauthenticated.",
+        "UNRESOLVED: Source hackernews: NOT_RUN — Allowlisted read-only adapter; disabled until the owner enables public read.",
+        "UNRESOLVED: Source reddit: PARTIAL — No automated collection by policy; owner may record paraphrased pain points + thread link (no usernames).",
+        "UNRESOLVED: Source creator-tools: NOT_RUN — Only owner-provided exports; no subscription purchased, no connected account."
+      ],
+      "capacity": {
+        "ownerMinutesPerWeek": 600,
+        "minutesPerItem": {
+          "short": {
+            "value": 90,
+            "basis": "ESTIMATED"
+          },
+          "long": {
+            "value": null,
+            "basis": "UNKNOWN"
+          }
+        },
+        "maxPostsPerWeek": 3,
+        "maxPerDay": 1,
+        "maxConcurrentRender": 1,
+        "renderMinutesPerDay": 120,
+        "safetyMargin": 0.2,
+        "bufferDays": 3,
+        "demoAvailable": {},
+        "rightsCleared": true
+      },
+      "capacityMath": {
+        "capacityKnown": true,
+        "basis": "ESTIMATED",
+        "ownerMinutesPerWeek": 600,
+        "safetyMargin": 0.2,
+        "budgetMinutesPerWeek": 480,
+        "minutesPerItemConservative": 90,
+        "capacityPostsPerWeek": 5,
+        "maxPostsPerWeek": 3,
+        "advicePostsPerWeek": null,
+        "postsPerWeek": 3,
+        "targetPostsInHorizon": 12,
+        "renders": 5,
+        "destinations": 15,
+        "maxConcurrentRender": 1,
+        "renderMinutesPerDay": 120
+      },
+      "days": [
+        {
+          "localDate": "2026-12-07",
+          "kind": "BUFFER",
+          "slotIds": [],
+          "note": "production buffer: script/record/render ahead of the first post"
+        },
+        {
+          "localDate": "2026-12-08",
+          "kind": "BUFFER",
+          "slotIds": [],
+          "note": "production buffer: script/record/render ahead of the first post"
+        },
+        {
+          "localDate": "2026-12-09",
+          "kind": "BUFFER",
+          "slotIds": [],
+          "note": "production buffer: script/record/render ahead of the first post"
+        },
+        {
+          "localDate": "2026-12-10",
+          "kind": "CONTENT",
+          "slotIds": [
+            "s-20261210-1"
+          ],
+          "note": "short → youtube+facebook+tiktok (1 render)"
+        },
+        {
+          "localDate": "2026-12-11",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        },
+        {
+          "localDate": "2026-12-12",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        },
+        {
+          "localDate": "2026-12-13",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        },
+        {
+          "localDate": "2026-12-14",
+          "kind": "PRODUCTION",
+          "slotIds": [],
+          "note": "prepare s-20261215-1: script, record demo, render, QA"
+        },
+        {
+          "localDate": "2026-12-15",
+          "kind": "CONTENT",
+          "slotIds": [
+            "s-20261215-1"
+          ],
+          "note": "short → youtube+facebook+tiktok (1 render)"
+        },
+        {
+          "localDate": "2026-12-16",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        },
+        {
+          "localDate": "2026-12-17",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        },
+        {
+          "localDate": "2026-12-18",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        },
+        {
+          "localDate": "2026-12-19",
+          "kind": "PRODUCTION",
+          "slotIds": [],
+          "note": "prepare s-20261220-1: script, record demo, render, QA"
+        },
+        {
+          "localDate": "2026-12-20",
+          "kind": "CONTENT",
+          "slotIds": [
+            "s-20261220-1"
+          ],
+          "note": "short → youtube+facebook+tiktok (1 render)"
+        },
+        {
+          "localDate": "2026-12-21",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        },
+        {
+          "localDate": "2026-12-22",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        },
+        {
+          "localDate": "2026-12-23",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        },
+        {
+          "localDate": "2026-12-24",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        },
+        {
+          "localDate": "2026-12-25",
+          "kind": "PRODUCTION",
+          "slotIds": [],
+          "note": "prepare s-20261226-1: script, record demo, render, QA"
+        },
+        {
+          "localDate": "2026-12-26",
+          "kind": "CONTENT",
+          "slotIds": [
+            "s-20261226-1"
+          ],
+          "note": "short → youtube+facebook+tiktok (1 render)"
+        },
+        {
+          "localDate": "2026-12-27",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        },
+        {
+          "localDate": "2026-12-28",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        },
+        {
+          "localDate": "2026-12-29",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        },
+        {
+          "localDate": "2026-12-30",
+          "kind": "PRODUCTION",
+          "slotIds": [],
+          "note": "prepare s-20261231-1: script, record demo, render, QA"
+        },
+        {
+          "localDate": "2026-12-31",
+          "kind": "CONTENT",
+          "slotIds": [
+            "s-20261231-1"
+          ],
+          "note": "short → youtube+facebook+tiktok (1 render)"
+        },
+        {
+          "localDate": "2027-01-01",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        },
+        {
+          "localDate": "2027-01-02",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        },
+        {
+          "localDate": "2027-01-03",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        },
+        {
+          "localDate": "2027-01-04",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        },
+        {
+          "localDate": "2027-01-05",
+          "kind": "REST",
+          "slotIds": [],
+          "note": "no post (zero-post day)"
+        }
+      ],
+      "rejected": [
+        {
+          "ref": "fx-held@1",
+          "reason": "HOLD: DEMAND_EVIDENCE_MISSING"
+        }
+      ],
+      "strategy": {
+        "mode": "OFF",
+        "callId": null,
+        "cacheHit": false,
+        "applied": false,
+        "notes": "AI strategy OFF: deterministic plan only"
+      },
+      "labels": [
+        "FIXTURE plan — simulation only",
+        "READY for owner review (simulation only; live publishing disabled)"
+      ]
+    }
+  }
+}

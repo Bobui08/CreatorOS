@@ -242,6 +242,27 @@ export async function buildHttp(svc: AppService, o: HttpOptions): Promise<Fastif
   });
   app.post('/api/research/public-read', async (req, reply) => ok(reply, R.setPublicRead(mutation(req), ws, z.object({ enabled: z.boolean() }).strict().parse(req.body).enabled)));
 
+  // ---- WR-01.A3 monthly planner (reads: session; mutations: session + CSRF + Origin; approve stays on /plans/.../approve) ----
+  const P = svc.planner;
+  app.get('/api/channels/:ch/planner/snapshots', async (req, reply) => ok(reply, P.listSnapshots(reader(req), ws, chParam(req))));
+  app.get('/api/channels/:ch/planner/snapshots/:id', async (req, reply) => {
+    const r = P.getSnapshot(reader(req), ws, chParam(req), idParam(req));
+    return ok(reply, { meta: r.meta, candidates: r.export.candidates.length, unresolved: r.export.unresolved });
+  });
+  app.post('/api/channels/:ch/planner/snapshots', async (req, reply) => ok(reply, P.createSnapshot(mutation(req), ws, chParam(req), z.object({ exportRunId: Id }).strict().parse(req.body).exportRunId)));
+  app.post('/api/channels/:ch/planner/plans', async (req, reply) => ok(reply, await P.proposeMonthlyPlan(mutation(req), ws, chParam(req), req.body)));
+  app.get('/api/channels/:ch/planner/plans/:planId/status', async (req, reply) => ok(reply, svc.planStatus(reader(req), ws, chParam(req), Id.parse((req.params as Record<string, string>).planId))));
+  app.get('/api/channels/:ch/planner/plans/:planId/diff', async (req, reply) => {
+    const q = z.object({ from: z.coerce.number().int().positive(), to: z.coerce.number().int().positive() }).strict().parse(req.query);
+    return ok(reply, P.diff(reader(req), ws, chParam(req), Id.parse((req.params as Record<string, string>).planId), q.from, q.to));
+  });
+  app.post('/api/channels/:ch/planner/plans/:planId/versions/:v/reject', async (req, reply) => {
+    const prm = req.params as Record<string, string>;
+    const b = z.object({ reason: z.string().min(1).max(500) }).strict().parse(req.body);
+    return ok(reply, P.rejectPlan(mutation(req), ws, chParam(req), Id.parse(prm.planId), z.coerce.number().int().positive().parse(prm.v), b.reason));
+  });
+  app.get('/api/channels/:ch/planner/strategy-usage', async (req, reply) => ok(reply, P.strategyUsage(reader(req), ws, chParam(req))));
+
   // ---- dashboard static files (built SPA) ----
   app.get('/*', async (req, reply) => {
     if (!o.dashboardDir || !fs.existsSync(path.join(o.dashboardDir, 'index.html'))) return reply.type('text/plain').send('Dashboard not built. Run: pnpm build:dashboard');

@@ -5,6 +5,221 @@
     "body": {
       "additionalProperties": false,
       "properties": {
+        "a3": {
+          "additionalProperties": false,
+          "properties": {
+            "capacity": {
+              "additionalProperties": {},
+              "propertyNames": {
+                "maxLength": 40,
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "capacityMath": {
+              "additionalProperties": {},
+              "propertyNames": {
+                "maxLength": 40,
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "dataClass": {
+              "enum": [
+                "FIXTURE",
+                "REAL",
+                "MIXED"
+              ],
+              "type": "string"
+            },
+            "days": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "CONTENT",
+                      "REST",
+                      "RESEARCH",
+                      "PRODUCTION",
+                      "BUFFER"
+                    ],
+                    "type": "string"
+                  },
+                  "localDate": {
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "type": "string"
+                  },
+                  "note": {
+                    "maxLength": 200,
+                    "type": "string"
+                  },
+                  "slotIds": {
+                    "items": {
+                      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                      "type": "string"
+                    },
+                    "maxItems": 6,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "localDate",
+                  "kind",
+                  "slotIds",
+                  "note"
+                ],
+                "type": "object"
+              },
+              "maxItems": 31,
+              "type": "array"
+            },
+            "labels": {
+              "items": {
+                "maxLength": 120,
+                "type": "string"
+              },
+              "maxItems": 10,
+              "type": "array"
+            },
+            "plannerVersion": {
+              "maxLength": 40,
+              "type": "string"
+            },
+            "profileRevision": {
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer"
+            },
+            "readiness": {
+              "enum": [
+                "READY",
+                "NOT_READY"
+              ],
+              "type": "string"
+            },
+            "readinessReasons": {
+              "items": {
+                "maxLength": 300,
+                "type": "string"
+              },
+              "maxItems": 30,
+              "type": "array"
+            },
+            "rejected": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "maxLength": 300,
+                    "type": "string"
+                  },
+                  "ref": {
+                    "maxLength": 120,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ref",
+                  "reason"
+                ],
+                "type": "object"
+              },
+              "maxItems": 60,
+              "type": "array"
+            },
+            "researchSnapshot": {
+              "additionalProperties": false,
+              "properties": {
+                "asOf": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+                  "type": "string"
+                },
+                "contentSha256": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                "cutoffSemantics": {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                "exportDigest": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                "snapshotId": {
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "snapshotId",
+                "contentSha256",
+                "exportDigest",
+                "asOf",
+                "cutoffSemantics"
+              ],
+              "type": "object"
+            },
+            "strategy": {
+              "additionalProperties": false,
+              "properties": {
+                "applied": {
+                  "type": "boolean"
+                },
+                "cacheHit": {
+                  "type": "boolean"
+                },
+                "callId": {
+                  "anyOf": [
+                    {
+                      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "mode": {
+                  "enum": [
+                    "OFF",
+                    "FIXTURE",
+                    "LIVE"
+                  ],
+                  "type": "string"
+                },
+                "notes": {
+                  "maxLength": 500,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "mode",
+                "callId",
+                "cacheHit",
+                "applied",
+                "notes"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "plannerVersion",
+            "researchSnapshot",
+            "profileRevision",
+            "dataClass",
+            "readiness",
+            "readinessReasons",
+            "capacity",
+            "capacityMath",
+            "days",
+            "rejected",
+            "strategy",
+            "labels"
+          ],
+          "type": "object"
+        },
         "maxPerDay": {
           "maximum": 6,
           "minimum": 0,
@@ -15,13 +230,35 @@
           "type": "string"
         },
         "schemaVersion": {
-          "const": "wr.plan/1.0",
+          "enum": [
+            "wr.plan/1.0",
+            "wr.plan/1.1"
+          ],
           "type": "string"
         },
         "slots": {
           "items": {
             "additionalProperties": false,
             "properties": {
+              "candidateRef": {
+                "additionalProperties": false,
+                "properties": {
+                  "candidateId": {
+                    "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                    "type": "string"
+                  },
+                  "revision": {
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "candidateId",
+                  "revision"
+                ],
+                "type": "object"
+              },
               "claimType": {
                 "enum": [
                   "educational",
@@ -31,6 +268,26 @@
                 ],
                 "type": "string"
               },
+              "disclosures": {
+                "items": {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "type": "array"
+              },
+              "durationSec": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 7200,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "evidenceRefs": {
                 "items": {
                   "maxLength": 300,
@@ -39,11 +296,53 @@
                 "maxItems": 20,
                 "type": "array"
               },
+              "experiment": {
+                "additionalProperties": false,
+                "properties": {
+                  "hypothesis": {
+                    "maxLength": 300,
+                    "type": "string"
+                  },
+                  "variable": {
+                    "enum": [
+                      "topic",
+                      "hook",
+                      "format",
+                      "time",
+                      "none"
+                    ],
+                    "type": "string"
+                  },
+                  "windows": {
+                    "items": {
+                      "enum": [
+                        "24h",
+                        "72h",
+                        "7d",
+                        "28d"
+                      ],
+                      "type": "string"
+                    },
+                    "maxItems": 4,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "variable",
+                  "hypothesis",
+                  "windows"
+                ],
+                "type": "object"
+              },
               "format": {
                 "enum": [
                   "short",
                   "long"
                 ],
+                "type": "string"
+              },
+              "hookConcept": {
+                "maxLength": 300,
                 "type": "string"
               },
               "localDate": {
@@ -52,6 +351,10 @@
               },
               "localTime": {
                 "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "type": "string"
+              },
+              "masterAssetKey": {
+                "maxLength": 120,
                 "type": "string"
               },
               "monetization": {
@@ -87,8 +390,28 @@
                 "minItems": 1,
                 "type": "array"
               },
+              "readiness": {
+                "enum": [
+                  "READY",
+                  "DRAFT",
+                  "HOLD"
+                ],
+                "type": "string"
+              },
+              "readinessReasons": {
+                "items": {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "type": "array"
+              },
               "slotId": {
                 "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                "type": "string"
+              },
+              "title": {
+                "maxLength": 200,
                 "type": "string"
               },
               "topic": {

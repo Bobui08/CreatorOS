@@ -426,7 +426,7 @@ describe('A2-T14/T15 hostile input and network policy', () => {
 });
 
 describe('A2-T02/T19 migration and export', () => {
-  it('A2-T02 an A1 (v2) database migrates to v3 with existing plans/authorizations untouched', () => {
+  it('A2-T02 an A1 (v2) database migrates forward (v3 A2 research, v4 A3 planner) with existing plans/authorizations untouched', () => {
     const d = tmpDir();
     const file = path.join(d, 'wr.db');
     const db = openDb(file);
@@ -436,7 +436,8 @@ describe('A2-T02/T19 migration and export', () => {
     const owner = svc.ownerPrincipal();
     seedTwoChannels(svc, owner);
     const plans = canonicalJson(svc.listPlans(owner, WS, A));
-    expect(svc.db.get<{ v: number }>('SELECT max(version) AS v FROM schema_migrations')!.v).toBe(3);
+    expect(svc.db.get<{ v: number }>('SELECT max(version) AS v FROM schema_migrations')!.v).toBe(MIGRATIONS.at(-1)!.version);
+    expect(MIGRATIONS.at(-1)!.version).toBe(4);
     svc.research.setProfile(owner, WS, A, { body: FX_PROFILE_A, dataClass: 'FIXTURE' });
     expect(canonicalJson(svc.listPlans(owner, WS, A))).toBe(plans);
     svc.close();

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "wr.research-snapshot/1",
+  "workspaceId": "ws-main",
+  "channelId": "work-rewired",
+  "snapshotId": "rs-rzhohowzcfgf",
+  "exportRunId": "rr-rj-i8c0illinlwo-f1",
+  "exportDigest": "1c30ba7c054c5dc1f79ab3ed99de2886aed8a4a655d3f7f89a3575df68fec482",
+  "contentSha256": "bb70b830923266c7b9560e3f2a5579ec9431844a2e1f7979304026ce86260033",
+  "bytes": 40585,
+  "asOf": "2026-12-02T12:03:30.000Z",
+  "exportBuiltAt": "2026-12-02T12:03:30.000Z",
+  "cutoffSemantics": "evidence and candidate revisions as of asOf; review status, profile/config, source status and outlier run as of export build time (createdAt of the export run)",
+  "profileRevision": 1,
+  "profileDigest": "9e1be43969a22631021481a3edea4f0c3f33460682f410b0f06f98c3b1b5b3cd",
+  "dataClass": "FIXTURE",
+  "createdBy": "owner",
+  "createdAt": "2026-12-02T12:07:00.000Z"
+}

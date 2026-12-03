@@ -527,10 +527,45 @@ CREATE TABLE research_effects (
 ${appendOnly('research_effects')}
 `;
 
+/**
+ * v4 (WR-01.A3): immutable research snapshots (exact export bytes + SHA-256), owner plan rejections and the planner
+ * strategy-call ledger (bounded optional AI advice; cache key per channel + input digest). Additive only.
+ */
+const M0004 = `
+CREATE TABLE research_snapshots (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, id TEXT NOT NULL, export_run_id TEXT NOT NULL,
+  export_digest TEXT NOT NULL, content_sha256 TEXT NOT NULL, content BLOB NOT NULL, bytes INTEGER NOT NULL CHECK (bytes > 0),
+  as_of TEXT NOT NULL, export_built_at TEXT NOT NULL, cutoff_semantics TEXT NOT NULL, profile_revision INTEGER NOT NULL, profile_digest TEXT NOT NULL,
+  data_class TEXT NOT NULL CHECK (data_class IN ('FIXTURE','REAL','MIXED')), created_by TEXT NOT NULL, created_at TEXT NOT NULL,
+  PRIMARY KEY (workspace_id, channel_id, id),
+  UNIQUE (workspace_id, channel_id, content_sha256),
+  FOREIGN KEY (workspace_id, channel_id, export_run_id) REFERENCES research_runs(workspace_id, channel_id, id)
+) STRICT;
+${appendOnly('research_snapshots')}
+CREATE TABLE plan_rejections (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, plan_id TEXT NOT NULL, version INTEGER NOT NULL, reason TEXT NOT NULL,
+  actor TEXT NOT NULL CHECK (actor = 'owner'), created_at TEXT NOT NULL,
+  PRIMARY KEY (workspace_id, channel_id, plan_id, version),
+  FOREIGN KEY (workspace_id, channel_id, plan_id, version) REFERENCES plans(workspace_id, channel_id, plan_id, version)
+) STRICT;
+${appendOnly('plan_rejections')}
+CREATE TABLE planner_strategy_calls (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, id TEXT NOT NULL, cache_key TEXT NOT NULL, input_digest TEXT NOT NULL,
+  provider TEXT NOT NULL, mode TEXT NOT NULL CHECK (mode IN ('FIXTURE','LIVE')), attempt INTEGER NOT NULL CHECK (attempt >= 1),
+  outcome TEXT NOT NULL CHECK (outcome IN ('OK','INVALID_OUTPUT','POLICY_REFUSAL','QUOTA','TRANSIENT','BLOCKED')),
+  input_chars INTEGER NOT NULL, output_chars INTEGER NOT NULL, tokens_in INTEGER, tokens_out INTEGER, tokens_basis TEXT NOT NULL CHECK (tokens_basis IN ('REPORTED','ESTIMATED','UNKNOWN')),
+  duration_ms INTEGER NOT NULL, output_json TEXT, created_at TEXT NOT NULL,
+  PRIMARY KEY (workspace_id, channel_id, id), ${CH_FK}
+) STRICT;
+${appendOnly('planner_strategy_calls')}
+CREATE INDEX planner_strategy_calls_key ON planner_strategy_calls(workspace_id, channel_id, cache_key);
+`;
+
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: 'base_schema', sql: M0001 },
   { version: 2, name: 'ops_tables', sql: M0002 },
   { version: 3, name: 'research_tables', sql: M0003 },
+  { version: 4, name: 'planner_tables', sql: M0004 },
 ];
 export const LATEST_SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]!.version;
 

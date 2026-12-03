@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "candidateOrder": {
+      "items": {
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+        "type": "string"
+      },
+      "maxItems": 20,
+      "type": "array"
+    },
+    "experimentVariable": {
+      "enum": [
+        "topic",
+        "hook",
+        "format",
+        "time",
+        "none"
+      ],
+      "type": "string"
+    },
+    "formatMix": {
+      "additionalProperties": false,
+      "properties": {
+        "long": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "short": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "short",
+        "long"
+      ],
+      "type": "object"
+    },
+    "postsPerWeek": {
+      "maximum": 42,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "rationale": {
+      "maxLength": 2000,
+      "type": "string"
+    }
+  },
+  "required": [
+    "postsPerWeek",
+    "formatMix",
+    "candidateOrder",
+    "experimentVariable",
+    "rationale"
+  ],
+  "title": "StrategyAdvice",
+  "type": "object"
+}

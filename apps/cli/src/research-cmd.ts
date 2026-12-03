@@ -4,6 +4,7 @@ import { AppError } from '@wr/contracts';
 import type { Principal } from '@wr/core';
 import { scope } from '@wr/storage';
 import type { AppService } from '@wr/service';
+import { fileYtCache, httpsTransport, runYouTubeApi, type YtChannelInput, type YtFormatOverride } from '@wr/research';
 
 export const RESEARCH_USAGE = `Market research (A2; owner key; manual/import-first; no scraping):
   wr research status <ch> | sources list <ch> | sources public-read on|off
@@ -13,11 +14,13 @@ export const RESEARCH_USAGE = `Market research (A2; owner key; manual/import-fir
         [--geo US --property web|youtube|news|images|shopping --category C --retrieved-at ISO]   (trends only)
   wr research import commit <ch> <importId> [--wait] | import list <ch> | import show <ch> <importId>
   wr research collect <ch> [--github owner/repo,...] [--hn "q1|q2"] [--wait]   (needs public-read on)
+  wr research youtube <ch> --file <json {channels:[{channelId,competitorId?,relevance,relevanceReason}],maxVideosPerChannel?,formatOverrides?}>
+        --out <dir> --owner-confirm=yes   (YouTube Data API v3 read-only; needs public-read on + WR_YOUTUBE_API_KEY; writes CSVs, stages channels)
   wr research competitors list <ch> | videos list <ch> [--competitor ID] | evidence list <ch> [--as-of ISO]
   wr research outliers run <ch> [--cutoff ISO] [--wait] | trends run <ch> [--cutoff ISO] [--wait]
   wr research topics propose <ch> --file <json {candidateId,body}> | score <ch> [--wait] | list <ch> | show <ch> <candidateId>
   wr research topics review <ch> <candidateId> <revision> <UNREVIEWED|OWNER_LIKED|OWNER_REJECTED|OWNER_HOLD> [--note T]
-  wr research export <ch> [--cutoff ISO] [--wait] [--out <dir>] | jobs <ch> | job cancel|retry <ch> <jobId>`;
+  wr research export <ch> [--cutoff ISO] [--rebuild] [--wait] [--out <dir>] | jobs <ch> | job cancel|retry <ch> <jobId>`;
 
 type Show = (v: unknown, human?: (v: never) => string) => void;
 const TERMINAL = ['SUCCEEDED', 'FAILED_FINAL', 'CANCELLED', 'BLOCKED'];
@@ -99,6 +102,28 @@ export async function researchCmd(
       const hn = str('hn');
       return done(R.requestCollect(owner, ws, ch, { github: gh ? gh.split(',').map((x) => x.trim()).filter(Boolean) : [], hnQueries: hn ? hn.split('|').map((x) => x.trim()).filter(Boolean) : [] }), ch);
     }
+    case 'youtube': {
+      const ch = need(verb, 'ch');
+      const spec = readJson(need(str('file'), 'file')) as { channels?: YtChannelInput[]; maxVideosPerChannel?: number; formatOverrides?: Record<string, YtFormatOverride> };
+      const out = path.resolve(need(str('out'), 'out'));
+      const r = await runYouTubeApi({
+        publicReadEnabled: R.publicReadEnabled(ws), ownerConfirmed: flags['owner-confirm'] === true || flags['owner-confirm'] === 'yes', env: process.env,
+        channels: spec.channels ?? [], maxVideosPerChannel: spec.maxVideosPerChannel, formatOverrides: spec.formatOverrides,
+        transport: httpsTransport, cache: fileYtCache(path.join(svc.dataDir, 'research-cache', 'youtube')), now: () => new Date().toISOString(),
+      });
+      if (r.status === 'BLOCKED') return show(r), 4;
+      fs.mkdirSync(out, { recursive: true });
+      fs.writeFileSync(path.join(out, 'youtube-channels.csv'), r.channelsCsv);
+      fs.writeFileSync(path.join(out, 'youtube-videos.csv'), r.videosCsv);
+      fs.writeFileSync(path.join(out, 'youtube-receipt.json'), `${JSON.stringify(r.receipt, null, 2)}\n`);
+      const staged = R.previewImport(owner, ws, ch, {
+        schemaId: 'wr.youtube-channels/1', sourceId: 'youtube', content: r.channelsCsv, evidenceClass: 'PUBLIC_READ_VERIFIED', label: `youtube-data-api ${r.receipt.startedAt}`,
+      });
+      return show({ receipt: r.receipt, stagedChannels: staged.receipt, next: [
+        `wr research import commit ${ch} ${staged.receipt.importId} --wait`,
+        `wr research import preview ${ch} --schema wr.youtube-videos/1 --source youtube --class PUBLIC_READ_VERIFIED --file ${path.join(out, 'youtube-videos.csv')}`,
+      ] }), 0;
+    }
     case 'competitors':
       if (verb === 'list') return show(R.competitors(owner, ws, need(args[0], 'ch'))), 0;
       break;
@@ -134,7 +159,7 @@ export async function researchCmd(
     }
     case 'export': {
       const ch = need(verb, 'ch');
-      const r = R.requestRun(owner, ws, ch, { kind: 'EXPORT', cutoff: str('cutoff') });
+      const r = R.requestRun(owner, ws, ch, { kind: 'EXPORT', cutoff: str('cutoff'), ...(flags.rebuild ? { rebuild: true } : {}) });
       if (!flags.wait) return show(r), 0;
       const j = await waitResearch(svc, owner, ws, ch, r.job.id);
       if (j.state !== 'SUCCEEDED') return show(j), j.state === 'BLOCKED' ? 4 : 1;

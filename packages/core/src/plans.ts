@@ -1,10 +1,10 @@
-import { AppError, digest, PlanBodySchema, AuthorizationScopeSchema, ReleaseSchema, type PlanBody, type Plan, type Authorization, type AuthorizationScope, type Release, type PublishIntent, type PlanSlot, type Platform } from '@wr/contracts';
+import { AppError, canonicalJson, digest, sha256Hex, PlanBodySchema, AuthorizationScopeSchema, ReleaseSchema, type PlanBody, type Plan, type Authorization, type AuthorizationScope, type Release, type PublishIntent, type PlanSlot, type Platform } from '@wr/contracts';
 import type { Db, Scope } from '@wr/storage';
 import type { Clock } from './clock.ts';
 import { newId } from './clock.ts';
 import { isOwner, requireOwner, type OwnerAuthority, type Principal } from './auth.ts';
 import { getBrandRevision, getChannel, listAccounts } from './registry.ts';
-import { slotToUtc, resolveLocal } from './time.ts';
+import { slotToUtc, resolveLocal, wall } from './time.ts';
 import { getHostState } from './host.ts';
 
 type R = Record<string, string | number | null>;
@@ -41,7 +41,93 @@ function rowToPlan(r: R): Plan {
   };
 }
 
+/**
+ * A3 (CR-A2-02): integrity of the research snapshot pinned by a wr.plan/1.1 body. The snapshot must exist in this
+ * channel, its stored bytes must hash to the pinned SHA-256, and the canonical export digest must recompute. Any
+ * failure fails closed (approval refused; existing approvals report the problem and cannot start work).
+ */
+export function snapshotProblems(db: Db, s: Scope, ref: { snapshotId: string; contentSha256: string; exportDigest: string }): string[] {
+  const row = db.get<{ content: Uint8Array; content_sha256: string; export_digest: string }>(
+    'SELECT content, content_sha256, export_digest FROM research_snapshots WHERE workspace_id = ? AND channel_id = ? AND id = ?',
+    [s.ws, s.ch, ref.snapshotId],
+  );
+  if (!row) return ['SNAPSHOT_MISSING'];
+  const out: string[] = [];
+  const bytes = Buffer.from(row.content);
+  if (sha256Hex(bytes) !== row.content_sha256 || row.content_sha256 !== ref.contentSha256) out.push('SNAPSHOT_CONTENT_HASH_MISMATCH');
+  try {
+    const { digest: stored, ...body } = JSON.parse(bytes.toString('utf8')) as { digest: string };
+    if (sha256Hex(canonicalJson(body)) !== stored || stored !== row.export_digest || stored !== ref.exportDigest) out.push('SNAPSHOT_EXPORT_DIGEST_MISMATCH');
+  } catch {
+    out.push('SNAPSHOT_UNPARSEABLE');
+  }
+  return out;
+}
+
+/**
+ * A3 (re-review P1-2): research freshness is re-checked at approval and on every authorization check, not only at
+ * proposal. A plan whose channel research profile moved on, or whose candidates' recheckAt (channel-local date) has
+ * passed, cannot be approved and its approvals cannot start work.
+ */
+export function a3FreshnessProblems(db: Db, clock: Clock, s: Scope, plan: Plan): string[] {
+  const a3 = plan.body.a3;
+  if (!a3) return [];
+  const out: string[] = [];
+  const cur = db.get<{ r: number | null }>('SELECT max(revision) AS r FROM research_profiles WHERE workspace_id = ? AND channel_id = ?', [s.ws, s.ch])?.r ?? null;
+  if (cur !== null && cur !== a3.profileRevision) out.push('PROFILE_CHANGED');
+  const row = db.get<{ content: Uint8Array }>('SELECT content FROM research_snapshots WHERE workspace_id = ? AND channel_id = ? AND id = ?', [s.ws, s.ch, a3.researchSnapshot.snapshotId]);
+  if (row) {
+    try {
+      const exp = JSON.parse(Buffer.from(row.content).toString('utf8')) as { candidates?: { candidate: { candidateId: string; body?: { recheckAt?: string } } }[] };
+      const today = wall(clock.nowMs(), getChannel(db, s).timezone).slice(0, 10);
+      const ids = new Set(plan.body.slots.map((x) => x.candidateRef?.candidateId));
+      if ((exp.candidates ?? []).some(({ candidate: c }) => ids.has(c.candidateId) && String(c.body?.recheckAt ?? '9999').slice(0, 10) < today)) out.push('RECHECK_DUE');
+    } catch {
+      /* snapshotProblems reports an unparseable snapshot */
+    }
+  }
+  return out;
+}
+
+/**
+ * A3 (re-review P1-1/P2-3): candidates already PUBLISHED (a live publish run: not cancelled / finally failed) in this
+ * channel. Production-only runs do not count, so "render first, then publish once to N destinations" still works.
+ */
+export function executedCandidates(db: Db, s: Scope): Map<string, { runId: string; planId: string; planVersion: number; slotId: string }> {
+  const out = new Map<string, { runId: string; planId: string; planVersion: number; slotId: string }>();
+  const runs = db.all<{ id: string; plan_id: string; plan_version: number; slot_id: string }>(
+    `SELECT r.id, r.plan_id, r.plan_version, r.slot_id FROM runs r WHERE r.workspace_id = ? AND r.channel_id = ? AND r.include_publish = 1
+       AND EXISTS (SELECT 1 FROM jobs j WHERE j.workspace_id = r.workspace_id AND j.channel_id = r.channel_id AND j.run_id = r.id AND j.state NOT IN ('CANCELLED','FAILED_FINAL'))`,
+    [s.ws, s.ch],
+  );
+  for (const r of runs) {
+    let cid: string | undefined;
+    try {
+      cid = getPlan(db, s, r.plan_id, r.plan_version).body.slots.find((x) => x.slotId === r.slot_id)?.candidateRef?.candidateId;
+    } catch {
+      continue;
+    }
+    if (cid && !out.has(cid)) out.set(cid, { runId: r.id, planId: r.plan_id, planVersion: r.plan_version, slotId: r.slot_id });
+  }
+  return out;
+}
+
+export function planRejection(db: Db, s: Scope, planId: string, version: number): { reason: string; createdAt: string } | null {
+  const r = db.get<R>('SELECT reason, created_at FROM plan_rejections WHERE workspace_id = ? AND channel_id = ? AND plan_id = ? AND version = ?', [s.ws, s.ch, planId, version]);
+  return r ? { reason: String(r.reason), createdAt: String(r.created_at) } : null;
+}
+
 /** Append a new immutable plan version. Agents/MCP may propose; only the owner may approve. */
+/** R-04: the plan has an unexpired owner approval of its current PROPOSED version (re-review N-3: superseded ones are dead). */
+export function hasLiveOwnerApproval(db: Db, clock: Clock, s: Scope, planId: string): boolean {
+  const live = db.get<{ n: number }>(
+    `SELECT count(*) AS n FROM authorizations a JOIN plans p ON p.workspace_id = a.workspace_id AND p.channel_id = a.channel_id AND p.plan_id = a.plan_id AND p.version = a.plan_version
+     WHERE a.workspace_id = ? AND a.channel_id = ? AND a.plan_id = ? AND a.status = 'APPROVED' AND a.expires_at > ? AND p.status = 'PROPOSED'`,
+    [s.ws, s.ch, planId, clock.nowIso()],
+  )!;
+  return Number(live.n) > 0;
+}
+
 export function proposePlan(db: Db, clock: Clock, s: Scope, principal: Principal, planId: string, rawBody: unknown): Plan {
   const body = PlanBodySchema.parse(rawBody);
   const ch = getChannel(db, s);
@@ -53,13 +139,7 @@ export function proposePlan(db: Db, clock: Clock, s: Scope, principal: Principal
     // R-04: a new version supersedes the approved one (approvals are version-bound). Only the owner may do that; a
     // least-privilege principal (MCP agent, system) cannot invalidate an owner approval by re-proposing the same planId.
     if (!isOwner(principal)) {
-      // Only an approval of the current PROPOSED version counts (re-review N-3); approvals of superseded versions are dead.
-      const live = db.get<{ n: number }>(
-        `SELECT count(*) AS n FROM authorizations a JOIN plans p ON p.workspace_id = a.workspace_id AND p.channel_id = a.channel_id AND p.plan_id = a.plan_id AND p.version = a.plan_version
-         WHERE a.workspace_id = ? AND a.channel_id = ? AND a.plan_id = ? AND a.status = 'APPROVED' AND a.expires_at > ? AND p.status = 'PROPOSED'`,
-        [s.ws, s.ch, planId, clock.nowIso()],
-      )!;
-      if (Number(live.n) > 0) throw new AppError('FORBIDDEN', 'this plan has an active owner approval; only the owner can propose a new version (propose under a new planId instead)');
+      if (hasLiveOwnerApproval(db, clock, s, planId)) throw new AppError('FORBIDDEN', 'this plan has an active owner approval; only the owner can propose a new version (propose under a new planId instead)');
     }
     const cur = db.get<{ v: number | null }>('SELECT max(version) AS v FROM plans WHERE workspace_id = ? AND channel_id = ? AND plan_id = ?', [s.ws, s.ch, planId]);
     const version = (cur?.v ?? 0) + 1;
@@ -102,6 +182,15 @@ export function approvePlan(db: Db, clock: Clock, authority: OwnerAuthority, pri
   requireOwner(principal, 'plan approval');
   const plan = getPlan(db, s, planId, version);
   if (plan.status !== 'PROPOSED') throw new AppError('CONFLICT', 'only the latest plan version can be approved (this one is superseded)');
+  if (planRejection(db, s, planId, version)) throw new AppError('CONFLICT', 'this plan version was rejected by the owner; propose a new version');
+  if (plan.body.a3) {
+    const sp = snapshotProblems(db, s, plan.body.a3.researchSnapshot);
+    if (sp.length) throw new AppError('VALIDATION_FAILED', `pinned research snapshot invalid: ${sp.join(',')}`);
+    // A3: an exploratory/draft plan (capacity, evidence, demo or rights gates not met) is never approvable.
+    if (plan.body.a3.readiness !== 'READY' || plan.body.slots.some((x) => x.readiness !== 'READY')) throw new AppError('CONFLICT', `PLAN_NOT_READY: ${plan.body.a3.readinessReasons.slice(0, 3).join('; ') || 'draft slots present'}`);
+    const fresh = a3FreshnessProblems(db, clock, s, plan);
+    if (fresh.length) throw new AppError('CONFLICT', `PLAN_NOT_READY: ${fresh.join(',')}; export and pin a new snapshot, then propose a new version`);
+  }
   const brand = getBrandRevision(db, s);
   const accounts = listAccounts(db, s);
   const platforms = [...new Set(plan.body.slots.flatMap((x) => x.platforms))].sort() as Platform[];
@@ -192,6 +281,7 @@ export function authorizationProblems(db: Db, authority: OwnerAuthority | null, 
     const plan = getPlan(db, s, auth.scope.planId, auth.scope.planVersion);
     if (plan.status !== 'PROPOSED') reasons.push('PLAN_SUPERSEDED_REAPPROVAL_REQUIRED');
     if (plan.digest !== auth.scope.planDigest) reasons.push('PLAN_DIGEST_MISMATCH');
+    if (plan.body.a3) reasons.push(...snapshotProblems(db, s, plan.body.a3.researchSnapshot), ...a3FreshnessProblems(db, clock, s, plan));
   } catch {
     reasons.push('PLAN_MISSING');
   }

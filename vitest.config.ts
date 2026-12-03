@@ -9,6 +9,7 @@ export default defineConfig({
     testTimeout: 30_000,
     hookTimeout: 30_000,
     reporters: ['default', 'json'],
-    outputFile: { json: '.tmp/vitest-results.json' },
+    // CR-A2-05: per-run JSON report (no clobbering between concurrent runs); WR_VITEST_JSON pins a path explicitly.
+    outputFile: { json: process.env.WR_VITEST_JSON ?? `.tmp/runs/vitest-${new Date().toISOString().replace(/[-:.]/g, '')}-${process.pid}.json` },
   },
 });
