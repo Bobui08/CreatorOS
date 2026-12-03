@@ -1,0 +1,217 @@
+{
+  "schema": "wr-01/platform-capabilities/0.1",
+  "checkedAt": "2026-12-03",
+  "evidenceSource": "evidence/research/TRACK_B_PLATFORMS.md",
+  "defaults": {
+    "incrementalBudgetUsd": 0,
+    "liveReadOnly": "NOT_RUN",
+    "liveWrite": "NOT_RUN"
+  },
+  "platforms": {
+    "youtube": {
+      "verdict": "CONDITIONAL",
+      "adapterProposed": "composio-upload + direct-youtube-data-api (requires ADR-006 owner approval D-03)",
+      "capabilities": {
+        "upload": {
+          "status": "SUPPORTED",
+          "evidence": "DOC_ONLY",
+          "via": [
+            "composio:YOUTUBE_UPLOAD_VIDEO",
+            "composio:YOUTUBE_MULTIPART_UPLOAD_VIDEO",
+            "api:videos.insert"
+          ],
+          "quota": "videos.insert 1 unit, own bucket, 100/day default"
+        },
+        "nativeSchedule": {
+          "status": "API_ONLY",
+          "evidence": "DOC_ONLY",
+          "field": "status.publishAt",
+          "requires": [
+            "privacyStatus=private",
+            "never published",
+            "future time"
+          ],
+          "composio": "NOT_EXPOSED"
+        },
+        "aiDisclosure": {
+          "status": "API_ONLY",
+          "evidence": "DOC_ONLY",
+          "field": "status.containsSyntheticMedia",
+          "composio": "NOT_EXPOSED",
+          "readback": "NOT_RETURNED_BY_videos.list"
+        },
+        "madeForKids": {
+          "status": "API_ONLY",
+          "evidence": "DOC_ONLY",
+          "field": "status.selfDeclaredMadeForKids",
+          "composio": "NOT_EXPOSED"
+        },
+        "statusReadback": {
+          "status": "SUPPORTED",
+          "evidence": "DOC_ONLY",
+          "via": [
+            "api:videos.list part=status,processingDetails (1 unit)",
+            "composio:YOUTUBE_GET_VIDEO_DETAILS_BATCH"
+          ],
+          "note": "composio tool found by independent review F-10"
+        },
+        "cancelScheduled": {
+          "status": "PARTIAL",
+          "evidence": "DOC_ONLY/UNKNOWN",
+          "via": "videos.update or videos.delete (50 units)"
+        },
+        "analytics": {
+          "status": "SUPPORTED",
+          "evidence": "DOC_ONLY",
+          "notes": "country and ageGroup/gender are separate reports; viewerPercentage only; 48-72h lag"
+        },
+        "oauth": {
+          "status": "SUPPORTED",
+          "evidence": "DOC_ONLY",
+          "recommend": "BYO Google Cloud project",
+          "unknown": "refresh token expiry in Testing mode"
+        },
+        "unverifiedProjectPublic": {
+          "status": "ALLOWED_SINCE_2026-11-02",
+          "evidence": "DOC_ONLY",
+          "note": "recent change; re-verify before canary"
+        },
+        "mediaTransport": {
+          "status": "SUPPORTED",
+          "evidence": "DOC_ONLY",
+          "notes": "Composio stages to its S3 (s3key); size/TTL UNKNOWN"
+        }
+      },
+      "blockers": [
+        "D-03 direct API adapter approval (publishAt, containsSyntheticMedia not in Composio upload/update schema)",
+        "reconcile marker strategy unproven (no insert idempotency)"
+      ],
+      "fallback": "upload private; owner schedules in YouTube Studio"
+    },
+    "facebook_page": {
+      "verdict": "CONDITIONAL",
+      "adapterProposed": "composio",
+      "capabilities": {
+        "upload": {
+          "status": "SUPPORTED",
+          "evidence": "DOC_ONLY",
+          "via": [
+            "composio:FACEBOOK_PUBLISH_PAGE_REEL",
+            "graph:/{page_id}/video_reels start|finish"
+          ],
+          "limits": "3-90s, 9:16, 30 API reels/24h"
+        },
+        "nativeSchedule": {
+          "status": "SUPPORTED",
+          "evidence": "DOC_ONLY",
+          "fields": [
+            "video_state=SCHEDULED",
+            "scheduled_publish_time"
+          ],
+          "window": ">10 min, <=29 days"
+        },
+        "aiDisclosure": {
+          "status": "SUPPORTED_VIA_COMPOSIO",
+          "evidence": "DOC_ONLY",
+          "field": "is_ai_generated",
+          "graphLevel": "UNKNOWN"
+        },
+        "statusReadback": {
+          "status": "API_DOCUMENTED",
+          "evidence": "DOC_ONLY",
+          "via": "GET {video_id}?fields=status",
+          "composio": "UNKNOWN (generic graph object tool?)"
+        },
+        "cancelScheduled": {
+          "status": "UNKNOWN",
+          "evidence": "UNKNOWN",
+          "candidates": [
+            "FACEBOOK_DELETE_POST",
+            "FACEBOOK_RESCHEDULE_POST"
+          ]
+        },
+        "analytics": {
+          "status": "SUPPORTED",
+          "evidence": "DOC_ONLY",
+          "notes": "video_insights reel metrics; demographics per reel UNKNOWN"
+        },
+        "oauth": {
+          "status": "SUPPORTED",
+          "evidence": "DOC_ONLY",
+          "scopes": [
+            "pages_show_list",
+            "pages_read_engagement",
+            "pages_manage_posts",
+            "read_insights"
+          ]
+        }
+      },
+      "blockers": [
+        "status readback tool path",
+        "scheduled reel cancel semantics"
+      ],
+      "fallback": "owner schedules in Meta Business Suite"
+    },
+    "tiktok": {
+      "verdict": "MANUAL_REQUIRED",
+      "adapterProposed": "manual-export-package",
+      "capabilities": {
+        "upload": {
+          "status": "PRIVATE_ONLY_UNAUDITED",
+          "evidence": "DOC_ONLY"
+        },
+        "audit": {
+          "status": "NOT_ELIGIBLE",
+          "evidence": "DOC_ONLY",
+          "reason": "guidelines: utility tool for accounts you/your team manage is unacceptable"
+        },
+        "nativeSchedule": {
+          "status": "NOT_SUPPORTED_BY_API",
+          "evidence": "DOC_ONLY",
+          "manual": "TikTok Studio desktop 15 min - 10 days (Business account)"
+        },
+        "composioManagedOAuth": {
+          "status": "NO",
+          "evidence": "DOC_ONLY"
+        },
+        "aiDisclosure": {
+          "status": "SUPPORTED",
+          "evidence": "DOC_ONLY",
+          "field": "is_aigc"
+        },
+        "consentUX": {
+          "status": "MANDATORY",
+          "evidence": "DOC_ONLY",
+          "items": [
+            "creator nickname",
+            "privacy no default",
+            "interaction toggles unchecked",
+            "commercial content disclosure",
+            "music usage confirmation",
+            "preview"
+          ]
+        }
+      },
+      "providerCandidates": {
+        "upload-post": {
+          "freeIncludesTikTok": false,
+          "evidence": "DOC_ONLY",
+          "paidFromUsdMonth": 24
+        },
+        "buffer": {
+          "freeIncludesTikTokAndApi": "UNVERIFIED",
+          "evidence": "SEARCH_ONLY"
+        },
+        "postiz-self-host": {
+          "status": "OWN_APP_UNAUDITED_SELF_ONLY",
+          "license": "AGPL-3.0",
+          "evidence": "DOC_ONLY"
+        }
+      },
+      "blockers": [
+        "no compliant $0 automated route"
+      ],
+      "fallback": "export MP4 + caption + AIGC/commercial checklist; owner posts/schedules in TikTok Studio"
+    }
+  }
+}

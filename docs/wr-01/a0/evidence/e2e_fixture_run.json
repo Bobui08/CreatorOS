@@ -1,0 +1,105 @@
+{
+  "clockUtc": "2026-12-05T03:00:00.000Z",
+  "evidenceClass": "FIXTURE_VERIFIED",
+  "research": {
+    "topic": "Free local AI voice-over for creators",
+    "evidence": [
+      {
+        "url": "https://example.invalid/fixture-source",
+        "retrievedAt": "2026-12-05T02:00:00Z",
+        "region": "US",
+        "metric": {
+          "name": "fixture_interest",
+          "value": null,
+          "reason": "FIXTURE_NO_LIVE_SOURCE"
+        }
+      }
+    ],
+    "evidenceClass": "FIXTURE"
+  },
+  "agent": {
+    "status": "SUCCEEDED",
+    "provider": "antigravity",
+    "attempts": [
+      "claude:QUOTA_EXHAUSTED",
+      "antigravity:OK"
+    ],
+    "output": "cd5edfed5dcf42acdddb7d7f517023bf61cbd16b5ac1a2ce9bf98f4ec6c0f91d"
+  },
+  "qa": {
+    "technical": "FIXTURE_PASS (ffprobe of probe ok; HyperFrames lint reported 1 error, see QA_REPORT)",
+    "semantic": "FIXTURE_PASS (no real reviewer)"
+  },
+  "render": {
+    "file": "spikes/render-probe/out-9x16.mp4",
+    "sha256": "65bf1c2415ba34db5e4a98f758c6d2eb7753ead6b09a6bc5b3cd1d7e166cadc0",
+    "evidenceClass": "NATIVE_LOCAL_VERIFIED(windows)"
+  },
+  "releaseManifestDigest": "1210ab7aea426da310782764f399dc43ec050970c2212a9b67d1381e00bf98f8",
+  "publish": [
+    {
+      "platform": "youtube",
+      "state": "REMOTE_SCHEDULED",
+      "remoteId": "youtube-1",
+      "receipts": [
+        "intent persisted 2026-12-05T03:00:00.000Z",
+        "accepted youtube-1",
+        "readback youtube-1 REMOTE_SCHEDULED"
+      ]
+    },
+    {
+      "platform": "facebook",
+      "state": "REMOTE_SCHEDULED",
+      "remoteId": "facebook-1",
+      "receipts": [
+        "intent persisted 2026-12-05T03:00:00.000Z",
+        "error TRANSIENT",
+        "intent persisted 2026-12-05T03:00:00.000Z",
+        "accepted facebook-1",
+        "readback facebook-1 REMOTE_SCHEDULED"
+      ]
+    },
+    {
+      "platform": "tiktok",
+      "state": "MANUAL_REQUIRED",
+      "remoteId": null,
+      "receipts": [
+        "manual export package generated"
+      ]
+    }
+  ],
+  "schedule": {
+    "slotLocalNY": "2026-12-07T09:00",
+    "utc": "2026-12-07T14:00:00.000Z",
+    "displayHCM": "2026-12-07T21:00"
+  },
+  "analytics": {
+    "platform": "youtube",
+    "remoteId": "youtube-1",
+    "window": "24h",
+    "source": "FIXTURE",
+    "capturedAt": "2026-12-08T14:00:00Z",
+    "metrics": {
+      "views": {
+        "value": 1234,
+        "definition": "youtube native views (fixture)"
+      },
+      "avgViewDurationS": {
+        "value": 21.4,
+        "definition": "fixture"
+      },
+      "countryUS_share": {
+        "value": null,
+        "reason": "DATA_LAG_OR_THRESHOLD_WITHHELD"
+      },
+      "age25to44_share": {
+        "value": null,
+        "reason": "SEPARATE_DISTRIBUTION_ONLY_NO_JOINT_US_X_AGE"
+      },
+      "revenueUsd": {
+        "value": null,
+        "reason": "NOT_ELIGIBLE_OR_NOT_REPORTED"
+      }
+    }
+  }
+}

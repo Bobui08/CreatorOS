@@ -1,0 +1,14 @@
+kích thước 1920x1080 (không phải 9:16 mặc định)
+  Lint: 1 error(s), 0 warning(s) — run `hyperframes lint` for full output.
+  Continuing render despite lint issues. Use --strict to block errors.
+render 5% compile
+render 10% extract_video
+render 20% process_audio
+render 30% capture 9/90
+render 40% capture 29/90
+render 52% capture 54/90
+render 62% capture 73/90
+render 70% capture 90/90
+render 90% encode 90/90
+out: E:\Downloads\wr-studio\spikes\render-probe\out-16x9.mp4  h264 1920x1080 30/1 3.00s
+OK sau 34.1s

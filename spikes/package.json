@@ -1,0 +1,8 @@
+{
+  "name": "wr01-a0-spikes",
+  "private": true,
+  "type": "module",
+  "description": "THROWAWAY A0 feasibility spikes. Not production code. Zero dependencies: Node >=24 type stripping, node:test, node:sqlite.",
+  "engines": { "node": ">=24" },
+  "scripts": { "test": "node --test --test-reporter=spec \"**/*.test.ts\"" }
+}

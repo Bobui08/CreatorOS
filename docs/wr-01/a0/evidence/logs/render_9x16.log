@@ -1,0 +1,13 @@
+  Lint: 1 error(s), 0 warning(s) — run `hyperframes lint` for full output.
+  Continuing render despite lint issues. Use --strict to block errors.
+render 5% compile
+render 10% extract_video
+render 20% process_audio
+render 30% capture 16/150
+render 42% capture 55/150
+render 50% capture 84/150
+render 60% capture 117/150
+render 70% capture 150/150
+render 90% encode 150/150
+out: E:\Downloads\wr-studio\spikes\render-probe\out-9x16.mp4  h264 1080x1920 30/1 5.00s
+OK sau 72.2s

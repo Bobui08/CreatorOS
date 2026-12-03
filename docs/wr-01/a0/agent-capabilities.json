@@ -1,0 +1,526 @@
+{
+  "schema": "wr-01/agent-capabilities/0.1",
+  "generatedAt": "2026-12-03",
+  "host": "windows-11",
+  "note": "Promoted from research draft. No model calls made in A0.",
+  "providers": [
+    {
+      "id": "claude-code",
+      "role": "primary",
+      "installed": true,
+      "version": "2.1.333",
+      "binaryPath": "~/.local/bin/claude(.exe)",
+      "onPath": true,
+      "invocation": {
+        "command": "claude",
+        "headlessFlag": "-p",
+        "promptVia": "stdin",
+        "exampleArgs": [
+          "-p",
+          "--output-format",
+          "json",
+          "--json-schema",
+          "<schema>",
+          "--tools",
+          "",
+          "--max-turns",
+          "2",
+          "--max-budget-usd",
+          "0.05",
+          "--permission-mode",
+          "dontAsk",
+          "--permission-prompts",
+          "none",
+          "--strict-mcp-config",
+          "--setting-sources",
+          "user",
+          "--no-session-persistence",
+          "--model",
+          "haiku"
+        ]
+      },
+      "outputFormats": [
+        "text",
+        "json",
+        "stream-json"
+      ],
+      "inputFormats": [
+        "text",
+        "stream-json"
+      ],
+      "authModes": [
+        {
+          "mode": "subscription-oauth",
+          "note": "default /login; NOT usable with --bare"
+        },
+        {
+          "mode": "api-key",
+          "env": "ANTHROPIC_API_KEY",
+          "note": "metered; required by --bare"
+        },
+        {
+          "mode": "apiKeyHelper",
+          "via": "--settings"
+        },
+        {
+          "mode": "third-party",
+          "providers": [
+            "bedrock",
+            "vertex",
+            "foundry"
+          ]
+        }
+      ],
+      "billingDetection": {
+        "field": "system/init.apiKeySource",
+        "values": [
+          "ANTHROPIC_API_KEY",
+          "apiKeyHelper",
+          "/login managed key",
+          "none"
+        ],
+        "evidence": "DOC"
+      },
+      "structuredOutput": {
+        "flag": "--json-schema",
+        "resultField": "structured_output",
+        "absentOnRefusal": true,
+        "evidence": "LOCAL+DOC"
+      },
+      "resume": {
+        "flags": [
+          "--resume <id|name|jsonl>",
+          "--continue",
+          "--session-id <uuid>",
+          "--fork-session"
+        ],
+        "idField": "session_id",
+        "disable": "--no-session-persistence"
+      },
+      "toolAllowlist": {
+        "flags": [
+          "--tools",
+          "--allowedTools",
+          "--disallowedTools",
+          "--permission-mode",
+          "--permission-prompts",
+          "--restricted",
+          "--strict-mcp-config",
+          "--mcp-config"
+        ],
+        "permissionModes": [
+          "acceptEdits",
+          "auto",
+          "bypassPermissions",
+          "manual",
+          "dontAsk",
+          "plan"
+        ]
+      },
+      "limits": {
+        "maxTurns": "--max-turns (DOC_ONLY, hidden in local help)",
+        "budget": "--max-budget-usd",
+        "stdinCapMB": 10
+      },
+      "resultFields": [
+        "type",
+        "subtype",
+        "is_error",
+        "result",
+        "structured_output",
+        "session_id",
+        "num_turns",
+        "duration_ms",
+        "duration_api_ms",
+        "total_cost_usd",
+        "usage",
+        "modelUsage",
+        "permission_denials",
+        "stop_reason",
+        "terminal_reason",
+        "api_error_status",
+        "errors"
+      ],
+      "errorSignals": {
+        "exitCodes": {
+          "0": "success",
+          "143": "SIGTERM",
+          "nonZero": "failure"
+        },
+        "resultSubtypes": [
+          "success",
+          "error_max_turns",
+          "error_during_execution",
+          "error_max_budget_usd",
+          "error_max_structured_output_retries"
+        ],
+        "apiRetryErrorCategories": [
+          "authentication_failed",
+          "oauth_org_not_allowed",
+          "account_on_hold",
+          "billing_error",
+          "rate_limit",
+          "overloaded",
+          "invalid_request",
+          "model_not_found",
+          "server_error",
+          "max_output_tokens",
+          "cloud_credential_error",
+          "unknown"
+        ],
+        "AUTH_REQUIRED": {
+          "evidence": "DOC_ONLY",
+          "patterns": [
+            "Not logged in · Please run /login",
+            "Login expired · Please run /login",
+            "Invalid API key",
+            "OAuth token revoked",
+            "Could not resolve authentication method"
+          ],
+          "event": "api_retry.error=authentication_failed"
+        },
+        "QUOTA_EXHAUSTED": {
+          "evidence": "DOC_ONLY",
+          "patterns": [
+            "You've hit your session limit",
+            "You've hit your weekly limit",
+            "Credit balance is too low",
+            "You've hit your monthly spend limit"
+          ],
+          "event": "api_retry.error=billing_error"
+        },
+        "RATE_LIMIT": {
+          "evidence": "DOC_ONLY",
+          "patterns": [
+            "Request rejected (429)",
+            "Server is temporarily limiting requests"
+          ],
+          "event": "api_retry.error=rate_limit, error_status=429"
+        },
+        "POLICY_REFUSAL": {
+          "evidence": "DOC_ONLY",
+          "signals": [
+            "structured_output absent with subtype success",
+            "permission_denials non-empty"
+          ]
+        },
+        "exitCodeForAuthOrQuota": "UNKNOWN (non-zero)"
+      },
+      "os": {
+        "windows": {
+          "supported": true,
+          "notes": "Bash tool needs Git Bash; set CLAUDE_CODE_GIT_BASH_PATH (this host: D:\\Github\\Git\\bin\\bash.exe); PowerShell tool fallback; no OS sandbox on native Windows",
+          "evidence": "DOC+LOCAL"
+        },
+        "macos": {
+          "supported": true,
+          "minVersion": "13.0",
+          "evidence": "DOC"
+        }
+      },
+      "costRisk": "Subscription quota; flips to metered API if ANTHROPIC_API_KEY present in env. total_cost_usd is an estimate.",
+      "evidenceLevel": "LOCAL_HELP+DOC",
+      "liveSmoke": "NOT_RUN",
+      "routerState": "DISABLED_UNTIL_SMOKE",
+      "eligibleAtZeroBudget": "ONLY_AFTER_BILLING_SOURCE_VERIFIED"
+    },
+    {
+      "id": "antigravity-agy",
+      "role": "fallback",
+      "installed": true,
+      "version": "1.5.18",
+      "binaryPath": "~/.gemini/bin/agy.exe",
+      "onPath": false,
+      "invocation": {
+        "command": "agy",
+        "headlessFlag": "-p",
+        "promptVia": "argv (stdin text-mode UNKNOWN)",
+        "exampleArgs": [
+          "-p",
+          "<prompt>",
+          "--output-format",
+          "json",
+          "--json-schema",
+          "<abs path schema.json>",
+          "--mode",
+          "plan",
+          "--print-timeout",
+          "120s",
+          "--disable-slash-commands"
+        ],
+        "acp": "agy acp (JSON-RPC over stdio, ACP v1)"
+      },
+      "outputFormats": [
+        "text",
+        "json",
+        "stream-json"
+      ],
+      "inputFormats": [
+        "text",
+        "stream-json"
+      ],
+      "authModes": [
+        {
+          "mode": "google-oauth-cached",
+          "store": "OS keyring (Windows Credential Manager)",
+          "note": "headless reuses cached login"
+        },
+        {
+          "mode": "gemini-api-key",
+          "env": "GEMINI_API_KEY",
+          "note": "also requires modelProvider=gemini in ~/.gemini/antigravity-cli/settings.json"
+        },
+        {
+          "mode": "adc",
+          "env": "AGY_ADC_AUTH=true"
+        },
+        {
+          "mode": "google-cloud-enterprise"
+        }
+      ],
+      "billingDetection": {
+        "field": null,
+        "note": "No documented field; useG1Credits setting governs paid-credit fallback",
+        "evidence": "DOC"
+      },
+      "structuredOutput": {
+        "flag": "--json-schema",
+        "resultField": "structured_output",
+        "evidence": "LOCAL+DOC"
+      },
+      "resume": {
+        "flags": [
+          "--conversation <id>",
+          "--resume <id>",
+          "-r",
+          "--continue",
+          "-c"
+        ],
+        "idField": "conversation_id"
+      },
+      "toolAllowlist": {
+        "flags": [
+          "--mode",
+          "--sandbox",
+          "--dangerously-skip-permissions",
+          "--settings"
+        ],
+        "settings": "permissions.allow rules action(target) in ~/.gemini/antigravity-cli/settings.json",
+        "modes": [
+          "accept-edits",
+          "auto",
+          "plan"
+        ]
+      },
+      "limits": {
+        "timeout": "--print-timeout",
+        "maxTurns": "UNKNOWN"
+      },
+      "resultFields": [
+        "conversation_id",
+        "status",
+        "response",
+        "error",
+        "duration_seconds",
+        "num_turns",
+        "structured_output",
+        "json_schema",
+        "usage"
+      ],
+      "errorSignals": {
+        "exitCodes": {
+          "0": "success OR soft-denied approvals (stderr notice)",
+          "1": "failed run / unknown model / bad stream input",
+          "2": "unsupported control message or CLI-only slash command in stream input"
+        },
+        "statusValues": [
+          "SUCCESS",
+          "ERROR",
+          "CANCELED",
+          "INTERRUPTED",
+          "INVALID",
+          "WAITING",
+          "RUNNING"
+        ],
+        "AUTH_REQUIRED": {
+          "evidence": "DOC_ONLY",
+          "patterns": [
+            "authentication required",
+            "Error: failed to retrieve token: secret keyring is locked"
+          ],
+          "acpCode": -32000
+        },
+        "QUOTA_EXHAUSTED": {
+          "evidence": "UNKNOWN"
+        },
+        "RATE_LIMIT": {
+          "evidence": "UNKNOWN"
+        },
+        "POLICY_REFUSAL": {
+          "evidence": "DOC_ONLY (tool soft-deny: exit 0 + stderr); model refusal UNKNOWN"
+        }
+      },
+      "os": {
+        "windows": {
+          "supported": true,
+          "notes": "--mode auto from v1.4.4 (needs sandbox); docs say install dir %LOCALAPPDATA%\\agy\\bin but this host has ~/.gemini/bin",
+          "evidence": "DOC+LOCAL"
+        },
+        "macos": {
+          "supported": true,
+          "evidence": "DOC"
+        }
+      },
+      "costRisk": "Subscription AI Credits; paid-credit fallback if useG1Credits on; no cost field in output.",
+      "evidenceLevel": "LOCAL_HELP+DOC",
+      "liveSmoke": "NOT_RUN",
+      "routerState": "DISABLED_UNTIL_SMOKE",
+      "eligibleAtZeroBudget": "ONLY_AFTER_BILLING_SOURCE_VERIFIED"
+    },
+    {
+      "id": "openai-codex",
+      "role": "fallback",
+      "installed": false,
+      "installedNote": "Codex CLI not on PATH nor global npm; Microsoft Store desktop app OpenAI.Codex present (exposes only codex-chrome-native-host.exe, codex-core-command-runner.exe); ~/.codex exists",
+      "version": null,
+      "invocation": {
+        "command": "codex",
+        "headlessSubcommand": "exec",
+        "promptVia": "stdin ('-')",
+        "exampleArgs": [
+          "exec",
+          "--json",
+          "--output-schema",
+          "<abs path schema.json>",
+          "-o",
+          "<scratch>/last.json",
+          "--sandbox",
+          "read-only",
+          "--ephemeral",
+          "--skip-git-repo-check",
+          "-C",
+          "<scratch>",
+          "-"
+        ],
+        "otherSurfaces": [
+          "Codex TypeScript SDK",
+          "codex app-server"
+        ]
+      },
+      "outputFormats": [
+        "text",
+        "jsonl"
+      ],
+      "authModes": [
+        {
+          "mode": "chatgpt-login",
+          "note": "default; plan credits"
+        },
+        {
+          "mode": "api-key",
+          "env": [
+            "OPENAI_API_KEY via codex login --with-api-key",
+            "CODEX_API_KEY inline for exec"
+          ],
+          "note": "standard API pricing"
+        },
+        {
+          "mode": "device-auth"
+        },
+        {
+          "mode": "access-token",
+          "env": "CODEX_ACCESS_TOKEN"
+        }
+      ],
+      "billingDetection": {
+        "command": "codex login status",
+        "setting": "forced_login_method chatgpt|api",
+        "evidence": "DOC"
+      },
+      "structuredOutput": {
+        "flag": "--output-schema",
+        "lastMessageFile": "-o/--output-last-message",
+        "evidence": "DOC_ONLY"
+      },
+      "resume": {
+        "commands": [
+          "codex exec resume <SESSION_ID>",
+          "codex exec resume --last"
+        ],
+        "disable": "--ephemeral"
+      },
+      "toolAllowlist": {
+        "flags": [
+          "--sandbox read-only|workspace-write|danger-full-access",
+          "-a/--ask-for-approval on-request|never (global; placement UNVERIFIED)",
+          "--approve-for-me",
+          "--ignore-rules",
+          "--ignore-user-config"
+        ]
+      },
+      "limits": {
+        "maxTurns": "UNKNOWN",
+        "timeout": "UNKNOWN"
+      },
+      "resultFields": [
+        "thread.started",
+        "turn.started",
+        "turn.completed{usage}",
+        "turn.failed",
+        "item.*",
+        "error"
+      ],
+      "errorSignals": {
+        "exitCodes": "UNKNOWN for exec",
+        "AUTH_REQUIRED": {
+          "evidence": "DOC_ONLY (preflight codex login status exit 0 when credentials present)"
+        },
+        "QUOTA_EXHAUSTED": {
+          "evidence": "UNKNOWN"
+        },
+        "RATE_LIMIT": {
+          "evidence": "UNKNOWN"
+        },
+        "POLICY_REFUSAL": {
+          "evidence": "UNKNOWN"
+        }
+      },
+      "os": {
+        "windows": {
+          "supported": "UNKNOWN",
+          "notes": "Docs conflict: experimental/WSL recommended vs listed as supported; Windows sandbox exists for codex sandbox",
+          "evidence": "DOC_CONFLICT"
+        },
+        "macos": {
+          "supported": true,
+          "evidence": "DOC"
+        }
+      },
+      "costRisk": "ChatGPT plan credits; flips to metered API if OPENAI_API_KEY/CODEX_API_KEY present.",
+      "evidenceLevel": "DOC_ONLY",
+      "liveSmoke": "NOT_RUN",
+      "routerState": "NOT_INSTALLED",
+      "eligibleAtZeroBudget": false
+    }
+  ],
+  "routing": {
+    "defaultOrder": [
+      "claude-code",
+      "antigravity-agy",
+      "openai-codex"
+    ],
+    "selection": "role capability > billing gate > circuit > readiness > preference",
+    "retries": {
+      "transient": 2,
+      "repair": 1,
+      "perAlternateCycle": 1
+    },
+    "stopClasses": [
+      "POLICY_REFUSAL",
+      "PERMISSION_DENIED",
+      "UNKNOWN"
+    ],
+    "exhausted": "WAITING_AGENT",
+    "contractEvidence": "FIXTURE_VERIFIED(windows): spikes/router 26 tests"
+  }
+}

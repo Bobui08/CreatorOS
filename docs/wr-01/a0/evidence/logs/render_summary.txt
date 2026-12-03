@@ -1,0 +1,4 @@
+scene-9x16 exit=0
+scene-16x9 exit=0
+OK sau 34.1s
+OK sau 72.2s

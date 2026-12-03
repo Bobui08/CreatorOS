@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#0b1020; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; }
+  .t { position:absolute; left:90px; right:90px; color:#fff; font-family:'Space Grotesk', sans-serif; }
+  #h { top:640px; font-size:110px; font-weight:700; }
+  #s { top:900px; font-size:56px; font-weight:400; color:#9fb3ff; }
+  #bar { position:absolute; left:90px; top:1100px; height:24px; background:#5b7cff; border-radius:12px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="5" data-fps="30" data-width="1080" data-height="1920">
+  <div class="t" id="h">WR-01 A0</div>
+  <div class="t" id="s">Synthetic render probe</div>
+  <div id="bar"></div>
+</div>
+<script>
+  const h = document.getElementById('h'), s = document.getElementById('s'), bar = document.getElementById('bar');
+  VideoScene.define({
+    duration: 5, fps: 30, width: 1080, height: 1920,
+    render(t) {
+      const k = VideoScene.ease.outCubic(VideoScene.prog(t, 0, 1.2));
+      h.style.opacity = k; h.style.transform = `translateY(${(1 - k) * 80}px)`;
+      s.style.opacity = VideoScene.prog(t, 0.8, 1);
+      bar.style.width = (900 * VideoScene.prog(t, 0, 5)) + 'px';
+    },
+  });
+</script>
+</body>
+</html>

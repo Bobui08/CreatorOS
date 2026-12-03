@@ -1,0 +1,69 @@
+WR-01 A0 Track B - sources fetched (all checked 2026-12-03)
+Format: OUTCOME | CLASS | URL | note
+OUTCOME: ok = content retrieved; ok-partial = retrieved but long page only partly read; ok-empty = HTTP ok but no usable text (JS shell); failed-404/failed-429 = HTTP error; redirect = 3xx not followed
+CLASS: OFFICIAL = platform's own docs; VENDOR-MKT = pricing/marketing; 3P = third party
+
+ok           | OFFICIAL   | https://docs.composio.dev/toolkits/youtube | ~112k chars, read 0-100000 and 100000-end
+ok-partial   | OFFICIAL   | https://docs.composio.dev/toolkits/facebook | last ~3k chars not read
+ok           | OFFICIAL   | https://docs.composio.dev/toolkits/tiktok |
+ok-partial   | VENDOR-MKT | https://composio.dev/pricing/platform | first 100k of ~147k chars read
+ok           | VENDOR-MKT | https://composio.dev/pricing/for-you |
+ok-partial   | OFFICIAL   | https://docs.composio.dev/kb/guide/toolkits-youtube |
+ok           | OFFICIAL   | https://docs.composio.dev/docs/tools-direct/executing-tools |
+ok           | OFFICIAL   | https://docs.composio.dev/kb/guide/platform-file-storage | no TTL/size info found
+failed-404   | OFFICIAL   | https://docs.composio.dev/docs/tools-direct/files |
+ok           | OFFICIAL   | https://developers.google.com/youtube/v3/docs/videos |
+ok           | OFFICIAL   | https://developers.google.com/youtube/data/reference/rest/v3/videos |
+ok           | OFFICIAL   | https://developers.google.com/youtube/v3/docs/videos/insert |
+ok           | OFFICIAL   | https://developers.google.com/youtube/v3/determine_quota_cost |
+ok-partial   | OFFICIAL   | https://developers.google.com/youtube/v3/revision_history | first 100k of ~225k chars
+ok-partial   | OFFICIAL   | https://developers.google.com/youtube/data/revision_history | same content, first 100k
+ok           | OFFICIAL   | https://developers.google.com/youtube/v3/guides/quota_and_compliance_audits |
+ok           | OFFICIAL   | https://developers.google.com/youtube/analytics/dimensions |
+ok-partial   | OFFICIAL   | https://developers.google.com/youtube/analytics/channel_reports | first 100k of ~127k
+ok           | OFFICIAL   | https://developers.google.com/youtube/analytics/data_model |
+ok           | OFFICIAL   | https://support.google.com/youtube/answer/14328491 |
+ok           | OFFICIAL   | https://developers.facebook.com/docs/video-api/guides/reels-publishing |
+ok           | OFFICIAL   | https://developers.facebook.com/docs/graph-api/reference/page/video_reels/ | served in Vietnamese locale
+ok           | OFFICIAL   | https://developers.facebook.com/docs/graph-api/reference/page/videos/ |
+failed-404   | OFFICIAL   | https://developers.facebook.com/docs/video-api/guides/reels-insights |
+ok           | OFFICIAL   | https://developers.facebook.com/docs/graph-api/reference/video/video_insights/ |
+ok           | OFFICIAL   | https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/ | update dated 2026-12-02
+ok           | OFFICIAL   | https://transparency.meta.com/governance/tracking-impact/labeling-ai-content/ | stats only
+failed-404   | OFFICIAL   | https://www.facebook.com/business/help/1255624775263627 |
+failed-404   | OFFICIAL   | https://www.facebook.com/policies_center/branded_content_policies |
+ok-empty     | OFFICIAL   | https://www.facebook.com/legal/music_guidelines_fb |
+ok           | OFFICIAL   | https://developers.tiktok.com/doc/content-sharing-guidelines |
+ok           | OFFICIAL   | https://developers.tiktok.com/docs/en/content-sharing-guidelines |
+ok           | OFFICIAL   | https://developers.tiktok.com/doc/content-posting-api-get-started | requested /docs/en/ variant NOT fetched
+ok           | OFFICIAL   | https://developers.tiktok.com/doc/content-posting-api-reference-upload-video |
+ok           | OFFICIAL   | https://developers.tiktok.com/doc/content-posting-api-reference-direct-post |
+ok           | OFFICIAL   | https://www.tiktok.com/community-guidelines/en/integrity-authenticity |
+ok-empty     | OFFICIAL   | https://support.tiktok.com/en/using-tiktok/creating-videos/scheduling-videos | nav only
+redirect-302 | OFFICIAL   | https://support.tiktok.com/en/using-tiktok/creating-videos/ai-generated-content | -> tiktok.com/support/faq_detail?id=7636670084747893268
+ok-empty     | OFFICIAL   | https://www.tiktok.com/support/faq_detail?id=7636670084747893268 | title only
+ok-empty     | OFFICIAL   | https://www.tiktok.com/creator-academy/en/article/ai-generated-content-label | nav only
+redirect-302 | OFFICIAL   | https://support.tiktok.com/en/business-and-creator/creator-and-business-accounts/branded-content-on-tiktok | -> faq_detail?id=7636670088170904085, not followed
+ok           | OFFICIAL   | https://ads.tiktok.com/business/en-US/blog/introducing-video-scheduler-now-you-can-plan-tiktoks-in-advance | TikTok's own blog, undated
+ok           | 3P(OSS)    | https://github.com/gitroomhq/postiz-app | 42.9k stars shown, AGPL-3.0
+ok           | 3P(OSS)    | https://github.com/gitroomhq/postiz-agent | 604 stars shown, AGPL-3.0
+ok           | VENDOR-DOC | https://docs.postiz.com/providers/tiktok |
+ok           | 3P(OSS)    | https://github.com/Upload-Post/upload-post-mcp | 24 stars shown, MIT
+ok           | VENDOR-MKT | https://www.upload-post.com/pricing |
+ok           | VENDOR-MKT | https://buffer.com/pricing |
+failed-429   | VENDOR-DOC | https://support.buffer.com/articles/supported-channels-LM3P7Y4zsp |
+failed-429   | VENDOR-DOC | https://support.buffer.com/articles/using-buffers-api-GtIYIQilz5 |
+ok           | OFFICIAL   | https://www.ftc.gov/business-guidance/resources/disclosures-101-social-media-influencers |
+
+Web searches run (result snippets only = SEARCH_ONLY evidence, pages not fetched unless listed above):
+- composio YOUTUBE_UPLOAD_VIDEO tool input videoFilePath s3key
+- YouTube Analytics API data latency "48 hours" (confirmed via data_model fetch)
+- Facebook Graph API reels insights metrics (confirmed via video_insights fetch)
+- postiz-agent github gitroomhq CLI agent ($29/month Postiz price = SEARCH_ONLY)
+- TikTok Studio schedule post web desktop (3P blogs conflict 10 vs 30 days)
+- Buffer free plan TikTok channel supported (SEARCH_ONLY)
+- Buffer API developers 2026 public API access free plan (SEARCH_ONLY)
+- TikTok support AI-generated content label (C2PA auto label = SEARCH_ONLY)
+- Meta "AI info" label disclose photorealistic video (2026 midterms "must disclose" wording = SEARCH_ONLY)
+- Meta branded content policy Facebook Pages (SEARCH_ONLY)
+- docs.composio.dev file uploads automatic file handling (confirmed partly via executing-tools fetch)

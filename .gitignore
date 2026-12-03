@@ -1,0 +1,8 @@
+# artifacts stay outside Git (spec §7); hashes recorded in evidence
+*.mp4
+*.jpg
+spikes/render-probe/**/lib/
+spikes/.tmp/
+spikes/render-probe/**/.hyperframes/
+node_modules/
+.env
