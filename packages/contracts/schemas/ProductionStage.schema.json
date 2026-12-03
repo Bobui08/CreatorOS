@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "enum": [
+    "PREPARE",
+    "SCRIPT",
+    "STORYBOARD",
+    "ASSETS",
+    "VALIDATE",
+    "RENDER",
+    "TECH_QA",
+    "CONTENT_QA",
+    "REVIEW_READY"
+  ],
+  "title": "ProductionStage",
+  "type": "string"
+}

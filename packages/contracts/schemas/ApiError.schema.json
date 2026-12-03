@@ -24,6 +24,7 @@
         "PATH_ESCAPE",
         "UNSAFE_DB_LOCATION",
         "SCHEMA_TOO_NEW",
+        "SCHEMA_UPGRADE_REQUIRED",
         "MIGRATION_FAILED",
         "TRANSFER_REJECTED",
         "HOST_INACTIVE",

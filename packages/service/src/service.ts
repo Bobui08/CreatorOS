@@ -1,7 +1,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import {
-  AppError, ChannelInputSchema, BrandProfileSchema, Id, ProviderId as ProviderIdSchema, VERIFIED_INTENT_STATES,
+  AppError, ChannelInputSchema, BrandProfileSchema, Id, JOB_KINDS, ProviderId as ProviderIdSchema, VERIFIED_INTENT_STATES,
   type BrandProfile, type ChannelInput, type ProviderId, type JobState,
 } from '@wr/contracts';
 import {
@@ -11,16 +11,33 @@ import {
   revokeAuthorization, snapshotProblems, executedCandidates, setChannelPaused, slotToUtc, systemClock, transitionJob, workspaceExists, correlationId as newCorrelationId, assertCanStartWork,
   type Clock, type Keychain, type Principal, type Claimed,
 } from '@wr/core';
-import { openDb, migrate, scope, type Db, type Scope } from '@wr/storage';
+import { openDb, migrate, currentVersion, LATEST_SCHEMA_VERSION, scope, type Db, type Scope } from '@wr/storage';
+export { LATEST_SCHEMA_VERSION };
+/** Schema version of an existing database file (read + WAL checkpoint only; never migrates). */
+export function probeSchemaVersion(file: string): number {
+  const db = openDb(file);
+  try {
+    const v = currentVersion(db);
+    const cp = db.get<{ busy: number; log: number; checkpointed: number }>('PRAGMA wal_checkpoint(TRUNCATE)');
+    if (cp && cp.busy !== 0) throw new AppError('CONFLICT', 'database is in use by another process (stop the server and any worker first); no backup was written');
+    return v;
+  } finally {
+    db.close();
+  }
+}
 import { discoverProviders, providerCircuit, reconnectProvider, resolvePermission } from '@wr/agents';
 import { getIntent, listIntents, reconcileIntent, SimPlatform, regateIntent, setIntentState } from '@wr/publishing';
 import { listSnapshots } from '@wr/analytics';
 import { DEFAULT_SCENARIO, executeJob, planDag, runContext, slotUtc, latestRelease, type Scenario } from './workflow.ts';
 import { ResearchService } from './research-service.ts';
 import { PlannerService, type StrategyProvider } from './planner-service.ts';
+import { ProductionService, type EngineFactory } from './production-service.ts';
+import type { CreativeAgent } from '@wr/production';
 
 export interface ServiceOptions {
   dataDir: string;
+  /** WR-01.A4 review I3: an EXISTING database older than this build is only migrated when the owner asked for it (`wr db upgrade`). */
+  allowSchemaUpgrade?: boolean;
   clock?: Clock;
   /** null for least-privilege processes (MCP): cannot mint owner principals or verify approval seals. */
   withOwnerAuthority: boolean;
@@ -28,6 +45,12 @@ export interface ServiceOptions {
   keychain?: Keychain;
   /** A3 strategy providers (tests inject FIXTURE providers; none = AI OFF, the default). LIVE providers are refused in A3. */
   strategyProviders?: readonly StrategyProvider[];
+  /** A4 production media root (default: <dataDir>/artifacts, i.e. inside each channel's artifact root). */
+  productionMediaRoot?: string;
+  /** A4 engine factory (tests: FakeEngine; native: createLumReelsEngine). None = production jobs are not claimed here. */
+  productionEngine?: EngineFactory | null;
+  /** A4 creative agents (FIXTURE only; LIVE refused before any call). */
+  creativeAgents?: readonly CreativeAgent[];
 }
 
 const DEFAULT_WS = 'ws-main';
@@ -49,12 +72,19 @@ export class AppService {
   readonly research: ResearchService;
   /** WR-01.A3 rolling planner (deterministic; optional bounded strategy advice, OFF by default). */
   readonly planner: PlannerService;
+  /** WR-01.A4 production core (existing runs/jobs queue; no publishing). */
+  readonly production: ProductionService;
 
   constructor(o: ServiceOptions) {
     this.dataDir = path.resolve(o.dataDir);
     fs.mkdirSync(this.dataDir, { recursive: true });
     this.clock = o.clock ?? systemClock;
     this.db = openDb(path.join(this.dataDir, 'wr.db'));
+    const from = currentVersion(this.db);
+    if (from > 0 && from < LATEST_SCHEMA_VERSION && !o.allowSchemaUpgrade) {
+      this.db.close();
+      throw new AppError('SCHEMA_UPGRADE_REQUIRED', `Database schema v${from} is older than this build (v${LATEST_SCHEMA_VERSION}); it is never migrated automatically. Stop the server, then run: wr db upgrade --yes (writes a byte-exact backup first)`);
+    }
     migrate(this.db);
     ensureHostState(this.db, this.clock);
     this.store = new ArtifactStore(path.join(this.dataDir, 'artifacts'));
@@ -64,6 +94,7 @@ export class AppService {
     if (!workspaceExists(this.db, this.workspaceId)) createWorkspace(this.db, this.clock, this.workspaceId, 'Main workspace');
     this.research = new ResearchService(this.db, this.clock, this.store);
     this.planner = new PlannerService(this.db, this.clock, this.store, this.research, o.strategyProviders ?? []);
+    this.production = new ProductionService(this.db, this.clock, this.store, { mediaRoot: o.productionMediaRoot ?? this.store.root, engineFactory: o.productionEngine ?? null, agents: o.creativeAgents ?? [], authority: this.authority });
   }
   close() {
     this.db.close();
@@ -159,6 +190,7 @@ export class AppService {
   }
   addAccount(p: Principal, ws: string, ch: string, a: { id: string; platform: string; displayName: string }) {
     requireOwner(p, 'account mapping');
+    if (this.production.isPilotChannel(this.sc(ws, ch))) throw new AppError('FORBIDDEN', 'PILOT_NO_PUBLISH: an isolated pilot channel cannot have publishing accounts');
     const r = addAccount(this.db, this.clock, this.sc(ws, ch), { ...a, externalId: null, verification: 'UNVERIFIED' });
     this.log(p, { ws, ch }, 'account.add', a.id, { platform: a.platform, verification: 'UNVERIFIED' });
     return r;
@@ -241,6 +273,8 @@ export class AppService {
     assertCanStartWork(this.db, { sideEffect: false });
     const includePublish = o.includePublish ?? isOwner(p);
     if (includePublish) requireOwner(p, 'starting a run with (simulated) publishing');
+    // A4: an isolated pilot channel never creates publish runs/intents, whoever asks.
+    if (includePublish && this.production.isPilotChannel(s)) throw new AppError('FORBIDDEN', 'PILOT_NO_PUBLISH: isolated pilot channels can never create publish intents');
     const plan = getPlan(this.db, s, o.planId, o.version);
     const slot = o.slotId ? plan.body.slots.find((x) => x.slotId === o.slotId) : plan.body.slots[0];
     if (!slot) throw new AppError('NOT_FOUND', 'slot not found in plan');
@@ -460,13 +494,15 @@ export class AppService {
 
   // ---------- worker ----------
   claim(worker: string, leaseMs: number, only?: Scope): Claimed | null {
-    return claimNext(this.db, this.clock, { worker, leaseMs, only });
+    // A4: production stage jobs are claimed only by the production worker (svc.production.claim), never by the A1 workflow.
+    return claimNext(this.db, this.clock, { worker, leaseMs, only, kinds: JOB_KINDS.filter((k) => k !== 'production') });
   }
   heartbeat(c: Claimed, worker: string, leaseMs: number) {
     return heartbeat(this.db, this.clock, c.s, c.id, c.fence, worker, leaseMs);
   }
   /** Execute a claimed job and apply its fenced completion. Exceptions become RETRYABLE with a safe reason. */
   async execute(c: Claimed, worker: string): Promise<JobState | 'STALE'> {
+    if (c.kind === 'production') return this.production.execute(c, worker);
     let out;
     try {
       out = await executeJob({ db: this.db, clock: this.clock, store: this.store, authority: this.authority, crashAt: this.crashAt }, c, worker);

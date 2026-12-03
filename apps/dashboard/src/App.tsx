@@ -10,6 +10,7 @@ import { JobsView } from './views/Jobs.tsx';
 import { AgentsView } from './views/Agents.tsx';
 import { SettingsView } from './views/Settings.tsx';
 import { ResearchView } from './views/Research.tsx';
+import { ProductionView } from './views/Production.tsx';
 
 const VIEWS = [
   { id: 'overview', label: 'Overview' },
@@ -18,6 +19,7 @@ const VIEWS = [
   { id: 'review', label: 'Review' },
   { id: 'jobs', label: 'Jobs' },
   { id: 'research', label: 'Market Research' },
+  { id: 'production', label: 'Production (A4)' },
   { id: 'agents', label: 'Agent Health' },
   { id: 'settings', label: 'Settings' },
 ] as const;
@@ -317,6 +319,7 @@ function ShellInner(p: {
       case 'review': return <ReviewView goJobs={() => p.setView('jobs')} />;
       case 'jobs': return <JobsView />;
       case 'research': return <ResearchView />;
+      case 'production': return <ProductionView />;
       case 'agents': return <AgentsView />;
       case 'settings': return <SettingsView />;
     }

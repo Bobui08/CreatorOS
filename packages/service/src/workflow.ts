@@ -194,6 +194,9 @@ export async function executeJob(deps: WorkflowDeps, c: Claimed, worker: string)
     }
     case 'publish':
       return publishJob(deps, c, rc, worker);
+    case 'production':
+      // A4 production stages are claimed and executed only by ProductionService (kinds ['production']), never here.
+      return { to: 'BLOCKED', reason: 'PRODUCTION_STAGE_NOT_EXECUTED_BY_A1_WORKFLOW' };
     case 'analytics': {
       for (const i of listIntents(db, s, contentId)) {
         const snaps = mockSnapshots(s, { platform: i.destination, accountId: i.accountId, contentId, periodStart: clock.nowIso(), periodEnd: clock.nowIso(), nowIso: clock.nowIso(), seed: `${i.id}` });

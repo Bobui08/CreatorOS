@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<!-- WR-01.A4 pilot "clipboard-history". DEV_AGENT_AUTHORED (Claude Code, development session). The clipboard panel is an
+     ILLUSTRATION (not a Windows screenshot). Claims: Microsoft Support "Using the clipboard" (Windows 10/11), read 2026-12-04. -->
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#0B0B0C; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; background:#0B0B0C; }
+  .abs { position:absolute; }
+  #grid { left:0; top:0; width:1080px; height:1920px; opacity:0.16;
+    background-image: linear-gradient(#C6FF00 1px, transparent 1px), linear-gradient(90deg, #C6FF00 1px, transparent 1px);
+    background-size: 90px 90px; }
+  #glow { left:140px; top:520px; width:800px; height:800px; border-radius:50%;
+    background: radial-gradient(circle, rgba(198,255,0,0.20) 0%, rgba(198,255,0,0) 65%); }
+  #brand { left:70px; top:160px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:34px; letter-spacing:0.12em; color:#F4F2EC; }
+  #brand b { color:#C6FF00; font-weight:inherit; }
+  #illus { right:70px; top:156px; padding:6px 18px; border:2px solid #F4F2EC; border-radius:22px; font-family:'Manrope',sans-serif;
+    font-weight:700; font-size:28px; letter-spacing:0.08em; color:#F4F2EC; }
+  #hook { left:70px; top:620px; width:940px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:118px; line-height:1.02; color:#F4F2EC; }
+  #hook .l2 { color:#C6FF00; display:block; }
+  #hookBar { left:70px; top:900px; height:14px; background:#C6FF00; border-radius:7px; }
+  .key { width:300px; height:300px; border-radius:44px; background:#161618; border:6px solid #F4F2EC; box-sizing:border-box;
+    display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:110px; color:#F4F2EC;
+    box-shadow: 0 22px 0 #2A2A2E; }
+  #keyWin { left:150px; top:700px; font-size:96px; }
+  #keyV { left:630px; top:700px; }
+  #plus { left:505px; top:770px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:130px; color:#C6FF00; }
+  #panel { left:140px; top:260px; width:800px; height:1010px; border-radius:36px; background:#151517; border:3px solid #3A3A3F; box-sizing:border-box; overflow:hidden; }
+  #panelHead { left:44px; top:36px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:54px; color:#F4F2EC; }
+  #clearAll { right:40px; top:44px; padding:8px 22px; border-radius:20px; font-family:'Manrope',sans-serif; font-weight:700; font-size:32px; color:#F4F2EC; border:2px solid #55555C; }
+  #turnOn { left:200px; top:420px; width:400px; height:120px; border-radius:60px; display:flex; align-items:center; justify-content:center;
+    font-family:'Manrope',sans-serif; font-weight:800; font-size:50px; }
+  #offNote { left:60px; top:300px; width:680px; text-align:center; font-family:'Manrope',sans-serif; font-weight:600; font-size:36px; color:#B9B7B0; }
+  .card { left:44px; width:712px; height:132px; border-radius:24px; background:#1F1F23; border:3px solid #2E2E33; box-sizing:border-box;
+    display:flex; align-items:center; padding:0 34px; font-family:'Manrope',sans-serif; font-weight:700; font-size:40px; color:#F4F2EC; }
+  .card .k { font-family:'JetBrains Mono',monospace; font-weight:500; font-size:30px; color:#8E8C86; margin-left:auto; }
+  .pin { width:58px; height:58px; }
+  #counter { left:44px; top:920px; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:40px; color:#C6FF00; }
+  #toast { left:310px; top:1300px; width:460px; height:110px; border-radius:55px; background:#C6FF00; display:flex; align-items:center; justify-content:center; gap:18px;
+    font-family:'Manrope',sans-serif; font-weight:800; font-size:46px; color:#0B0B0C; }
+  #cursor { left:0; top:0; width:70px; height:70px; }
+  #restart { left:460px; top:1290px; width:160px; height:160px; }
+  #cta { left:70px; top:1120px; width:940px; text-align:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:76px; color:#F4F2EC; line-height:1.1; }
+  #cta b { color:#C6FF00; font-weight:inherit; }
+  #source { left:70px; top:1300px; width:940px; text-align:center; font-family:'Manrope',sans-serif; font-weight:600; font-size:30px; color:#B9B7B0; }
+  #cap { left:120px; top:1450px; width:840px; text-align:center; font-family:'Manrope',sans-serif; font-weight:800; font-size:52px; line-height:1.18; color:#F4F2EC;
+    text-shadow: 0 4px 18px rgba(0,0,0,0.9); }
+  #cap .hl { color:#C6FF00; }
+  #flash { left:0; top:0; width:1080px; height:1920px; background:#C6FF00; opacity:0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="36" data-fps="30" data-width="1080" data-height="1920">
+  <div id="grid" class="abs"></div>
+  <div id="glow" class="abs"></div>
+  <div id="brand" class="abs">WORK <b>REWIRED</b></div>
+  <div id="illus" class="abs">ILLUSTRATION</div>
+
+  <div id="hook" class="abs"><span class="l1">You copied it.</span><span class="l2">Then you lost it.</span></div>
+  <div id="hookBar" class="abs"></div>
+
+  <div id="keyWin" class="abs key">WIN</div>
+  <div id="plus" class="abs">+</div>
+  <div id="keyV" class="abs key">V</div>
+
+  <div id="panel" class="abs">
+    <div id="panelHead" class="abs">Clipboard</div>
+    <div id="clearAll" class="abs">Clear all</div>
+    <div id="offNote" class="abs">Clipboard history is off</div>
+    <div id="turnOn" class="abs">Turn on</div>
+    <div id="c0" class="abs card">Meeting link<span class="k">text</span></div>
+    <div id="c1" class="abs card">Shipping address<span class="k">text</span></div>
+    <div id="c2" class="abs card">Chart screenshot<span class="k">image</span></div>
+    <div id="c3" class="abs card">Email sign-off<span class="k">text</span></div>
+    <div id="c4" class="abs card">Project brief<span class="k">text</span></div>
+    <svg id="p0" class="abs pin" viewBox="0 0 24 24"><path fill="#C6FF00" d="M14 2l8 8-3 1-4 4 1 5-2 2-5-5-5 5-1-1 5-5-5-5 2-2 5 1 4-4z"/></svg>
+    <svg id="p3" class="abs pin" viewBox="0 0 24 24"><path fill="#C6FF00" d="M14 2l8 8-3 1-4 4 1 5-2 2-5-5-5 5-1-1 5-5-5-5 2-2 5 1 4-4z"/></svg>
+    <div id="counter" class="abs">keeps up to 25 items</div>
+  </div>
+
+  <svg id="cursor" class="abs" viewBox="0 0 24 24"><path fill="#F4F2EC" stroke="#0B0B0C" stroke-width="1.2" d="M4 2l15 11-7 1 4 8-3 1-4-8-5 5z"/></svg>
+  <div id="toast" class="abs"><svg width="52" height="52" viewBox="0 0 24 24"><path fill="none" stroke="#0B0B0C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6"/></svg>Pasted</div>
+  <svg id="restart" class="abs" viewBox="0 0 24 24"><path fill="none" stroke="#C6FF00" stroke-width="2.4" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="#C6FF00" d="M20 3v6h-6z"/></svg>
+
+  <div id="cta" class="abs">Press <b>WIN + V</b><br/>Try it today.</div>
+  <div id="source" class="abs">Source: Microsoft Support, "Using the clipboard" (Windows 10 and 11)</div>
+  <div id="cap" class="abs"></div>
+  <div id="flash" class="abs"></div>
+</div>
+<script>
+(function () {
+  var V = window.VideoScene, P = V.prog, L = V.lerp, E = V.ease;
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {};
+  ['grid','glow','brand','illus','hook','hookBar','keyWin','plus','keyV','panel','clearAll','offNote','turnOn','c0','c1','c2','c3','c4','p0','p3','counter',
+   'cursor','toast','restart','cta','source','cap','flash'].forEach(function (k) { el[k] = $(k); });
+  // narration lines (must match audio.json voice.lines t); caption shows the active line, keyword highlighted
+  var CAP = [
+    [0.3, 2.9, 'You copied it. Then you <span class="hl">lost it.</span>'],
+    [3.1, 5.0, 'Windows keeps a <span class="hl">clipboard history.</span>'],
+    [5.2, 7.5, 'Press the <span class="hl">Windows key + V.</span>'],
+    [7.7, 10.0, 'The first time, select <span class="hl">Turn on.</span>'],
+    [10.3, 14.9, 'Text and images you copy are saved: <span class="hl">up to the last 25.</span>'],
+    [15.2, 18.0, 'Click any item to <span class="hl">paste it again.</span>'],
+    [18.3, 21.5, '<span class="hl">Pin</span> the ones you use all the time.'],
+    [21.8, 25.3, 'Restarting clears your history, but <span class="hl">pinned items stay.</span>'],
+    [25.6, 29.2, 'You can <span class="hl">clear it all</span> from the same panel.'],
+    [29.5, 32.3, '<span class="hl">Windows key + V.</span> Try it today.'],
+    [32.5, 35.4, 'Follow <span class="hl">Work Rewired</span> for more tips.']
+  ];
+  var CARD_IN = [10.6, 11.2, 11.8, 12.4, 13.0];
+  var lastCap = -2;
+  function show(e, o) { e.style.opacity = String(o); e.style.display = o <= 0.001 ? 'none' : 'flex'; }
+  function showB(e, o) { e.style.opacity = String(o); e.style.display = o <= 0.001 ? 'none' : 'block'; }
+  function inOut(t, a, b, fi, fo) { return Math.min(P(t, a, fi), 1 - P(t, b - fo, fo)); }
+
+  VideoScene.define({
+    duration: 36, fps: 30, width: 1080, height: 1920,
+    render: function (t) {
+      // background drift + glow pulse (deterministic)
+      el.grid.style.backgroundPosition = '0px ' + (t * 22).toFixed(2) + 'px';
+      el.glow.style.transform = 'scale(' + (1 + 0.06 * Math.sin(t * 1.3)).toFixed(4) + ')';
+      showB(el.illus, inOut(t, 7.6, 29.3, 0.4, 0.4));
+
+      // B1 hook 0-3.0
+      var h = inOut(t, 0, 3.05, 0.35, 0.35);
+      showB(el.hook, h);
+      el.hook.style.transform = 'translateY(' + L(40, 0, E.outCubic(P(t, 0, 0.5))).toFixed(1) + 'px)';
+      el.hook.querySelector('.l2').style.opacity = String(P(t, 1.25, 0.3));
+      el.hookBar.style.width = (620 * E.outExpo(P(t, 1.3, 0.6))).toFixed(1) + 'px';
+      showB(el.hookBar, h);
+
+      // B2 keys 3.0-7.6 and B9 CTA keys 29.3-36
+      var k = Math.max(inOut(t, 3.0, 7.6, 0.35, 0.35), P(t, 29.3, 0.4));
+      var kPop = E.outBack(P(t, 3.0, 0.5));
+      var press = (t > 5.6 && t < 5.9) || (t > 29.9 && t < 30.2) ? 18 : 0;
+      ['keyWin', 'plus', 'keyV'].forEach(function (id, i) {
+        var stag = t < 29.3 ? P(t, 3.0 + i * 0.12, 0.25) : P(t, 29.3 + i * 0.1, 0.25);
+        show(el[id], Math.min(k, stag));
+      });
+      var ky = t >= 29.3 ? L(80, -40, E.outCubic(P(t, 29.3, 0.6))) : L(60, 0, kPop);
+      el.keyWin.style.transform = 'translateY(' + (ky + (t < 5.75 && t > 5.6 ? press : 0)).toFixed(1) + 'px)';
+      el.keyV.style.transform = 'translateY(' + (ky + press).toFixed(1) + 'px)';
+      el.plus.style.transform = 'translateY(' + ky.toFixed(1) + 'px)';
+      el.keyV.style.borderColor = (t > 5.6 && t < 7.6) || t > 29.9 ? '#C6FF00' : '#F4F2EC';
+      el.keyWin.style.borderColor = (t > 5.6 && t < 7.6) || t > 29.9 ? '#C6FF00' : '#F4F2EC';
+      showB(el.cta, P(t, 30.0, 0.5));
+      el.cta.style.transform = 'translateY(' + L(30, 0, E.outCubic(P(t, 30.0, 0.5))).toFixed(1) + 'px)';
+      showB(el.source, P(t, 30.6, 0.5));
+
+      // panel 7.6-29.3
+      var pv = inOut(t, 7.6, 29.3, 0.45, 0.5);
+      showB(el.panel, pv);
+      el.panel.style.transform = 'translateY(' + L(120, 0, E.outCubic(P(t, 7.6, 0.6))).toFixed(1) + 'px) scale(' + L(0.94, 1, E.outCubic(P(t, 7.6, 0.6))).toFixed(4) + ')';
+      // B3 turn on (click at 9.0)
+      var onState = t >= 9.0;
+      var to = inOut(t, 7.9, 10.4, 0.3, 0.3);
+      show(el.turnOn, to);
+      el.turnOn.style.background = onState ? '#C6FF00' : '#2A2A2E';
+      el.turnOn.style.color = onState ? '#0B0B0C' : '#F4F2EC';
+      el.turnOn.textContent = onState ? 'On' : 'Turn on';
+      el.turnOn.style.transform = 'scale(' + (t > 9.0 && t < 9.25 ? 0.94 : 1) + ')';
+      showB(el.offNote, inOut(t, 7.9, 9.2, 0.3, 0.2));
+      // B4 cards fill 10.6-13.0; B5 highlight c1 15.6; B6 pins 18.8/19.4; B7 restart fade unpinned 23.5
+      var fadeUnpinned = 1 - P(t, 23.5, 0.8);
+      var order = [0, 1, 2, 3, 4];
+      order.forEach(function (i) {
+        var c = el['c' + i];
+        var a = P(t, CARD_IN[i], 0.35);
+        var pinned = i === 0 || i === 3;
+        var o = a * (pinned ? 1 : fadeUnpinned);
+        show(c, o);
+        // after restart, pinned cards slide up to fill
+        var slot = i;
+        var restacked = P(t, 24.3, 0.6);
+        var targetSlot = i === 0 ? 0 : i === 3 ? 1 : slot;
+        var y = 150 + 150 * L(slot, targetSlot, pinned ? E.inOutCubic(restacked) : 0);
+        c.style.top = (y + L(-40, 0, E.outCubic(a))).toFixed(1) + 'px';
+        var hi = i === 1 && t > 15.6 && t < 18.2;
+        c.style.borderColor = hi ? '#C6FF00' : pinned && t > 18.8 + (i === 3 ? 0.6 : 0) ? '#6E8F00' : '#2E2E33';
+        c.style.background = hi ? '#26300A' : '#1F1F23';
+      });
+      [['p0', 0, 18.8], ['p3', 3, 19.4]].forEach(function (p) {
+        var e = el[p[0]], idx = p[1], at = p[2];
+        var a = P(t, at, 0.3);
+        showB(e, a * pv);
+        var slotY = 150 + 150 * L(idx, idx === 0 ? 0 : 1, E.inOutCubic(P(t, 24.3, 0.6)));
+        e.style.left = '700px';
+        e.style.top = (slotY - 22 + L(-120, 0, E.outBack(a))).toFixed(1) + 'px';
+      });
+      showB(el.counter, P(t, 13.8, 0.4) * (1 - P(t, 21.6, 0.3)));
+      el.clearAll.style.borderColor = t > 26.4 && t < 29.0 ? '#C6FF00' : '#55555C';
+      el.clearAll.style.color = t > 26.4 && t < 29.0 ? '#C6FF00' : '#F4F2EC';
+      el.clearAll.style.transform = 'scale(' + (t > 26.4 && t < 26.7 ? 1.12 : 1) + ')';
+
+      // cursor: to Turn on (8.4-9.0), to card 1 (15.2-15.6), to Clear all (25.9-26.4)
+      var cx = 1200, cy = 1500, cv = 0;
+      if (t >= 8.2 && t < 10.3) { var q = E.inOutCubic(P(t, 8.3, 0.7)); cx = L(900, 560, q); cy = L(1230, 760, q); cv = inOut(t, 8.2, 10.3, 0.2, 0.3); }
+      if (t >= 15.0 && t < 18.0) { var q2 = E.inOutCubic(P(t, 15.1, 0.5)); cx = L(950, 600, q2); cy = L(1180, 645, q2); cv = inOut(t, 15.0, 18.0, 0.2, 0.3); }
+      if (t >= 25.7 && t < 28.6) { var q3 = E.inOutCubic(P(t, 25.8, 0.6)); cx = L(900, 800, q3); cy = L(830, 315, q3); cv = inOut(t, 25.7, 28.6, 0.2, 0.3); }
+      showB(el.cursor, cv);
+      el.cursor.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px)';
+      show(el.toast, inOut(t, 16.3, 18.1, 0.25, 0.3));
+      el.toast.style.transform = 'translateY(' + L(40, 0, E.outBack(P(t, 16.3, 0.35))).toFixed(1) + 'px)';
+      // restart icon 21.9-24.3
+      showB(el.restart, inOut(t, 21.9, 24.4, 0.3, 0.35));
+      el.restart.style.transform = 'rotate(' + (360 * E.inOutCubic(P(t, 22.2, 1.4))).toFixed(1) + 'deg)';
+      // transition flashes at beat boundaries (subtle)
+      var f = 0;
+      [3.0, 7.6, 29.3].forEach(function (b) { f = Math.max(f, 0.10 * (1 - Math.min(1, Math.abs(t - b) / 0.10))); });
+      el.flash.style.opacity = f.toFixed(3);
+
+      // captions (DOM write only when the active line changes)
+      var idx = -1;
+      for (var i = 0; i < CAP.length; i++) if (t >= CAP[i][0] && t < CAP[i][1] + 0.25) idx = i;
+      if (idx !== lastCap) { el.cap.innerHTML = idx < 0 ? '' : CAP[idx][2]; lastCap = idx; }
+      var ca = idx < 0 ? 0 : Math.min(P(t, CAP[idx][0], 0.15), 1 - P(t, CAP[idx][1] + 0.1, 0.15));
+      el.cap.style.opacity = ca.toFixed(3);
+    }
+  });
+})();
+</script>
+</body>
+</html>

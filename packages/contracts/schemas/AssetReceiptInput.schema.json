@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "attribution": {
+      "maxLength": 300,
+      "type": "string"
+    },
+    "fileSha256": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "kind": {
+      "enum": [
+        "VOICE",
+        "MUSIC",
+        "SFX",
+        "FONT",
+        "IMAGE",
+        "FOOTAGE",
+        "DEMO_CAPTURE",
+        "CODE_ENGINE"
+      ],
+      "type": "string"
+    },
+    "license": {
+      "maxLength": 120,
+      "minLength": 1,
+      "type": "string"
+    },
+    "licenseUrl": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "receiptId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "restrictions": {
+      "maxLength": 500,
+      "type": "string"
+    },
+    "source": {
+      "maxLength": 300,
+      "minLength": 1,
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "CLEARED",
+        "UNKNOWN",
+        "RESTRICTED"
+      ],
+      "type": "string"
+    },
+    "verifiedBy": {
+      "enum": [
+        "FILE_LICENSE",
+        "OWNER_ATTESTATION",
+        "GENERATED_ORIGINAL"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "receiptId",
+    "kind",
+    "source",
+    "license",
+    "licenseUrl",
+    "attribution",
+    "restrictions",
+    "fileSha256",
+    "verifiedBy",
+    "status"
+  ],
+  "title": "AssetReceiptInput",
+  "type": "object"
+}

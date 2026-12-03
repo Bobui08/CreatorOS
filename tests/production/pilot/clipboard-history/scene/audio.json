@@ -1,0 +1,49 @@
+{
+  "music": { "style": "upbeat", "gain": -12, "seed": 4401 },
+  "sfx": [
+    { "t": 0.05, "name": "swoosh", "gain": -8 },
+    { "t": 1.25, "name": "impact", "gain": -14 },
+    { "t": 2.95, "name": "whoosh", "gain": -10 },
+    { "t": 3.05, "name": "pop", "gain": -10 },
+    { "t": 3.3, "name": "pop", "gain": -12 },
+    { "t": 5.6, "name": "click", "gain": -10 },
+    { "t": 7.55, "name": "swipe", "gain": -10 },
+    { "t": 9.0, "name": "click", "gain": -10 },
+    { "t": 9.1, "name": "success", "gain": -12 },
+    { "t": 10.6, "name": "bubble", "gain": -12 },
+    { "t": 11.2, "name": "bubble", "gain": -12 },
+    { "t": 11.8, "name": "bubble", "gain": -12 },
+    { "t": 12.4, "name": "bubble", "gain": -12 },
+    { "t": 13.0, "name": "bubble", "gain": -12 },
+    { "t": 13.8, "name": "ding", "gain": -12 },
+    { "t": 15.6, "name": "click", "gain": -10 },
+    { "t": 16.3, "name": "chime", "gain": -12 },
+    { "t": 18.8, "name": "stamp", "gain": -13 },
+    { "t": 19.4, "name": "stamp", "gain": -13 },
+    { "t": 21.9, "name": "riser", "gain": -14 },
+    { "t": 23.5, "name": "swoosh", "gain": -12 },
+    { "t": 24.4, "name": "sparkle", "gain": -12 },
+    { "t": 26.6, "name": "click", "gain": -10 },
+    { "t": 29.25, "name": "whoosh", "gain": -10 },
+    { "t": 29.9, "name": "click", "gain": -10 },
+    { "t": 30.0, "name": "impact", "gain": -15 },
+    { "t": 32.5, "name": "notification", "gain": -12 }
+  ],
+  "voice": {
+    "speaker": "am_michael",
+    "engine": "kokoro",
+    "lines": [
+      { "t": 0.3, "text": "You copied it. Then you lost it." },
+      { "t": 3.1, "text": "Windows keeps a clipboard history." },
+      { "t": 5.2, "text": "Press the Windows key plus V." },
+      { "t": 7.7, "text": "The first time, select Turn on." },
+      { "t": 10.3, "text": "Text and images you copy are saved, up to the last twenty five." },
+      { "t": 15.2, "text": "Click any item to paste it again." },
+      { "t": 18.3, "text": "Pin the ones you use all the time." },
+      { "t": 21.8, "text": "Restarting clears your history, but pinned items stay." },
+      { "t": 25.6, "text": "You can clear it all from the same panel." },
+      { "t": 29.5, "text": "Windows key plus V. Try it today." },
+      { "t": 32.5, "text": "Follow Work Rewired for more tips." }
+    ]
+  }
+}

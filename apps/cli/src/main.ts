@@ -4,11 +4,12 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { AppError, toApiError } from '@wr/contracts';
 import { OwnerAuthority, importBundle, correlationId } from '@wr/core';
-import { AppService, runWorker } from '@wr/service';
+import { AppService, LATEST_SCHEMA_VERSION, probeSchemaVersion, runWorker } from '@wr/service';
 import { fixturePlan } from '@wr/planner';
 import { WORK_REWIRED } from '@wr/testing';
 import { RESEARCH_USAGE, researchCmd } from './research-cmd.ts';
 import { PLANNER_USAGE, plannerCmd } from './planner-cmd.ts';
+import { PRODUCTION_USAGE, productionCmd } from './production-cmd.ts';
 
 /**
  * `wr` — owner CLI over the same AppService the dashboard uses (spec §12.5). The owner principal comes from the local
@@ -25,7 +26,7 @@ export interface CliIo {
 }
 
 /** Flags that never take a value: `wr --json jobs list x` must not read `jobs` as the value of --json. */
-const BOOLEAN_FLAGS = new Set(['json', 'help', 'simulate', 'fixture', 'foreground', 'no-worker', 'no-publish', 'deactivate-source', 'discover', 'reclaim', 'live', 'wait', 'rebuild']);
+const BOOLEAN_FLAGS = new Set(['json', 'help', 'simulate', 'fixture', 'foreground', 'no-worker', 'no-publish', 'deactivate-source', 'discover', 'reclaim', 'live', 'wait', 'rebuild', 'run', 'yes']);
 
 export function parse(argv: string[]) {
   const pos: string[] = [];
@@ -58,10 +59,13 @@ const USAGE = `wr — WR Studio (SIMULATION MODE; live publishing and live agent
   wr pause | resume | emergency-stop [--reason "..."] | emergency-clear
   wr export <outDir> [--deactivate-source] | import <bundleDir> <newDataDir> | activate [--evidence <text>] [--reclaim]
   wr audit [--limit N] | budget
+  wr db upgrade [--yes]                       upgrade an older database: refuses without --yes; writes a byte-exact backup first
 
 ${RESEARCH_USAGE}
 
 ${PLANNER_USAGE}
+
+${PRODUCTION_USAGE}
 
 Global: --data <dir> (default .wr-data or $WR_DATA_DIR), --json, --ws <workspaceId>`;
 
@@ -97,6 +101,23 @@ export async function runCli(argv: string[], io: CliIo = { out: (s) => process.s
     const r = importBundle({ nowIso: () => new Date().toISOString(), nowMs: () => Date.now() } as never, owner, bundle, target);
     show({ imported: true, dataDir: target, state: 'IMPORTED_PENDING_RECONCILE', paused: true, manifest: { sourceHostId: r.manifest.sourceHostId, sourceDeactivated: r.manifest.sourceDeactivated, artifacts: r.manifest.artifacts.length } });
     return 0;
+  }
+
+  if (cmd === 'db') {
+    if (sub !== 'upgrade') throw new AppError('VALIDATION_FAILED', 'usage: wr db upgrade --yes [--data <dir>]');
+    const file = path.join(dataDir, 'wr.db');
+    if (!fs.existsSync(file)) throw new AppError('VALIDATION_FAILED', 'no database in this data dir');
+    const from = probeSchemaVersion(file);
+    if (from >= LATEST_SCHEMA_VERSION) return show({ upgraded: false, version: from }), 0;
+    if (flags.yes !== true) throw new AppError('VALIDATION_FAILED', `wr db upgrade changes this database (v${from} -> v${LATEST_SCHEMA_VERSION}). Stop the server first, then re-run with --yes; a byte-exact backup is written before anything changes.`);
+    const backup = path.join(dataDir, `wr.v${from}.backup-${Date.now()}.db`);
+    fs.copyFileSync(file, backup, fs.constants.COPYFILE_EXCL);
+    const up = new AppService({ dataDir, withOwnerAuthority: true, allowSchemaUpgrade: true });
+    const integrity = up.db.get<{ integrity_check: string }>('PRAGMA integrity_check')!.integrity_check;
+    const fkViolations = up.db.all('PRAGMA foreign_key_check').length;
+    up.close();
+    show({ upgraded: true, from, to: LATEST_SCHEMA_VERSION, backup: path.basename(backup), integrity, fkViolations, restore: 'stop the server, delete wr.db-wal and wr.db-shm if present, then copy the backup file back over wr.db' });
+    return integrity === 'ok' && fkViolations === 0 ? 0 : 1;
   }
 
   const svc = new AppService({ dataDir, withOwnerAuthority: true, workspaceId: typeof flags.ws === 'string' ? flags.ws : undefined });
@@ -229,6 +250,8 @@ export async function runCli(argv: string[], io: CliIo = { out: (s) => process.s
         return await researchCmd(svc, owner, ws, [sub, ...rest].filter((x): x is string => x !== undefined), flags, show, readJson);
       case 'planner':
         return await plannerCmd(svc, owner, ws, [sub, ...rest].filter((x): x is string => x !== undefined), flags, show, readJson);
+      case 'production':
+        return await productionCmd(svc, owner, ws, [sub, ...rest].filter((x): x is string => x !== undefined), flags, show, readJson);
     }
     io.err(`unknown command: ${pos.join(' ')}\n\n${USAGE}`);
     return 2;

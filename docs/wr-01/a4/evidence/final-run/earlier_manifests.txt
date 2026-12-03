@@ -1,0 +1,4 @@
+a0: 55/56 OK .gitignore: FAILED
+a1: 82/82 OK 
+a2: 121/121 OK 
+a3: 56/56 OK 

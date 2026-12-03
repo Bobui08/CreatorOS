@@ -432,12 +432,12 @@ describe('A2-T02/T19 migration and export', () => {
     const db = openDb(file);
     migrate(db, MIGRATIONS.slice(0, 2));
     db.close();
-    const { svc } = newService({ dataDir: d });
+    const { svc } = newService({ dataDir: d, allowSchemaUpgrade: true }); // A4: an older DB is upgraded only with explicit consent (`wr db upgrade --yes`)
     const owner = svc.ownerPrincipal();
     seedTwoChannels(svc, owner);
     const plans = canonicalJson(svc.listPlans(owner, WS, A));
     expect(svc.db.get<{ v: number }>('SELECT max(version) AS v FROM schema_migrations')!.v).toBe(MIGRATIONS.at(-1)!.version);
-    expect(MIGRATIONS.at(-1)!.version).toBe(4);
+    expect(MIGRATIONS.at(-1)!.version).toBeGreaterThanOrEqual(4); // A4 adds v5 (production_tables)
     svc.research.setProfile(owner, WS, A, { body: FX_PROFILE_A, dataClass: 'FIXTURE' });
     expect(canonicalJson(svc.listPlans(owner, WS, A))).toBe(plans);
     svc.close();

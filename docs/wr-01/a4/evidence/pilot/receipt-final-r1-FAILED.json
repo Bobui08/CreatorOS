@@ -1,0 +1,92 @@
+{
+ "attempt": "final-r1",
+ "quality": "looks",
+ "startedAt": "2026-12-03T20:36:02.036Z",
+ "totalWallMs": 33731,
+ "host": {
+  "cpus": 12,
+  "cpuModel": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+  "totalMemGB": 23.8,
+  "platform": "win32 10.0.26340",
+  "node": "v24.15.0"
+ },
+ "hostCpuBusyPctDuringRender": 81.9,
+ "doctor": {
+  "ok": true,
+  "pin": {
+   "name": "lumreels",
+   "head": "355da7331bab9d9f02ae70cec415de9a3de0766d",
+   "version": "0.1.0",
+   "renderer": "hyperframes@0.9.102",
+   "node": "v24.15.0"
+  },
+  "checks": [
+   {
+    "name": "engine pin",
+    "ok": true,
+    "detail": "355da7331bab v0.1.0 hyperframes@0.9.102"
+   },
+   {
+    "name": "render cli",
+    "ok": true,
+    "detail": "engine/render.mjs"
+   },
+   {
+    "name": "hyperframes",
+    "ok": true,
+    "detail": "node_modules/hyperframes/bin/hyperframes.mjs"
+   },
+   {
+    "name": "ffmpeg",
+    "ok": true,
+    "detail": "ffmpeg version 8.0-essentials_build-www.gyan.dev Copyright (c) 2000-2025 the FFm"
+   },
+   {
+    "name": "ffprobe",
+    "ok": true,
+    "detail": "ffprobe version 8.0-essentials_build-www.gyan.dev Copyright (c) 2007-2025 the FF"
+   },
+   {
+    "name": "kokoro (isolated venv)",
+    "ok": true,
+    "detail": "import ok"
+   }
+  ]
+ },
+ "validation": {
+  "ok": true,
+  "findings": [
+   {
+    "severity": "error",
+    "code": "hf:gsap_timeline_registered_before_async_build",
+    "message": "window.__timelines is assigned BEFORE the timeline is built inside document.fonts.ready or document.fonts.load(). An empty timeline registered early gets nested empty when this composition is used as a sub-composition (the readiness gate treats \"key present\" as \"ready\" and never re-nests), so the animation renders blank.",
+    "waived": {
+     "reason": "Emitted for LumReels engine/runtime/scene.js (window.__timelines registered before font-ready build); not authored scene code. A0 disposition, LumReels read-only.",
+     "ref": "docs/wr-01/a4/LUMREELS_CAPABILITY_AND_LICENSE.md#hyperframes-lint"
+    }
+   }
+  ]
+ },
+ "render": {
+  "ok": false,
+  "outFile": null,
+  "sha256": null,
+  "bytes": null,
+  "wallMs": 8905,
+  "exitCode": 1,
+  "timedOut": false,
+  "cancelled": false,
+  "command": [
+   "node",
+   "engine/render.mjs",
+   "<scene>",
+   "-o",
+   "<out>",
+   "--quality",
+   "looks"
+  ],
+  "logTail": "  Lint: 1 error(s), 1 warning(s) — run `hyperframes lint` for full output.\n  Continuing render despite lint issues. Use --strict to block errors.\n◆  Rendering scene → <dir>\\pilot-01\\final-r1\\clipboard-history-looks.silent.mp4\n   30fps · looks (CRF 16) · auto workers (12 cores usable)\n   GPU: browser GPU (auto-detect)\n  Lint: 1 error(s), 1 warning(s) — run `hyperframes lint` for full output.\n  Continuing render despite lint issues. Use --strict to block errors.\nChecking browser...\nBrowser: cache\nFAIL sau 8.5s",
+  "voiceEngine": "other"
+ },
+ "probe": null
+}

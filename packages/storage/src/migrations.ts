@@ -561,11 +561,65 @@ ${appendOnly('planner_strategy_calls')}
 CREATE INDEX planner_strategy_calls_key ON planner_strategy_calls(workspace_id, channel_id, cache_key);
 `;
 
+/**
+ * v5 (WR-01.A4): production requests, stage receipts and asset/rights receipts (docs/wr-01/a4/PRODUCTION_CONTRACTS.md).
+ * Additive only. Stage execution reuses runs/jobs; a request's identity (JSON + digest) is immutable; at most ONE accepted
+ * stage receipt per (request, stage) (partial unique index); a receipt may only go accepted 1 -> 0 once (superseded or
+ * invalidated by an upstream change); asset receipts are append-only.
+ */
+const M0005 = `
+CREATE TABLE production_requests (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, id TEXT NOT NULL,
+  mode TEXT NOT NULL CHECK (mode IN ('PLANNER','ISOLATED_PILOT')), content_key TEXT NOT NULL,
+  request_json TEXT NOT NULL, digest TEXT NOT NULL CHECK (length(digest) = 64),
+  status TEXT NOT NULL CHECK (status IN ('CREATED','ACTIVE','HELD','CANCELLED')), held_reasons_json TEXT NOT NULL DEFAULT '[]',
+  run_id TEXT, redo_json TEXT NOT NULL DEFAULT '{}', created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+  PRIMARY KEY (workspace_id, channel_id, id), ${CH_FK},
+  FOREIGN KEY (workspace_id, channel_id, run_id) REFERENCES runs(workspace_id, channel_id, id)
+) STRICT;
+CREATE TRIGGER production_requests_identity BEFORE UPDATE OF workspace_id, channel_id, id, mode, content_key, request_json, digest, created_by, created_at ON production_requests
+BEGIN SELECT RAISE(ABORT, 'production request identity is immutable'); END;
+CREATE TRIGGER production_requests_no_delete BEFORE DELETE ON production_requests BEGIN SELECT RAISE(ABORT, 'production_requests is append-only'); END;
+CREATE TABLE production_stage_receipts (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, id TEXT NOT NULL, request_id TEXT NOT NULL,
+  stage TEXT NOT NULL CHECK (stage IN ('PREPARE','SCRIPT','STORYBOARD','ASSETS','VALIDATE','RENDER','TECH_QA','CONTENT_QA','REVIEW_READY')),
+  job_id TEXT NOT NULL, attempt_fence INTEGER NOT NULL CHECK (attempt_fence >= 1),
+  input_digest TEXT NOT NULL CHECK (length(input_digest) = 64), output_digest TEXT NOT NULL CHECK (length(output_digest) = 64),
+  artifact_ids_json TEXT NOT NULL, engine_version TEXT NOT NULL, detail_json TEXT NOT NULL,
+  outcome TEXT NOT NULL CHECK (outcome IN ('ACCEPTED','STALE_REFUSED','CANCELLED','SUPERSEDED')),
+  accepted INTEGER NOT NULL CHECK (accepted IN (0,1)), started_at TEXT NOT NULL, ended_at TEXT NOT NULL,
+  invalidated_at TEXT, invalidated_reason TEXT,
+  CHECK (accepted = 0 OR outcome = 'ACCEPTED'),
+  PRIMARY KEY (workspace_id, channel_id, id),
+  FOREIGN KEY (workspace_id, channel_id, request_id) REFERENCES production_requests(workspace_id, channel_id, id),
+  FOREIGN KEY (workspace_id, channel_id, job_id) REFERENCES jobs(workspace_id, channel_id, id)
+) STRICT;
+CREATE UNIQUE INDEX production_stage_accepted_once ON production_stage_receipts(workspace_id, channel_id, request_id, stage) WHERE accepted = 1;
+CREATE INDEX production_stage_by_request ON production_stage_receipts(workspace_id, channel_id, request_id, stage);
+CREATE TRIGGER production_stage_receipts_identity BEFORE UPDATE OF workspace_id, channel_id, id, request_id, stage, job_id, attempt_fence, input_digest, output_digest, artifact_ids_json, engine_version, detail_json, outcome, started_at, ended_at ON production_stage_receipts
+BEGIN SELECT RAISE(ABORT, 'stage receipts are immutable'); END;
+CREATE TRIGGER production_stage_receipts_unaccept_only BEFORE UPDATE OF accepted, invalidated_at, invalidated_reason ON production_stage_receipts
+WHEN NOT (OLD.accepted = 1 AND NEW.accepted = 0 AND NEW.invalidated_at IS NOT NULL AND OLD.invalidated_at IS NULL)
+BEGIN SELECT RAISE(ABORT, 'a stage receipt may only go accepted 1 -> 0 (once, with a reason)'); END;
+CREATE TRIGGER production_stage_receipts_no_delete BEFORE DELETE ON production_stage_receipts BEGIN SELECT RAISE(ABORT, 'production_stage_receipts is append-only'); END;
+CREATE TABLE production_asset_receipts (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, id TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('VOICE','MUSIC','SFX','FONT','IMAGE','FOOTAGE','DEMO_CAPTURE','CODE_ENGINE')),
+  source TEXT NOT NULL, license TEXT NOT NULL, license_url TEXT, attribution TEXT NOT NULL, restrictions TEXT NOT NULL,
+  file_sha256 TEXT CHECK (file_sha256 IS NULL OR length(file_sha256) = 64),
+  verified_by TEXT NOT NULL CHECK (verified_by IN ('FILE_LICENSE','OWNER_ATTESTATION','GENERATED_ORIGINAL')),
+  status TEXT NOT NULL CHECK (status IN ('CLEARED','UNKNOWN','RESTRICTED')), created_by TEXT NOT NULL, created_at TEXT NOT NULL,
+  PRIMARY KEY (workspace_id, channel_id, id), ${CH_FK}
+) STRICT;
+${appendOnly('production_asset_receipts')}
+`;
+
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: 'base_schema', sql: M0001 },
   { version: 2, name: 'ops_tables', sql: M0002 },
   { version: 3, name: 'research_tables', sql: M0003 },
   { version: 4, name: 'planner_tables', sql: M0004 },
+  { version: 5, name: 'production_tables', sql: M0005 },
 ];
 export const LATEST_SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]!.version;
 

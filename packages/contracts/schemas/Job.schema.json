@@ -54,7 +54,8 @@
         "qa",
         "metadata",
         "publish",
-        "analytics"
+        "analytics",
+        "production"
       ],
       "type": "string"
     },

@@ -1,0 +1,7 @@
+[mutation 22:13:22] heavy-suite lease 6fee27f9-dd69-4d7d-8168-9a110c5e0782
+[mutation 22:13:22] baseline: 7 test files in an unmutated copy
+[mutation 22:13:58] baseline: FAIL (79/80 passed, 26s)
+[mutation 22:13:58] baseline FAILED: aborting before running mutants
+[mutation 22:13:58] A1: selected 32 executed 0 killed 0 survived 0 invalid 0 timeout 0 infra 0
+[mutation 22:13:58] integrity: OK
+[mutation 22:13:58] wrote .tmp\runs\mutation-20261203T221322Z-15188\mutation_report.json and .md

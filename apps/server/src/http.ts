@@ -263,6 +263,50 @@ export async function buildHttp(svc: AppService, o: HttpOptions): Promise<Fastif
   });
   app.get('/api/channels/:ch/planner/strategy-usage', async (req, reply) => ok(reply, P.strategyUsage(reader(req), ws, chParam(req))));
 
+  // ---- WR-01.A4 production (reads: session; mutations: session + CSRF + Origin; owner-only in the service; nothing publishes) ----
+  const PR = svc.production;
+  app.get('/api/channels/:ch/production/requests', async (req, reply) => ok(reply, PR.listRequests(reader(req), ws, chParam(req))));
+  app.get('/api/channels/:ch/production/requests/:id', async (req, reply) => ok(reply, PR.status(reader(req), ws, chParam(req), idParam(req))));
+  app.get('/api/channels/:ch/production/requests/:id/receipts', async (req, reply) => ok(reply, PR.receipts(reader(req), ws, chParam(req), idParam(req))));
+  app.get('/api/channels/:ch/production/asset-receipts', async (req, reply) => ok(reply, PR.listAssetReceipts(reader(req), ws, chParam(req))));
+  app.get('/api/channels/:ch/production/artifacts', async (req, reply) => {
+    const q = z.object({ requestId: Id.optional() }).strict().parse(req.query);
+    return ok(reply, PR.artifacts(reader(req), ws, chParam(req), q.requestId));
+  });
+  app.get('/api/production/doctor', async (req, reply) => ok(reply, await PR.doctor(reader(req))));
+  /**
+   * SAFE MEDIA ROUTE: authenticated session, channel-scoped lookup by artifact id (no path parameters), realpath
+   * containment inside the media root, only the accepted render master, SHA-256 computed over the exact bytes served, single Range.
+   */
+  app.get('/api/channels/:ch/production/artifacts/:artifactId/media', async (req, reply) => {
+    const m = PR.mediaFile(reader(req), ws, chParam(req), idParam(req, 'artifactId'));
+    const buf = m.buf; // the exact bytes that were hashed (review M1)
+    reply.header('Content-Type', m.contentType).header('Accept-Ranges', 'bytes').header('Cache-Control', 'private, no-store').header('X-Content-SHA256', m.sha256);
+    const range = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? ''));
+    if (range && (range[1] || range[2])) {
+      const start = range[1] ? Number(range[1]) : Math.max(0, buf.length - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), buf.length - 1) : buf.length - 1;
+      if (start > end || start >= buf.length) return reply.status(416).header('Content-Range', `bytes */${buf.length}`).send();
+      return reply.status(206).header('Content-Range', `bytes ${start}-${end}/${buf.length}`).send(buf.subarray(start, end + 1));
+    }
+    return reply.send(buf);
+  });
+  app.post('/api/channels/:ch/production/requests', { bodyLimit: 2 * 1024 * 1024 }, async (req, reply) => ok(reply, PR.createRequest(mutation(req), ws, chParam(req), req.body)));
+  app.post('/api/channels/:ch/production/requests/:id/:action', async (req, reply) => {
+    const p = mutation(req);
+    const action = z.enum(['start', 'cancel', 'retry', 'redo', 'human-review']).parse((req.params as Record<string, string>).action);
+    const ch = chParam(req);
+    const id = idParam(req);
+    if (action === 'start') return ok(reply, PR.start(p, ws, ch, id));
+    if (action === 'cancel') return ok(reply, PR.cancel(p, ws, ch, id));
+    if (action === 'retry') return ok(reply, PR.retry(p, ws, ch, id));
+    if (action === 'redo') return ok(reply, PR.redo(p, ws, ch, id, z.object({ stage: z.string().max(20) }).strict().parse(req.body).stage));
+    const b = z.object({ artifactId: Id, verdict: z.enum(['PASS', 'FAIL']), notes: z.string().max(1000) }).strict().parse(req.body);
+    return ok(reply, PR.recordHumanReview(p, ws, ch, id, b));
+  });
+  app.post('/api/channels/:ch/production/asset-receipts', async (req, reply) => ok(reply, PR.addAssetReceipt(mutation(req), ws, chParam(req), req.body)));
+  app.post('/api/channels/:ch/production/pilot', async (req, reply) => ok(reply, PR.setPilotChannel(mutation(req), ws, chParam(req), z.object({ enabled: z.boolean() }).strict().parse(req.body).enabled)));
+
   // ---- dashboard static files (built SPA) ----
   app.get('/*', async (req, reply) => {
     if (!o.dashboardDir || !fs.existsSync(path.join(o.dashboardDir, 'index.html'))) return reply.type('text/plain').send('Dashboard not built. Run: pnpm build:dashboard');

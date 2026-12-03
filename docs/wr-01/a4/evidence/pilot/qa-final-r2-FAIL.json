@@ -1,0 +1,156 @@
+{
+ "mp4": "clipboard-history-looks.mp4",
+ "sha256": "96b178214b7bbead094fde90d88b913b225439f7ca7c1ef27fa5c0cdd4b223ae",
+ "bytes": 7369926,
+ "verdict": "FAIL",
+ "checks": [
+  {
+   "name": "render ok + Kokoro voice",
+   "ok": true
+  },
+  {
+   "name": "container mp4, h264 1080x1920 30fps yuv420p",
+   "ok": true
+  },
+  {
+   "name": "duration 30-60 s",
+   "ok": true
+  },
+  {
+   "name": "frames = duration x 30",
+   "ok": true
+  },
+  {
+   "name": "aac 48 kHz stereo",
+   "ok": true
+  },
+  {
+   "name": "integrated loudness -14 +/- 1 LUFS",
+   "ok": true
+  },
+  {
+   "name": "true peak <= -1.0 dBTP",
+   "ok": true
+  },
+  {
+   "name": "0 decode errors",
+   "ok": true
+  },
+  {
+   "name": "no black >= 0.5 s",
+   "ok": true
+  },
+  {
+   "name": "no freeze >= 2 s",
+   "ok": true
+  },
+  {
+   "name": "no silence >= 1.5 s",
+   "ok": true
+  },
+  {
+   "name": "every voice line synthesized, no overlap",
+   "ok": true
+  },
+  {
+   "name": "bottom 320 px safe zone free of text",
+   "ok": false
+  },
+  {
+   "name": "top 140 px safe zone free of text",
+   "ok": true
+  }
+ ],
+ "safeZones": {
+  "bottom": {
+   "frames": 1080,
+   "framesWithText": 363,
+   "maxY": 231
+  },
+  "top": {
+   "frames": 1080,
+   "framesWithText": 0,
+   "maxY": 76
+  }
+ },
+ "voice": [
+  {
+   "t": 0.3,
+   "dur": 1.6401875,
+   "slack": 1.16
+  },
+  {
+   "t": 3.1,
+   "dur": 1.9392916666666666,
+   "slack": 0.16
+  },
+  {
+   "t": 5.2,
+   "dur": 1.6903541666666666,
+   "slack": 0.81
+  },
+  {
+   "t": 7.7,
+   "dur": 1.7631041666666667,
+   "slack": 0.84
+  },
+  {
+   "t": 10.3,
+   "dur": 4.033875,
+   "slack": 0.87
+  },
+  {
+   "t": 15.2,
+   "dur": 1.8803958333333333,
+   "slack": 1.22
+  },
+  {
+   "t": 18.3,
+   "dur": 1.7911458333333334,
+   "slack": 1.71
+  },
+  {
+   "t": 21.8,
+   "dur": 3.2268958333333333,
+   "slack": 0.57
+  },
+  {
+   "t": 25.6,
+   "dur": 1.9835625,
+   "slack": 1.92
+  },
+  {
+   "t": 29.5,
+   "dur": 2.0306041666666665,
+   "slack": 0.97
+  },
+  {
+   "t": 32.5,
+   "dur": 2.007,
+   "slack": 1.49
+  }
+ ],
+ "probe": {
+  "container": "mov,mp4,m4a,3gp,3g2,mj2",
+  "durationSec": 36,
+  "video": {
+   "codec": "h264",
+   "width": 1080,
+   "height": 1920,
+   "fps": 30,
+   "frames": 1080,
+   "pixFmt": "yuv420p"
+  },
+  "audio": {
+   "codec": "aac",
+   "sampleRate": 48000,
+   "channels": 2
+  },
+  "decodeErrors": 0,
+  "integratedLufs": -14.1,
+  "truePeakDbtp": -1,
+  "blackSegments": [],
+  "freezeSegments": [],
+  "silenceSegments": []
+ }
+}

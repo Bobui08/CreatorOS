@@ -388,7 +388,8 @@ export const OUTPUT_SCHEMAS = { 'wr.research-notes/1': ResearchNotesSchema, 'wr.
 
 // ---------- jobs / attempts / checkpoints / artifacts ----------
 export const JobStateSchema = z.enum(JOB_STATES);
-export const JOB_KINDS = ['research', 'script', 'render', 'qa', 'metadata', 'publish', 'analytics'] as const;
+/** 'production' (A4): one job per production stage; payload {requestId, stage}; claimed only by the production worker. */
+export const JOB_KINDS = ['research', 'script', 'render', 'qa', 'metadata', 'publish', 'analytics', 'production'] as const;
 export const JobKind = z.enum(JOB_KINDS);
 export type JobKind = z.infer<typeof JobKind>;
 

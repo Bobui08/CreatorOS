@@ -17,8 +17,10 @@ export const MCP_TOOLS = [
   'research.status', 'research.evidence.list', 'research.competitors.list', 'research.outliers.latest', 'research.candidates.list', 'research.candidate.get', 'research.candidate.propose',
   // A3 (list/propose/status/diff only; no snapshot creation, rejection, approval, revocation or live strategy)
   'planner.snapshots.list', 'planner.plan.propose', 'planner.plan.status', 'planner.plan.diff',
+  // A4 (read-only: request/stage/release status and artifact metadata; no start, approve, cancel, retry or publish)
+  'production.status', 'production.artifacts.list',
 ] as const;
-export const FORBIDDEN_MCP_CAPABILITIES = ['plan.approve', 'plan.revoke', 'plan.reject', 'planner.snapshot.create', 'publish', 'publish.reconcile', 'jobs.retry', 'jobs.cancel', 'emergency', 'budget', 'secrets', 'channel.create', 'host.activate'] as const;
+export const FORBIDDEN_MCP_CAPABILITIES = ['plan.approve', 'plan.revoke', 'plan.reject', 'planner.snapshot.create', 'publish', 'publish.reconcile', 'jobs.retry', 'jobs.cancel', 'emergency', 'budget', 'secrets', 'channel.create', 'host.activate', 'production.start', 'production.approve', 'production.cancel', 'production.retry', 'production.publish', 'production.request.create', 'production.pilot.flag'] as const;
 
 export function buildMcp(svc: AppService): McpServer {
   if (svc.hasOwnerAuthority) throw new AppError('FORBIDDEN', 'MCP must run without owner authority');
@@ -115,6 +117,21 @@ export function buildMcp(svc: AppService): McpServer {
     description: 'Material diff between two plan versions (read-only).',
     inputSchema: { channelId: Id, planId: Id, from: z.number().int().positive(), to: z.number().int().positive() },
   }, (a) => wrap(() => PL.diff(p, ws, a.channelId, a.planId, a.from, a.to)));
+
+  // ---- WR-01.A4 production: read-only status and artifact metadata. Start/cancel/retry/review/pilot flag are owner-only
+  // in the service (this principal is refused) and are deliberately not exposed. No media bytes over MCP.
+  const PR = svc.production;
+  server.registerTool('production.status', {
+    description: 'Production request status (read-only): stages, held reasons, gate problems, release state. SIMULATION / NO LIVE PUBLISHING.',
+    inputSchema: { channelId: Id, requestId: Id.optional() },
+  }, (a) => wrap(() => {
+    const brief = (x: ReturnType<typeof PR.status>) => ({ requestId: x.requestId, mode: x.mode, status: x.status, heldReasons: x.heldReasons, label: x.label, release: x.release, stages: x.stages.map((st) => ({ stage: st.stage, state: st.job?.state ?? null, reason: st.job?.reason ?? null, accepted: !!st.accepted })) });
+    return a.requestId ? brief(PR.status(p, ws, a.channelId, a.requestId)) : PR.listRequests(p, ws, a.channelId).slice(0, 50).map(brief);
+  }));
+  server.registerTool('production.artifacts.list', {
+    description: 'Production artifact metadata (id, kind, sha256, bytes, label) for a channel/request (read-only; no file contents).',
+    inputSchema: { channelId: Id, requestId: Id.optional() },
+  }, (a) => wrap(() => PR.artifacts(p, ws, a.channelId, a.requestId).slice(0, 200)));
 
   return server;
 }

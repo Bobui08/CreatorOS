@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "wr.creative-bundle/1",
+  "title": "Lost what you copied? Windows clipboard history (Win+V)",
+  "hook": { "text": "You copied it. Then you lost it.", "startSec": 0, "endSec": 3 },
+  "audienceHypothesis": "US English office/knowledge workers 25-44 on Windows 10/11 who copy-paste all day and do not know clipboard history exists (hypothesis, not validated).",
+  "claims": [
+    { "id": "c1", "text": "Pressing Windows logo key + V opens clipboard history.", "sourceIds": ["ms-support-clipboard"], "kind": "ESSENTIAL" },
+    { "id": "c2", "text": "The first time, you press Windows + V and select Turn on.", "sourceIds": ["ms-support-clipboard"], "kind": "ESSENTIAL" },
+    { "id": "c3", "text": "Clipboard history keeps up to 25 items (text, HTML, images up to 4 MB each).", "sourceIds": ["ms-support-clipboard"], "kind": "ESSENTIAL" },
+    { "id": "c4", "text": "You can paste an earlier item by selecting it in the clipboard history panel.", "sourceIds": ["ms-support-clipboard"], "kind": "ESSENTIAL" },
+    { "id": "c5", "text": "Restarting the PC clears clipboard history except pinned items.", "sourceIds": ["ms-support-clipboard"], "kind": "ESSENTIAL" },
+    { "id": "c6", "text": "You can clear clipboard history from the panel (Clear all) or Settings > System > Clipboard.", "sourceIds": ["ms-support-clipboard"], "kind": "ESSENTIAL" }
+  ],
+  "claimsDemonstration": false,
+  "voice": {
+    "speaker": "am_michael",
+    "lines": [
+      { "beatId": "b1", "text": "You copied it. Then you lost it." },
+      { "beatId": "b2", "text": "Windows keeps a clipboard history." },
+      { "beatId": "b2", "text": "Press the Windows key plus V." },
+      { "beatId": "b3", "text": "The first time, select Turn on." },
+      { "beatId": "b4", "text": "Text and images you copy are saved, up to the last twenty five." },
+      { "beatId": "b5", "text": "Click any item to paste it again." },
+      { "beatId": "b6", "text": "Pin the ones you use all the time." },
+      { "beatId": "b7", "text": "Restarting clears your history, but pinned items stay." },
+      { "beatId": "b8", "text": "You can clear it all from the same panel." },
+      { "beatId": "b9", "text": "Windows key plus V. Try it today." },
+      { "beatId": "b9", "text": "Follow Work Rewired for more tips." }
+    ]
+  },
+  "beats": [
+    { "id": "b1", "startSec": 0, "endSec": 3, "purpose": "Hook: relatable pain (lost clipboard)", "visual": "Two-line kinetic headline on carbon grid, lime underline", "motion": "slide-up + second line reveal at 1.25 s, underline expo wipe", "transition": "lime flash cut", "narration": "You copied it. Then you lost it.", "caption": "You copied it. Then you lost it.", "assets": ["font-space-grotesk", "font-manrope", "music-upbeat"], "sfx": ["swoosh", "impact", "whoosh"] },
+    { "id": "b2", "startSec": 3, "endSec": 7.6, "purpose": "Name the feature and the shortcut", "visual": "WIN + V keycaps (text keycaps, no Windows logo)", "motion": "staggered outBack pop-in, key press at 5.6 s with lime border", "transition": "lime flash cut", "narration": "Windows keeps a clipboard history. Press the Windows key plus V.", "caption": "Press the Windows key + V.", "assets": ["font-jetbrains-mono", "voice-kokoro"], "sfx": ["pop", "pop", "click", "swipe"] },
+    { "id": "b3", "startSec": 7.6, "endSec": 10.2, "purpose": "First-time setup step", "visual": "Illustrative clipboard panel (labelled ILLUSTRATION), 'history is off' note, Turn on button", "motion": "panel rises and scales in; cursor glides to Turn on, click at 9.0 s, button turns lime 'On'", "transition": "continuous (same panel)", "narration": "The first time, select Turn on.", "caption": "The first time, select Turn on.", "assets": ["font-manrope"], "sfx": ["click", "success"] },
+    { "id": "b4", "startSec": 10.2, "endSec": 15, "purpose": "What it stores and the 25-item limit", "visual": "Five generic sample items fill the panel; '25 items' counter", "motion": "cards drop in every 0.6 s from 10.6 s; counter fades in at 13.8 s", "transition": "continuous", "narration": "Text and images you copy are saved, up to the last twenty five.", "caption": "up to the last 25", "assets": ["font-manrope", "font-jetbrains-mono"], "sfx": ["bubble", "bubble", "bubble", "bubble", "bubble", "ding"] },
+    { "id": "b5", "startSec": 15, "endSec": 18.2, "purpose": "Paste an earlier item", "visual": "Cursor selects item 2; lime highlight; 'Pasted' toast", "motion": "cursor glide, click at 15.6 s, toast outBack at 16.3 s", "transition": "continuous", "narration": "Click any item to paste it again.", "caption": "Click any item to paste it again.", "assets": ["font-manrope"], "sfx": ["click", "chime"] },
+    { "id": "b6", "startSec": 18.2, "endSec": 21.6, "purpose": "Pinning", "visual": "Pin icons drop onto items 1 and 4", "motion": "outBack drop at 18.8 s and 19.4 s; pinned borders tint", "transition": "continuous", "narration": "Pin the ones you use all the time.", "caption": "Pin the ones you use all the time.", "assets": [], "sfx": ["stamp", "stamp"] },
+    { "id": "b7", "startSec": 21.6, "endSec": 25.4, "purpose": "Restart behaviour", "visual": "Restart icon spins; unpinned items fade; pinned items restack", "motion": "rotate 360 deg 22.2-23.6 s; fade 23.5-24.3 s; restack 24.3-24.9 s", "transition": "continuous", "narration": "Restarting clears your history, but pinned items stay.", "caption": "Restarting clears your history, but pinned items stay.", "assets": [], "sfx": ["riser", "swoosh", "sparkle"] },
+    { "id": "b8", "startSec": 25.4, "endSec": 29.3, "purpose": "Clearing history", "visual": "Cursor highlights 'Clear all' in the panel header", "motion": "cursor glide, pulse at 26.6 s (no fake result animation)", "transition": "lime flash cut", "narration": "You can clear it all from the same panel.", "caption": "You can clear it all from the same panel.", "assets": [], "sfx": ["click"] },
+    { "id": "b9", "startSec": 29.3, "endSec": 36, "purpose": "CTA + source attribution", "visual": "WIN + V keycaps return, 'Press WIN + V / Try it today', source line (Microsoft Support)", "motion": "keys slide up, press at 29.9 s, CTA and source fade in", "transition": "end", "narration": "Windows key plus V. Try it today. Follow Work Rewired for more tips.", "caption": "Follow Work Rewired for more tips.", "assets": ["font-space-grotesk"], "sfx": ["whoosh", "click", "impact", "notification"] }
+  ],
+  "music": { "style": "upbeat", "gain": 0.25 },
+  "safeZones": { "topPx": 140, "bottomPx": 320, "sidePx": 70 },
+  "cta": "Press Windows key + V and try it today. Follow Work Rewired for more tips.",
+  "disclosures": [
+    "Clipboard panel is an illustration, not a screen recording.",
+    "Source: Microsoft Support, Using the clipboard (Windows 10/11), read 2026-12-04.",
+    "Script and visuals DEV_AGENT_AUTHORED (development session), voice synthesized (Kokoro-82M)."
+  ],
+  "assets": [
+    { "id": "voice-kokoro", "kind": "VOICE", "description": "Kokoro-82M am_michael, local offline synthesis (Apache-2.0 model)", "receiptId": "rr-voice-kokoro" },
+    { "id": "music-upbeat", "kind": "MUSIC", "description": "LumReels procedural 'upbeat' music, synthesized at render (MIT code, no sample files)", "receiptId": "rr-music-lumreels" },
+    { "id": "sfx-lumreels", "kind": "SFX", "description": "LumReels procedural SFX set, synthesized at render (MIT code)", "receiptId": "rr-sfx-lumreels" },
+    { "id": "font-space-grotesk", "kind": "FONT", "description": "Space Grotesk (SIL OFL 1.1) bundled by LumReels", "receiptId": "rr-font-ofl" },
+    { "id": "font-manrope", "kind": "FONT", "description": "Manrope (SIL OFL 1.1) bundled by LumReels", "receiptId": "rr-font-ofl" },
+    { "id": "font-jetbrains-mono", "kind": "FONT", "description": "JetBrains Mono (SIL OFL 1.1) bundled by LumReels", "receiptId": "rr-font-ofl" },
+    { "id": "engine-lumreels", "kind": "CODE_ENGINE", "description": "LumReels (MIT) + HyperFrames + GSAP 3.15.1 (GSAP Standard no-charge license)", "receiptId": "rr-engine-lumreels" }
+  ]
+}

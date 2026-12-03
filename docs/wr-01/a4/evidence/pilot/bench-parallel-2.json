@@ -1,0 +1,24 @@
+{
+ "N": 2,
+ "quality": "draft",
+ "videoSecEach": 36,
+ "wallMs": 264530,
+ "perRender": [
+  {
+   "ok": true,
+   "wallMs": 262698,
+   "voice": "kokoro",
+   "bytes": 8947540
+  },
+  {
+   "ok": true,
+   "wallMs": 264480,
+   "voice": "kokoro",
+   "bytes": 8942134
+  }
+ ],
+ "throughputVideoMinPerHour": 16.3,
+ "hostCpuBusyPct": 94.7,
+ "minFreeMemGB": 7.1,
+ "totalMemGB": 23.8
+}

@@ -46,6 +46,27 @@ export async function runWorker(svc: AppService, o: WorkerOpts): Promise<{ execu
     }
     const c = svc.claim(o.workerId, leaseMs, o.only);
     if (!c) {
+      // A4: production stage jobs (own claim on the shared queue, only when this process has a production engine).
+      const pc = svc.production.engineConfigured ? svc.production.claim(o.workerId, leaseMs, o.only) : null;
+      if (pc) {
+        idleSince = Date.now();
+        const phb = setInterval(() => {
+          try {
+            svc.production.heartbeat(pc, o.workerId, leaseMs);
+          } catch {
+            /* DB busy: next beat */
+          }
+        }, Math.max(200, Math.floor(leaseMs / 3)));
+        try {
+          const r = await svc.production.execute(pc, o.workerId);
+          if (r === 'STALE') stale++;
+          o.log?.(`production ${pc.s.ch}/${pc.id} -> ${r}`);
+        } finally {
+          clearInterval(phb);
+        }
+        executed++;
+        continue;
+      }
       // A2: research jobs (own queue, no external side effects except allowlisted public reads) when no A1 job is due.
       const rc = svc.research.claim(o.workerId, leaseMs, o.only);
       if (rc) {

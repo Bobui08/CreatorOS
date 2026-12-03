@@ -51,3 +51,14 @@ export type QaScenario = 'PASS' | 'FAIL' | 'UNKNOWN';
 export function fixtureQa(renderSha256: string, scenario: QaScenario = 'PASS') {
   return { verdict: scenario, scope: 'FIXTURE_ONLY' as const, checkedBy: 'deterministic-fixture' as const, evidenceRef: `fixture-qa:${renderSha256.slice(0, 16)}`, checks: ['artifact exists', 'hash verified', 'label SIMULATED'], notChecked: ['video streams', 'audio', 'lint', 'semantic review'] };
 }
+
+// ---- WR-01.A4 production core (engine contract is frozen in engine.ts; engine-lumreels.ts is the native adapter) ----
+export type * from './engine.ts';
+export * from './fsguard.ts';
+export * from './proc.ts';
+export * from './qa.ts';
+export * from './fake-engine.ts';
+export * from './agents.ts';
+export * from './scene.ts';
+
+export * from './engine-lumreels.ts';

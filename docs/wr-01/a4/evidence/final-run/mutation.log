@@ -1,0 +1,38 @@
+[mutation 22:14:27] heavy-suite lease be0a2839-b8e3-48ac-9839-fb76a67d474a
+[mutation 22:14:27] baseline: 7 test files in an unmutated copy
+[mutation 22:15:05] baseline: PASS (80/80 passed, 28s)
+[mutation 22:15:27] M01 KILLED   (1/32, 22s) A1-T05 isolation A1-T05-02 cross-channel reads/writes via the service are rejected; composite FKs reject cross-workspace rows
+[mutation 22:15:44] M48 KILLED   (2/32, 39s) Independent review R-05 / R-07 / R-10 (queue and publish identity) R-05 a side-effect job whose lease expires on its LAST attempt is held RECONCILE_REQUIRED, never FAILED_FINAL
+[mutation 22:15:51] M139 KILLED   (3/32, 24s) WR-01.A4 production workflow (FakeEngine) A4-P05b cancel while RUNNING and the worker dies: lease recovery ends the job CANCELLED (never a stuck unclaimable RETRYABLE)
+[mutation 22:16:06] M117 KILLED   (4/32, 21s) WR-01.A4 production workflow (FakeEngine) A4-P04 fencing: a stale worker cannot promote (STALE_REFUSED receipt, accepted stays unique); late agent result after fence change is rejected and never re-called
+[mutation 22:16:13] M118 KILLED   (5/32, 22s) WR-01.A4 production workflow (FakeEngine) A4-P02 restart: stages whose accepted input digest is unchanged are skipped (no new receipt, no second render)
+[mutation 22:16:31] M119 KILLED   (6/32, 25s) WR-01.A4 production workflow (FakeEngine) A4-P03 changed upstream digest invalidates ONLY downstream stages; a re-render is a NEW master revision (CR-A3-06)
+[mutation 22:16:39] M120 KILLED   (7/32, 26s) WR-01.A4 production workflow (FakeEngine) A4-P06 path containment: output outside the attempt dir and a planted junction are refused (BLOCKED, not adopted)
+[mutation 22:16:53] M121 KILLED   (8/32, 22s) WR-01.A4 production workflow (FakeEngine) A4-P06 path containment: output outside the attempt dir and a planted junction are refused (BLOCKED, not adopted)
+[mutation 22:17:01] M122 KILLED   (9/32, 22s) WR-01.A4 production workflow (FakeEngine) A4-P08 PLANNER mode: valid owner approval required at entry; approval revoked between stages => RENDER HELD with reasons (never auto-unheld)
+[mutation 22:17:14] M123 KILLED   (10/32, 22s) WR-01.A4 production workflow (FakeEngine) A4-P09 isolated pilot can never create publish runs/intents or publishing accounts
+[mutation 22:17:23] M124 KILLED   (11/32, 21s) WR-01.A4 production workflow (FakeEngine) A4-P09 isolated pilot can never create publish runs/intents or publishing accounts
+[mutation 22:17:38] M125 KILLED   (12/32, 24s) WR-01.A4 production workflow (FakeEngine) A4-P10 owner-only: agent/MCP principals cannot create, start, cancel, retry, redo, review, flag or record receipts
+[mutation 22:17:42] M126 KILLED   (13/32, 19s) A1-T16 interfaces share one service; A1-T06 transport trust A1-T16-05 MCP: only read/proposal tools; no approve/publish; proposals stay PROPOSED; production-only runs
+[mutation 22:18:01] M127 KILLED   (14/32, 23s) WR-01.A4 production workflow (FakeEngine) A4-P11 release status from receipts: UNKNOWN rights => RELEASE_RIGHTS_PENDING; demo claim needs a DEMO_CAPTURE receipt; all CLEARED + human PASS => RELEASE_READY
+[mutation 22:18:05] M128 KILLED   (15/32, 23s) WR-01.A4 production workflow (FakeEngine) A4-P13 agent ledger per input digest across providers (CR-A3-02): repair budget shared, sticky refusal, quota failover, WAITING_AGENT, LIVE refused, completed SCRIPT never redone
+[mutation 22:18:23] M129 KILLED   (16/32, 22s) WR-01.A4 production workflow (FakeEngine) A4-P15 media route: session, channel-scoped id lookup, realpath containment, sha256 re-verified, mp4 only, Range
+[mutation 22:18:27] M130 SURVIVED (17/32, 22s) all 19 targeted tests passed
+[mutation 22:18:46] M131 KILLED   (18/32, 22s) WR-01.A4 production workflow (FakeEngine) A4-P01 isolated pilot: 9 stage jobs on the existing queue, all receipts accepted, FIXTURE master, no publish run/intent; release waits for human playback
+[mutation 22:18:49] M132 KILLED   (19/32, 22s) WR-01.A4 production workflow (FakeEngine) A4-P05b cancel while RUNNING and the worker dies: lease recovery ends the job CANCELLED (never a stuck unclaimable RETRYABLE)
+[mutation 22:19:08] M133 KILLED   (20/32, 22s) WR-01.A4 production workflow (FakeEngine) A4-P14 disk quota and the global one-heavy-render lock (lock wait does not consume attempts)
+[mutation 22:19:11] M134 KILLED   (21/32, 22s) WR-01.A4 voice provenance (lead integration) A4-P19 a native render whose voice is not the local Kokoro model (edge-tts fallback / unknown cache) is BLOCKED at RENDER, nothing downstream runs
+[mutation 22:19:20] M135 KILLED   (22/32, 12s) A4 pipeline voice provenance gate (RENDER stage) native + voice lines requires kokoro; fixture engines and silent scripts are exempt
+[mutation 22:19:23] M136 KILLED   (23/32, 12s) A4 LumReels adapter: HyperFrames lint is fail-closed with one documented waiver waives the engine-level finding only when the scene does not touch __timelines and the engine runtime does
+[mutation 22:19:32] M137 KILLED   (24/32, 12s) A4 LumReels adapter: exit 0 is not enough silent-video fallback, error lines and a missing mix summary all fail the render
+[mutation 22:19:36] M138 KILLED   (25/32, 12s) A4 LumReels adapter: voice provenance (edge-tts fallback is a failure) kokoro only when this run synthesized with Kokoro and no edge-tts line exists
+[mutation 22:19:45] M140 KILLED   (26/32, 12s) A4 review fixes (C1, I1, I2, I4) C1 a HyperFrames lint crash or inconsistent report is never a pass
+[mutation 22:19:48] M141 KILLED   (27/32, 12s) A4 review fixes (C1, I1, I2, I4) I2 an authored scene may only hold index.html, audio.json, assets/<media> and engine-synced lib files
+[mutation 22:19:58] M142 KILLED   (28/32, 13s) A4 review fixes (C1, I1, I2, I4) I1 only a local Kokoro voice may be requested; any non-local voice from a native render is refused even with 0 script lines
+[mutation 22:20:02] M143 KILLED   (29/32, 13s) A4 review fixes (C1, I1, I2, I4) I1 only a local Kokoro voice may be requested; any non-local voice from a native render is refused even with 0 script lines
+[mutation 22:20:13] M144 KILLED   (30/32, 15s) WR-01.A4 migration v5 A4-M03 an existing older database is never migrated implicitly; `wr db upgrade` needs --yes and writes a byte-exact backup first (review I3)
+[mutation 22:20:24] M145 KILLED   (31/32, 22s) WR-01.A4 production workflow (FakeEngine) A4-P15 media route: session, channel-scoped id lookup, realpath containment, sha256 re-verified, mp4 only, Range
+[mutation 22:20:42] M146 KILLED   (32/32, 29s) WR-01.A4 migration v5 A4-M03 an existing older database is never migrated implicitly; `wr db upgrade` needs --yes and writes a byte-exact backup first (review I3)
+[mutation 22:20:42] A1: selected 32 executed 32 killed 31 survived 1 invalid 0 timeout 0 infra 0
+[mutation 22:20:42] integrity: OK
+[mutation 22:20:42] wrote .tmp\runs\mutation-20261203T221427Z-50816\mutation_report.json and .md

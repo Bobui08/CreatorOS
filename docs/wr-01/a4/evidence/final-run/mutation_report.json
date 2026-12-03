@@ -1,0 +1,1413 @@
+{
+  "schema": "wr.a1.mutation-report/1",
+  "task": "A1-T22",
+  "command": "node tests/mutation/run-mutations.ts --only M01,M48,M117,M118,M119,M120,M121,M122,M123,M124,M125,M126,M127,M128,M129,M130,M131,M132,M133,M134,M135,M136,M137,M138,M139,M140,M141,M142,M143,M144,M145,M146 --no-a0",
+  "startedAt": "2026-12-03T22:14:27.329Z",
+  "finishedAt": "2026-12-03T22:20:42.594Z",
+  "durationMs": 375265,
+  "host": {
+    "platform": "win32 10.0.26340",
+    "arch": "x64",
+    "hostname": "DESKTOP-HCELT23",
+    "cpus": 12,
+    "totalMemGb": 23.8,
+    "freeMemGbAtStart": 9.8
+  },
+  "node": "v24.15.0",
+  "gitHead": "9756c96a02b34e0b9f53f99596078e1ae978c0bc",
+  "gitHeadNote": "working tree differs from HEAD in 47 path(s) under packages/apps/tests (mutants ran against the working tree; the commit that adds this report contains it): apps/cli/src/main.ts, apps/dashboard/src/App.tsx, apps/mcp/src/server.ts, apps/server/src/http.ts, packages/contracts/schemas/ApiError.schema.json, packages/contracts/schemas/Job.schema.json, packages/contracts/src/errors.ts, packages/contracts/src/index.ts, packages/contracts/src/schemas.ts, packages/core/src/queue.ts, packages/production/src/index.ts, packages/service/src/index.ts, packages/service/src/service.ts, packages/service/src/worker-loop.ts, packages/service/src/workflow.ts, packages/storage/src/migrations.ts, tests/integration/helpers.ts, tests/integration/research.test.ts, tests/mutation/run-mutations.ts, apps/cli/src/production-cmd.ts, apps/dashboard/src/production-types.ts, apps/dashboard/src/views/Production.tsx, packages/contracts/schemas/AssetReceipt.schema.json, packages/contracts/schemas/AssetReceiptInput.schema.json, packages/contracts/schemas/CreativeBundle.schema.json, packages/contracts/schemas/ProductionRequest.schema.json, packages/contracts/schemas/ProductionStage.schema.json, packages/contracts/schemas/StageReceipt.schema.json, packages/contracts/src/production.ts, packages/production/src/agents.ts, packages/production/src/engine-lumreels.ts, packages/production/src/engine.ts, packages/production/src/fake-engine.ts, packages/production/src/fsguard.ts, packages/production/src/proc.ts, packages/production/src/qa.ts, packages/production/src/scene.ts, packages/production/test/, packages/service/src/production-service.ts, tests/e2e/production.spec.ts, t",
+  "concurrency": 2,
+  "perMutantTimeoutMs": 240000,
+  "isolation": "per-mutant copy in os.tmpdir() excluding .git/.tmp/docs/spikes/node_modules; node_modules rebuilt with junctions to the original store, @wr/* re-pointed into the copy (verified by realpath before each run)",
+  "classificationRules": {
+    "KILLED": ">= 1 targeted test failed with an assertion failure (vitest JSON assertionResults)",
+    "SURVIVED": "all targeted tests passed",
+    "INVALID": "replacement did not apply exactly once, typecheck (tsc -p tsconfig.json) failed, test files failed to collect/load, or tests failed only with non-assertion errors",
+    "TIMEOUT": "per-mutant deadline 240s; process tree killed",
+    "INFRA": "harness/runner problem (no JSON report, copy failure)"
+  },
+  "baseline": {
+    "status": "PASS",
+    "files": [
+      "packages/production/test/engine-lumreels.test.ts",
+      "tests/integration/interfaces.test.ts",
+      "tests/integration/isolation-approval.test.ts",
+      "tests/integration/production-migration.test.ts",
+      "tests/integration/production.test.ts",
+      "tests/integration/queue-crash.test.ts",
+      "tests/integration/review-fixes.test.ts"
+    ],
+    "typecheck": {
+      "ok": true,
+      "ms": 9226,
+      "errors": ""
+    },
+    "tests": {
+      "total": 80,
+      "passed": 80,
+      "failed": 0,
+      "skipped": 0
+    },
+    "perFileMs": {
+      "tests/integration/interfaces.test.ts": 2595,
+      "tests/integration/isolation-approval.test.ts": 3489,
+      "tests/integration/production-migration.test.ts": 9718,
+      "tests/integration/production.test.ts": 13305,
+      "tests/integration/queue-crash.test.ts": 24455,
+      "tests/integration/review-fixes.test.ts": 3743,
+      "packages/production/test/engine-lumreels.test.ts": 854
+    },
+    "failures": [],
+    "ms": 28087,
+    "cleanup": null
+  },
+  "a1": {
+    "summary": {
+      "selected": 32,
+      "executed": 32,
+      "killed": 31,
+      "survived": 1,
+      "invalid": 0,
+      "timeout": 0,
+      "infra": 0
+    },
+    "survivors": [
+      "M130"
+    ],
+    "mutants": [
+      {
+        "id": "M01",
+        "guard": "scope-fk",
+        "file": "packages/storage/src/migrations.ts",
+        "desc": "composite FK jobs -> runs (workspace, channel, run) dropped",
+        "search": "PRIMARY KEY (workspace_id, channel_id, id),\n  FOREIGN KEY (workspace_id, channel_id, run_id) REFERENCES runs(workspace_id, channel_id, id)",
+        "replace": "PRIMARY KEY (workspace_id, channel_id, id),\n  CHECK (1)",
+        "targetTests": [
+          "tests/integration/isolation-approval.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 10,
+          "passed": 9,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T05 isolation A1-T05-02 cross-channel reads/writes via the service are rejected; composite FKs reject cross-workspace rows",
+          "file": "tests/integration/isolation-approval.test.ts",
+          "message": "AssertionError: expected [Function] to throw an error | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2002:114)"
+        },
+        "failingTests": [
+          "A1-T05 isolation A1-T05-02 cross-channel reads/writes via the service are rejected; composite FKs reject cross-workspace rows"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 10754,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10735
+        },
+        "durationMs": 22071,
+        "cleanup": null
+      },
+      {
+        "id": "M48",
+        "guard": "review-R05",
+        "file": "packages/core/src/queue.ts",
+        "desc": "expired side-effect job on its last attempt becomes FAILED_FINAL (R-05; search updated for the A4 queue fix)",
+        "search": "const to: JobState = j.side_effect === 1 ? 'RECONCILE_REQUIRED' : j.cancel_requested === 1 ? 'CANCELLED' : Number(j.attempts) >= Number(j.max_attempts) ? 'FAILED_FINAL' : 'RETRYABLE';",
+        "replace": "const to: JobState = Number(j.attempts) >= Number(j.max_attempts) ? 'FAILED_FINAL' : j.side_effect === 1 ? 'RECONCILE_REQUIRED' : j.cancel_requested === 1 ? 'CANCELLED' : 'RETRYABLE';",
+        "targetTests": [
+          "tests/integration/review-fixes.test.ts",
+          "tests/integration/queue-crash.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 27,
+          "passed": 26,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "Independent review R-05 / R-07 / R-10 (queue and publish identity) R-05 a side-effect job whose lease expires on its LAST attempt is held RECONCILE_REQUIRED, never FAILED_FINAL",
+          "file": "tests/integration/review-fixes.test.ts",
+          "message": "AssertionError: expected 'FAILED_FINAL' to be 'RECONCILE_REQUIRED' // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M48-iExjmj/tests/integration/review-fixes.test.ts:199:21"
+        },
+        "failingTests": [
+          "Independent review R-05 / R-07 / R-10 (queue and publish identity) R-05 a side-effect job whose lease expires on its LAST attempt is held RECONCILE_REQUIRED, never FAILED_FINAL"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 10295,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 27530
+        },
+        "durationMs": 38510,
+        "cleanup": null
+      },
+      {
+        "id": "M139",
+        "guard": "a4-queue-cancel",
+        "file": "packages/core/src/queue.ts",
+        "desc": "cancelled RUNNING job whose worker died becomes a stuck RETRYABLE (A4 stress bug 1)",
+        "search": "j.cancel_requested === 1 ? 'CANCELLED' : Number(j.attempts)",
+        "replace": "j.cancel_requested === -1 ? 'CANCELLED' : Number(j.attempts)",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 production workflow (FakeEngine) A4-P05b cancel while RUNNING and the worker dies: lease recovery ends the job CANCELLED (never a stuck unclaimable RETRYABLE)",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected false to be true // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M139-JEZNun/tests/integration/production.test.ts:183:77"
+        },
+        "failingTests": [
+          "WR-01.A4 production workflow (FakeEngine) A4-P05b cancel while RUNNING and the worker dies: lease recovery ends the job CANCELLED (never a stuck unclaimable RETRYABLE)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 10921,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11421
+        },
+        "durationMs": 23589,
+        "cleanup": null
+      },
+      {
+        "id": "M117",
+        "guard": "a4-fence",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "stale worker promotion leaves no STALE_REFUSED evidence (stale result disguised)",
+        "search": "receiptRow('STALE_REFUSED', 0, [], {",
+        "replace": "receiptRow('SUPERSEDED', 0, [], {",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 production workflow (FakeEngine) A4-P04 fencing: a stale worker cannot promote (STALE_REFUSED receipt, accepted stays unique); late agent result after fence change is rejected and never re-called",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected [ [ 1, 'SUPERSEDED', false ], …(1) ] to deeply equal [ [ 1, 'STALE_REFUSED', false ], …(1) ] | at <HOME>/AppData/Local/Temp/wr-a1mut-M117-XC1nad/tests/integration/production.test.ts:148:68"
+        },
+        "failingTests": [
+          "WR-01.A4 production workflow (FakeEngine) A4-P04 fencing: a stale worker cannot promote (STALE_REFUSED receipt, accepted stays unique); late agent result after fence change is rejected and never re-called"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9418,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11229
+        },
+        "durationMs": 21272,
+        "cleanup": null
+      },
+      {
+        "id": "M118",
+        "guard": "a4-skip",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "accepted stage with unchanged input digest is re-executed on restart (re-render)",
+        "search": "if (acc && acc.inputDigest === inputDigest) result =",
+        "replace": "if (acc && acc.inputDigest === `x${inputDigest}`) result =",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "3 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 16,
+          "failed": 3,
+          "assertionFailures": 3,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 production workflow (FakeEngine) A4-P02 restart: stages whose accepted input digest is unchanged are skipped (no new receipt, no second render)",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected [ 'psr-fyeg5ox5v3gx', …(17) ] to deeply equal [ 'psr-fyeg5ox5v3gx', …(8) ] | at <HOME>/AppData/Local/Temp/wr-a1mut-M118-kZBvWU/tests/integration/production.test.ts:98:91"
+        },
+        "failingTests": [
+          "WR-01.A4 production workflow (FakeEngine) A4-P02 restart: stages whose accepted input digest is unchanged are skipped (no new receipt, no second render)",
+          "WR-01.A4 production workflow (FakeEngine) A4-P03 changed upstream digest invalidates ONLY downstream stages; a re-render is a NEW master revision (CR-A3-06)",
+          "WR-01.A4 production workflow (FakeEngine) A4-P11 release status from receipts: UNKNOWN rights => RELEASE_RIGHTS_PENDING; demo claim needs a DEMO_CAPTURE receipt; all CLEARED + human PASS => RELEASE_READY"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9480,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11983
+        },
+        "durationMs": 22155,
+        "cleanup": null
+      },
+      {
+        "id": "M119",
+        "guard": "a4-invalidation",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "changed upstream output does not invalidate downstream accepted receipts",
+        "search": "if (!prev || prev.outputDigest !== outputDigest) {",
+        "replace": "if (false) {",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 production workflow (FakeEngine) A4-P03 changed upstream digest invalidates ONLY downstream stages; a re-render is a NEW master revision (CR-A3-06)",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected 'SUPERSEDED_BY:psr-qym1dkjrmz3e' to be 'UPSTREAM_CHANGED:RENDER' // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M119-d5Ifqz/tests/integration/production.test.ts:118:78"
+        },
+        "failingTests": [
+          "WR-01.A4 production workflow (FakeEngine) A4-P03 changed upstream digest invalidates ONLY downstream stages; a re-render is a NEW master revision (CR-A3-06)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9491,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 15018
+        },
+        "durationMs": 25122,
+        "cleanup": null
+      },
+      {
+        "id": "M120",
+        "guard": "a4-containment",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "engine output written outside the attempt dir is not refused as PATH_ESCAPE",
+        "search": "if (path.resolve(rr.outFile) !== path.resolve(outFile)) return",
+        "replace": "if (false) return",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 production workflow (FakeEngine) A4-P06 path containment: output outside the attempt dir and a planted junction are refused (BLOCKED, not adopted)",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected [ 'FAILED_FINAL', …(1) ] to deeply equal [ 'BLOCKED', …(1) ] | at <HOME>/AppData/Local/Temp/wr-a1mut-M120-AL92YS/tests/integration/production.test.ts:196:43"
+        },
+        "failingTests": [
+          "WR-01.A4 production workflow (FakeEngine) A4-P06 path containment: output outside the attempt dir and a planted junction are refused (BLOCKED, not adopted)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 13970,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11253
+        },
+        "durationMs": 25850,
+        "cleanup": null
+      },
+      {
+        "id": "M121",
+        "guard": "a4-symlink",
+        "file": "packages/production/src/fsguard.ts",
+        "desc": "symlink/junction inside a render output dir is not rejected",
+        "search": "if (st.isSymbolicLink()) throw new AppError('PATH_ESCAPE', `output contains",
+        "replace": "if (false) throw new AppError('PATH_ESCAPE', `output contains",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 production workflow (FakeEngine) A4-P06 path containment: output outside the attempt dir and a planted junction are refused (BLOCKED, not adopted)",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected [ 'BLOCKED', …(1) ] to deeply equal [ 'BLOCKED', StringMatching{…} ] | at <HOME>/AppData/Local/Temp/wr-a1mut-M121-AF6rdR/tests/integration/production.test.ts:207:50"
+        },
+        "failingTests": [
+          "WR-01.A4 production workflow (FakeEngine) A4-P06 path containment: output outside the attempt dir and a planted junction are refused (BLOCKED, not adopted)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9430,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11576
+        },
+        "durationMs": 21642,
+        "cleanup": null
+      },
+      {
+        "id": "M122",
+        "guard": "a4-planner-gate",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "planner/authorization gates not re-checked right before RENDER",
+        "search": "const h = held();\n        if (h) return h;\n        const quota",
+        "replace": "const quota",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 production workflow (FakeEngine) A4-P08 PLANNER mode: valid owner approval required at entry; approval revoked between stages => RENDER HELD with reasons (never auto-unheld)",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected 'SUCCEEDED' to be 'BLOCKED' // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M122-2I5hm8/tests/integration/production.test.ts:267:31"
+        },
+        "failingTests": [
+          "WR-01.A4 production workflow (FakeEngine) A4-P08 PLANNER mode: valid owner approval required at entry; approval revoked between stages => RENDER HELD with reasons (never auto-unheld)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9425,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11751
+        },
+        "durationMs": 21810,
+        "cleanup": null
+      },
+      {
+        "id": "M123",
+        "guard": "a4-pilot",
+        "file": "packages/service/src/service.ts",
+        "desc": "isolated pilot channel can start a publish run",
+        "search": "if (includePublish && this.production.isPilotChannel(s)) throw",
+        "replace": "if (false) throw",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 production workflow (FakeEngine) A4-P09 isolated pilot can never create publish runs/intents or publishing accounts",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected 'NOT_FOUND' to be 'FORBIDDEN' // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M123-IpKSXA/tests/integration/production.test.ts:284:116"
+        },
+        "failingTests": [
+          "WR-01.A4 production workflow (FakeEngine) A4-P09 isolated pilot can never create publish runs/intents or publishing accounts"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9585,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11341
+        },
+        "durationMs": 21503,
+        "cleanup": null
+      },
+      {
+        "id": "M124",
+        "guard": "a4-pilot",
+        "file": "packages/service/src/service.ts",
+        "desc": "isolated pilot channel can get a publishing account",
+        "search": "if (this.production.isPilotChannel(this.sc(ws, ch))) throw",
+        "replace": "if (false) throw",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 production workflow (FakeEngine) A4-P09 isolated pilot can never create publish runs/intents or publishing accounts",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected 'NO_ERROR' to be 'FORBIDDEN' // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M124-yIhAKN/tests/integration/production.test.ts:283:120"
+        },
+        "failingTests": [
+          "WR-01.A4 production workflow (FakeEngine) A4-P09 isolated pilot can never create publish runs/intents or publishing accounts"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9298,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11468
+        },
+        "durationMs": 21380,
+        "cleanup": null
+      },
+      {
+        "id": "M125",
+        "guard": "a4-owner",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "agent/MCP principal can start production",
+        "search": "requireOwner(p, 'starting production');",
+        "replace": "",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 production workflow (FakeEngine) A4-P10 owner-only: agent/MCP principals cannot create, start, cancel, retry, redo, review, flag or record receipts",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected 'NO_ERROR' to be 'FORBIDDEN' // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M125-z36Bzm/tests/integration/production.test.ts:303:74"
+        },
+        "failingTests": [
+          "WR-01.A4 production workflow (FakeEngine) A4-P10 owner-only: agent/MCP principals cannot create, start, cancel, retry, redo, review, flag or record receipts"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 10134,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 12854
+        },
+        "durationMs": 23609,
+        "cleanup": null
+      },
+      {
+        "id": "M126",
+        "guard": "a4-mcp",
+        "file": "apps/mcp/src/server.ts",
+        "desc": "MCP exposes a forbidden production.start tool",
+        "search": "server.registerTool('production.artifacts.list', {",
+        "replace": "server.registerTool('production.start', {",
+        "targetTests": [
+          "tests/integration/interfaces.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A1-T16 interfaces share one service; A1-T06 transport trust A1-T16-05 MCP: only read/proposal tools; no approve/publish; proposals stay PROPOSED; production-only runs",
+          "file": "tests/integration/interfaces.test.ts",
+          "message": "AssertionError: expected [ 'channels.list', …(17) ] to deeply equal [ 'channels.list', …(17) ] | at <HOME>/AppData/Local/Temp/wr-a1mut-M126-QuXSBb/tests/integration/interfaces.test.ts:169:19"
+        },
+        "failingTests": [
+          "A1-T16 interfaces share one service; A1-T06 transport trust A1-T16-05 MCP: only read/proposal tools; no approve/publish; proposals stay PROPOSED; production-only runs"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 11623,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 6167
+        },
+        "durationMs": 18559,
+        "cleanup": null
+      },
+      {
+        "id": "M127",
+        "guard": "a4-release",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "UNKNOWN rights receipt still yields RELEASE_READY",
+        "search": "else if (x.status !== 'CLEARED') rightsPending.push(",
+        "replace": "else if (x.status === 'RESTRICTED') rightsPending.push(",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 production workflow (FakeEngine) A4-P11 release status from receipts: UNKNOWN rights => RELEASE_RIGHTS_PENDING; demo claim needs a DEMO_CAPTURE receipt; all CLEARED + human PASS => RELEASE_READY",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected 'RELEASE_READY' to be 'RELEASE_RIGHTS_PENDING' // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M127-lGm7PW/tests/integration/production.test.ts:326:23"
+        },
+        "failingTests": [
+          "WR-01.A4 production workflow (FakeEngine) A4-P11 release status from receipts: UNKNOWN rights => RELEASE_RIGHTS_PENDING; demo claim needs a DEMO_CAPTURE receipt; all CLEARED + human PASS => RELEASE_READY"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 10141,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11850
+        },
+        "durationMs": 22680,
+        "cleanup": null
+      },
+      {
+        "id": "M128",
+        "guard": "a4-agent-budget",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "agent call+repair budget resets per execution instead of per input digest (CR-A3-02)",
+        "search": "let used = ledger.filter((x) => x.outcome === 'OK' || x.outcome === 'INVALID_OUTPUT').length;",
+        "replace": "let used = 0;",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 production workflow (FakeEngine) A4-P13 agent ledger per input digest across providers (CR-A3-02): repair budget shared, sticky refusal, quota failover, WAITING_AGENT, LIVE refused, completed SCRIPT never redone",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected [ 3, +0 ] to deeply equal [ 2, +0 ] | at <HOME>/AppData/Local/Temp/wr-a1mut-M128-8tNN6z/tests/integration/production.test.ts:386:38"
+        },
+        "failingTests": [
+          "WR-01.A4 production workflow (FakeEngine) A4-P13 agent ledger per input digest across providers (CR-A3-02): repair budget shared, sticky refusal, quota failover, WAITING_AGENT, LIVE refused, completed SCRIPT never redone"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 10398,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11778
+        },
+        "durationMs": 22864,
+        "cleanup": null
+      },
+      {
+        "id": "M129",
+        "guard": "a4-media",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "media route serves a file whose bytes changed since it was recorded",
+        "search": "if (sha256 !== ref.sha256 || buf.length !== ref.bytes) throw",
+        "replace": "if (false) throw",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 production workflow (FakeEngine) A4-P15 media route: session, channel-scoped id lookup, realpath containment, sha256 re-verified, mp4 only, Range",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected 200 to be 400 // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M129-vYDaBO/tests/integration/production.test.ts:502:94"
+        },
+        "failingTests": [
+          "WR-01.A4 production workflow (FakeEngine) A4-P15 media route: session, channel-scoped id lookup, realpath containment, sha256 re-verified, mp4 only, Range"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 10404,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11344
+        },
+        "durationMs": 22418,
+        "cleanup": null
+      },
+      {
+        "id": "M130",
+        "guard": "a4-media",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "media route follows a junction outside the media root",
+        "search": "if (!realInside(this.mediaRoot, abs)) throw new AppError('PATH_ESCAPE', 'media resolves outside the media root');",
+        "replace": "",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "SURVIVED",
+        "reason": "all 19 targeted tests passed",
+        "tests": {
+          "total": 19,
+          "passed": 19,
+          "failed": 0,
+          "assertionFailures": 0,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": null,
+        "failingTests": [],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9915,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 0,
+          "ms": 11674
+        },
+        "durationMs": 22248,
+        "cleanup": null
+      },
+      {
+        "id": "M131",
+        "guard": "a4-queue",
+        "file": "packages/service/src/service.ts",
+        "desc": "A1 workflow worker claims production stage jobs",
+        "search": "kinds: JOB_KINDS.filter((k) => k !== 'production') });",
+        "replace": "});",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 production workflow (FakeEngine) A4-P01 isolated pilot: 9 stage jobs on the existing queue, all receipts accepted, FIXTURE master, no publish run/intent; release waits for human playback",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected { s: { ws: 'ws-main', …(1) }, …(9) } to be null | at <HOME>/AppData/Local/Temp/wr-a1mut-M131-Tpo5F9/tests/integration/production.test.ts:74:44"
+        },
+        "failingTests": [
+          "WR-01.A4 production workflow (FakeEngine) A4-P01 isolated pilot: 9 stage jobs on the existing queue, all receipts accepted, FIXTURE master, no publish run/intent; release waits for human playback"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 10192,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11271
+        },
+        "durationMs": 22110,
+        "cleanup": null
+      },
+      {
+        "id": "M132",
+        "guard": "a4-cancel",
+        "file": "packages/core/src/queue.ts",
+        "desc": "cancel during RUNNING + dead worker leaves an unclaimable RETRYABLE job (stress finding)",
+        "search": "j.cancel_requested === 1 ? 'CANCELLED' :",
+        "replace": "false ? 'CANCELLED' :",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 production workflow (FakeEngine) A4-P05b cancel while RUNNING and the worker dies: lease recovery ends the job CANCELLED (never a stuck unclaimable RETRYABLE)",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected false to be true // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M132-wf8I2I/tests/integration/production.test.ts:183:77"
+        },
+        "failingTests": [
+          "WR-01.A4 production workflow (FakeEngine) A4-P05b cancel while RUNNING and the worker dies: lease recovery ends the job CANCELLED (never a stuck unclaimable RETRYABLE)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9708,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11240
+        },
+        "durationMs": 21633,
+        "cleanup": null
+      },
+      {
+        "id": "M133",
+        "guard": "a4-render-lock",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "render-lock waits consume the attempt budget (stress finding)",
+        "search": "if (result.kind === 'JOB' && result.refundAttempt) {",
+        "replace": "if (false) {",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 production workflow (FakeEngine) A4-P14 disk quota and the global one-heavy-render lock (lock wait does not consume attempts)",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected [ …(2) ] to deeply equal [ …(2) ] | at <HOME>/AppData/Local/Temp/wr-a1mut-M133-5jdbA8/tests/integration/production.test.ts:445:36"
+        },
+        "failingTests": [
+          "WR-01.A4 production workflow (FakeEngine) A4-P14 disk quota and the global one-heavy-render lock (lock wait does not consume attempts)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9779,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11368
+        },
+        "durationMs": 21767,
+        "cleanup": null
+      },
+      {
+        "id": "M134",
+        "guard": "a4-voice-provenance",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "native render with edge-tts/unknown voice accepted (lead integration)",
+        "search": "if (vp) return { kind: 'JOB', to: 'BLOCKED', reason: vp };",
+        "replace": "if (false) return null as never;",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 voice provenance (lead integration) A4-P19 a native render whose voice is not the local Kokoro model (edge-tts fallback / unknown cache) is BLOCKED at RENDER, nothing downstream runs",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected 'SUCCEEDED' to be 'BLOCKED' // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M134-uVfDwQ/tests/integration/production.test.ts:561:33"
+        },
+        "failingTests": [
+          "WR-01.A4 voice provenance (lead integration) A4-P19 a native render whose voice is not the local Kokoro model (edge-tts fallback / unknown cache) is BLOCKED at RENDER, nothing downstream runs"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9845,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11334
+        },
+        "durationMs": 21762,
+        "cleanup": null
+      },
+      {
+        "id": "M135",
+        "guard": "a4-voice-provenance",
+        "file": "packages/production/src/qa.ts",
+        "desc": "voice gate accepts a render with no voice at all ('none')",
+        "search": "return voiceEngine === 'kokoro' ? null :",
+        "replace": "return voiceEngine === 'kokoro' || voiceEngine === 'none' ? null :",
+        "targetTests": [
+          "packages/production/test/engine-lumreels.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 14,
+          "passed": 13,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A4 pipeline voice provenance gate (RENDER stage) native + voice lines requires kokoro; fixture engines and silent scripts are exempt",
+          "file": "production/test/engine-lumreels.test.ts",
+          "message": "AssertionError: expected 'null' to match /^VOICE_PROVENANCE/ | at <HOME>/AppData/Local/Temp/wr-a1mut-M135-4uVali/packages/production/test/engine-lumreels.test.ts:101:62"
+        },
+        "failingTests": [
+          "A4 pipeline voice provenance gate (RENDER stage) native + voice lines requires kokoro; fixture engines and silent scripts are exempt"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9654,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 1985
+        },
+        "durationMs": 12190,
+        "cleanup": null
+      },
+      {
+        "id": "M136",
+        "guard": "a4-hf-waiver",
+        "file": "packages/production/src/engine-lumreels.ts",
+        "desc": "HyperFrames engine-finding waiver also hides the same error caused by authored scene code",
+        "search": "!sceneTouchesTimelines && engineTouchesTimelines",
+        "replace": "engineTouchesTimelines",
+        "targetTests": [
+          "packages/production/test/engine-lumreels.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 14,
+          "passed": 13,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A4 LumReels adapter: HyperFrames lint is fail-closed with one documented waiver waives the engine-level finding only when the scene does not touch __timelines and the engine runtime does",
+          "file": "production/test/engine-lumreels.test.ts",
+          "message": "AssertionError: expected { …(2) } to be undefined | at <HOME>/AppData/Local/Temp/wr-a1mut-M136-8NkWhE/packages/production/test/engine-lumreels.test.ts:18:121"
+        },
+        "failingTests": [
+          "A4 LumReels adapter: HyperFrames lint is fail-closed with one documented waiver waives the engine-level finding only when the scene does not touch __timelines and the engine runtime does"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9765,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 2079
+        },
+        "durationMs": 12418,
+        "cleanup": null
+      },
+      {
+        "id": "M137",
+        "guard": "a4-render-log",
+        "file": "packages/production/src/engine-lumreels.ts",
+        "desc": "render with audio.json accepted without a mix summary (silent-video fallback)",
+        "search": "if (hasAudioSpec && !/âm thanh: -?[\\d.]+ LUFS/.test(log)) return false;",
+        "replace": "",
+        "targetTests": [
+          "packages/production/test/engine-lumreels.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 14,
+          "passed": 13,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A4 LumReels adapter: exit 0 is not enough silent-video fallback, error lines and a missing mix summary all fail the render",
+          "file": "production/test/engine-lumreels.test.ts",
+          "message": "AssertionError: expected true to be false // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M137-8fz50W/packages/production/test/engine-lumreels.test.ts:44:54"
+        },
+        "failingTests": [
+          "A4 LumReels adapter: exit 0 is not enough silent-video fallback, error lines and a missing mix summary all fail the render"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9753,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 1985
+        },
+        "durationMs": 12414,
+        "cleanup": null
+      },
+      {
+        "id": "M138",
+        "guard": "a4-voice-provenance",
+        "file": "packages/production/src/engine-lumreels.ts",
+        "desc": "Kokoro line + edge-tts fallback in the same run reported as kokoro",
+        "search": "if (/edge-tts|edge_tts/i.test(log)) return 'other';",
+        "replace": "",
+        "targetTests": [
+          "packages/production/test/engine-lumreels.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 14,
+          "passed": 13,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A4 LumReels adapter: voice provenance (edge-tts fallback is a failure) kokoro only when this run synthesized with Kokoro and no edge-tts line exists",
+          "file": "production/test/engine-lumreels.test.ts",
+          "message": "AssertionError: expected 'kokoro' to be 'other' // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M138-WNXzV0/packages/production/test/engine-lumreels.test.ts:31:113"
+        },
+        "failingTests": [
+          "A4 LumReels adapter: voice provenance (edge-tts fallback is a failure) kokoro only when this run synthesized with Kokoro and no edge-tts line exists"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9873,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 1885
+        },
+        "durationMs": 12358,
+        "cleanup": null
+      },
+      {
+        "id": "M140",
+        "guard": "a4-review-C1",
+        "file": "packages/production/src/engine-lumreels.ts",
+        "desc": "a crashed HyperFrames lint (error, 0 files, exit 1) counts as a clean pass (review C1)",
+        "search": "  return out;\n}\n\nconst ASSET_EXT",
+        "replace": "  return [];\n}\n\nconst ASSET_EXT",
+        "targetTests": [
+          "packages/production/test/engine-lumreels.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 14,
+          "passed": 13,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A4 review fixes (C1, I1, I2, I4) C1 a HyperFrames lint crash or inconsistent report is never a pass",
+          "file": "production/test/engine-lumreels.test.ts",
+          "message": "AssertionError: expected 0 to be greater than or equal to 3 | at <HOME>/AppData/Local/Temp/wr-a1mut-M140-vtWFJw/packages/production/test/engine-lumreels.test.ts:112:54"
+        },
+        "failingTests": [
+          "A4 review fixes (C1, I1, I2, I4) C1 a HyperFrames lint crash or inconsistent report is never a pass"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9723,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 1900
+        },
+        "durationMs": 12253,
+        "cleanup": null
+      },
+      {
+        "id": "M141",
+        "guard": "a4-review-I2",
+        "file": "packages/production/src/engine-lumreels.ts",
+        "desc": "any file (extra html/js, unknown lib) allowed in an authored scene; only index.html is linted (review I2)",
+        "search": "if (r === 'index.html' || r === 'audio.json') continue;",
+        "replace": "if (r !== '') continue;",
+        "targetTests": [
+          "packages/production/test/engine-lumreels.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 14,
+          "passed": 13,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A4 review fixes (C1, I1, I2, I4) I2 an authored scene may only hold index.html, audio.json, assets/<media> and engine-synced lib files",
+          "file": "production/test/engine-lumreels.test.ts",
+          "message": "AssertionError: expected [ Array(1) ] to deeply equal [ …(6) ] | at <HOME>/AppData/Local/Temp/wr-a1mut-M141-G9Ez1h/packages/production/test/engine-lumreels.test.ts:129:47"
+        },
+        "failingTests": [
+          "A4 review fixes (C1, I1, I2, I4) I2 an authored scene may only hold index.html, audio.json, assets/<media> and engine-synced lib files"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9967,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 1853
+        },
+        "durationMs": 12460,
+        "cleanup": null
+      },
+      {
+        "id": "M142",
+        "guard": "a4-review-I1",
+        "file": "packages/production/src/engine-lumreels.ts",
+        "desc": "audio.json may select a non-Kokoro (network) voice engine (review I1)",
+        "search": "if (v.engine !== undefined && v.engine !== 'kokoro') out.push(",
+        "replace": "if (v.engine !== undefined && v.engine === 'never') out.push(",
+        "targetTests": [
+          "packages/production/test/engine-lumreels.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 14,
+          "passed": 13,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A4 review fixes (C1, I1, I2, I4) I1 only a local Kokoro voice may be requested; any non-local voice from a native render is refused even with 0 script lines",
+          "file": "production/test/engine-lumreels.test.ts",
+          "message": "AssertionError: expected [] to have a length of 1 but got +0 | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1862:20)"
+        },
+        "failingTests": [
+          "A4 review fixes (C1, I1, I2, I4) I1 only a local Kokoro voice may be requested; any non-local voice from a native render is refused even with 0 script lines"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9422,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 2632
+        },
+        "durationMs": 12699,
+        "cleanup": null
+      },
+      {
+        "id": "M143",
+        "guard": "a4-review-I1",
+        "file": "packages/production/src/engine-lumreels.ts",
+        "desc": "audio.json may name an edge-tts / non-Kokoro speaker (review I1)",
+        "search": "if (typeof v.speaker !== 'string' || !/^[ab][fm]_[a-z]+$/.test(v.speaker)) out.push(",
+        "replace": "if (typeof v.speaker !== 'string' || !/^.+$/.test(v.speaker)) out.push(",
+        "targetTests": [
+          "packages/production/test/engine-lumreels.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 14,
+          "passed": 13,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A4 review fixes (C1, I1, I2, I4) I1 only a local Kokoro voice may be requested; any non-local voice from a native render is refused even with 0 script lines",
+          "file": "production/test/engine-lumreels.test.ts",
+          "message": "AssertionError: expected [] to have a length of 1 but got +0 | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1862:20)"
+        },
+        "failingTests": [
+          "A4 review fixes (C1, I1, I2, I4) I1 only a local Kokoro voice may be requested; any non-local voice from a native render is refused even with 0 script lines"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 11032,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 1834
+        },
+        "durationMs": 13405,
+        "cleanup": null
+      },
+      {
+        "id": "M144",
+        "guard": "a4-review-I3",
+        "file": "packages/service/src/service.ts",
+        "desc": "an existing older database is migrated implicitly on open, without backup or consent (review I3)",
+        "search": "if (from > 0 && from < LATEST_SCHEMA_VERSION && !o.allowSchemaUpgrade) {",
+        "replace": "if (false) {",
+        "targetTests": [
+          "tests/integration/production-migration.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 3,
+          "passed": 2,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 migration v5 A4-M03 an existing older database is never migrated implicitly; `wr db upgrade` needs --yes and writes a byte-exact backup first (review I3)",
+          "file": "tests/integration/production-migration.test.ts",
+          "message": "AssertionError: expected 'NO_ERROR' to be 'SCHEMA_UPGRADE_REQUIRED' // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M144-SHULEl/tests/integration/production-migration.test.ts:120:18"
+        },
+        "failingTests": [
+          "WR-01.A4 migration v5 A4-M03 an existing older database is never migrated implicitly; `wr db upgrade` needs --yes and writes a byte-exact backup first (review I3)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9641,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 5135
+        },
+        "durationMs": 15474,
+        "cleanup": null
+      },
+      {
+        "id": "M145",
+        "guard": "a4-review-M1",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "media route serves any mp4 artifact, not only the accepted render master (review M1)",
+        "search": "|| !isMaster) throw new AppError('FORBIDDEN'",
+        "replace": ") throw new AppError('FORBIDDEN'",
+        "targetTests": [
+          "tests/integration/production.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 production workflow (FakeEngine) A4-P15 media route: session, channel-scoped id lookup, realpath containment, sha256 re-verified, mp4 only, Range",
+          "file": "tests/integration/production.test.ts",
+          "message": "AssertionError: expected 200 to be 403 // Object.is equality | at <HOME>/AppData/Local/Temp/wr-a1mut-M145-vUuZka/tests/integration/production.test.ts:498:161"
+        },
+        "failingTests": [
+          "WR-01.A4 production workflow (FakeEngine) A4-P15 media route: session, channel-scoped id lookup, realpath containment, sha256 re-verified, mp4 only, Range"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9573,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11847
+        },
+        "durationMs": 22064,
+        "cleanup": null
+      },
+      {
+        "id": "M146",
+        "guard": "a4-review-I3",
+        "file": "packages/service/src/service.ts",
+        "desc": "`wr db upgrade` backs up and migrates a database another process still holds (backup may miss WAL frames)",
+        "search": "if (cp && cp.busy !== 0) throw",
+        "replace": "if (false) throw",
+        "targetTests": [
+          "tests/integration/production-migration.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 3,
+          "passed": 2,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "WR-01.A4 migration v5 A4-M03 an existing older database is never migrated implicitly; `wr db upgrade` needs --yes and writes a byte-exact backup first (review I3)",
+          "file": "tests/integration/production-migration.test.ts",
+          "message": "AssertionError: expected [ 'wr.v3.backup-1796336436662.db' ] to deeply equal [] | at <HOME>/AppData/Local/Temp/wr-a1mut-M146-Dearzc/tests/integration/production-migration.test.ts:135:67"
+        },
+        "failingTests": [
+          "WR-01.A4 migration v5 A4-M03 an existing older database is never migrated implicitly; `wr db upgrade` needs --yes and writes a byte-exact backup first (review I3)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 9893,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 18100
+        },
+        "durationMs": 28578,
+        "cleanup": null
+      }
+    ]
+  },
+  "a0": null,
+  "summary": {
+    "selected": 32,
+    "executed": 32,
+    "killed": 31,
+    "survived": 1,
+    "invalid": 0,
+    "timeout": 0,
+    "infra": 0
+  },
+  "integrity": {
+    "ok": true,
+    "rule": "every production file targeted by a mutant has the same SHA-256 in the real repo before and after the run (all mutations are written only inside per-mutant temp copies; the harness asserts each write path is inside its copy)",
+    "targetFilesChecked": 33,
+    "targetFilesChanged": [],
+    "treeFilesHashed": 212,
+    "otherTreeChangesObserved": [],
+    "otherTreeChangesNote": "none",
+    "gitStatusBefore": " M apps/cli/src/main.ts\n M apps/dashboard/src/App.tsx\n M apps/mcp/src/server.ts\n M apps/server/src/http.ts\n M packages/contracts/schemas/ApiError.schema.json\n M packages/contracts/schemas/Job.schema.json\n M packages/contracts/src/errors.ts\n M packages/contracts/src/index.ts\n M packages/contracts/src/schemas.ts\n M packages/core/src/queue.ts\n M packages/production/src/index.ts\n M packages/service/src/index.ts\n M packages/service/src/service.ts\n M packages/service/src/worker-loop.ts\n M packages/service/src/workflow.ts\n M packages/storage/src/migrations.ts\n?? apps/cli/src/production-cmd.ts\n?? apps/dashboard/src/production-types.ts\n?? apps/dashboard/src/views/Production.tsx\n?? packages/contracts/schemas/AssetReceipt.schema.json\n?? packages/contracts/schemas/AssetReceiptInput.schema.json\n?? packages/contracts/schemas/CreativeBundle.schema.json\n?? packages/contracts/schemas/ProductionRequest.schema.json\n?? packages/contracts/schemas/ProductionStage.schema.json\n?? packages/contracts/schemas/StageReceipt.schema.json\n?? packages/contracts/src/production.ts\n?? packages/production/src/agents.ts\n?? packages/production/src/engine-lumreels.ts\n?? packages/production/src/engine.ts\n?? packages/production/src/fake-engine.ts\n?? packages/production/src/fsguard.ts\n?? packages/production/src/proc.ts\n?? packages/production/src/qa.ts\n?? packages/production/src/scene.ts\n?? packages/production/test/\n?? packages/service/src/production-service.ts\n",
+    "gitStatusAfter": " M apps/cli/src/main.ts\n M apps/dashboard/src/App.tsx\n M apps/mcp/src/server.ts\n M apps/server/src/http.ts\n M packages/contracts/schemas/ApiError.schema.json\n M packages/contracts/schemas/Job.schema.json\n M packages/contracts/src/errors.ts\n M packages/contracts/src/index.ts\n M packages/contracts/src/schemas.ts\n M packages/core/src/queue.ts\n M packages/production/src/index.ts\n M packages/service/src/index.ts\n M packages/service/src/service.ts\n M packages/service/src/worker-loop.ts\n M packages/service/src/workflow.ts\n M packages/storage/src/migrations.ts\n?? apps/cli/src/production-cmd.ts\n?? apps/dashboard/src/production-types.ts\n?? apps/dashboard/src/views/Production.tsx\n?? packages/contracts/schemas/AssetReceipt.schema.json\n?? packages/contracts/schemas/AssetReceiptInput.schema.json\n?? packages/contracts/schemas/CreativeBundle.schema.json\n?? packages/contracts/schemas/ProductionRequest.schema.json\n?? packages/contracts/schemas/ProductionStage.schema.json\n?? packages/contracts/schemas/StageReceipt.schema.json\n?? packages/contracts/src/production.ts\n?? packages/production/src/agents.ts\n?? packages/production/src/engine-lumreels.ts\n?? packages/production/src/engine.ts\n?? packages/production/src/fake-engine.ts\n?? packages/production/src/fsguard.ts\n?? packages/production/src/proc.ts\n?? packages/production/src/qa.ts\n?? packages/production/src/scene.ts\n?? packages/production/test/\n?? packages/service/src/production-service.ts\n",
+    "gitHeadBefore": "9756c96a02b34e0b9f53f99596078e1ae978c0bc",
+    "gitHeadAfter": "9756c96a02b34e0b9f53f99596078e1ae978c0bc",
+    "realNodeModulesIntact": true
+  }
+}

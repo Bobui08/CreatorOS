@@ -1,0 +1,31 @@
+{
+  "schema": "wr.a4-benchmark/1",
+  "measuredAt": "2026-12-04",
+  "host": { "cpu": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz", "logicalCpus": 12, "ramGB": 23.8, "os": "Windows 11 10.0.26340", "node": "v24.15.0", "gpu": "browser GPU auto-detect (HyperFrames)" },
+  "engine": { "name": "lumreels", "head": "355da7331bab9d9f02ae70cec415de9a3de0766d", "renderer": "hyperframes@0.9.102", "ffmpeg": "8.0" },
+  "workload": { "video": "pilot clipboard-history", "durationSec": 36, "frames": 1080, "resolution": "1080x1920@30", "voiceLines": 11, "sfxCues": 27 },
+  "runs": [
+    { "id": "draft-shell", "quality": "draft", "concurrency": 1, "renderWallSec": 218.1, "note": "first Kokoro model load in this session included; shell invocation, not adapter" },
+    { "id": "final-r1", "quality": "looks", "concurrency": 1, "renderWallSec": 8.9, "ok": false, "note": "HyperFrames exit 1 at browser check; not reproducible" },
+    { "id": "final-r2", "quality": "looks", "concurrency": 1, "renderWallSec": 181.2, "endToEndSec": 210.8, "hostCpuBusyPct": 82.4, "attemptDirMB": 53, "note": "end-to-end = doctor + validate (2 lints) + render + inspect (full decode + loudness/black/freeze/silence)" },
+    { "id": "final-r3", "quality": "looks", "concurrency": 1, "renderWallSec": 147.9, "endToEndSec": 173.6, "hostCpuBusyPct": 75.2, "ok": true, "note": "final pilot; warm Kokoro" },
+    { "id": "parallel-2", "quality": "draft", "concurrency": 2, "batchWallSec": 264.5, "perRenderWallSec": [262.7, 264.5], "hostCpuBusyPct": 94.7, "minFreeRamGB": 7.1, "throughputVideoMinPerHour": 16.3, "allKokoro": true }
+  ],
+  "derived": {
+    "serialLooksVideoMinPerHour": 10.2,
+    "serialLooksShorts36sPerHour": 17,
+    "parallel2DraftShorts36sPerHour": 27,
+    "parallelSpeedup2x": 1.65,
+    "bottleneck": "CPU (94.7% busy at concurrency 2) -> concurrency 3 not expected to scale; not measured",
+    "renderShareOfPipeline": "render is NOT the bottleneck for A3 cadence; creative authoring + human review are"
+  },
+  "recommendationForA3": {
+    "defaultRenderConcurrency": 1,
+    "maxRenderConcurrency": 2,
+    "reserveFreeRamGB": 6,
+    "diskPerShortMB": 53,
+    "maxRenderMinPerShort": 15,
+    "plannedShortsPerWeekCeilingFromRenderAlone": "hundreds (not a constraint); plan on human review capacity instead"
+  },
+  "notMeasured": ["concurrency 3", "delivery quality", "60 s shorts", "macOS", "LIVE agent authoring latency/tokens (no live calls)"]
+}

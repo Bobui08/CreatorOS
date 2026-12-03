@@ -1,0 +1,20 @@
+[05:05:11] START hash-before
+[05:05:11] END hash-before rc=0 wall=0s
+[05:05:11] START verify
+[05:06:12] END verify rc=0 wall=61s
+[05:06:12] START e2e
+[05:10:42] END e2e rc=0 wall=270s
+[05:10:42] START stress
+[05:11:26] END stress rc=0 wall=44s
+[05:11:26] START prod-stress
+[05:13:04] END prod-stress rc=0 wall=98s
+[05:13:04] START a0
+[05:13:21] END a0 rc=0 wall=18s
+[05:13:22] START mutation
+[05:13:58] END mutation rc=1 wall=36s
+[05:13:58] START hash-after
+[05:13:58] END hash-after rc=0 wall=0s
+[05:13:58] MATRIX DONE
+[05:14:26] RETRY mutation (attempt 1 baseline: R-09 timing flake 79/80)
+[05:20:42] END mutation rc=0 wall=375s
+[05:20:43] END hash-after rc=0
