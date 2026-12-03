@@ -133,7 +133,9 @@ export function recoverExpired(db: Db, clock: Clock): number {
   const now = clock.nowIso();
   const expired = db.all<R>(`SELECT workspace_id, channel_id, id, attempts, max_attempts, side_effect, fence FROM jobs WHERE state = 'RUNNING' AND lease_expires_at < ?`, [now]);
   for (const j of expired) {
-    const to: JobState = Number(j.attempts) >= Number(j.max_attempts) ? 'FAILED_FINAL' : j.side_effect === 1 ? 'RECONCILE_REQUIRED' : 'RETRYABLE';
+    // R-05: a side-effect job may have made the remote call before the worker died, whatever its attempt count, so it is
+    // always held for reconcile (never FAILED_FINAL here); reconcile decides, and the attempt budget applies to the retry.
+    const to: JobState = j.side_effect === 1 ? 'RECONCILE_REQUIRED' : Number(j.attempts) >= Number(j.max_attempts) ? 'FAILED_FINAL' : 'RETRYABLE';
     const reason = to === 'FAILED_FINAL' ? 'LEASE_EXPIRED_ATTEMPTS_EXHAUSTED' : to === 'RECONCILE_REQUIRED' ? 'WORKER_LOST_DURING_POSSIBLE_SIDE_EFFECT' : 'LEASE_EXPIRED';
     db.run(`UPDATE jobs SET state = ?, reason = ?, lease_owner = NULL, lease_expires_at = NULL, next_run_at = ?, updated_at = ? WHERE workspace_id = ? AND channel_id = ? AND id = ? AND state = 'RUNNING' AND fence = ?`, [
       to, reason, isoFromMs(clock.nowMs() + (to === 'RETRYABLE' ? backoffMs(Number(j.attempts)) : 0)), now, j.workspace_id, j.channel_id, j.id, j.fence,
@@ -226,7 +228,8 @@ export function completeJob(db: Db, clock: Clock, s: Scope, id: string, fence: n
     const row = db.get<R>('SELECT attempts, max_attempts, cancel_requested FROM jobs WHERE workspace_id = ? AND channel_id = ? AND id = ?', [s.ws, s.ch, id])!;
     let to = c.to;
     let reason = c.reason ?? null;
-    if (row.cancel_requested === 1 && to !== 'SUCCEEDED') {
+    // R-07: cancel never overrides RECONCILE_REQUIRED: the destination may hold a remote object and must be reconciled.
+    if (row.cancel_requested === 1 && to !== 'SUCCEEDED' && to !== 'RECONCILE_REQUIRED') {
       to = 'CANCELLED';
       reason = 'CANCELLED_BY_OWNER';
     }

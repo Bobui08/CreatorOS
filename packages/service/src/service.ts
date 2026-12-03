@@ -5,7 +5,7 @@ import {
   type BrandProfile, type ChannelInput, type ProviderId, type JobState,
 } from '@wr/contracts';
 import {
-  ArtifactStore, OwnerAuthority, FakeKeychain, activateHost, addAccount, addBrandRevision, approvePlan, audit, budgetSummary, claimNext, completeJob, createChannel,
+  ArtifactStore, OwnerAuthority, FakeKeychain, activateHost, addAccount, addBrandRevision, approvePlan, audit, authorizationProblems, budgetSummary, claimNext, completeJob, createChannel,
   createRun, createWorkspace, displayTimes, editChannel, ensureHostState, enqueueJob, exportBundle, getAuthorization, getBrandRevision, getChannel, getHostState, getJob,
   getPlan, heartbeat, isOwner, jobCounts, listAccounts, listAttempts, listAuthorizations, listChannels, listJobs, listPlans, newId, proposePlan, requireOwner,
   revokeAuthorization, setChannelPaused, slotToUtc, systemClock, transitionJob, workspaceExists, correlationId as newCorrelationId, assertCanStartWork,
@@ -192,17 +192,24 @@ export class AppService {
   calendar(_p: Principal, ws: string, ch: string) {
     const s = this.sc(ws, ch);
     const channel = getChannel(this.db, s);
-    const auths = listAuthorizations(this.db, s).filter((a) => a.status === 'APPROVED' && Date.parse(a.expiresAt) > this.clock.nowMs());
+    // R-02: an APPROVED row counts as approved only when the full gate check passes (seal, digest, expiry, version).
+    // After a host transfer the owner key differs, so imported approvals show REAPPROVAL_REQUIRED with their reasons.
+    const auths = listAuthorizations(this.db, s)
+      .filter((a) => a.status === 'APPROVED' && Date.parse(a.expiresAt) > this.clock.nowMs())
+      .map((a) => ({ a, problems: authorizationProblems(this.db, this.authority, this.clock, s, a) }));
     const plans = listPlans(this.db, s).filter((pl) => pl.status === 'PROPOSED');
     const intents = listIntents(this.db, s);
     return plans.flatMap((pl) =>
       pl.body.slots.map((slot) => {
         const t = slotToUtc(slot.localDate, slot.localTime, pl.body.timezone, slot.offsetPolicy);
-        const approved = auths.find((a) => a.scope.planId === pl.planId && a.scope.planVersion === pl.version);
+        const forPlan = auths.filter((x) => x.a.scope.planId === pl.planId && x.a.scope.planVersion === pl.version);
+        const approved = forPlan.find((x) => x.problems.length === 0)?.a;
+        const stale = approved ? undefined : forPlan[forPlan.length - 1];
         return {
           planId: pl.planId, planVersion: pl.version, slotId: slot.slotId, topic: slot.topic, platforms: slot.platforms, format: slot.format,
           local: `${slot.localDate} ${slot.localTime}`, timezone: pl.body.timezone, utc: t.ok ? new Date(t.utcMs).toISOString() : null,
-          display: t.ok ? displayTimes(t.utcMs, channel.displayZones) : null, status: approved ? 'APPROVED' : 'DRAFT', authorizationId: approved?.id ?? null,
+          display: t.ok ? displayTimes(t.utcMs, channel.displayZones) : null, status: approved ? 'APPROVED' : stale ? 'REAPPROVAL_REQUIRED' : 'DRAFT', authorizationId: approved?.id ?? stale?.a.id ?? null,
+          approvalProblems: stale ? stale.problems : [],
           intents: intents.filter((i) => i.slotId === slot.slotId).map((i) => ({ destination: i.destination, state: i.state, simulated: true })),
         };
       }),
@@ -225,8 +232,14 @@ export class AppService {
     if (!slot) throw new AppError('NOT_FOUND', 'slot not found in plan');
     let authId: string | null = null;
     if (includePublish) {
-      const a = listAuthorizations(this.db, s).find((x) => x.status === 'APPROVED' && x.scope.planId === plan.planId && x.scope.planVersion === plan.version && Date.parse(x.expiresAt) > this.clock.nowMs());
-      if (!a) throw new AppError('APPROVAL_REQUIRED', 'no current owner authorization for this plan version');
+      // R-02: verify the seal (and every other gate condition) here, not only status/expiry, so a run is never started on
+      // an approval the publish gate will reject.
+      const cands = listAuthorizations(this.db, s).filter((x) => x.status === 'APPROVED' && x.scope.planId === plan.planId && x.scope.planVersion === plan.version);
+      const a = cands.find((x) => authorizationProblems(this.db, this.authority, this.clock, s, x).length === 0);
+      if (!a) {
+        const why = cands.length ? authorizationProblems(this.db, this.authority, this.clock, s, cands[cands.length - 1]!).join(',') : 'NONE';
+        throw new AppError('APPROVAL_REQUIRED', `no valid owner authorization for this plan version (${why}); approve it (after a host transfer: revoke, then approve again)`);
+      }
       authId = a.id;
     }
     const scenario: Scenario = { ...DEFAULT_SCENARIO, ...(o.scenario ?? {}) };
@@ -261,7 +274,11 @@ export class AppService {
     switch (action) {
       case 'pause': to = transitionJob(this.db, this.clock, s, id, 'PAUSED', { allowFrom: ['QUEUED', 'RETRYABLE'], reason: 'paused by owner' }); break;
       case 'resume': to = transitionJob(this.db, this.clock, s, id, 'QUEUED', { allowFrom: ['PAUSED'], reason: 'resumed by owner' }); break;
-      case 'cancel': to = transitionJob(this.db, this.clock, s, id, 'CANCELLED', { reason: 'cancelled by owner' }); break;
+      case 'cancel':
+        // R-07: a job held for reconcile may correspond to a remote object; it is resolved by reconcile, not cancelled.
+        if (j.state === 'RECONCILE_REQUIRED') throw new AppError('RECONCILE_REQUIRED', 'this publish job is held for reconcile; run reconcile first (cancel could hide a remote object)');
+        to = transitionJob(this.db, this.clock, s, id, 'CANCELLED', { reason: 'cancelled by owner' });
+        break;
       case 'retry': {
         if (j.state === 'WAITING_HUMAN') throw new AppError('FORBIDDEN', 'WAITING_HUMAN needs resolve-permission (permission issues) or cancel (policy refusals)');
         if (this.db.get<{ v: string }>(`SELECT value_json AS v FROM settings WHERE workspace_id = ? AND key = 'dispatch_halted'`, [ws])?.v === 'true' && (j.kind === 'research' || j.kind === 'script')) throw new AppError('COST_NOT_AUTHORIZED', 'dispatch halted after a budget violation; owner must review the alert first');
@@ -301,6 +318,14 @@ export class AppService {
     if (!isOwner(p) && p.kind !== 'system' && p.kind !== 'worker') throw new AppError('FORBIDDEN', 'reconcile requires owner or system');
     const s = this.sc(ws, ch);
     const i = getIntent(this.db, s, intentId);
+    // R-08: never reconcile underneath a live publish attempt: while a worker holds an unexpired lease on a publish job
+    // for this destination/slot, its upload may still be in flight. Held until that attempt ends or its lease expires.
+    const inFlight = this.db.get<{ id: string }>(`SELECT id FROM jobs WHERE workspace_id = ? AND channel_id = ? AND kind = 'publish' AND destination = ? AND state = 'RUNNING' AND lease_expires_at >= ? AND run_id IN (SELECT id FROM runs WHERE workspace_id = ? AND channel_id = ? AND slot_id = ?)`, [s.ws, s.ch, i.destination, this.clock.nowIso(), s.ws, s.ch, i.slotId]);
+    if (inFlight) {
+      const held = { kind: 'HELD' as const, reason: `LIVE_LEASE: publish job ${inFlight.id} is in flight; reconcile after it ends or its lease expires` };
+      this.log(p, { ws, ch }, 'publish.reconcile', intentId, { outcome: held.kind, reason: held.reason });
+      return { outcome: held, intent: i };
+    }
     const job = this.db.get<{ run_id: string; id: string }>(`SELECT run_id, id FROM jobs WHERE workspace_id = ? AND channel_id = ? AND kind = 'publish' AND destination = ? AND run_id IN (SELECT id FROM runs WHERE workspace_id = ? AND channel_id = ? AND slot_id = ?) ORDER BY created_at DESC LIMIT 1`, [s.ws, s.ch, i.destination, s.ws, s.ch, i.slotId]);
     const rc = job ? runContext(this.db, s, job.run_id) : null;
     const expected = i.remoteScheduledFor; // intended schedule persisted with the intent before the call
@@ -310,8 +335,8 @@ export class AppService {
       const cur = getJob(this.db, s, job.id);
       if (cur.state === 'RECONCILE_REQUIRED') {
         if (out.kind === 'VERIFIED' || out.kind === 'ALREADY_VERIFIED') transitionJob(this.db, this.clock, s, job.id, 'SUCCEEDED', { reason: `reconciled: ${out.kind}` });
-        else if (out.kind === 'SAFE_TO_RETRY') transitionJob(this.db, this.clock, s, job.id, 'RETRYABLE', { reason: out.reason });
-        else if (out.kind === 'BLOCKED') transitionJob(this.db, this.clock, s, job.id, 'BLOCKED', { reason: out.reason });
+        else if (out.kind === 'SAFE_TO_RETRY') this.releaseHeldJob(s, job.id, out.reason);
+        else if (out.kind === 'BLOCKED') this.settleHeldJob(s, job.id, 'BLOCKED', out.reason);
       }
     }
     this.log(p, { ws, ch }, 'publish.reconcile', intentId, { outcome: out.kind, reason: 'reason' in out ? out.reason : null });
@@ -329,10 +354,26 @@ export class AppService {
       if (getJob(this.db, s, j.id).state !== 'RECONCILE_REQUIRED') continue;
       const rc = runContext(this.db, s, j.run_id);
       const i = listIntents(this.db, s, rc.contentId).find((x) => x.destination === j.destination);
-      if (!i || i.state === 'LOCAL_QUEUED') transitionJob(this.db, this.clock, s, j.id, 'RETRYABLE', { reason: 'no call was made before the crash' });
-      else if (VERIFIED_INTENT_STATES.has(i.state)) transitionJob(this.db, this.clock, s, j.id, 'SUCCEEDED', { reason: 'destination already verified' });
+      if (!i || i.state === 'LOCAL_QUEUED') this.releaseHeldJob(s, j.id, 'no call was made before the crash');
+      else if (VERIFIED_INTENT_STATES.has(i.state) || i.state === 'MANUAL_REQUIRED') transitionJob(this.db, this.clock, s, j.id, 'SUCCEEDED', { reason: `destination already ${i.state}` });
+      // Re-review N-6: the destination already reached a terminal-for-this-run state (crash between the intent write and
+      // completeJob; a BLOCKED destination may still hold remote objects, which the intent keeps recording). Settle the job
+      // as BLOCKED with that reason instead of leaving it RECONCILE_REQUIRED with no action.
+      else if (['BLOCKED', 'MISSED_SCHEDULE', 'CANCELLED'].includes(i.state)) this.settleHeldJob(s, j.id, 'BLOCKED', `destination ${i.state}: ${i.reason ?? ''}`);
     }
     return results;
+  }
+  /**
+   * A held publish job whose destination is proven untouched: retry it, unless the owner asked to cancel it while it was
+   * held (re-review N-5: a cancel request must not leave it RETRYABLE-but-unclaimable forever).
+   */
+  private releaseHeldJob(s: Scope, jobId: string, reason: string) {
+    this.settleHeldJob(s, jobId, 'RETRYABLE', reason);
+  }
+  /** End a reconcile hold; a pending owner cancel wins over any non-success outcome (re-review N-5 / D-1). */
+  private settleHeldJob(s: Scope, jobId: string, to: 'RETRYABLE' | 'BLOCKED', reason: string) {
+    if (getJob(this.db, s, jobId).cancelRequested) transitionJob(this.db, this.clock, s, jobId, 'CANCELLED', { reason: `CANCELLED_BY_OWNER after reconcile: ${reason}`.slice(0, 300) });
+    else transitionJob(this.db, this.clock, s, jobId, to, { reason: reason.slice(0, 300) });
   }
   regate(p: Principal, ws: string, ch: string, intentId: string, newVersionHash: string) {
     const r = regateIntent(this.db, this.clock, p, this.sc(ws, ch), intentId, newVersionHash);

@@ -1,11 +1,11 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { AppError } from '@wr/contracts';
-import { agentPrincipal, mcpPrincipal, OwnerAuthority, type Principal } from '@wr/core';
+import { agentPrincipal, claimNext, mcpPrincipal, OwnerAuthority, type Principal } from '@wr/core';
 import { AppService, executeJob } from '@wr/service';
 import { rmDir } from '@wr/testing';
 import { scope } from '@wr/storage';
 import { executePublish, getIntent, listIntents, reconcileIntent, regateIntent, SimPlatform, upsertIntent } from '../src/index.ts';
-import { publishHarness, simCallCount, remoteObjectCount, intentRowCount, CH, SLOT, CONTENT, SLOT_UTC, HASH_V1, HASH_V2, type Harness } from './harness.ts';
+import { expireLease, publishHarness, simCallCount, remoteObjectCount, intentRowCount, CH, SLOT, CONTENT, SLOT_UTC, HASH_V1, HASH_V2, type Harness } from './harness.ts';
 import { newService, seedTwoChannels, drain, WS } from '../../../tests/integration/helpers.ts';
 
 const cleanups: Array<() => void> = [];
@@ -264,11 +264,17 @@ describe('A1-T12 publish identity, idempotency guard and reconcile (SIMULATED pl
     expect(executePublish(svc2.db, x.clock, sim2, x.s, x.intentId, x.job, SLOT_UTC).kind).toBe('RECONCILE_REQUIRED');
     expect(simCallCount(svc2.db)).toBe(0);
     const owner = svc2.ownerPrincipal();
+    // R-08: the crashed worker's lease is still live in the DB, so reconcile is held until it expires.
+    expect(svc2.reconcile(owner, WS, CH, x.intentId).outcome).toMatchObject({ kind: 'HELD', reason: expect.stringMatching(/^LIVE_LEASE/) });
+    expireLease(svc2.db, x.clock, x.job.id);
+    expect(svc2.jobDetail(owner, WS, CH, x.job.id).job.state).toBe('RECONCILE_REQUIRED');
     expect(svc2.reconcile(owner, WS, CH, x.intentId).outcome.kind).toBe('HELD');
     x.clock.advance(60_000);
     expect(svc2.reconcile(owner, WS, CH, x.intentId).outcome.kind).toBe('SAFE_TO_RETRY');
     expect(simCallCount(svc2.db)).toBe(0);
-    expect(executePublish(svc2.db, x.clock, sim2, x.s, x.intentId, x.job, SLOT_UTC).kind).toBe('VERIFIED');
+    const c2 = claimNext(svc2.db, x.clock, { worker: 'w2', leaseMs: 3_600_000, kinds: ['publish'] })!;
+    expect(c2.id).toBe(x.job.id);
+    expect(executePublish(svc2.db, x.clock, sim2, x.s, x.intentId, { id: c2.id, fence: c2.fence, worker: 'w2' }, SLOT_UTC).kind).toBe('VERIFIED');
     expect(sim2.countObjects('youtube', i.marker!)).toBe(1);
   });
 
@@ -294,6 +300,8 @@ describe('A1-T12 publish identity, idempotency guard and reconcile (SIMULATED pl
     const sim2 = new SimPlatform(svc2.db, x.clock, { faults: { youtube: ['ok'] } });
     expect(executePublish(svc2.db, x.clock, sim2, x.s, x.intentId, x.job, SLOT_UTC).kind).toBe('RECONCILE_REQUIRED');
     expect(simCallCount(svc2.db)).toBe(1);
+    expect(svc2.reconcile(svc2.ownerPrincipal(), WS, CH, x.intentId).outcome.kind).toBe('HELD'); // R-08: live lease
+    expireLease(svc2.db, x.clock, x.job.id);
     const r = svc2.reconcile(svc2.ownerPrincipal(), WS, CH, x.intentId);
     expect(r.outcome).toMatchObject({ kind: 'VERIFIED', state: 'REMOTE_SCHEDULED' });
     expect(r.intent.remoteId).toBe(sim2.searchByMarker('youtube', x.s, 'wr-yt', i.marker!)[0]!.remoteId);

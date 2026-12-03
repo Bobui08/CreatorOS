@@ -1,5 +1,5 @@
 
-> wr-studio@0.1.0 verify
+> wr-studio@0.1.0 verify E:\Downloads\wr-studio
 > pnpm lint && pnpm typecheck && pnpm test && pnpm build:dashboard
 
 
@@ -18,121 +18,136 @@ lint: OK (10 rules, 63 files)
 
  RUN  v5.1.1 E:/Downloads/wr-studio
 
- ✓ packages/agents/test/subprocess.test.ts (15 tests) 13825ms
+ ✓ packages/agents/test/subprocess.test.ts (15 tests) 17528ms
    ✓ A1-T10 attempt dirs: superseded, stale and tampered (5)
-     ✓ A1-T10 late writer from a superseded attempt never adopted: artifact comes from the current attempt 1955ms
-     ✓ A1-T10 output planted for the NEXT attempt dir (predictable name) is removed before dispatch 683ms
-     ✓ A1-T10 stale attempt dir left by a crashed process (pre-existing valid output) is never adopted 565ms
-     ✓ A1-T10 agent that tampers with its task.json is rejected even with a valid output 959ms
-     ✓ A1-T10 oversize output (> expectedOutput.maxBytes) is rejected 317ms
+     ✓ A1-T10 late writer from a superseded attempt never adopted: artifact comes from the current attempt 2198ms
+     ✓ A1-T10 output planted for the NEXT attempt dir (predictable name) is removed before dispatch 962ms
+     ✓ A1-T10 stale attempt dir left by a crashed process (pre-existing valid output) is never adopted 880ms
+     ✓ A1-T10 agent that tampers with its task.json is rejected even with a valid output 379ms
+     ✓ A1-T10 oversize output (> expectedOutput.maxBytes) is rejected 767ms
    ✓ A1-T10 real path escape (directory junction) (2)
-     ✓ A1-T10 output dir replaced by a junction to a dir outside the store is rejected 473ms
+     ✓ A1-T10 output dir replaced by a junction to a dir outside the store is rejected 894ms
    ✓ A1-T10 timeouts, process tree and hard deadline (4)
-     ✓ A1-T10 timeout kills the agent AND its grandchild (tree kill), result returns promptly 1908ms
-     ✓ A1-T10 escaped descendant holding the stdout pipe: hard deadline returns long before the timeout 1858ms
-     ✓ A1-T10 escaped descendant + timeout: stage-2 hard deadline resolves even though the pipe never closes 2278ms
-     ✓ A1-T10 router: escaped-pipe agent claiming success is bounded by the hard deadline and rejected 1811ms
+     ✓ A1-T10 timeout kills the agent AND its grandchild (tree kill), result returns promptly 2203ms
+     ✓ A1-T10 escaped descendant holding the stdout pipe: hard deadline returns long before the timeout 2606ms
+     ✓ A1-T10 escaped descendant + timeout: stage-2 hard deadline resolves even though the pipe never closes 2050ms
+     ✓ A1-T10 router: escaped-pipe agent claiming success is bounded by the hard deadline and rejected 2784ms
    ✓ A1-T10 bounded output, child env, no shell (4)
-     ✓ A1-T10 the spawned child process does not receive secrets or non-allowlisted vars 507ms
- ✓ packages/core/test/transfer.test.ts (18 tests) 6184ms
+     ✓ A1-T10 stdout/stderr are bounded to 256 KiB and flagged truncated 389ms
+     ✓ A1-T10 the spawned child process does not receive secrets or non-allowlisted vars 945ms
+     ✓ A1-T10 no shell: metacharacters in arguments are passed literally, a command string is not interpreted 352ms
+ ✓ packages/core/test/transfer.test.ts (18 tests) 7645ms
    ✓ A1-T14 backup / restore (15)
-     ✓ A1-T14-11 path traversal / absolute / ADS entries in the manifest are rejected and nothing outside is touched 399ms
+     ✓ A1-T14-09 tampered manifest is rejected (hash, logical digest, malformed JSON, secretsIncluded) 344ms
+     ✓ A1-T14-11 path traversal / absolute / ADS entries in the manifest are rejected and nothing outside is touched 434ms
+     ✓ A1-T14-14 import into a non-empty target or over an existing database is rejected without touching it 301ms
    ✓ A1-T15 host transfer (3)
-     ✓ A1-T15-01 export with deactivateSource: source becomes DEACTIVATED and refuses new side-effecting work 907ms
-     ✓ A1-T15-02 imported host starts IMPORTED_PENDING_RECONCILE + paused, refuses claims; activation refused while intents are unresolved, allowed after reconcile 1061ms
-     ✓ A1-T15-03 source NOT deactivated (dual-activation risk): activation needs explicit owner evidence (>= 10 chars) 1127ms
- ✓ packages/core/test/time.test.ts (13 tests) 4104ms
+     ✓ A1-T15-01 export with deactivateSource: source becomes DEACTIVATED and refuses new side-effecting work 1086ms
+     ✓ A1-T15-02 imported host starts IMPORTED_PENDING_RECONCILE + paused, refuses claims; activation refused while intents are unresolved, allowed after reconcile 1242ms
+     ✓ A1-T15-03 source NOT deactivated (dual-activation risk): activation needs explicit owner evidence (>= 10 chars) 1373ms
+ ✓ packages/core/test/time.test.ts (13 tests) 6228ms
    ✓ A1-T13 schedule enforcement in the service (6)
-     ✓ A1-T13-08 job running > 30 min after the slot -> MISSED_SCHEDULE, no catch-up post 626ms
-     ✓ A1-T13-09 job running within the 30 min grace proceeds (slot already past -> immediate SIMULATED publish, not a schedule) 599ms
-     ✓ A1-T13-10 REMOTE_SCHEDULED only after fixture readback; a wrong readback schedule is held instead 587ms
-     ✓ A1-T13-12 restart after being offline past the slot does not flood catch-up posts 1389ms
-     ✓ A1-T13-13 emergencyStop(owner, true) lists the existing remote (SIMULATED) schedules that can still go live 679ms
- ✓ tests/integration/queue-crash.test.ts (12 tests) 25745ms
+     ✓ A1-T13-08 job running > 30 min after the slot -> MISSED_SCHEDULE, no catch-up post 792ms
+     ✓ A1-T13-09 job running within the 30 min grace proceeds (slot already past -> immediate SIMULATED publish, not a schedule) 710ms
+     ✓ A1-T13-10 REMOTE_SCHEDULED only after fixture readback; a wrong readback schedule is held instead 921ms
+     ✓ A1-T13-12 restart after being offline past the slot does not flood catch-up posts 1909ms
+     ✓ A1-T13-13 emergencyStop(owner, true) lists the existing remote (SIMULATED) schedules that can still go live 1547ms
+ ✓ tests/integration/queue-crash.test.ts (12 tests) 33698ms
    ✓ A1-T07 queue with real OS processes (6)
-     ✓ A1-T07-01 N independent processes released by a barrier contend for one job: exactly one owner (5 rounds) 10102ms
+     ✓ A1-T07-01 N independent processes released by a barrier contend for one job: exactly one owner (5 rounds) 11153ms
    ✓ A1-T08 crash recovery with real process termination (6)
-     ✓ A1-T08 crash before-intent: worker killed, restart, reconcile; exactly one remote object; no blind replay 1600ms
-     ✓ A1-T08 crash after-intent: worker killed, restart, reconcile; exactly one remote object; no blind replay 1364ms
-     ✓ A1-T08 crash after-call-before-remote-id: worker killed, restart, reconcile; exactly one remote object; no blind replay 1353ms
-     ✓ A1-T08 crash after-side-effect: worker killed, restart, reconcile; exactly one remote object; no blind replay 1404ms
-     ✓ A1-T08 crash before-commit: worker killed, restart, reconcile; exactly one remote object; no blind replay 1427ms
-     ✓ A1-T08-poison a job that kills its worker on every attempt reaches FAILED_FINAL and is never claimed again 7628ms
- ✓ packages/publishing/test/publish-identity.test.ts (18 tests) 3937ms
-   ✓ A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) (18)
-     ✓ A1-T12-16 service: re-running the publish job after success makes 0 additional SimPlatform calls 1828ms
- ✓ tests/integration/isolation-approval.test.ts (10 tests) 6810ms
+     ✓ A1-T08 crash before-intent: worker killed, restart, reconcile; exactly one remote object; no blind replay 2243ms
+     ✓ A1-T08 crash after-intent: worker killed, restart, reconcile; exactly one remote object; no blind replay 2853ms
+     ✓ A1-T08 crash after-call-before-remote-id: worker killed, restart, reconcile; exactly one remote object; no blind replay 2002ms
+     ✓ A1-T08 crash after-side-effect: worker killed, restart, reconcile; exactly one remote object; no blind replay 1928ms
+     ✓ A1-T08 crash before-commit: worker killed, restart, reconcile; exactly one remote object; no blind replay 1671ms
+     ✓ A1-T08-poison a job that kills its worker on every attempt reaches FAILED_FINAL and is never claimed again 11202ms
+ ✓ tests/integration/review-fixes.test.ts (15 tests) 3148ms
+   ✓ Independent review R-01 / R-02 (host transfer restore path) (2)
+     ✓ R-01 + R-02 CLI: export -> import -> reconcile -> activate works; imported approval is REAPPROVAL_REQUIRED (SEAL_INVALID) until revoke + approve 596ms
+   ✓ Independent review R-03 / R-04 (gate and approvals) (2)
+     ✓ R-03 a temporary gate refusal blocks only the job; the intent stays LOCAL_QUEUED and an owner Retry publishes once the cause is gone 990ms
+ ✓ tests/integration/isolation-approval.test.ts (10 tests) 4801ms
    ✓ A1-T05 isolation (5)
-     ✓ A1-T05-02 cross-channel reads/writes via the service are rejected; composite FKs reject cross-workspace rows 1127ms
+     ✓ A1-T05-02 cross-channel reads/writes via the service are rejected; composite FKs reject cross-workspace rows 994ms
    ✓ A1-T06 approval and gate (5)
-     ✓ A1-T06-01 the gate passes only for the exact approved scope and blocks every listed violation 827ms
-     ✓ A1-T06-02 revoked approval and a new plan version (changed content) block the gate; re-approval required 1554ms
-     ✓ A1-T06-03 only a minted owner principal can approve; forged/other principals are rejected at the service 372ms
-     ✓ A1-T06-04 direct-DB threat model: a forged APPROVED row without a valid seal never passes the gate 1526ms
-     ✓ A1-T06-05 direct-DB threat model: the approved plan version rewritten under a genuine seal is caught by PLAN_DIGEST_MISMATCH (A1-T22 gap) 1082ms
- ✓ tests/integration/e2e-vertical-slice.test.ts (1 test) 2069ms
-   ✓ A1-T18 full simulated vertical slice (two channels) (1)
-     ✓ A1-T18-01 fallback, partial platform failure, manual TikTok, reconcile, analytics; restart resumes without regenerating 2053ms
- ✓ packages/agents/test/router.test.ts (42 tests) 35049ms
+     ✓ A1-T06-01 the gate passes only for the exact approved scope and blocks every listed violation 934ms
+     ✓ A1-T06-02 revoked approval and a new plan version (changed content) block the gate; re-approval required 812ms
+     ✓ A1-T06-04 direct-DB threat model: a forged APPROVED row without a valid seal never passes the gate 756ms
+     ✓ A1-T06-05 direct-DB threat model: the approved plan version rewritten under a genuine seal is caught by PLAN_DIGEST_MISMATCH (A1-T22 gap) 705ms
+ ✓ packages/agents/test/router.test.ts (42 tests) 42189ms
    ✓ A1-T09 router: A0 spike ports (C2-01..C2-30) (31)
-     ✓ A1-T09 C2-01 Claude success, no fallback 383ms
-     ✓ A1-T09 C2-02 Claude quota -> Antigravity success (codex untouched) 936ms
-     ✓ A1-T09 C2-03 Claude quota + Antigravity rate limit -> Codex success 889ms
-     ✓ A1-T09 C2-04 all providers exhausted -> WAITING_AGENT, bounded (one attempt each, no recursion) 1775ms
-     ✓ A1-T09 C2-05 AUTH_REQUIRED disables provider; next provider used; second task skips it 1078ms
-     ✓ A1-T09 C2-06 transient retry bounded to 2, then alternate 1436ms
-     ✓ A1-T09 C2-07 transient then success on the same provider 824ms
-     ✓ A1-T09 C2-08 invalid output -> one repair -> success 639ms
-     ✓ A1-T09 C2-09 invalid twice -> alternate provider (repair budget is 1) 1079ms
-     ✓ A1-T09 C2-10 POLICY_REFUSAL stops; never routed to an alternate 685ms
-     ✓ A1-T09 C2-11 PERMISSION_DENIED stops; never routed to an alternate 371ms
-     ✓ A1-T09 C2-12 UNKNOWN failure stops for diagnosis (no fallback, sticky) 484ms
-     ✓ A1-T09 C2-13 timeout kills the whole process tree (child + grandchild), then alternate 5145ms
-     ✓ A1-T09 C2-16 cross-channel output rejected (identity check) 451ms
-     ✓ A1-T09 C2-17 output written outside the attempt dir is never adopted 422ms
-     ✓ A1-T09 C2-19 stale attempt output is fenced (late result of a superseded job owner rejected) 1292ms
-     ✓ A1-T09 C2-21 tampered adopted artifact is not trusted on resume (redone, new artifact) 507ms
-     ✓ A1-T09 C2-24 global maxAttempts bounds total work across providers 866ms
-     ✓ A1-T09 C2-27b (F-01) PERMISSION_DENIED cleared only by the owner, then re-routes 437ms
-     ✓ A1-T09 C2-28 (F-02) late output from a superseded attempt is never adopted (per-attempt dirs) 2676ms
-     ✓ A1-T09 C2-29 (F-03) maxAttempts is durable across route() calls, router instances and DB reopen 788ms
-     ✓ A1-T09 C2-30 (F-06) output reached through a junction/symlink outside the attempt dir is rejected 492ms
+     ✓ A1-T09 C2-01 Claude success, no fallback 429ms
+     ✓ A1-T09 C2-02 Claude quota -> Antigravity success (codex untouched) 1458ms
+     ✓ A1-T09 C2-03 Claude quota + Antigravity rate limit -> Codex success 1430ms
+     ✓ A1-T09 C2-04 all providers exhausted -> WAITING_AGENT, bounded (one attempt each, no recursion) 1715ms
+     ✓ A1-T09 C2-05 AUTH_REQUIRED disables provider; next provider used; second task skips it 1847ms
+     ✓ A1-T09 C2-06 transient retry bounded to 2, then alternate 2347ms
+     ✓ A1-T09 C2-07 transient then success on the same provider 1563ms
+     ✓ A1-T09 C2-08 invalid output -> one repair -> success 963ms
+     ✓ A1-T09 C2-09 invalid twice -> alternate provider (repair budget is 1) 1072ms
+     ✓ A1-T09 C2-10 POLICY_REFUSAL stops; never routed to an alternate 314ms
+     ✓ A1-T09 C2-11 PERMISSION_DENIED stops; never routed to an alternate 305ms
+     ✓ A1-T09 C2-12 UNKNOWN failure stops for diagnosis (no fallback, sticky) 332ms
+     ✓ A1-T09 C2-13 timeout kills the whole process tree (child + grandchild), then alternate 6392ms
+     ✓ A1-T09 C2-15 provider not installed/ready -> skipped; none ready -> WAITING_AGENT 345ms
+     ✓ A1-T09 C2-16 cross-channel output rejected (identity check) 609ms
+     ✓ A1-T09 C2-17 output written outside the attempt dir is never adopted 509ms
+     ✓ A1-T09 C2-18 model claiming QA PASS does not bypass the independent schema check (claims stripped) 302ms
+     ✓ A1-T09 C2-19 stale attempt output is fenced (late result of a superseded job owner rejected) 1443ms
+     ✓ A1-T09 C2-20 resume from neutral checkpoint: validated artifact reused, no provider call (new router + reopened DB) 308ms
+     ✓ A1-T09 C2-21 tampered adopted artifact is not trusted on resume (redone, new artifact) 603ms
+     ✓ A1-T09 C2-22 same taskId with different content is refused (immutable task) 474ms
+     ✓ A1-T09 C2-24 global maxAttempts bounds total work across providers 1038ms
+     ✓ A1-T09 C2-25 role capability filters providers before preference order 351ms
+     ✓ A1-T09 C2-27 (F-01) refusal is sticky: re-routing later (new router, reopened DB) never dispatches to an alternate 530ms
+     ✓ A1-T09 C2-27b (F-01) PERMISSION_DENIED cleared only by the owner, then re-routes 638ms
+     ✓ A1-T09 C2-28 (F-02) late output from a superseded attempt is never adopted (per-attempt dirs) 2925ms
+     ✓ A1-T09 C2-29 (F-03) maxAttempts is durable across route() calls, router instances and DB reopen 841ms
+     ✓ A1-T09 C2-30 (F-06) output reached through a junction/symlink outside the attempt dir is rejected 839ms
    ✓ A1-T09 router: providers, capability, circuits and owner controls (11)
-     ✓ A1-T09 each fixture provider (claude, antigravity, codex) can serve a task alone 780ms
-     ✓ A1-T09 AUTH circuit persisted in provider_state; still open after new router AND DB reopen; owner-only reconnect 1607ms
-     ✓ A1-T09 quota circuit: cooldown persisted across reopen; skipped before expiry, dispatched exactly at expiry 2168ms
-     ✓ A1-T09 rate-limit circuit: short cooldown (rateCooldownMs), then provider is used again 2181ms
-     ✓ A1-T09 unknown error is sticky BLOCKED across router instances and reopen (no re-dispatch) 402ms
-     ✓ A1-T09 policy refusal sticky after reopen: no fallback, no resolvePermission by anyone 339ms
-     ✓ A1-T09 resolvePermission: owner only; CONFLICT when the task is not waiting for a human 454ms
-     ✓ A1-T09 clearing a permission refusal only clears history up to that point (a later refusal is sticky again) 439ms
-     ✓ A1-T09 durable attempt budget counts attempts from earlier routes across providers 645ms
- ✓ tests/integration/regressions.test.ts (2 tests) 1622ms
-   ✓ A1 regressions found by the stress harness (2)
-     ✓ A1-BUG-03 two runs of the same slot (shared logical job) both adopt their own research/script artifacts 1448ms
- ✓ tests/integration/interfaces.test.ts (7 tests) 1880ms
+     ✓ A1-T09 each fixture provider (claude, antigravity, codex) can serve a task alone 1751ms
+     ✓ A1-T09 preference order is the task order, not the registration order 538ms
+     ✓ A1-T09 capability-first: research role is routed only to research-capable providers, research schema adopted 515ms
+     ✓ A1-T09 AUTH circuit persisted in provider_state; still open after new router AND DB reopen; owner-only reconnect 1522ms
+     ✓ A1-T09 quota circuit: cooldown persisted across reopen; skipped before expiry, dispatched exactly at expiry 1350ms
+     ✓ A1-T09 rate-limit circuit: short cooldown (rateCooldownMs), then provider is used again 1072ms
+     ✓ A1-T09 resolvePermission: owner only; CONFLICT when the task is not waiting for a human 500ms
+     ✓ A1-T09 clearing a permission refusal only clears history up to that point (a later refusal is sticky again) 710ms
+     ✓ A1-T09 durable attempt budget counts attempts from earlier routes across providers 1575ms
+ ✓ packages/publishing/test/publish-identity.test.ts (18 tests) 3266ms
+   ✓ A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) (18)
+     ✓ A1-T12-16 service: re-running the publish job after success makes 0 additional SimPlatform calls 913ms
+ ✓ packages/agents/test/billing.test.ts (6 tests) 2069ms
+   ✓ A1-T11 billing / $0 guard (6)
+     ✓ A1-T11-02 a reported charge > $0 persists a VIOLATION + alert, halts dispatch, adopts nothing and never falls back or retries 407ms
+     ✓ A1-T11-03 UNKNOWN usage is recorded as UNKNOWN (never $0), does not halt, and the output is still validated 330ms
+     ✓ A1-T11-06 (re-review N-4 / D-4) a late refusal from a worker that lost its lease: POLICY_REFUSAL stays sticky, PERMISSION_DENIED does not 711ms
+ ✓ tests/integration/e2e-vertical-slice.test.ts (1 test) 1596ms
+   ✓ A1-T18 full simulated vertical slice (two channels) (1)
+     ✓ A1-T18-01 fallback, partial platform failure, manual TikTok, reconcile, analytics; restart resumes without regenerating 1590ms
+ ✓ tests/integration/interfaces.test.ts (7 tests) 1684ms
    ✓ A1-T16 interfaces share one service; A1-T06 transport trust (7)
-     ✓ A1-T06-HTTP-expiry an expired owner session is rejected for reads and mutations (A1-T22 gap) 483ms
-     ✓ A1-T16-04 CLI: same contract; exit codes; no --by owner path; live refused 317ms
-     ✓ A1-T16-05 MCP: only read/proposal tools; no approve/publish; proposals stay PROPOSED; production-only runs 352ms
- ✓ tests/integration/security.test.ts (6 tests) 1490ms
+     ✓ A1-T16-01 HTTP: health is public, owner data requires a session; no CORS headers 305ms
+     ✓ A1-T06-HTTP-expiry an expired owner session is rejected for reads and mutations (A1-T22 gap) 491ms
+ ✓ tests/integration/security.test.ts (6 tests) 1360ms
    ✓ A1-T20 security (6)
-     ✓ A1-T20-01 malicious topic text is stored and passed as inert data: no SQL effect, no path effect, no approval 917ms
-     ✓ A1-T20-02 live mode cannot be enabled through any transport (service, HTTP body, MCP has no such parameter) 409ms
- ✓ packages/agents/test/billing.test.ts (4 tests) 752ms
- ✓ packages/publishing/test/auth-failure.test.ts (2 tests) 790ms
+     ✓ A1-T20-01 malicious topic text is stored and passed as inert data: no SQL effect, no path effect, no approval 749ms
+     ✓ A1-T20-02 live mode cannot be enabled through any transport (service, HTTP body, MCP has no such parameter) 436ms
+ ✓ tests/integration/regressions.test.ts (2 tests) 1396ms
+   ✓ A1 regressions found by the stress harness (2)
+     ✓ A1-BUG-03 two runs of the same slot (shared logical job) both adopt their own research/script artifacts 1320ms
+ ✓ packages/publishing/test/auth-failure.test.ts (2 tests) 960ms
    ✓ A1-T12 publish auth failure (A0 D3-D) (2)
-     ✓ A1-T12-18 service: YouTube auth failure blocks only YouTube; Facebook still publishes; nothing is retried 640ms
- ✓ tests/integration/cli-parse.test.ts (2 tests) 278ms
- ✓ packages/analytics/test/snapshots.test.ts (8 tests) 537ms
- ✓ tests/integration/contracts-migrations.test.ts (12 tests) 993ms
-   ✓ A1-T04 migrations (5)
-     ✓ A1-T04-01 fresh DB migrates to latest; foreign keys are ON for every connection 404ms
+     ✓ A1-T12-18 service: YouTube auth failure blocks only YouTube; Facebook still publishes; nothing is retried 782ms
+ ✓ tests/integration/contracts-migrations.test.ts (12 tests) 499ms
+ ✓ packages/analytics/test/snapshots.test.ts (8 tests) 188ms
+ ✓ tests/integration/cli-parse.test.ts (2 tests) 79ms
 
- Test Files  16 passed (16)
-      Tests  172 passed (172)
-   Start at  17:10:05
-   Duration  40.28s (tests 94%, import 6%)
+ Test Files  17 passed (17)
+      Tests  189 passed (189)
+   Start at  18:31:47
+   Duration  48.93s (tests 93%, import 6%)
 
 JSON report written to E:/Downloads/wr-studio/.tmp/vitest-results.json
 
@@ -146,11 +161,6 @@ rendering chunks...
 computing gzip size...
 apps/dashboard/dist/index.html                   0.44 kB │ gzip:  0.27 kB
 apps/dashboard/dist/assets/index-BY1yycHc.css   12.31 kB │ gzip:  3.36 kB
-apps/dashboard/dist/assets/index-BcbTHgO-.js   256.98 kB │ gzip: 76.11 kB
+apps/dashboard/dist/assets/index-Dg-AXX-x.js   257.28 kB │ gzip: 76.16 kB
 
-[32m✓ built in 779ms[39m
-
-real	1m1.510s
-user	0m0.183s
-sys	0m0.198s
-exit=0
+[32m✓ built in 248ms[39m

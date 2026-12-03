@@ -8,6 +8,8 @@ export interface WorkerOpts {
   pollMs?: number;
   maxJobs?: number;
   idleExitMs?: number;
+  /** Interval of the periodic reconcile pass (R-09). Default 60 s. */
+  reconcileEveryMs?: number;
   only?: Scope;
   signal?: AbortSignal;
   log?: (m: string) => void;
@@ -28,8 +30,20 @@ export async function runWorker(svc: AppService, o: WorkerOpts): Promise<{ execu
   } catch (e) {
     o.log?.(`reconcile at startup failed: ${(e as Error).message}`);
   }
+  // R-09: held destinations are re-checked periodically, not only at startup (e.g. a HELD readback window that passes
+  // while this worker is running, or a lease that expired on another worker).
+  const reconcileEveryMs = o.reconcileEveryMs ?? 60_000;
+  let lastReconcile = Date.now();
   while (!o.signal?.aborted) {
     if (o.maxJobs !== undefined && executed >= o.maxJobs) break;
+    if (Date.now() - lastReconcile >= reconcileEveryMs) {
+      lastReconcile = Date.now();
+      try {
+        svc.reconcilePending(systemPrincipal('worker-periodic'));
+      } catch (e) {
+        o.log?.(`periodic reconcile failed: ${(e as Error).message}`);
+      }
+    }
     const c = svc.claim(o.workerId, leaseMs, o.only);
     if (!c) {
       if (o.idleExitMs !== undefined && Date.now() - idleSince > o.idleExitMs) break;

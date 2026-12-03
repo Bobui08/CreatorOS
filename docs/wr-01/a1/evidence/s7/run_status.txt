@@ -1,0 +1,11 @@
+started 2026-12-03T18:31:29+07:00 head=95acd1147474fe6b6946e654f41139a8bd9b8ef5
+verify exit=0 seconds=69
+schemas exit=0 seconds=1
+a0 exit=0 seconds=23
+e2e exit=0 seconds=135
+stress exit=0 seconds=67
+mutation exit=1 seconds=1158
+finished 2026-12-03T18:48:21+07:00
+mutation exit=0 seconds=1044
+finished 2026-12-03T18:53:48+07:00
+mutation(rerun, alone) exit=0 seconds=900 finished 2026-12-03T19:09:20+07:00

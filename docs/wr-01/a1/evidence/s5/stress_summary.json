@@ -11,7 +11,7 @@
     "leaseExpired": 2,
     "dupReceipts": 0,
     "maxObjects": 1,
-    "wallMs": 16977,
+    "wallMs": 17035,
     "violations": []
   },
   {
@@ -23,10 +23,10 @@
       "SUCCEEDED": 145
     },
     "killed": 2,
-    "leaseExpired": 2,
+    "leaseExpired": 0,
     "dupReceipts": 0,
     "maxObjects": 1,
-    "wallMs": 27304,
+    "wallMs": 10964,
     "violations": []
   },
   {
@@ -41,7 +41,7 @@
     "leaseExpired": 2,
     "dupReceipts": 0,
     "maxObjects": 1,
-    "wallMs": 18094,
+    "wallMs": 26208,
     "violations": []
   }
 ]

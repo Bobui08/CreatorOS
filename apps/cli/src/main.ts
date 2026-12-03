@@ -86,8 +86,8 @@ export async function runCli(argv: string[], io: CliIo = { out: (s) => process.s
     const bundle = path.resolve(need(sub, 'bundleDir'));
     const target = path.resolve(need(rest[0], 'newDataDir'));
     if (fs.existsSync(path.join(target, 'wr.db'))) throw new AppError('TRANSFER_REJECTED', 'target already has a database (import only into a fresh location)');
-    fs.mkdirSync(target, { recursive: true });
-    const owner = OwnerAuthority.loadOrCreate(target).mintOwner('cli-import');
+    // R-01: do not create the target (or owner.key in it) before importBundle; it requires a fresh, empty location.
+    const owner = OwnerAuthority.ephemeral().mintOwner('cli-import');
     const r = importBundle({ nowIso: () => new Date().toISOString(), nowMs: () => Date.now() } as never, owner, bundle, target);
     show({ imported: true, dataDir: target, state: 'IMPORTED_PENDING_RECONCILE', paused: true, manifest: { sourceHostId: r.manifest.sourceHostId, sourceDeactivated: r.manifest.sourceDeactivated, artifacts: r.manifest.artifacts.length } });
     return 0;

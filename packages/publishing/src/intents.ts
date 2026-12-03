@@ -67,6 +67,11 @@ export function regateIntent(db: Db, clock: Clock, principal: Principal, s: Scop
   requireOwner(principal, 'publish re-gate');
   const i = getIntent(db, s, id);
   if (VERIFIED_INTENT_STATES.has(i.state) || i.remoteId) throw new AppError('CONFLICT', 'destination already has a remote effect; republishing needs a new slot and approval');
+  // R-10: outside LOCAL_QUEUED a marker means a call was made (auth refusal, duplicates, ...); only reconcile or an owner
+  // decision on the remote side may resolve that. LOCAL_QUEUED with a marker is the reconcile-proven "no remote object" case.
+  // Exception (re-review N-2): BLOCKED AUTH_REQUIRED is a definite platform refusal (nothing created remotely), so the
+  // owner can re-gate it after reconnecting the account.
+  if (i.marker && i.state !== 'LOCAL_QUEUED' && !(i.state === 'BLOCKED' && i.reason === 'AUTH_REQUIRED')) throw new AppError('RECONCILE_REQUIRED', 'destination has a publish marker (a call may have been made); reconcile instead of re-gating');
   db.run('UPDATE publish_intents SET version_hash = ?, version_rev = version_rev + 1, state = ?, reason = ?, updated_at = ? WHERE workspace_id = ? AND channel_id = ? AND id = ?', [
     newVersionHash, 'LOCAL_QUEUED', 're-gated by owner', clock.nowIso(), s.ws, s.ch, id,
   ]);

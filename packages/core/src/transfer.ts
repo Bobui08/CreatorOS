@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { backup } from 'node:sqlite';
 import { AppError, canonicalJson, sha256Hex, TransferManifestSchema, type TransferManifest } from '@wr/contracts';
-import { openDb, migrate, currentVersion, assertSafeRelPath, isInsideReal, writeFileAtomic, type Db } from '@wr/storage';
+import { openDb, migrate, currentVersion, assertSafeRelPath, isInsideReal, renameWithRetry, writeFileAtomic, type Db } from '@wr/storage';
 import type { Clock } from './clock.ts';
 import { newId } from './clock.ts';
 import { getHostState } from './host.ts';
@@ -56,19 +56,29 @@ export async function exportBundle(db: Db, clock: Clock, principal: Principal, o
   const running = db.get<{ n: number }>(`SELECT count(*) AS n FROM jobs WHERE state = 'RUNNING'`)!;
   if (Number(running.n) > 0) throw new AppError('TRANSFER_REJECTED', `source not quiescent: ${running.n} job(s) still RUNNING`);
   if (fs.existsSync(o.outDir)) throw new AppError('TRANSFER_REJECTED', 'export destination already exists');
-  if (o.deactivateSource) {
-    db.run(`UPDATE host_state SET activation_state = 'DEACTIVATED', deactivated_at = ?, deactivation_evidence = ?, updated_at = ? WHERE id = 1`, [clock.nowIso(), o.evidence ?? 'exported with --deactivate-source', clock.nowIso()]);
-  }
+  const before = getHostState(db);
+  let deactivated = false;
   const staging = `${o.outDir}.staging-${newId('x')}`;
-  fs.mkdirSync(path.join(staging, 'artifacts'), { recursive: true });
   try {
+    // Deactivate FIRST (re-review N-1): a DEACTIVATED host never claims side-effect jobs, so nothing can publish on the
+    // source while the async backup runs, even if the owner resumes mid-export. R-11: if anything below fails, the
+    // previous activation state is restored, so a failed export never leaves the source deactivated.
+    if (o.deactivateSource) {
+      db.run(`UPDATE host_state SET activation_state = 'DEACTIVATED', deactivated_at = ?, deactivation_evidence = ?, updated_at = ? WHERE id = 1`, [clock.nowIso(), o.evidence ?? 'exported with --deactivate-source', clock.nowIso()]);
+      deactivated = true;
+    }
+    fs.mkdirSync(path.join(staging, 'artifacts'), { recursive: true });
     db.exec('PRAGMA wal_checkpoint(PASSIVE)');
     const dbFile = path.join(staging, 'wr.db');
     await backup(db.raw(), dbFile);
     const dbBuf = fs.readFileSync(dbFile);
     const snap = openDb(dbFile, { readOnly: true });
-    const ld = logicalDigest(snap);
-    snap.close();
+    let ld: string;
+    try {
+      ld = logicalDigest(snap);
+    } finally {
+      snap.close();
+    }
     for (const ext of ['-wal', '-shm']) if (fs.existsSync(dbFile + ext)) fs.rmSync(dbFile + ext);
     const artifacts: TransferManifest['artifacts'] = [];
     const wsRoot = path.join(o.artifactsRoot, o.workspaceId);
@@ -102,10 +112,18 @@ export async function exportBundle(db: Db, clock: Clock, principal: Principal, o
       secretsIncluded: false,
     });
     writeFileAtomic(path.join(staging, 'manifest.json'), JSON.stringify(manifest, null, 2));
-    fs.renameSync(staging, o.outDir);
+    renameWithRetry(staging, o.outDir);
     return { dir: o.outDir, manifest };
   } catch (e) {
-    fs.rmSync(staging, { recursive: true, force: true });
+    // Restore first (re-review D-3): a cleanup failure (e.g. EBUSY on Windows) must never leave the source deactivated.
+    if (deactivated) {
+      db.run(`UPDATE host_state SET activation_state = ?, deactivated_at = ?, deactivation_evidence = ?, updated_at = ? WHERE id = 1`, [before.activationState, before.deactivatedAt, before.deactivationEvidence, clock.nowIso()]);
+    }
+    try {
+      fs.rmSync(staging, { recursive: true, force: true });
+    } catch {
+      /* best effort: a leftover *.staging-* dir is never treated as a bundle (no manifest rename happened) */
+    }
     throw e;
   }
 }
@@ -164,7 +182,7 @@ export function importBundle(clock: Clock, principal: Principal, bundleDir: stri
       if (fs.readdirSync(targetDataDir).length) throw new AppError('TRANSFER_REJECTED', 'target directory is not empty');
       fs.rmdirSync(targetDataDir);
     }
-    fs.renameSync(staging, targetDataDir);
+    renameWithRetry(staging, targetDataDir);
     return { manifest, dbFile: path.join(targetDataDir, 'wr.db') };
   } catch (e) {
     fs.rmSync(staging, { recursive: true, force: true });

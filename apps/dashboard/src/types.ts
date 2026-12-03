@@ -112,7 +112,8 @@ export interface CalendarSlot {
   timezone: string;
   utc: string | null;
   display: Record<string, string> | null;
-  status: 'APPROVED' | 'DRAFT';
+  status: 'APPROVED' | 'DRAFT' | 'REAPPROVAL_REQUIRED';
+  approvalProblems?: string[];
   authorizationId: string | null;
   intents: Array<{ destination: string; state: string; simulated: true }>;
 }

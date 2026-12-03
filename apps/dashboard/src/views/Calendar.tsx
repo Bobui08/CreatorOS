@@ -105,6 +105,7 @@ export function CalendarView() {
                       <td>
                         <StateChip state={s.status} testId={`slot-status-${s.planId}-${s.slotId}`} />
                         {s.authorizationId && <div className="mono muted small">{short(s.authorizationId, 14)}</div>}
+                        {s.approvalProblems && s.approvalProblems.length > 0 && <div className="small warn" data-testid={`slot-problems-${s.planId}-${s.slotId}`}>{s.approvalProblems.join(", ")}</div>}
                       </td>
                       <td>
                         {s.intents.length === 0 ? (

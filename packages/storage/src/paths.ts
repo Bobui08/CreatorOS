@@ -72,6 +72,25 @@ export function ensureDirInside(root: string, absDir: string): void {
   }
 }
 
+const RENAME_RETRY_CODES = new Set(['EPERM', 'EACCES', 'EBUSY']);
+/**
+ * rename with a short bounded retry for transient Windows sharing violations (a fresh file/dir briefly held open by an
+ * indexer or anti-virus scanner: EPERM/EACCES/EBUSY). Any other error, or the same error after ~1 s, is thrown.
+ * Found as the cause of A1-FLAKE-01 (EPERM on the import staging rename).
+ */
+export function renameWithRetry(from: string, to: string): void {
+  for (let i = 0; ; i++) {
+    try {
+      fs.renameSync(from, to);
+      return;
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException).code ?? '';
+      if (!RENAME_RETRY_CODES.has(code) || i >= 10) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20 * (i + 1));
+    }
+  }
+}
+
 /** Atomic write: temp file in the same dir, fsync, rename. */
 export function writeFileAtomic(abs: string, data: string | Uint8Array): void {
   const tmp = `${abs}.tmp-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -82,5 +101,5 @@ export function writeFileAtomic(abs: string, data: string | Uint8Array): void {
   } finally {
     fs.closeSync(fd);
   }
-  fs.renameSync(tmp, abs);
+  renameWithRetry(tmp, abs);
 }

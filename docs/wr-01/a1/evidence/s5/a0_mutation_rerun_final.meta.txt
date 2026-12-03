@@ -1,4 +1,4 @@
 command: node spikes/mutation/run-mutations.mjs (cwd repo root)
-exit=0 timedOut=false secs=317
+exit=0 timedOut=false secs=264
 spikes/ files changed by the run: 0
 stderr: (empty)

@@ -4,7 +4,7 @@
     "platform": "win32",
     "release": "10.0.26340",
     "cpus": 12,
-    "freeMemMb": 8110,
+    "freeMemMb": 9143,
     "node": "v24.15.0"
   },
   "burst": {
@@ -17,38 +17,38 @@
     "perWorker": [
       {
         "worker": "b0",
-        "claims": 10,
-        "busyRetries": 0
-      },
-      {
-        "worker": "b1",
-        "claims": 8,
-        "busyRetries": 0
-      },
-      {
-        "worker": "b2",
         "claims": 5,
         "busyRetries": 0
       },
       {
+        "worker": "b1",
+        "claims": 6,
+        "busyRetries": 0
+      },
+      {
+        "worker": "b2",
+        "claims": 10,
+        "busyRetries": 0
+      },
+      {
         "worker": "b3",
-        "claims": 3,
+        "claims": 10,
         "busyRetries": 0
       },
       {
         "worker": "b4",
-        "claims": 7,
+        "claims": 3,
         "busyRetries": 0
       },
       {
         "worker": "b5",
-        "claims": 7,
+        "claims": 6,
         "busyRetries": 0
       }
     ],
     "dbAttempts": 40,
     "runningWithFence1": 40,
-    "wallMs": 772,
+    "wallMs": 480,
     "exitCodes": [
       0,
       0,
@@ -76,8 +76,8 @@
     "totalAttempts": 162,
     "maxFence": 2,
     "killedWorkerPids": [
-      20684,
-      20324
+      23840,
+      32680
     ],
     "workerExitCodes": [
       null,
@@ -90,6 +90,7 @@
       0
     ],
     "restartPassesOpenJobs": [
+      1,
       0
     ],
     "remote": {
@@ -123,13 +124,13 @@
       ]
     },
     "latencyMs": {
-      "p50": 6982,
-      "p95": 10771,
-      "max": 12029
+      "p50": 5658,
+      "p95": 10527,
+      "max": 18067
     },
-    "wallMs": 18094,
-    "diskBytes": 769009,
-    "harnessRssMb": 81
+    "wallMs": 26208,
+    "diskBytes": 768818,
+    "harnessRssMb": 87
   },
   "violations": []
 }

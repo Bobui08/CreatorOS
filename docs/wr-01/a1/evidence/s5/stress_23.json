@@ -4,7 +4,7 @@
     "platform": "win32",
     "release": "10.0.26340",
     "cpus": 12,
-    "freeMemMb": 8848,
+    "freeMemMb": 9180,
     "node": "v24.15.0"
   },
   "burst": {
@@ -17,38 +17,38 @@
     "perWorker": [
       {
         "worker": "b0",
-        "claims": 20,
+        "claims": 9,
         "busyRetries": 0
       },
       {
         "worker": "b1",
-        "claims": 8,
+        "claims": 3,
         "busyRetries": 0
       },
       {
         "worker": "b2",
-        "claims": 1,
+        "claims": 12,
         "busyRetries": 0
       },
       {
         "worker": "b3",
-        "claims": 2,
+        "claims": 1,
         "busyRetries": 0
       },
       {
         "worker": "b4",
-        "claims": 4,
+        "claims": 9,
         "busyRetries": 0
       },
       {
         "worker": "b5",
-        "claims": 5,
+        "claims": 6,
         "busyRetries": 0
       }
     ],
     "dbAttempts": 40,
     "runningWithFence1": 40,
-    "wallMs": 1116,
+    "wallMs": 510,
     "exitCodes": [
       0,
       0,
@@ -72,12 +72,12 @@
     "crossChannelAgentAttempts": 0,
     "artifactsOutsideOwnChannel": 0,
     "staleCommits": 0,
-    "leaseExpiredAttempts": 2,
-    "totalAttempts": 154,
+    "leaseExpiredAttempts": 0,
+    "totalAttempts": 152,
     "maxFence": 2,
     "killedWorkerPids": [
-      50376,
-      24208
+      15700,
+      20716
     ],
     "workerExitCodes": [
       null,
@@ -90,7 +90,6 @@
       0
     ],
     "restartPassesOpenJobs": [
-      2,
       0
     ],
     "remote": {
@@ -107,30 +106,30 @@
           "kind": "publish",
           "destination": "youtube",
           "state": "SUCCEEDED",
-          "reason": "SIMULATED REMOTE_SCHEDULED youtube-2c2a38fdc3"
+          "reason": "destination already REMOTE_SCHEDULED (never replayed)"
         },
         {
           "kind": "publish",
           "destination": "facebook",
           "state": "SUCCEEDED",
-          "reason": "SIMULATED REMOTE_SCHEDULED facebook-1c157aa544"
+          "reason": "destination already REMOTE_SCHEDULED (never replayed)"
         },
         {
           "kind": "publish",
           "destination": "tiktok",
           "state": "SUCCEEDED",
-          "reason": "MANUAL_REQUIRED: package exported for owner upload"
+          "reason": "destination already MANUAL_REQUIRED (never replayed)"
         }
       ]
     },
     "latencyMs": {
-      "p50": 8255,
-      "p95": 11312,
-      "max": 19299
+      "p50": 3217,
+      "p95": 4867,
+      "max": 4958
     },
-    "wallMs": 27304,
-    "diskBytes": 764722,
-    "harnessRssMb": 78
+    "wallMs": 10964,
+    "diskBytes": 768818,
+    "harnessRssMb": 84
   },
   "violations": []
 }

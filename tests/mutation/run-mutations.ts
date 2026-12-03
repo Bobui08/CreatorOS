@@ -53,6 +53,7 @@ const T = {
   pub: 'packages/publishing/test/publish-identity.test.ts',
   time: 'packages/core/test/time.test.ts',
   transfer: 'packages/core/test/transfer.test.ts',
+  review: 'tests/integration/review-fixes.test.ts',
 } as const;
 
 interface Mutant {
@@ -96,7 +97,7 @@ export const MUTANTS: Mutant[] = [
   { id: 'M21', guard: 'sticky-refusal', file: 'packages/agents/src/router.ts', search: 'if (Number(refused.n) > 0) throw', replace: 'if (false) throw', desc: 'owner can clear a POLICY_REFUSAL and re-route the same task', tests: [T.router] },
   // ---- retry bound
   { id: 'M22', guard: 'retry-bound', file: 'packages/core/src/queue.ts', search: 'if (Number(r.attempts) >= Number(r.max_attempts)) {', replace: 'if (Number(r.attempts) >= Number(r.max_attempts) + 1e9) {', desc: 'claimNext no longer finalises exhausted (poison) jobs', tests: [T.queue] },
-  { id: 'M23', guard: 'retry-bound', file: 'packages/core/src/queue.ts', search: "const to: JobState = Number(j.attempts) >= Number(j.max_attempts) ? 'FAILED_FINAL'", replace: "const to: JobState = false ? 'FAILED_FINAL'", desc: 'expired lease on an exhausted job is not FAILED_FINAL', tests: [T.queue] },
+  { id: 'M23', guard: 'retry-bound', file: 'packages/core/src/queue.ts', search: ": Number(j.attempts) >= Number(j.max_attempts) ? 'FAILED_FINAL'", replace: ": false ? 'FAILED_FINAL'", desc: 'expired lease on an exhausted job is not FAILED_FINAL', tests: [T.queue] },
   { id: 'M24', guard: 'retry-bound', file: 'packages/core/src/queue.ts', search: "if (to === 'RETRYABLE' && Number(row.attempts) >= Number(row.max_attempts)) {", replace: 'if (false) {', desc: 'completeJob lets an exhausted job go RETRYABLE', tests: [T.queue] },
   { id: 'M25', guard: 'retry-bound', file: 'packages/agents/src/router.ts', search: 'if (all.length >= task.maxAttempts) return res(', replace: 'if (false) return res(', desc: 'router task maxAttempts budget removed', tests: [T.router] },
   // ---- stale fence
@@ -123,6 +124,17 @@ export const MUTANTS: Mutant[] = [
   { id: 'M41', guard: 'host-transfer', file: 'packages/core/src/transfer.ts', search: 'if (!sourceProven && !(opts.evidence && opts.evidence.trim().length >= 10)) throw', replace: 'if (false) throw', desc: 'activateHost without proof of source deactivation or owner evidence', tests: [T.transfer] },
   { id: 'M42', guard: 'host-transfer', file: 'packages/core/src/transfer.ts', search: "activation_state = 'IMPORTED_PENDING_RECONCILE', global_pause = 1", replace: "activation_state = 'ACTIVE', global_pause = 1", desc: 'imported host starts ACTIVE instead of IMPORTED_PENDING_RECONCILE', tests: [T.transfer] },
   { id: 'M43', guard: 'host-transfer', file: 'packages/core/src/transfer.ts', search: 'if (b.length !== f.bytes || sha256Hex(b) !== f.sha256) throw', replace: 'if (false) throw', desc: 'importBundle skips per-file size/hash validation', tests: [T.transfer] },
+  // ---- independent-review fixes (R-01..R-10); each mutant restores the reviewed (defective) behaviour
+  { id: 'M44', guard: 'review-R01', file: 'apps/cli/src/main.ts', search: "const owner = OwnerAuthority.ephemeral().mintOwner('cli-import');", replace: "const owner = OwnerAuthority.loadOrCreate(target).mintOwner('cli-import');", desc: 'CLI import writes owner.key into the target before importBundle (R-01)', tests: [T.review] },
+  { id: 'M45', guard: 'review-R02', file: 'packages/service/src/service.ts', search: 'const a = cands.find((x) => authorizationProblems(this.db, this.authority, this.clock, s, x).length === 0);', replace: 'const a = cands.find((x) => Date.parse(x.expiresAt) > this.clock.nowMs());', desc: 'startRun accepts an APPROVED row without verifying its seal (R-02)', tests: [T.review] },
+  { id: 'M46', guard: 'review-R03', file: 'packages/service/src/workflow.ts', search: "if (intent.state === 'LOCAL_QUEUED') db.run(", replace: "if (intent.state === 'LOCAL_QUEUED') setIntentState(db, clock, s, intent.id, 'LOCAL_QUEUED', 'BLOCKED', { reason: 'gate' }); if (false) db.run(", desc: 'a gate refusal blocks the destination intent permanently (R-03)', tests: [T.review] },
+  { id: 'M47', guard: 'review-R04', file: 'packages/core/src/plans.ts', search: 'if (!isOwner(principal)) {', replace: 'if (false) {', desc: 'a non-owner re-proposal supersedes an owner-approved plan (R-04)', tests: [T.review] },
+  { id: 'M48', guard: 'review-R05', file: 'packages/core/src/queue.ts', search: "const to: JobState = j.side_effect === 1 ? 'RECONCILE_REQUIRED' : Number(j.attempts) >= Number(j.max_attempts) ? 'FAILED_FINAL' : 'RETRYABLE';", replace: "const to: JobState = Number(j.attempts) >= Number(j.max_attempts) ? 'FAILED_FINAL' : j.side_effect === 1 ? 'RECONCILE_REQUIRED' : 'RETRYABLE';", desc: 'expired side-effect job on its last attempt becomes FAILED_FINAL (R-05)', tests: [T.review, T.queue] },
+  { id: 'M49', guard: 'review-R06', file: 'packages/agents/src/router.ts', search: 'violation = recordUsage(db, clock, s.ws, p.id, task.taskId, outcome.usage).violation;', replace: 'if (!stale) violation = recordUsage(db, clock, s.ws, p.id, task.taskId, outcome.usage).violation;', desc: 'a charge reported to a stale worker is dropped (R-06)', tests: [T.billing] },
+  { id: 'M50', guard: 'review-R07', file: 'packages/core/src/queue.ts', search: "if (row.cancel_requested === 1 && to !== 'SUCCEEDED' && to !== 'RECONCILE_REQUIRED') {", replace: "if (row.cancel_requested === 1 && to !== 'SUCCEEDED') {", desc: 'cancel request overrides RECONCILE_REQUIRED (R-07)', tests: [T.review] },
+  { id: 'M51', guard: 'review-R08', file: 'packages/service/src/service.ts', search: 'if (inFlight) {', replace: 'if (inFlight && Date.now() < 0) {', desc: 'reconcile runs underneath a live publish lease (R-08)', tests: [T.pub] },
+  { id: 'M52', guard: 'review-R09', file: 'packages/service/src/worker-loop.ts', search: 'if (Date.now() - lastReconcile >= reconcileEveryMs) {', replace: 'if (false) {', desc: 'worker loop reconciles only at startup (R-09)', tests: [T.review] },
+  { id: 'M53', guard: 'review-R10', file: 'packages/publishing/src/intents.ts', search: "if (i.marker && i.state !== 'LOCAL_QUEUED' && !(i.state === 'BLOCKED' && i.reason === 'AUTH_REQUIRED')) throw", replace: 'if (false) throw', desc: 're-gate allowed on a BLOCKED intent with a marker (R-10)', tests: [T.review] },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -547,6 +559,11 @@ async function main() {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'wr-a1mut-reports-'));
   const started = new Date().toISOString();
   const gitHead = spawnSync('git', ['-C', REPO, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+  // Accurate provenance (review doc discrepancy 5): say whether the mutated sources differ from HEAD.
+  const dirtySrc = spawnSync('git', ['-C', REPO, 'status', '--porcelain', '--', 'packages', 'apps', 'tests'], { encoding: 'utf8' }).stdout.split(/\r?\n/).filter(Boolean);
+  const gitHeadNote = dirtySrc.length
+    ? `working tree differs from HEAD in ${dirtySrc.length} path(s) under packages/apps/tests (mutants ran against the working tree; the commit that adds this report contains it): ${dirtySrc.map((l) => l.slice(3)).join(', ').slice(0, 1500)}`
+    : 'packages/apps/tests are clean at HEAD: mutants ran against exactly this commit';
   const snapBefore = { ...hashTree(path.join(REPO, 'packages')), ...hashTree(path.join(REPO, 'apps')) };
   const gitBefore = gitStatus(['packages', 'apps']);
   const targetFiles = [...new Set(MUTANTS.map((m) => m.file))].sort();
@@ -645,7 +662,7 @@ async function main() {
     host,
     node: process.version,
     gitHead,
-    gitHeadNote: 'production packages/apps are untracked in git at this HEAD; integrity is checked by content hashes as well as git status',
+    gitHeadNote,
     concurrency: CONCURRENCY,
     perMutantTimeoutMs: TIMEOUT_MS,
     isolation: 'per-mutant copy in os.tmpdir() excluding .git/.tmp/docs/spikes/node_modules; node_modules rebuilt with junctions to the original store, @wr/* re-pointed into the copy (verified by realpath before each run)',

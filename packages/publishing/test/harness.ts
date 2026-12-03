@@ -1,5 +1,5 @@
 // Shared SIMULATED publish harness for the A1-T12 tests (not a test file itself).
-import { claimNext, createRun, enqueueJob, newId, type Claimed, type FakeClock } from '@wr/core';
+import { claimNext, createRun, enqueueJob, newId, recoverExpired, type Clock, type Claimed, type FakeClock } from '@wr/core';
 import { scope, type Db, type Scope } from '@wr/storage';
 import type { AppService } from '@wr/service';
 import { rmDir } from '@wr/testing';
@@ -76,4 +76,13 @@ export function remoteObjectCount(db: Db): number {
 }
 export function intentRowCount(db: Db): number {
   return Number(db.get<{ n: number }>('SELECT count(*) AS n FROM publish_intents')!.n);
+}
+
+/**
+ * Simulates the dead worker's lease running out (R-08 tests): the lease of a crashed process stays live in the DB until
+ * it expires, and only then does recovery hold the side-effect job for reconcile.
+ */
+export function expireLease(db: Db, clock: Clock, jobId: string): void {
+  db.run('UPDATE jobs SET lease_expires_at = ? WHERE id = ?', [new Date(clock.nowMs() - 1).toISOString(), jobId]);
+  recoverExpired(db, clock);
 }

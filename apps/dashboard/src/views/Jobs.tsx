@@ -5,21 +5,23 @@ import { HELD_STATES, JOB_STATES } from '../types.ts';
 import { ErrorBox, Loading, NeedChannel, ResourceView, Section, StateChip, Tag, fmtTime, short, useAction, useApp, useResource } from '../ui.tsx';
 
 type Action = 'pause' | 'resume' | 'retry' | 'cancel' | 'resolve-permission' | 'mark-manual-done';
-const CANCELLABLE = new Set(['QUEUED', 'RUNNING', 'RETRYABLE', 'WAITING_AGENT', 'WAITING_HUMAN', 'BLOCKED', 'RECONCILE_REQUIRED', 'MANUAL_REQUIRED', 'PAUSED']);
+// RECONCILE_REQUIRED is not cancellable (R-07): it is resolved by reconcile.
+const CANCELLABLE = new Set(['QUEUED', 'RUNNING', 'RETRYABLE', 'WAITING_AGENT', 'WAITING_HUMAN', 'BLOCKED', 'MANUAL_REQUIRED', 'PAUSED']);
 
 /** Owner actions that are legal for a job in its current state (mirrors AppService.jobAction + state machine). */
-export function validActions(j: Job): Action[] {
+export function validActions(j: Job, manualPending = false): Action[] {
   const out: Action[] = [];
   if (j.state === 'QUEUED' || j.state === 'RETRYABLE') out.push('pause');
   if (j.state === 'PAUSED') out.push('resume');
   if (j.state === 'BLOCKED' || j.state === 'WAITING_AGENT' || j.state === 'FAILED_FINAL') out.push('retry');
   if (j.state === 'WAITING_HUMAN') out.push('resolve-permission');
-  if (j.kind === 'publish' && j.destination === 'tiktok' && j.state !== 'CANCELLED') out.push('mark-manual-done');
+  // R-12: offered only while a MANUAL_REQUIRED destination exists for this job's platform (server re-checks the exact intent).
+  if (j.kind === 'publish' && manualPending) out.push('mark-manual-done');
   if (CANCELLABLE.has(j.state)) out.push('cancel');
   return out;
 }
 const LABEL: Record<Action, string> = { pause: 'Pause', resume: 'Resume', retry: 'Retry', cancel: 'Cancel', 'resolve-permission': 'Resolve permission', 'mark-manual-done': 'Mark manual post done' };
-const RECONCILABLE = new Set(['RECONCILE_REQUIRED', 'UPLOAD_STARTED']);
+const RECONCILABLE = new Set(['RECONCILE_REQUIRED', 'UPLOAD_STARTED', 'UPLOAD_ACCEPTED', 'PROCESSING']);
 
 export function JobsView() {
   const { channelId } = useApp();
@@ -188,6 +190,7 @@ export function JobsView() {
 function JobDrawer({ channelId, jobId, onClose }: { channelId: string; jobId: string; onClose: () => void }) {
   const { confirm, notify } = useApp();
   const res = useResource<JobDetail>(chPath(channelId, `/jobs/${seg(jobId)}`), { pollMs: 3000 });
+  const drawerIntents = useResource<Intent[]>(chPath(channelId, '/intents'), { pollMs: 3000 });
   const { busy, run } = useAction();
 
   useEffect(() => {
@@ -227,16 +230,16 @@ function JobDrawer({ channelId, jobId, onClose }: { channelId: string; jobId: st
         {!res.data ? (
           !res.error && <Loading />
         ) : (
-          <JobDetailBody d={res.data} busy={busy !== null} onAction={(a) => act(res.data!.job, a)} />
+          <JobDetailBody d={res.data} busy={busy !== null} manualPending={!!drawerIntents.data?.some((i) => i.destination === res.data!.job.destination && i.state === 'MANUAL_REQUIRED')} onAction={(a) => act(res.data!.job, a)} />
         )}
       </aside>
     </div>
   );
 }
 
-function JobDetailBody({ d, busy, onAction }: { d: JobDetail; busy: boolean; onAction: (a: Action) => void }) {
+function JobDetailBody({ d, busy, manualPending, onAction }: { d: JobDetail; busy: boolean; manualPending: boolean; onAction: (a: Action) => void }) {
   const j = d.job;
-  const actions = validActions(j);
+  const actions = validActions(j, manualPending);
   return (
     <div className="drawer-body">
       <div className="drawer-title">

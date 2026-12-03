@@ -84,4 +84,33 @@ describe('A1-T11 billing / $0 guard', () => {
     expect(svc.db.get<{ a: string | null }>(`SELECT acknowledged_at AS a FROM alerts WHERE workspace_id = ? AND id = 'alert-1'`, [ws])!.a).not.toBeNull();
     svc.close();
   });
+  it('A1-T11-05 (review R-06) a charge reported to a worker that lost its lease is still recorded: VIOLATION, alert, halt, attempt row; nothing adopted', async () => {
+    // The worker's fence goes stale while the agent runs (another worker took the job over).
+    const c = new WrappedProvider(fx('claude', ['cost']), { after: () => void env.db.run('UPDATE jobs SET fence = fence + 1 WHERE id = ?', [env.job.id]) });
+    const t = task({ providerPreferences: ['claude'] });
+    await expect(new AgentRouter([c]).route(env.ctx(), t)).rejects.toMatchObject({ code: 'STALE_FENCE' });
+    expect(c.calls).toBe(1);
+    expect(ledger().filter((l) => l.kind === 'VIOLATION')).toEqual([{ kind: 'VIOLATION', usage_status: 'REPORTED', amount_usd: 0.42, provider: 'claude' }]);
+    expect(alerts()).toEqual([{ kind: 'BUDGET_VIOLATION', acknowledged_at: null }]);
+    expect(isDispatchHalted(env.db, env.s.ws)).toBe(true);
+    const rows = attempts(env, t.taskId);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ provider: 'claude', outcome: 'STALE_FENCE' });
+    expect(env.db.get('SELECT 1 AS x FROM artifacts WHERE workspace_id = ?', [env.s.ws])).toBeUndefined();
+  });
+  it('A1-T11-06 (re-review N-4 / D-4) a late refusal from a worker that lost its lease: POLICY_REFUSAL stays sticky, PERMISSION_DENIED does not', async () => {
+    const steal = { after: () => void env.db.run('UPDATE jobs SET fence = fence + 1 WHERE id = ?', [env.job.id]) };
+    const fence = () => Number(env.db.get<{ fence: number }>('SELECT fence FROM jobs WHERE id = ?', [env.job.id])!.fence);
+    const tp = task({ providerPreferences: ['claude', 'antigravity'] });
+    await expect(new AgentRouter([new WrappedProvider(fx('claude', ['policy']), steal)]).route(env.ctx(), tp)).rejects.toMatchObject({ code: 'STALE_FENCE' });
+    const alt = new WrappedProvider(fx('antigravity', ['success']));
+    const r1 = await new AgentRouter([fx('claude', ['success']), alt]).route({ ...env.ctx(), job: { ...env.job, fence: fence() } }, tp);
+    expect(r1).toMatchObject({ status: 'WAITING_HUMAN', errorClass: 'POLICY_REFUSAL' });
+    expect(alt.calls).toBe(0); // no provider shopping after a policy refusal
+    const td = task({ providerPreferences: ['claude'] });
+    await expect(new AgentRouter([new WrappedProvider(fx('claude', ['permission']), steal)]).route({ ...env.ctx(), job: { ...env.job, fence: fence() } }, td)).rejects.toMatchObject({ code: 'STALE_FENCE' });
+    expect(attempts(env, td.taskId)).toMatchObject([{ error_class: 'PERMISSION_DENIED', outcome: 'STALE_FENCE' }]);
+    const r2 = await new AgentRouter([fx('claude', ['success'])]).route({ ...env.ctx(), job: { ...env.job, fence: fence() } }, td);
+    expect(r2).toMatchObject({ status: 'SUCCEEDED', reason: 'ADOPTED' });
+  });
 });

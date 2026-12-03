@@ -15,23 +15,23 @@ Counts below come from the vitest JSON report of the final run (see `QA_REPORT.m
 | A1-T08 | Crash recovery at 5 points + poison job | same file, 6 tests (real process kill) | PASS |
 | A1-T09 | Router: A0 C2-01..30 ported + circuits, sticky refusals, durable budget, restart | `packages/agents/test/router.test.ts` (42 tests, C2-01..C2-30 + C2-27b) | PASS |
 | A1-T10 | Subprocess: late writer, stale dir, junction escape, timeout + escaped descendant, bounded output, env, no shell | `packages/agents/test/subprocess.test.ts` (15) | PASS on Windows (macOS process group NOT_RUN) |
-| A1-T11 | Billing $0: metered/unknown refused pre-dispatch; cost > 0 halts + alert; UNKNOWN ≠ $0 | `packages/agents/test/billing.test.ts` A1-T11-01..04 + C2-14 | PASS |
-| A1-T12 | Publish identity / version / non-idempotent fake / reconcile / no replay / auth failure | `packages/publishing/test/publish-identity.test.ts` A1-T12-01..16, `auth-failure.test.ts` A1-T12-17..18 | PASS |
+| A1-T11 | Billing $0: metered/unknown refused pre-dispatch; cost > 0 halts + alert; UNKNOWN ≠ $0 | `packages/agents/test/billing.test.ts` A1-T11-01..06 (05/06: review R-06, D-4) + C2-14 | PASS |
+| A1-T12 | Publish identity / version / non-idempotent fake / reconcile / no replay / auth failure | `packages/publishing/test/publish-identity.test.ts` A1-T12-01..16, `auth-failure.test.ts` A1-T12-17..18; `tests/integration/review-fixes.test.ts` (R-03, R-05, R-07, R-08, R-10, N-2, N-5, N-6, D-1) | PASS |
 | A1-T13 | Schedule: DST, US/VN/UTC, year boundary, missed grace, pause, restart, readback, kill switch | `packages/core/test/time.test.ts` A1-T13-01..13 | PASS |
 | A1-T14 | Backup/restore: manifest/hashes, tamper/missing/schema/path/link rejection, parity, no secrets/WAL | `packages/core/test/transfer.test.ts` A1-T14-01..15 | PASS |
-| A1-T15 | Host transfer: deactivation, target disabled, reconcile mandatory, dual activation | same file A1-T15-01..03 | PASS (A1-FLAKE-01 open, see REVIEW_DISPOSITION) |
+| A1-T15 | Host transfer: deactivation, target disabled, reconcile mandatory, dual activation | same file A1-T15-01..03; `review-fixes.test.ts` R-01/R-02 (real CLI export → import → activate → re-approve), R-11, N-1 | PASS (A1-FLAKE-01 root cause fixed) |
 | A1-T16 | Interfaces: HTTP/CLI/MCP share contracts; MCP list; unauthenticated owner actions denied; loopback | `tests/integration/interfaces.test.ts` A1-T16-01..05, `cli-parse.test.ts` | PASS |
-| A1-T17 | Dashboard in a real browser, desktop + mobile, full flow incl. restart | `tests/e2e/dashboard.spec.ts` (Playwright + Edge) → `evidence/s5/e2e/` | see QA_REPORT |
+| A1-T17 | Dashboard in a real browser, desktop + mobile, full flow incl. restart | `tests/e2e/dashboard.spec.ts` (Playwright + Edge) → `evidence/s5/e2e/` | PASS 18/18 (Edge only) |
 | A1-T18 | Full E2E two channels | `tests/integration/e2e-vertical-slice.test.ts` A1-T18-01 | PASS |
 | A1-T19 | Analytics contract | `packages/analytics/test/snapshots.test.ts` A1-T19-01..06 (+ A1-BUG-05 ×2) | PASS |
 | A1-T20 | Security: allowlist, inert data, redaction, keychain, live mode via any transport, static route | `tests/integration/security.test.ts` A1-T20-01..06 | PASS |
-| A1-T21 | Stress: ≥120 jobs, ≥30 contending claims, 6 processes, 3 seeds, kills, restart | `tests/stress/run-stress.ts` → `evidence/s5/stress_{11,23,37}.json` | see QA_REPORT |
-| A1-T22 | Mutation: A0 21 + A1 critical guards, attributable kills | `tests/mutation/run-mutations.ts` → `evidence/s5/mutation_report.json` | see QA_REPORT |
+| A1-T21 | Stress: ≥120 jobs, ≥30 contending claims, 6 processes, 3 seeds, kills, restart | `tests/stress/run-stress.ts` → `evidence/s5/stress_{11,23,37}.json` | PASS 3/3 |
+| A1-T22 | Mutation: A0 21 + A1 critical guards, attributable kills | `tests/mutation/run-mutations.ts` → `evidence/s5/mutation_report.json` | PASS: A1 53/53 (incl. M44–M53 review fixes), A0 21/21 |
 | A1-T23 | Regression: 45 A0 cases traced, A0 suite run separately | table below; `pnpm test:a0` | PASS |
 | A1-T24 | Optional provider smoke | — | NOT_RUN (no consent); Codex NOT_INSTALLED |
 | A1-T25 | Cross-platform | `CROSS_PLATFORM_CHECKPOINT.md` | WINDOWS_VERIFIED; MACOS NOT_RUN |
-| A1-T26 | No unauthorized effects | `evidence/s7/no_side_effects.txt` (LumReels before/after, no push, live flags off) | see QA_REPORT |
-| A1-T27 | Independent final review | `INDEPENDENT_REVIEW.md`, `FINAL_RE_REVIEW.md` | see those files |
+| A1-T26 | No unauthorized effects | `evidence/s7/no_side_effects.txt` (LumReels before/after, no push, live flags off) | PASS |
+| A1-T27 | Independent final review | `INDEPENDENT_REVIEW.md` (round 1: NO_GO_A1), `FINAL_RE_REVIEW.md` (rounds 2–3: no open P1/P2) | PASS_WITH_LIMITATIONS (same-vendor reviewers; cross-provider NOT_RUN) |
 
 ## A0 → A1 regression map (A1-T23, 45 cases)
 | A0 case | A1 equivalent |

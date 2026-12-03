@@ -1,0 +1,19 @@
+# A1-T26 no unauthorized effects — 2026-12-03T12:09:40Z (refreshed after the review fixes)
+## LumReels (read-only)
+HEAD 355da7331bab9d9f02ae70cec415de9a3de0766d
+status:
+ M package-lock.json
+## wr-studio push state (local tracking ref, no network)
+## main...origin/main [ahead 2]
+origin/main: 6731867e90ab609e93f5d33898d8426fb7997941
+## live flags in production source
+none
+  packages/agents/src/providers.ts:101:export class DisabledLiveAdapter implements ProviderAdapter {
+  packages/agents/src/providers.ts:115:    throw new AppError('LIVE_DISABLED', `live ${this.id} adapter is disabled in A1`);
+  packages/service/src/service.ts:226:    if (o.live) throw new AppError('LIVE_DISABLED', 'live runs are disabled in A1 (simulation only)');
+## OS scheduled tasks / autostart named WR (read-only query)
+none
+## lint (no paid endpoints, no shell, no public listener)
+lint: OK (10 rules, 63 files)
+## leftover test processes / mutation temp copies
+0  0  (node processes, mutation dirs)

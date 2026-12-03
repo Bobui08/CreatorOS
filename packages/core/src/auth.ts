@@ -52,6 +52,14 @@ export class OwnerAuthority {
     if (!/^[a-f0-9]{64}$/.test(hex)) throw new AppError('INTERNAL', 'owner key file is malformed');
     return new OwnerAuthority(Buffer.from(hex, 'hex'));
   }
+  /**
+   * In-memory authority with a random key that is never written to disk. Used by the CLI import command, which must act
+   * as the owner before the target data dir exists (writing owner.key there first made every import fail, review R-01).
+   * Seals made with it are useless after the process exits, which is intended: import creates no approvals.
+   */
+  static ephemeral(): OwnerAuthority {
+    return new OwnerAuthority(randomBytes(32));
+  }
   /** Test helper: an authority with an explicit key (never persisted). */
   static forTest(seed = 'test'): OwnerAuthority {
     return new OwnerAuthority(createHmac('sha256', 'wr-test').update(seed).digest());

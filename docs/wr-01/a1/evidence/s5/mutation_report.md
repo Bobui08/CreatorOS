@@ -1,13 +1,13 @@
 # A1-T22 mutation report
 
-Generated 2026-12-03T10:06:13.481Z on win32 10.0.26340 / Node v24.15.0 / HEAD b8beb4870963.
+Generated 2026-12-03T12:09:20.141Z on win32 10.0.26340 / Node v24.15.0 / HEAD 95acd1147474.
 
 Command: `node tests/mutation/run-mutations.ts`
 
 | suite | selected | executed | killed | survived | invalid | timeout | infra |
 |---|---|---|---|---|---|---|---|
 | A0 (spikes, rerun unmodified) | 21 | 21 | 21 | 0 | 0 | 0 | - |
-| A1 (production guards) | 43 | 43 | 43 | 0 | 0 | 0 | 0 |
+| A1 (production guards) | 53 | 53 | 53 | 0 | 0 | 0 | 0 |
 
 Baseline (unmutated copy, union of targeted files): PASS.
 
@@ -58,3 +58,13 @@ Real-tree integrity: OK (every mutated production file has the same SHA-256 befo
 | M41 | host-transfer | core/src/transfer.ts | activateHost without proof of source deactivation or owner evidence | KILLED | A1-T15 host transfer A1-T15-03 source NOT deactivated (dual-activation risk): activation needs explicit owner evidence (>= 10 chars) |
 | M42 | host-transfer | core/src/transfer.ts | imported host starts ACTIVE instead of IMPORTED_PENDING_RECONCILE | KILLED | A1-T14 backup / restore A1-T14-03 import into a fresh dir restores logical parity and starts paused + pending reconcile |
 | M43 | host-transfer | core/src/transfer.ts | importBundle skips per-file size/hash validation | KILLED | A1-T14 backup / restore A1-T14-05 tampered artifact file is rejected |
+| M44 | review-R01 | cli/src/main.ts | CLI import writes owner.key into the target before importBundle (R-01) | KILLED | Independent review R-01 / R-02 (host transfer restore path) R-01 + R-02 CLI: export -> import -> reconcile -> activate works; imported approval is REAPPROVAL_REQUIRED (SEAL_INVALID) until revoke + approve |
+| M45 | review-R02 | service/src/service.ts | startRun accepts an APPROVED row without verifying its seal (R-02) | KILLED | Independent review R-01 / R-02 (host transfer restore path) R-01 + R-02 CLI: export -> import -> reconcile -> activate works; imported approval is REAPPROVAL_REQUIRED (SEAL_INVALID) until revoke + approve |
+| M46 | review-R03 | service/src/workflow.ts | a gate refusal blocks the destination intent permanently (R-03) | KILLED | Independent review R-03 / R-04 (gate and approvals) R-03 a temporary gate refusal blocks only the job; the intent stays LOCAL_QUEUED and an owner Retry publishes once the cause is gone |
+| M47 | review-R04 | core/src/plans.ts | a non-owner re-proposal supersedes an owner-approved plan (R-04) | KILLED | Independent review R-03 / R-04 (gate and approvals) R-04 a non-owner cannot supersede an owner-approved plan by re-proposing the same planId; the owner still can |
+| M48 | review-R05 | core/src/queue.ts | expired side-effect job on its last attempt becomes FAILED_FINAL (R-05) | KILLED | Independent review R-05 / R-07 / R-10 (queue and publish identity) R-05 a side-effect job whose lease expires on its LAST attempt is held RECONCILE_REQUIRED, never FAILED_FINAL |
+| M49 | review-R06 | agents/src/router.ts | a charge reported to a stale worker is dropped (R-06) | KILLED | A1-T11 billing / $0 guard A1-T11-05 (review R-06) a charge reported to a worker that lost its lease is still recorded: VIOLATION, alert, halt, attempt row; nothing adopted |
+| M50 | review-R07 | core/src/queue.ts | cancel request overrides RECONCILE_REQUIRED (R-07) | KILLED | Independent review R-05 / R-07 / R-10 (queue and publish identity) R-07 a cancel request never turns RECONCILE_REQUIRED into CANCELLED; owner cancel of a held job is refused |
+| M51 | review-R08 | service/src/service.ts | reconcile runs underneath a live publish lease (R-08) | KILLED | A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) A1-T12-13 crash after intent persist (afterIntent) leaves UPLOAD_STARTED + marker; recovered by reconcile after restart, never by blind re-sen |
+| M52 | review-R09 | service/src/worker-loop.ts | worker loop reconciles only at startup (R-09) | KILLED | Independent review R-09 / R-11 (worker loop, export ordering) R-09 the worker loop re-runs reconcilePending periodically, not only at startup |
+| M53 | review-R10 | publishing/src/intents.ts | re-gate allowed on a BLOCKED intent with a marker (R-10) | KILLED | Independent review R-05 / R-07 / R-10 (queue and publish identity) R-10 re-gate is refused for a BLOCKED intent with a marker after duplicates; allowed after a definite AUTH_REQUIRED (N-2) |

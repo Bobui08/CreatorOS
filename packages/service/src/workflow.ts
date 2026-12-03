@@ -238,7 +238,10 @@ async function publishJob(deps: WorkflowDeps, c: Claimed, rc: ReturnType<typeof 
     [s.ws, s.ch, dest, intent.id, JSON.stringify(rc.plan.body.slots.filter((x) => x.localDate === rc.slot.localDate).map((x) => x.slotId))])!.n);
   const reasons = publishGate(db, authority, clock, { s, auth, release: rel.release, intent, slot: rc.slot, slotUtcMs: utcMs, expectedVersionHash: versionHash, sameDayCount: sameDay });
   if (reasons.length) {
-    if (intent.state === 'LOCAL_QUEUED') setIntentState(db, clock, s, intent.id, 'LOCAL_QUEUED', 'BLOCKED', { reason: reasons.join(',').slice(0, 300) });
+    // R-03: the gate refused BEFORE any call, so nothing remote exists. Keep the intent LOCAL_QUEUED (its reason records
+    // the refusal) and block only the job: an owner Retry re-evaluates the gate, so temporary causes (emergency stop,
+    // frequency, expiry, re-approval) are recoverable instead of blocking the destination forever.
+    if (intent.state === 'LOCAL_QUEUED') db.run(`UPDATE publish_intents SET reason = ?, updated_at = ? WHERE workspace_id = ? AND channel_id = ? AND id = ? AND state = 'LOCAL_QUEUED'`, [`GATE: ${reasons.join(',')}`.slice(0, 300), clock.nowIso(), s.ws, s.ch, intent.id]);
     return { to: 'BLOCKED', reason: `GATE: ${reasons.join(',')}`.slice(0, 300) };
   }
   if (auth.scope.perPostConsentRequired.includes(dest)) {

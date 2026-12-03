@@ -2,7 +2,7 @@ import { AppError, digest, PlanBodySchema, AuthorizationScopeSchema, ReleaseSche
 import type { Db, Scope } from '@wr/storage';
 import type { Clock } from './clock.ts';
 import { newId } from './clock.ts';
-import { requireOwner, type OwnerAuthority, type Principal } from './auth.ts';
+import { isOwner, requireOwner, type OwnerAuthority, type Principal } from './auth.ts';
 import { getBrandRevision, getChannel, listAccounts } from './registry.ts';
 import { slotToUtc, resolveLocal } from './time.ts';
 import { getHostState } from './host.ts';
@@ -50,6 +50,17 @@ export function proposePlan(db: Db, clock: Clock, s: Scope, principal: Principal
   if (errs.length) throw new AppError('VALIDATION_FAILED', 'plan rejected', { details: errs });
   const proposedBy = principal.kind === 'worker' ? 'system' : principal.kind;
   return db.tx(() => {
+    // R-04: a new version supersedes the approved one (approvals are version-bound). Only the owner may do that; a
+    // least-privilege principal (MCP agent, system) cannot invalidate an owner approval by re-proposing the same planId.
+    if (!isOwner(principal)) {
+      // Only an approval of the current PROPOSED version counts (re-review N-3); approvals of superseded versions are dead.
+      const live = db.get<{ n: number }>(
+        `SELECT count(*) AS n FROM authorizations a JOIN plans p ON p.workspace_id = a.workspace_id AND p.channel_id = a.channel_id AND p.plan_id = a.plan_id AND p.version = a.plan_version
+         WHERE a.workspace_id = ? AND a.channel_id = ? AND a.plan_id = ? AND a.status = 'APPROVED' AND a.expires_at > ? AND p.status = 'PROPOSED'`,
+        [s.ws, s.ch, planId, clock.nowIso()],
+      )!;
+      if (Number(live.n) > 0) throw new AppError('FORBIDDEN', 'this plan has an active owner approval; only the owner can propose a new version (propose under a new planId instead)');
+    }
     const cur = db.get<{ v: number | null }>('SELECT max(version) AS v FROM plans WHERE workspace_id = ? AND channel_id = ? AND plan_id = ?', [s.ws, s.ch, planId]);
     const version = (cur?.v ?? 0) + 1;
     db.run(`UPDATE plans SET status = 'SUPERSEDED' WHERE workspace_id = ? AND channel_id = ? AND plan_id = ? AND status = 'PROPOSED'`, [s.ws, s.ch, planId]);

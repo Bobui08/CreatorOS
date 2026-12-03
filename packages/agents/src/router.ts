@@ -126,7 +126,9 @@ export class AgentRouter {
     // Crash-safe stickiness (F-01): derived from durable attempt history, not only from the TERMINAL marker.
     const history = attemptsFor(db, s, task.taskId);
     const cleared = clearedThrough(cp);
-    const refusal = history.find((a) => a.seq > cleared && (a.error_class === 'POLICY_REFUSAL' || a.error_class === 'PERMISSION_DENIED'));
+    // A POLICY_REFUSAL is about the task content, so it is sticky even when it reached a superseded owner (no provider
+    // shopping, re-review D-4). A PERMISSION_DENIED seen by a superseded owner (STALE_FENCE row) does not stick (N-4).
+    const refusal = history.find((a) => a.seq > cleared && (a.error_class === 'POLICY_REFUSAL' || (a.error_class === 'PERMISSION_DENIED' && a.outcome !== 'STALE_FENCE')));
     if (refusal) {
       putCheckpoint(db, clock, s, { taskId: task.taskId, taskDigest, phase: 'TERMINAL', terminalStatus: 'WAITING_HUMAN', terminalReason: refusal.error_class, jobFence: ctx.job.fence });
       return res('WAITING_HUMAN', `STICKY: ${refusal.error_class}`, refusal.error_class as ErrorClass);
@@ -241,22 +243,38 @@ export class AgentRouter {
       if (v.ok) parsed = v.value;
       else errorClass = 'INVALID_OUTPUT';
     }
-    // Record the attempt and usage, then adopt, all fenced in one transaction.
+    // R-06: record the attempt and its reported usage FIRST, without the fence. The call already happened, so a charge
+    // reported to a worker that lost its lease must still count (VIOLATION, alert, dispatch halt) and the attempt must
+    // still consume the task budget. Only adoption of the output is fenced.
     let violation = false;
+    let stale = false;
+    let recSeq = seq;
     db.tx(() => {
-      assertOwnership(db, clock, s, ctx.job.id, ctx.job.fence, ctx.job.worker);
+      try {
+        assertOwnership(db, clock, s, ctx.job.id, ctx.job.fence, ctx.job.worker);
+      } catch (e) {
+        if (!(e instanceof AppError && e.code === 'STALE_FENCE')) throw e;
+        stale = true;
+      }
+      // A newer owner may already have recorded this seq; never fail the bookkeeping on that, append after it instead.
+      const taken = db.get('SELECT 1 AS x FROM agent_attempts WHERE workspace_id = ? AND channel_id = ? AND task_id = ? AND seq = ?', [s.ws, s.ch, task.taskId, seq]);
+      if (taken) recSeq = Number(db.get<{ m: number }>('SELECT max(seq) AS m FROM agent_attempts WHERE workspace_id = ? AND channel_id = ? AND task_id = ?', [s.ws, s.ch, task.taskId])!.m) + 1;
       db.run(
         `INSERT INTO agent_attempts(workspace_id, channel_id, task_id, seq, provider, job_fence, error_class, outcome, usage_json, exit_code, started_at, ended_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
-        [s.ws, s.ch, task.taskId, seq, p.id, ctx.job.fence, errorClass, errorClass ? 'FAILED' : 'OUTPUT_VALID', JSON.stringify({ ...outcome.usage, durationMs: Date.now() - startMs, label: p.label }), outcome.proc.exitCode, started, clock.nowIso()],
+        [s.ws, s.ch, task.taskId, recSeq, p.id, ctx.job.fence, errorClass, stale ? 'STALE_FENCE' : errorClass ? 'FAILED' : 'OUTPUT_VALID', JSON.stringify({ ...outcome.usage, durationMs: Date.now() - startMs, label: p.label, attemptDir: `a${seq}` }), outcome.proc.exitCode, started, clock.nowIso()],
       );
       violation = recordUsage(db, clock, s.ws, p.id, task.taskId, outcome.usage).violation;
-      if (!errorClass && !violation) {
+    });
+    if (stale) throw new AppError('STALE_FENCE', 'job ownership lost before adoption (attempt and usage recorded, output not adopted)');
+    if (!errorClass && !violation) db.tx(() => {
+      assertOwnership(db, clock, s, ctx.job.id, ctx.job.fence, ctx.job.worker);
+      {
         const data = Buffer.from(JSON.stringify(parsed));
         // Run- and attempt-scoped artifact name: a stale adopter can never overwrite an adopted artifact (N-01), and two
         // runs of the same slot (same content id/version) never collide on the same file (A1-BUG-03).
-        const ref = store.write(db, clock, s, { contentId: ctx.contentId, version: ctx.contentVersion, kind: task.role === 'research' ? 'research' : 'script', file: `${task.stage}-${task.runId}-t${seq}.json`, data, label: 'FIXTURE' });
+        const ref = store.write(db, clock, s, { contentId: ctx.contentId, version: ctx.contentVersion, kind: task.role === 'research' ? 'research' : 'script', file: `${task.stage}-${task.runId}-t${recSeq}.json`, data, label: 'FIXTURE' });
         artifact = { artifactId: ref.id, sha256: ref.sha256 };
-        putCheckpoint(db, clock, s, { taskId: task.taskId, taskDigest, phase: 'ADOPTED', adopted: { ...artifact, provider: p.id, seq }, jobFence: ctx.job.fence });
+        putCheckpoint(db, clock, s, { taskId: task.taskId, taskDigest, phase: 'ADOPTED', adopted: { ...artifact, provider: p.id, seq: recSeq }, jobFence: ctx.job.fence });
       }
     });
     if (violation) return { kind: 'cost' };

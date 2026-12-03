@@ -275,7 +275,8 @@ describe('A1-T09 router: A0 spike ports (C2-01..C2-30)', () => {
     await expect(new AgentRouter([c]).route(env.ctx(), t)).rejects.toMatchObject({ code: 'STALE_FENCE' });
     expect(c.calls).toBe(1);
     expect(newOwner).toMatchObject({ fence: env.job.fence + 1 });
-    expect(attempts(env, t.taskId)).toEqual([]); // the late result was not even recorded
+    // Review R-06: the late attempt is recorded for bookkeeping (budget, usage) as STALE_FENCE, but never adopted.
+    expect(attempts(env, t.taskId).map((a) => ({ seq: a.seq, outcome: a.outcome, job_fence: a.job_fence }))).toEqual([{ seq: 1, outcome: 'STALE_FENCE', job_fence: env.job.fence }]);
     expect(artifactCount(env)).toBe(0);
     expect(checkpoint(env, t.taskId)?.phase).toBe('DISPATCHED');
     // the old owner cannot route again; the current owner adopts normally (exactly once)
