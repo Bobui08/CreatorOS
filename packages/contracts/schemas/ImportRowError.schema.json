@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "code": {
+      "maxLength": 48,
+      "type": "string"
+    },
+    "column": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "message": {
+      "maxLength": 300,
+      "type": "string"
+    },
+    "row": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "row",
+    "column",
+    "code",
+    "message"
+  ],
+  "title": "ImportRowError",
+  "type": "object"
+}

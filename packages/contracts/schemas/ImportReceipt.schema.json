@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bytes": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "channelId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "committedAt": {
+      "anyOf": [
+        {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "contentSha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "createdAt": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+      "type": "string"
+    },
+    "duplicateOf": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "errors": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 48,
+            "type": "string"
+          },
+          "column": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "maxLength": 300,
+            "type": "string"
+          },
+          "row": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "column",
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "maxItems": 200,
+      "type": "array"
+    },
+    "evidenceClass": {
+      "enum": [
+        "FIXTURE",
+        "OWNER_IMPORT",
+        "PUBLIC_READ_VERIFIED",
+        "DOC_ONLY",
+        "SEARCH_ONLY",
+        "UNKNOWN"
+      ],
+      "type": "string"
+    },
+    "importId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "meta": {
+      "additionalProperties": {
+        "maxLength": 300,
+        "type": "string"
+      },
+      "propertyNames": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "observationsAdded": {
+      "anyOf": [
+        {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "partialPolicy": {
+      "enum": [
+        "REJECT_BATCH",
+        "VALID_ROWS_ONLY"
+      ],
+      "type": "string"
+    },
+    "rowsRejected": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "rowsTotal": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "rowsValid": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "schemaId": {
+      "enum": [
+        "wr.trends-csv/1",
+        "wr.youtube-videos/1",
+        "wr.youtube-channels/1",
+        "wr.evidence/1"
+      ],
+      "type": "string"
+    },
+    "sourceId": {
+      "enum": [
+        "google-trends",
+        "youtube",
+        "official-docs",
+        "github",
+        "hackernews",
+        "reddit",
+        "creator-tools",
+        "audience-research",
+        "manual"
+      ],
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "PREVIEWED",
+        "COMMIT_QUEUED",
+        "COMMITTED",
+        "REJECTED"
+      ],
+      "type": "string"
+    },
+    "workspaceId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "workspaceId",
+    "channelId",
+    "importId",
+    "schemaId",
+    "sourceId",
+    "evidenceClass",
+    "contentSha256",
+    "bytes",
+    "rowsTotal",
+    "rowsValid",
+    "rowsRejected",
+    "errors",
+    "status",
+    "partialPolicy",
+    "meta",
+    "createdAt",
+    "committedAt",
+    "observationsAdded",
+    "duplicateOf"
+  ],
+  "title": "ImportReceipt",
+  "type": "object"
+}

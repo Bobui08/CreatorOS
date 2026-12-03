@@ -1,0 +1,14 @@
+# A3_RESEARCH_EXPORT validation receipt
+
+file: docs/wr-01/a2/dossier/A3_RESEARCH_EXPORT.json
+file sha256: 6b7e2051ddd1ed2d4364456d56c3295714db902ac43f000fb4fee4734def7119
+schema: wr.a3-research-export/1 -> VALID
+canonical digest (stored): 5685efaa5b6dffca1d019fbbac27775e689a6d3e94e65a005554ecd26820abc7
+canonical digest (recomputed over all fields except digest): 5685efaa5b6dffca1d019fbbac27775e689a6d3e94e65a005554ecd26820abc7
+match: true
+dataClass: REAL
+profileRevision: 1
+researchRunId: rr-rj-cxkbhy4rca0j-f1
+asOf: 2026-12-03T13:57:53.102Z
+candidates: 27; evidence: 139; notACalendar: true
+result: PASS

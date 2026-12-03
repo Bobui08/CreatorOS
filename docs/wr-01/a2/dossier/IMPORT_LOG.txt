@@ -1,0 +1,11 @@
+created channel work-rewired
+profile revision 1 (REAL) digest d0a5b91196db
+preview youtube-channels.csv: rows 20, valid 20, errors 0
+commit youtube-channels.csv: commit queued
+   -> COMMITTED (+20)
+preview evidence.csv: rows 139, valid 139, errors 0
+commit evidence.csv: commit queued
+   -> COMMITTED (+139)
+candidates proposed: 27/27
+status: {"evidence":139,"evidenceStale":19,"evidenceUnknownFreshness":21,"claimConflicts":0,"competitors":20,"videos":0,"videosWithViews":0,"trendImports":0,"candidates":27,"imports":2}
+export rr-rj-cxkbhy4rca0j-f1 digest 5685efaa5b6dffca1d019fbbac27775e689a6d3e94e65a005554ecd26820abc7 candidates 27

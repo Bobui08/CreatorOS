@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "ageBands": {
+      "items": {
+        "pattern": "^\\d{2}-\\d{2}$",
+        "type": "string"
+      },
+      "maxItems": 6,
+      "type": "array"
+    },
+    "ageBandsAre": {
+      "const": "HYPOTHESIS",
+      "type": "string"
+    },
+    "audienceJobs": {
+      "items": {
+        "maxLength": 200,
+        "type": "string"
+      },
+      "maxItems": 12,
+      "type": "array"
+    },
+    "constraints": {
+      "items": {
+        "maxLength": 200,
+        "type": "string"
+      },
+      "maxItems": 12,
+      "type": "array"
+    },
+    "excludedTopics": {
+      "items": {
+        "maxLength": 120,
+        "type": "string"
+      },
+      "maxItems": 30,
+      "type": "array"
+    },
+    "formatNotes": {
+      "anyOf": [
+        {
+          "maxLength": 300,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "formats": {
+      "items": {
+        "enum": [
+          "short",
+          "long"
+        ],
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "language": {
+      "pattern": "^[a-z]{2}$",
+      "type": "string"
+    },
+    "locale": {
+      "pattern": "^[a-z]{2}-[A-Z]{2}$",
+      "type": "string"
+    },
+    "monetizationGoals": {
+      "items": {
+        "enum": [
+          "ads",
+          "affiliate",
+          "digital-product",
+          "sponsorship",
+          "none"
+        ],
+        "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "type": "array"
+    },
+    "niche": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "pillars": {
+      "items": {
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+        "type": "string"
+      },
+      "maxItems": 12,
+      "minItems": 1,
+      "type": "array"
+    },
+    "sourcePreferences": {
+      "items": {
+        "enum": [
+          "google-trends",
+          "youtube",
+          "official-docs",
+          "github",
+          "hackernews",
+          "reddit",
+          "creator-tools",
+          "audience-research",
+          "manual"
+        ],
+        "type": "string"
+      },
+      "maxItems": 9,
+      "type": "array"
+    },
+    "subniches": {
+      "items": {
+        "maxLength": 120,
+        "type": "string"
+      },
+      "maxItems": 12,
+      "type": "array"
+    },
+    "targetMarkets": {
+      "items": {
+        "pattern": "^[A-Z]{2}$",
+        "type": "string"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "type": "array"
+    },
+    "timezone": {
+      "maxLength": 64,
+      "minLength": 3,
+      "type": "string"
+    },
+    "windowDays": {
+      "maximum": 730,
+      "minimum": 7,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "targetMarkets",
+    "locale",
+    "language",
+    "ageBands",
+    "ageBandsAre",
+    "niche",
+    "subniches",
+    "audienceJobs",
+    "pillars",
+    "monetizationGoals",
+    "excludedTopics",
+    "formats",
+    "formatNotes",
+    "constraints",
+    "sourcePreferences",
+    "windowDays",
+    "timezone"
+  ],
+  "title": "ResearchProfileBody",
+  "type": "object"
+}

@@ -55,6 +55,11 @@ export async function exportBundle(db: Db, clock: Clock, principal: Principal, o
   if (!host.globalPause && !host.emergencyStop) throw new AppError('TRANSFER_REJECTED', 'source not quiescent: pause the system (wr pause) before export');
   const running = db.get<{ n: number }>(`SELECT count(*) AS n FROM jobs WHERE state = 'RUNNING'`)!;
   if (Number(running.n) > 0) throw new AppError('TRANSFER_REJECTED', `source not quiescent: ${running.n} job(s) still RUNNING`);
+  // A2-F03: research jobs write staged/export files too; a RUNNING one makes the source non-quiescent.
+  const rRunning = db.get<{ n: number }>(`SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name = 'research_jobs'`)!.n
+    ? db.get<{ n: number }>(`SELECT count(*) AS n FROM research_jobs WHERE state = 'RUNNING'`)!
+    : { n: 0 };
+  if (Number(rRunning.n) > 0) throw new AppError('TRANSFER_REJECTED', `source not quiescent: ${rRunning.n} research job(s) still RUNNING`);
   if (fs.existsSync(o.outDir)) throw new AppError('TRANSFER_REJECTED', 'export destination already exists');
   const before = getHostState(db);
   let deactivated = false;

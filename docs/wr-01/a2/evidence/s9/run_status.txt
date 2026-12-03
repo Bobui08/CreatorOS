@@ -1,0 +1,14 @@
+# A2 final run (run 2, after re-review fixes) on HEAD d5224716d2c072cece98f3ab080652a97c82f68c + working tree; start 2026-12-03T14:18:36Z
+code trees at start: packages=6157b5e36e158c291434f26380812e920d5f566c apps=9fc3f27f90da711beb5b5d9625eb5d3f2ca6ed74 tests=92b1cd67dc94231f57b7b822718fd145f7b8ffce scripts=aefa63bcedbd01cf0772d77506675caf67bc3241 
+verify_final exit=0 87s
+schemas_check exit=0 1s
+a0_suite_final exit=0 23s
+e2e_final exit=0 225s
+a1_stress_final exit=0 81s
+a1 stress json copied to s9/a1_stress, A1 evidence restored via git checkout
+research_stress_final exit=0 57s
+backtest_final exit=0 1s
+validate_export_final exit=0 0s
+mutation_final exit=0 1564s
+code trees at end: packages=6157b5e36e158c291434f26380812e920d5f566c apps=9fc3f27f90da711beb5b5d9625eb5d3f2ca6ed74 tests=92b1cd67dc94231f57b7b822718fd145f7b8ffce scripts=aefa63bcedbd01cf0772d77506675caf67bc3241 
+end 2026-12-03T14:52:39Z

@@ -1,0 +1,49 @@
+[
+  {
+    "seed": 11,
+    "burstClaims": 40,
+    "burstWorkers": 6,
+    "jobs": 145,
+    "states": {
+      "QUEUED": 1,
+      "RECONCILE_REQUIRED": 1,
+      "SUCCEEDED": 143
+    },
+    "killed": 2,
+    "leaseExpired": 2,
+    "dupReceipts": 0,
+    "maxObjects": 1,
+    "wallMs": 25403,
+    "violations": []
+  },
+  {
+    "seed": 23,
+    "burstClaims": 40,
+    "burstWorkers": 5,
+    "jobs": 145,
+    "states": {
+      "SUCCEEDED": 145
+    },
+    "killed": 2,
+    "leaseExpired": 1,
+    "dupReceipts": 0,
+    "maxObjects": 1,
+    "wallMs": 16378,
+    "violations": []
+  },
+  {
+    "seed": 37,
+    "burstClaims": 40,
+    "burstWorkers": 6,
+    "jobs": 145,
+    "states": {
+      "SUCCEEDED": 145
+    },
+    "killed": 2,
+    "leaseExpired": 2,
+    "dupReceipts": 0,
+    "maxObjects": 1,
+    "wallMs": 26945,
+    "violations": []
+  }
+]

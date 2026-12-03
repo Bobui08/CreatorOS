@@ -1,0 +1,27 @@
+
+> wr-studio@0.1.0 test:e2e E:\Downloads\wr-studio
+> playwright test -c tests/e2e/playwright.config.ts
+
+
+Running 18 tests using 1 worker
+
+  ok  1 [desktop] › tests\e2e\dashboard.spec.ts:117:3 › WR Studio dashboard (real backend, SIMULATION) › header shows workspace, channel, SIMULATION MODE and live publishing disabled (1.3s)
+  ok  2 [desktop] › tests\e2e\dashboard.spec.ts:134:3 › WR Studio dashboard (real backend, SIMULATION) › creates a NEW (second) channel through the UI (6.0s)
+  ok  3 [desktop] › tests\e2e\dashboard.spec.ts:168:3 › WR Studio dashboard (real backend, SIMULATION) › proposes a FIXTURE plan in Calendar and approves it in Review (digest / version / scope) (9.7s)
+  ok  4 [desktop] › tests\e2e\dashboard.spec.ts:212:3 › WR Studio dashboard (real backend, SIMULATION) › starts a simulated run; Jobs filter, detail (attempts) and pause/resume/cancel controls (10.5s)
+  ok  5 [desktop] › tests\e2e\dashboard.spec.ts:270:3 › WR Studio dashboard (real backend, SIMULATION) › server STOP + restart on the same data dir: state persists and the run resumes (15.6s)
+  ok  6 [desktop] › tests\e2e\dashboard.spec.ts:350:3 › WR Studio dashboard (real backend, SIMULATION) › gate reasons: a revoked approval holds publish jobs; held job can be cancelled (6.0s)
+  ok  7 [desktop] › tests\e2e\dashboard.spec.ts:408:3 › WR Studio dashboard (real backend, SIMULATION) › Agent Health renders with live adapters disabled (3.8s)
+  ok  8 [desktop] › tests\e2e\dashboard.spec.ts:422:3 › WR Studio dashboard (real backend, SIMULATION) › Settings/Operations: kill switch visible and works, disabled future actions show a reason (5.7s)
+  ok  9 [desktop] › tests\e2e\dashboard.spec.ts:460:3 › WR Studio dashboard (real backend, SIMULATION) › Overview reflects persisted jobs for both channels (4.3s)
+  ok 10 [mobile] › tests\e2e\dashboard.spec.ts:117:3 › WR Studio dashboard (real backend, SIMULATION) › header shows workspace, channel, SIMULATION MODE and live publishing disabled (1.3s)
+  ok 11 [mobile] › tests\e2e\dashboard.spec.ts:134:3 › WR Studio dashboard (real backend, SIMULATION) › creates a NEW (second) channel through the UI (7.7s)
+  ok 12 [mobile] › tests\e2e\dashboard.spec.ts:168:3 › WR Studio dashboard (real backend, SIMULATION) › proposes a FIXTURE plan in Calendar and approves it in Review (digest / version / scope) (10.3s)
+  ok 13 [mobile] › tests\e2e\dashboard.spec.ts:212:3 › WR Studio dashboard (real backend, SIMULATION) › starts a simulated run; Jobs filter, detail (attempts) and pause/resume/cancel controls (9.8s)
+  ok 14 [mobile] › tests\e2e\dashboard.spec.ts:270:3 › WR Studio dashboard (real backend, SIMULATION) › server STOP + restart on the same data dir: state persists and the run resumes (12.6s)
+  ok 15 [mobile] › tests\e2e\dashboard.spec.ts:350:3 › WR Studio dashboard (real backend, SIMULATION) › gate reasons: a revoked approval holds publish jobs; held job can be cancelled (6.1s)
+  ok 16 [mobile] › tests\e2e\dashboard.spec.ts:408:3 › WR Studio dashboard (real backend, SIMULATION) › Agent Health renders with live adapters disabled (4.3s)
+  ok 17 [mobile] › tests\e2e\dashboard.spec.ts:422:3 › WR Studio dashboard (real backend, SIMULATION) › Settings/Operations: kill switch visible and works, disabled future actions show a reason (5.7s)
+  ok 18 [mobile] › tests\e2e\dashboard.spec.ts:460:3 › WR Studio dashboard (real backend, SIMULATION) › Overview reflects persisted jobs for both channels (4.3s)
+
+  18 passed (2.4m)

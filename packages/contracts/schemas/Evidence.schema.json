@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "channelId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "claimKey": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z0-9][a-z0-9:._-]{0,119}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "claimValue": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "collector": {
+      "maxLength": 64,
+      "type": "string"
+    },
+    "contentHash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "createdAt": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+      "type": "string"
+    },
+    "evidenceClass": {
+      "enum": [
+        "FIXTURE",
+        "OWNER_IMPORT",
+        "PUBLIC_READ_VERIFIED",
+        "DOC_ONLY",
+        "SEARCH_ONLY",
+        "UNKNOWN"
+      ],
+      "type": "string"
+    },
+    "evidenceId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "excerpt": {
+      "maxLength": 600,
+      "type": "string"
+    },
+    "importId": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "kind": {
+      "enum": [
+        "pain-point",
+        "claim",
+        "pricing",
+        "availability",
+        "release",
+        "popularity",
+        "demographic",
+        "discussion",
+        "competitor",
+        "affiliate-terms",
+        "other"
+      ],
+      "type": "string"
+    },
+    "locale": {
+      "anyOf": [
+        {
+          "maxLength": 16,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "metricDefinition": {
+      "anyOf": [
+        {
+          "maxLength": 300,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "metricName": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "metricUnit": {
+      "anyOf": [
+        {
+          "maxLength": 32,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "observedAt": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+      "type": "string"
+    },
+    "publishedAt": {
+      "anyOf": [
+        {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "publishedReason": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "region": {
+      "pattern": "^([A-Z]{2}|GLOBAL|UNKNOWN)$",
+      "type": "string"
+    },
+    "regionMeaning": {
+      "enum": [
+        "TARGET",
+        "MEASURED",
+        "UNKNOWN"
+      ],
+      "type": "string"
+    },
+    "reliability": {
+      "enum": [
+        "PRIMARY",
+        "SECONDARY",
+        "COMMUNITY",
+        "UNKNOWN"
+      ],
+      "type": "string"
+    },
+    "retrievedAt": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+      "type": "string"
+    },
+    "rights": {
+      "enum": [
+        "LINK_AND_SHORT_EXCERPT",
+        "PARAPHRASE_ONLY",
+        "FIXTURE"
+      ],
+      "type": "string"
+    },
+    "sourceId": {
+      "enum": [
+        "google-trends",
+        "youtube",
+        "official-docs",
+        "github",
+        "hackernews",
+        "reddit",
+        "creator-tools",
+        "audience-research",
+        "manual"
+      ],
+      "type": "string"
+    },
+    "supersedes": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "syndicationOf": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "url": {
+      "anyOf": [
+        {
+          "maxLength": 600,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "value": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "valueReason": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "workspaceId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "workspaceId",
+    "channelId",
+    "evidenceId",
+    "sourceId",
+    "evidenceClass",
+    "url",
+    "importId",
+    "contentHash",
+    "publishedAt",
+    "publishedReason",
+    "retrievedAt",
+    "observedAt",
+    "region",
+    "regionMeaning",
+    "locale",
+    "kind",
+    "claimKey",
+    "claimValue",
+    "metricName",
+    "metricUnit",
+    "metricDefinition",
+    "value",
+    "valueReason",
+    "excerpt",
+    "reliability",
+    "syndicationOf",
+    "collector",
+    "rights",
+    "supersedes",
+    "createdAt"
+  ],
+  "title": "Evidence",
+  "type": "object"
+}

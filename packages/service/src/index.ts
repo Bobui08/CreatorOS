@@ -1,3 +1,5 @@
 export * from './service.ts';
 export * from './workflow.ts';
 export * from './worker-loop.ts';
+export * from './research-service.ts';
+export * from './research-queue.ts';

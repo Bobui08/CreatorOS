@@ -1,0 +1,57 @@
+
+> wr-studio@0.1.0 test:a0 E:\Downloads\wr-studio
+> cd spikes && node --test router/router.test.ts queue/queue.test.ts e2e/e2e.test.ts
+
+✔ D3 full fixture flow: topic -> router fallback -> real render hash -> QA -> 3 variants -> fake publish -> retry -> reconcile -> analytics (721.6003ms)
+✔ D3-B gates: wrong account, expired approval, failed/unknown QA, plan revision change, agent-minted approval, tamper, rights, frequency (1.6387ms)
+✔ D3-C crash/timeout after remote accepted upload -> RECONCILE_REQUIRED, no duplicate, reconcile adopts remote id (1.0522ms)
+✔ D3-D auth failure -> AUTH_REQUIRED; emergency stop blocks new writes but lists remote schedules that still go live (2.527ms)
+✔ D3-E unsupported native schedule is BLOCKED, not silently posted now (0.9242ms)
+✔ T-01 timezone: NY DST gap/overlap, UTC and Asia/Ho_Chi_Minh display (10.577ms)
+✔ T-02 offline restart: missed beyond grace -> MISSED_SCHEDULE, no catch-up flood, remote schedules unaffected; pause runs nothing (0.8783ms)
+✔ Q-01 60 jobs, 6 concurrent OS processes: every job done exactly once, zero duplicate RECEIPTS (external side effects need intent+reconcile, see F-05) (870.8797ms)
+✔ Q-02 crash after claim: lease expires, another worker reclaims with higher fence; stale owner cannot commit (600.198ms)
+✔ Q-03 sequential claims from two connections on one job produce exactly one owner (true concurrency: Q-01) (54.33ms)
+✔ Q-04 receipts are append-only (update/delete rejected by trigger) (26.7018ms)
+✔ Q-04b side-effect key is unique even if a caller bypasses fencing (defense in depth) (21.9853ms)
+✔ Q-05 duplicate publish submission returns same intent; metadata edit keeps identity (26.0933ms)
+✔ Q-06 channel-scoped claim never returns another channel's job; FK rejects unknown channel (35.0706ms)
+✔ Q-07 (F-03) a job that crashes on every claim is parked FAILED_FINAL after max_attempts, not reclaimed forever (41.4747ms)
+✔ C2-01 Claude success, no fallback (434.581ms)
+✔ C2-02 Claude quota -> Antigravity success (515.9741ms)
+✔ C2-03 Claude + Antigravity quota -> Codex success (627.2768ms)
+✔ C2-04 all exhausted -> WAITING_AGENT (no recursion, bounded) (692.1997ms)
+✔ C2-05 AUTH_REQUIRED disables provider; next provider used; second task skips it (617.4372ms)
+✔ C2-06 transient retry bounded to 2, then alternate (777.8403ms)
+✔ C2-07 transient then success on same provider (410.6156ms)
+✔ C2-08 invalid output -> one repair -> success (408.4873ms)
+✔ C2-09 invalid twice -> alternate provider (628.8774ms)
+✔ C2-10 POLICY_REFUSAL stops; never routed to alternate (379.8947ms)
+✔ C2-11 PERMISSION_DENIED stops; never routed to alternate (318.2153ms)
+✔ C2-12 UNKNOWN failure stops for diagnosis (242.8531ms)
+✔ C2-13 timeout kills the whole process tree (child + grandchild) (7115.6133ms)
+✔ C2-14 metered / unknown billing blocked at $0 -> BLOCKED COST_NOT_AUTHORIZED (7.4305ms)
+✔ C2-15 provider not installed/ready -> skipped; none ready -> WAITING_AGENT (7.6795ms)
+✔ C2-16 cross-channel output rejected (identity check) (351.3465ms)
+✔ C2-17 output written outside workdir is never adopted (352.5832ms)
+✔ C2-18 model claiming QA PASS does not bypass independent schema check (384.0108ms)
+✔ C2-19 stale attempt output is fenced (late result rejected) (38.8102ms)
+✔ C2-20 resume from neutral checkpoint: validated artifact reused, no provider call (236.2965ms)
+✔ C2-21 tampered adopted artifact is not trusted on resume (414.427ms)
+✔ C2-22 same taskId with different content is refused (immutable task) (224.9629ms)
+✔ C2-23 invalid task envelopes rejected before dispatch (1.9058ms)
+✔ C2-24 global maxAttempts bounds total work across providers (709.89ms)
+✔ C2-25 role capability filters providers before preference order (191.0611ms)
+✔ C2-26 isInside rejects traversal (2.1291ms)
+✔ C2-27 (F-01) refusal is sticky: re-routing the same task later never dispatches to an alternate (427.2619ms)
+✔ C2-28 (F-02) late output from a superseded attempt is never adopted (per-attempt dirs) (3626.892ms)
+✔ C2-29 (F-03) maxAttempts is durable across route() calls (384.7771ms)
+✔ C2-30 (F-06) output reached through a junction/symlink outside the attempt dir is rejected (344.8213ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21273.3859

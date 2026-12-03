@@ -26,6 +26,10 @@ export const ERROR_CODES = [
   'HOST_INACTIVE',
   'RECONCILE_REQUIRED',
   'NOT_IMPLEMENTED',
+  'SOURCE_BLOCKED',
+  'NETWORK_BLOCKED',
+  'RATE_LIMITED',
+  'SOURCE_UNAVAILABLE',
   'INTERNAL',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
@@ -46,7 +50,7 @@ export type ApiError = z.infer<typeof ApiErrorSchema>;
 const NON_RETRYABLE: ReadonlySet<ErrorCode> = new Set<ErrorCode>([
   'VALIDATION_FAILED', 'SCOPE_VIOLATION', 'FORBIDDEN', 'CSRF_FAILED', 'ORIGIN_REJECTED', 'VERSION_MISMATCH',
   'APPROVAL_REQUIRED', 'GATE_BLOCKED', 'LIVE_DISABLED', 'COST_NOT_AUTHORIZED', 'PATH_ESCAPE', 'UNSAFE_DB_LOCATION',
-  'SCHEMA_TOO_NEW', 'TRANSFER_REJECTED', 'ILLEGAL_TRANSITION', 'NOT_IMPLEMENTED',
+  'SCHEMA_TOO_NEW', 'TRANSFER_REJECTED', 'ILLEGAL_TRANSITION', 'NOT_IMPLEMENTED', 'SOURCE_BLOCKED', 'NETWORK_BLOCKED',
 ]);
 
 /** Structured application error. `message` must already be safe to show (no secrets, no raw paths of other scopes). */

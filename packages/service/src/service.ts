@@ -16,6 +16,7 @@ import { discoverProviders, providerCircuit, reconnectProvider, resolvePermissio
 import { getIntent, listIntents, reconcileIntent, SimPlatform, regateIntent, setIntentState } from '@wr/publishing';
 import { listSnapshots } from '@wr/analytics';
 import { DEFAULT_SCENARIO, executeJob, planDag, runContext, slotUtc, latestRelease, type Scenario } from './workflow.ts';
+import { ResearchService } from './research-service.ts';
 
 export interface ServiceOptions {
   dataDir: string;
@@ -41,6 +42,8 @@ export class AppService {
   readonly keychain: Keychain;
   private readonly authority: OwnerAuthority | null;
   crashAt: string | null = null;
+  /** WR-01.A2 market intelligence (same Db, same principals, own tables and job queue). */
+  readonly research: ResearchService;
 
   constructor(o: ServiceOptions) {
     this.dataDir = path.resolve(o.dataDir);
@@ -54,6 +57,7 @@ export class AppService {
     this.workspaceId = o.workspaceId ?? DEFAULT_WS;
     this.keychain = o.keychain ?? new FakeKeychain();
     if (!workspaceExists(this.db, this.workspaceId)) createWorkspace(this.db, this.clock, this.workspaceId, 'Main workspace');
+    this.research = new ResearchService(this.db, this.clock, this.store);
   }
   close() {
     this.db.close();

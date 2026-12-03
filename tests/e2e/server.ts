@@ -15,7 +15,8 @@ export const CLI = path.join(ROOT, 'apps', 'cli', 'src', 'main.ts');
 /** Scratch area for data dirs + pid registry (outside the repo). */
 export const E2E_TMP = path.join(os.tmpdir(), 'wr-studio-e2e');
 const REGISTRY = path.join(E2E_TMP, 'pids.txt');
-export const EVIDENCE_DIR = path.join(ROOT, 'docs', 'wr-01', 'a1', 'evidence', 's5', 'e2e');
+/** E2E output goes to an untracked dir by default; committed phase evidence only via explicit WR_E2E_EVIDENCE_DIR (A2-F01: A1 evidence is immutable). */
+export const EVIDENCE_DIR = process.env.WR_E2E_EVIDENCE_DIR ? path.resolve(process.env.WR_E2E_EVIDENCE_DIR) : path.join(ROOT, '.tmp', 'e2e');
 
 export function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {

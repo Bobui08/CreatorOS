@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "batchId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "category": {
+      "maxLength": 120,
+      "type": "string"
+    },
+    "channelId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "flag": {
+      "enum": [
+        "VALUE",
+        "LT1",
+        "MISSING"
+      ],
+      "type": "string"
+    },
+    "geo": {
+      "maxLength": 16,
+      "type": "string"
+    },
+    "granularity": {
+      "enum": [
+        "day",
+        "week",
+        "month"
+      ],
+      "type": "string"
+    },
+    "periodStart": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "type": "string"
+    },
+    "property": {
+      "enum": [
+        "web",
+        "youtube",
+        "news",
+        "images",
+        "shopping"
+      ],
+      "type": "string"
+    },
+    "seriesKey": {
+      "maxLength": 160,
+      "type": "string"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "workspaceId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "workspaceId",
+    "channelId",
+    "batchId",
+    "seriesKey",
+    "geo",
+    "property",
+    "category",
+    "periodStart",
+    "granularity",
+    "value",
+    "flag"
+  ],
+  "title": "TrendPoint",
+  "type": "object"
+}

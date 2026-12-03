@@ -1,0 +1,373 @@
+{
+  "generatedFrom": "packages/research/src/sources.ts sourceMatrix()",
+  "generatedAt": "2026-12-03T13:27:49.967Z",
+  "publicReadOff": [
+    {
+      "sourceId": "google-trends",
+      "method": "CSV_IMPORT",
+      "label": "Google Trends (owner CSV export)",
+      "status": "AVAILABLE",
+      "statusReason": "Owner exports \"Interest over time\" CSV and imports it; no API key; values are 0-100 relative within one export.",
+      "markets": [
+        "US"
+      ],
+      "metrics": [
+        "relative_interest_0_100"
+      ],
+      "cost": "FREE",
+      "requiresCredential": false,
+      "automated": false,
+      "requestLimit": null,
+      "termsRef": "https://support.google.com/trends/answer/4365533",
+      "checkedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "sourceId": "youtube",
+      "method": "CSV_IMPORT",
+      "label": "YouTube public metadata (owner manual capture)",
+      "status": "PARTIAL",
+      "statusReason": "Automated collection POLICY_BLOCKED (ToS/robots); Data API needs an owner API key (AUTH_REQUIRED, not configured). Manual CSV capture only.",
+      "markets": [
+        "GLOBAL"
+      ],
+      "metrics": [
+        "views_public",
+        "subscribers_public",
+        "published_at",
+        "duration_s"
+      ],
+      "cost": "FREE",
+      "requiresCredential": false,
+      "automated": false,
+      "requestLimit": null,
+      "termsRef": "https://www.youtube.com/t/terms",
+      "checkedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "sourceId": "official-docs",
+      "method": "MANUAL_URL",
+      "label": "Official product docs / pricing / changelogs",
+      "status": "AVAILABLE",
+      "statusReason": "Read by the owner/research session and recorded as evidence rows (wr.evidence/1) with URL and dates.",
+      "markets": [
+        "US",
+        "GLOBAL"
+      ],
+      "metrics": [
+        "price",
+        "availability",
+        "release_date"
+      ],
+      "cost": "FREE",
+      "requiresCredential": false,
+      "automated": false,
+      "requestLimit": null,
+      "termsRef": null,
+      "checkedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "sourceId": "github",
+      "method": "OFFICIAL_API",
+      "label": "GitHub REST API (unauthenticated, public repos)",
+      "status": "NOT_RUN",
+      "statusReason": "Allowlisted read-only adapter; disabled until the owner enables public read. 60 requests/hour unauthenticated.",
+      "markets": [
+        "GLOBAL"
+      ],
+      "metrics": [
+        "stars",
+        "license",
+        "pushed_at"
+      ],
+      "cost": "FREE_WITH_LIMITS",
+      "requiresCredential": false,
+      "automated": true,
+      "requestLimit": "60 requests/hour per IP (unauthenticated)",
+      "termsRef": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api",
+      "checkedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "sourceId": "hackernews",
+      "method": "OFFICIAL_API",
+      "label": "Hacker News (Algolia HN Search API / official Firebase API)",
+      "status": "NOT_RUN",
+      "statusReason": "Allowlisted read-only adapter; disabled until the owner enables public read.",
+      "markets": [
+        "GLOBAL"
+      ],
+      "metrics": [
+        "points",
+        "num_comments"
+      ],
+      "cost": "FREE",
+      "requiresCredential": false,
+      "automated": true,
+      "requestLimit": "Algolia HN API: 10 000 requests/hour per IP (documented)",
+      "termsRef": "https://hn.algolia.com/api",
+      "checkedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "sourceId": "reddit",
+      "method": "MANUAL_URL",
+      "label": "Reddit (manual reading only, decision D-07)",
+      "status": "PARTIAL",
+      "statusReason": "No automated collection by policy; owner may record paraphrased pain points + thread link (no usernames).",
+      "markets": [
+        "GLOBAL"
+      ],
+      "metrics": [],
+      "cost": "FREE",
+      "requiresCredential": false,
+      "automated": false,
+      "requestLimit": null,
+      "termsRef": "https://www.redditinc.com/policies/data-api-terms",
+      "checkedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "sourceId": "creator-tools",
+      "method": "CSV_IMPORT",
+      "label": "Creator tools exports (vidIQ etc., optional)",
+      "status": "NOT_RUN",
+      "statusReason": "Only owner-provided exports; no subscription purchased, no connected account.",
+      "markets": [
+        "GLOBAL"
+      ],
+      "metrics": [],
+      "cost": "UNKNOWN",
+      "requiresCredential": false,
+      "automated": false,
+      "requestLimit": null,
+      "termsRef": null,
+      "checkedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "sourceId": "audience-research",
+      "method": "MANUAL_URL",
+      "label": "Published audience research (Pew, Census, BLS, industry surveys)",
+      "status": "AVAILABLE",
+      "statusReason": "Recorded as evidence with sample/method/age-bin caveats; survey bins are never re-binned.",
+      "markets": [
+        "US"
+      ],
+      "metrics": [
+        "survey_share"
+      ],
+      "cost": "FREE",
+      "requiresCredential": false,
+      "automated": false,
+      "requestLimit": null,
+      "termsRef": null,
+      "checkedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "sourceId": "manual",
+      "method": "MANUAL_URL",
+      "label": "Other manual evidence",
+      "status": "AVAILABLE",
+      "statusReason": "Owner-entered evidence rows with URL/date provenance.",
+      "markets": [
+        "GLOBAL"
+      ],
+      "metrics": [],
+      "cost": "FREE",
+      "requiresCredential": false,
+      "automated": false,
+      "requestLimit": null,
+      "termsRef": null,
+      "checkedAt": "2026-12-03T00:00:00Z"
+    }
+  ],
+  "publicReadOn": [
+    {
+      "sourceId": "google-trends",
+      "method": "CSV_IMPORT",
+      "label": "Google Trends (owner CSV export)",
+      "status": "AVAILABLE",
+      "statusReason": "Owner exports \"Interest over time\" CSV and imports it; no API key; values are 0-100 relative within one export.",
+      "markets": [
+        "US"
+      ],
+      "metrics": [
+        "relative_interest_0_100"
+      ],
+      "cost": "FREE",
+      "requiresCredential": false,
+      "automated": false,
+      "requestLimit": null,
+      "termsRef": "https://support.google.com/trends/answer/4365533",
+      "checkedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "sourceId": "youtube",
+      "method": "CSV_IMPORT",
+      "label": "YouTube public metadata (owner manual capture)",
+      "status": "PARTIAL",
+      "statusReason": "Automated collection POLICY_BLOCKED (ToS/robots); Data API needs an owner API key (AUTH_REQUIRED, not configured). Manual CSV capture only.",
+      "markets": [
+        "GLOBAL"
+      ],
+      "metrics": [
+        "views_public",
+        "subscribers_public",
+        "published_at",
+        "duration_s"
+      ],
+      "cost": "FREE",
+      "requiresCredential": false,
+      "automated": false,
+      "requestLimit": null,
+      "termsRef": "https://www.youtube.com/t/terms",
+      "checkedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "sourceId": "official-docs",
+      "method": "MANUAL_URL",
+      "label": "Official product docs / pricing / changelogs",
+      "status": "AVAILABLE",
+      "statusReason": "Read by the owner/research session and recorded as evidence rows (wr.evidence/1) with URL and dates.",
+      "markets": [
+        "US",
+        "GLOBAL"
+      ],
+      "metrics": [
+        "price",
+        "availability",
+        "release_date"
+      ],
+      "cost": "FREE",
+      "requiresCredential": false,
+      "automated": false,
+      "requestLimit": null,
+      "termsRef": null,
+      "checkedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "sourceId": "github",
+      "method": "OFFICIAL_API",
+      "label": "GitHub REST API (unauthenticated, public repos)",
+      "status": "AVAILABLE",
+      "statusReason": "Owner enabled public read: allowlisted read-only JSON endpoints, SSRF-guarded, no credentials.",
+      "markets": [
+        "GLOBAL"
+      ],
+      "metrics": [
+        "stars",
+        "license",
+        "pushed_at"
+      ],
+      "cost": "FREE_WITH_LIMITS",
+      "requiresCredential": false,
+      "automated": true,
+      "requestLimit": "60 requests/hour per IP (unauthenticated)",
+      "termsRef": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api",
+      "checkedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "sourceId": "hackernews",
+      "method": "OFFICIAL_API",
+      "label": "Hacker News (Algolia HN Search API / official Firebase API)",
+      "status": "AVAILABLE",
+      "statusReason": "Owner enabled public read: allowlisted read-only JSON endpoints, SSRF-guarded, no credentials.",
+      "markets": [
+        "GLOBAL"
+      ],
+      "metrics": [
+        "points",
+        "num_comments"
+      ],
+      "cost": "FREE",
+      "requiresCredential": false,
+      "automated": true,
+      "requestLimit": "Algolia HN API: 10 000 requests/hour per IP (documented)",
+      "termsRef": "https://hn.algolia.com/api",
+      "checkedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "sourceId": "reddit",
+      "method": "MANUAL_URL",
+      "label": "Reddit (manual reading only, decision D-07)",
+      "status": "PARTIAL",
+      "statusReason": "No automated collection by policy; owner may record paraphrased pain points + thread link (no usernames).",
+      "markets": [
+        "GLOBAL"
+      ],
+      "metrics": [],
+      "cost": "FREE",
+      "requiresCredential": false,
+      "automated": false,
+      "requestLimit": null,
+      "termsRef": "https://www.redditinc.com/policies/data-api-terms",
+      "checkedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "sourceId": "creator-tools",
+      "method": "CSV_IMPORT",
+      "label": "Creator tools exports (vidIQ etc., optional)",
+      "status": "NOT_RUN",
+      "statusReason": "Only owner-provided exports; no subscription purchased, no connected account.",
+      "markets": [
+        "GLOBAL"
+      ],
+      "metrics": [],
+      "cost": "UNKNOWN",
+      "requiresCredential": false,
+      "automated": false,
+      "requestLimit": null,
+      "termsRef": null,
+      "checkedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "sourceId": "audience-research",
+      "method": "MANUAL_URL",
+      "label": "Published audience research (Pew, Census, BLS, industry surveys)",
+      "status": "AVAILABLE",
+      "statusReason": "Recorded as evidence with sample/method/age-bin caveats; survey bins are never re-binned.",
+      "markets": [
+        "US"
+      ],
+      "metrics": [
+        "survey_share"
+      ],
+      "cost": "FREE",
+      "requiresCredential": false,
+      "automated": false,
+      "requestLimit": null,
+      "termsRef": null,
+      "checkedAt": "2026-12-03T00:00:00Z"
+    },
+    {
+      "sourceId": "manual",
+      "method": "MANUAL_URL",
+      "label": "Other manual evidence",
+      "status": "AVAILABLE",
+      "statusReason": "Owner-entered evidence rows with URL/date provenance.",
+      "markets": [
+        "GLOBAL"
+      ],
+      "metrics": [],
+      "cost": "FREE",
+      "requiresCredential": false,
+      "automated": false,
+      "requestLimit": null,
+      "termsRef": null,
+      "checkedAt": "2026-12-03T00:00:00Z"
+    }
+  ],
+  "publicReadRoutes": [
+    {
+      "host": "api.github.com",
+      "path": "/^\\/repos\\/[A-Za-z0-9_.-]{1,100}\\/[A-Za-z0-9_.-]{1,100}(\\/releases\\/latest)?$/",
+      "purpose": "GitHub public repo metadata / latest release (unauthenticated, 60 req/h)"
+    },
+    {
+      "host": "hn.algolia.com",
+      "path": "/^\\/api\\/v1\\/(search|search_by_date)$/",
+      "purpose": "Hacker News search (Algolia HN API)"
+    },
+    {
+      "host": "hacker-news.firebaseio.com",
+      "path": "/^\\/v0\\/item\\/\\d{1,10}\\.json$/",
+      "purpose": "Hacker News official item API"
+    }
+  ]
+}

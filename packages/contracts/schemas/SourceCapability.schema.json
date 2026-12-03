@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "automated": {
+      "type": "boolean"
+    },
+    "checkedAt": {
+      "anyOf": [
+        {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cost": {
+      "enum": [
+        "FREE",
+        "FREE_WITH_LIMITS",
+        "PAID",
+        "UNKNOWN"
+      ],
+      "type": "string"
+    },
+    "label": {
+      "maxLength": 120,
+      "type": "string"
+    },
+    "markets": {
+      "items": {
+        "maxLength": 16,
+        "type": "string"
+      },
+      "maxItems": 20,
+      "type": "array"
+    },
+    "method": {
+      "enum": [
+        "MANUAL_URL",
+        "CSV_IMPORT",
+        "PUBLIC_READ",
+        "OFFICIAL_API"
+      ],
+      "type": "string"
+    },
+    "metrics": {
+      "items": {
+        "maxLength": 64,
+        "type": "string"
+      },
+      "maxItems": 30,
+      "type": "array"
+    },
+    "requestLimit": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "requiresCredential": {
+      "type": "boolean"
+    },
+    "sourceId": {
+      "enum": [
+        "google-trends",
+        "youtube",
+        "official-docs",
+        "github",
+        "hackernews",
+        "reddit",
+        "creator-tools",
+        "audience-research",
+        "manual"
+      ],
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "AVAILABLE",
+        "PARTIAL",
+        "RATE_LIMITED",
+        "AUTH_REQUIRED",
+        "POLICY_BLOCKED",
+        "UNAVAILABLE",
+        "NOT_RUN"
+      ],
+      "type": "string"
+    },
+    "statusReason": {
+      "maxLength": 300,
+      "minLength": 1,
+      "type": "string"
+    },
+    "termsRef": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "sourceId",
+    "method",
+    "label",
+    "status",
+    "statusReason",
+    "markets",
+    "metrics",
+    "cost",
+    "requiresCredential",
+    "automated",
+    "requestLimit",
+    "termsRef",
+    "checkedAt"
+  ],
+  "title": "SourceCapability",
+  "type": "object"
+}

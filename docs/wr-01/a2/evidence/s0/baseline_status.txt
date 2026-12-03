@@ -1,0 +1,4 @@
+# A2 S0 baseline run on HEAD d5224716d2c072cece98f3ab080652a97c82f68c tree 533fb4a530ff8b723802a70f430e165c85ebd38b 2026-12-03T12:41:10Z
+verify exit=0 72s
+a0 exit=0 23s
+e2e exit=0 147s

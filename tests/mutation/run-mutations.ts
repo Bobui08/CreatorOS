@@ -4,6 +4,7 @@
  *   pnpm test:mutation                       # baseline + all A1 mutants + A0 rerun
  *   node tests/mutation/run-mutations.ts [--only M01,M02] [--no-a0] [--a0-only] [--concurrency 2] [--timeout 240]
  *                                        [--report <basename>]   (default: mutation_report -> .json + .md)
+ *                                        [--out <dir>]           (default docs/wr-01/a1/evidence/s5; A2 uses docs/wr-01/a2/evidence/s8)
  *
  * Every A1 mutant is applied to an ISOLATED COPY of the repo (os.tmpdir()), never to the real tree:
  *  - copy excludes .git, .tmp, docs, spikes, node_modules (and every nested node_modules);
@@ -27,12 +28,13 @@ import os from 'node:os';
 import { createHash } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { acquireHeavyLock } from '../heavy-lock.ts';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const OUT = path.join(REPO, 'docs', 'wr-01', 'a1', 'evidence', 's5');
 const argv = process.argv.slice(2);
 const flag = (k: string, d: string): string => (argv.includes(k) ? argv[argv.indexOf(k) + 1]! : d);
 const has = (k: string): boolean => argv.includes(k);
+const OUT = path.resolve(REPO, flag('--out', path.join('docs', 'wr-01', 'a1', 'evidence', 's5')));
 const CONCURRENCY = Math.min(2, Math.max(1, Number(flag('--concurrency', '2'))));
 const TIMEOUT_MS = Number(flag('--timeout', '240')) * 1000;
 const ONLY = flag('--only', '').split(',').map((x) => x.trim()).filter(Boolean);
@@ -54,6 +56,10 @@ const T = {
   time: 'packages/core/test/time.test.ts',
   transfer: 'packages/core/test/transfer.test.ts',
   review: 'tests/integration/review-fixes.test.ts',
+  research: 'tests/integration/research.test.ts',
+  rif: 'tests/integration/research-interfaces.test.ts',
+  rfx: 'tests/integration/research-review-fixes.test.ts',
+  rsrc: 'tests/integration/research-sources.test.ts',
 } as const;
 
 interface Mutant {
@@ -135,6 +141,35 @@ export const MUTANTS: Mutant[] = [
   { id: 'M51', guard: 'review-R08', file: 'packages/service/src/service.ts', search: 'if (inFlight) {', replace: 'if (inFlight && Date.now() < 0) {', desc: 'reconcile runs underneath a live publish lease (R-08)', tests: [T.pub] },
   { id: 'M52', guard: 'review-R09', file: 'packages/service/src/worker-loop.ts', search: 'if (Date.now() - lastReconcile >= reconcileEveryMs) {', replace: 'if (false) {', desc: 'worker loop reconciles only at startup (R-09)', tests: [T.review] },
   { id: 'M53', guard: 'review-R10', file: 'packages/publishing/src/intents.ts', search: "if (i.marker && i.state !== 'LOCAL_QUEUED' && !(i.state === 'BLOCKED' && i.reason === 'AUTH_REQUIRED')) throw", replace: 'if (false) throw', desc: 're-gate allowed on a BLOCKED intent with a marker (R-10)', tests: [T.review] },
+  // ---- WR-01.A2 research guards
+  { id: 'M54', guard: 'a2-scope', file: 'packages/service/src/research-service.ts', search: "if (!this.db.get('SELECT 1 FROM research_evidence WHERE workspace_id = ? AND channel_id = ? AND id = ?', [s.ws, s.ch, id]))", replace: "if (!this.db.get('SELECT 1 FROM research_evidence WHERE workspace_id = ? AND id = ?', [s.ws, id]))", desc: 'candidate may cite evidence of another channel', tests: [T.research, T.rif] },
+  { id: 'M55', guard: 'a2-owner', file: 'packages/service/src/research-service.ts', search: "requireOwner(p, 'research import commit');", replace: '', desc: 'non-owner can commit an import', tests: [T.research] },
+  { id: 'M56', guard: 'a2-owner', file: 'packages/service/src/research-service.ts', search: "requireOwner(p, 'candidate review');", replace: '', desc: 'agent/MCP can set owner review tags', tests: [T.research, T.rif] },
+  { id: 'M57', guard: 'a2-owner', file: 'packages/service/src/research-service.ts', search: "requireOwner(p, 'public-read toggle');", replace: '', desc: 'non-owner can enable public-read network access', tests: [T.research, T.rif] },
+  { id: 'M58', guard: 'a2-network', file: 'packages/service/src/research-service.ts', search: 'if (!this.publicReadEnabled(c.s.ws)) {', replace: 'if (false) {', desc: 'COLLECT runs with public read disabled', tests: [T.research, T.rif] },
+  { id: 'M59', guard: 'a2-network', file: 'packages/research/src/fetch.ts', search: "if (res.status >= 300 && res.status < 400) throw new AppError('NETWORK_BLOCKED'", replace: "if (false) throw new AppError('NETWORK_BLOCKED'", desc: 'redirect responses accepted', tests: [T.research] },
+  { id: 'M60', guard: 'a2-network', file: 'packages/research/src/fetch.ts', search: "if ((first & 0xfe00) === 0xfc00) return true;", replace: '', desc: 'fc00::/7 unique-local IPv6 no longer blocked (SSRF)', tests: [T.research] },
+  { id: 'M61', guard: 'a2-network', file: 'packages/research/src/fetch.ts', search: "if (u.protocol !== 'https:') throw", replace: 'if (false) throw', desc: 'plain http allowed for public read', tests: [T.research] },
+  { id: 'M62', guard: 'a2-fence', file: 'packages/service/src/research-queue.ts', search: 'if (!r || r.state !== \'RUNNING\' || Number(r.fence) !== c.fence || r.lease_owner !== worker || String(r.lease_expires_at) < clock.nowIso()) {', replace: "if (!r || r.state !== 'RUNNING') {", desc: 'stale research worker (old fence) may still commit', tests: [T.research] },
+  { id: 'M63', guard: 'a2-dedup', file: 'packages/service/src/research-service.ts', search: "AND status IN ('COMMITTED','COMMIT_QUEUED') AND id <> ? ORDER BY", replace: "AND status IN ('COMMITTED') AND id <> ? ORDER BY", desc: 'identical file committed while the first is queued enqueues a second job (A2-F02)', tests: [T.research] },
+  { id: 'M64', guard: 'a2-csv', file: 'packages/research/src/csv.ts', search: String.raw`if (/^[=+\-@\t\r]/.test(s)) s = ` + "`'${s}`;", replace: '', desc: 'CSV formula injection no longer neutralized in exports', tests: [T.research] },
+  { id: 'M65', guard: 'a2-outlier', file: 'packages/research/src/outliers.ts', search: 'if (p.o.videoId === t.o.videoId || p.o.competitorId !== t.o.competitorId) continue;', replace: 'if (p.o.competitorId !== t.o.competitorId) continue;', desc: 'target video included in its own peer baseline', tests: [T.research] },
+  { id: 'M66', guard: 'a2-outlier', file: 'packages/research/src/outliers.ts', search: 'if (o.supersedes && o.knownAt && o.knownAt > cutoff) {', replace: 'if (false) {', desc: 'look-ahead: correction known after the cutoff is used', tests: [T.research] },
+  { id: 'M67', guard: 'a2-outlier', file: 'packages/research/src/outliers.ts', search: 'else if (n < cfg.minPeers) nullReason', replace: 'else if (n < 1) nullReason', desc: 'ratio ranked with fewer than minPeers peers', tests: [T.research] },
+  { id: 'M68', guard: 'a2-score', file: 'packages/research/src/scoring.ts', search: "if (b.components.demand.score === null) holds.push('DEMAND_EVIDENCE_MISSING');", replace: '', desc: 'candidate without demand evidence can be ranked READY', tests: [T.research] },
+  { id: 'M69', guard: 'a2-score', file: 'packages/research/src/scoring.ts', search: "if (b.requiredDemo.needed && b.requiredDemo.available !== 'YES') holds.push('DEMO_REQUIRED_UNAVAILABLE');", replace: '', desc: 'candidate needing an unavailable demo is not held', tests: [T.research] },
+  { id: 'M70', guard: 'a2-claims', file: 'packages/research/src/evidence.ts', search: 'if (values.size > 1) {', replace: 'if (values.size > 2) {', desc: 'two simultaneous contradictory values no longer reported as a conflict', tests: [T.research] },
+  { id: 'M71', guard: 'a2-scope', file: 'packages/service/src/research-service.ts', search: "if (!prof.body.pillars.includes(v.body.pillar)) throw", replace: 'if (false) throw', desc: 'candidate pillar outside the research profile accepted', tests: [T.research, T.rfx] },
+  { id: 'M81', guard: 'a2-score', file: 'packages/research/src/scoring.ts', search: "conservative! >= cfg.researchMoreMin || coverage < cfg.highPriority.coverageMin) priority = 'RESEARCH_MORE'", replace: "conservative! >= cfg.researchMoreMin) priority = 'RESEARCH_MORE'", desc: 'incomplete evidence ranked LOW_PRIORITY instead of RESEARCH_MORE (G-07)', tests: [T.rfx] },
+  { id: 'M72', guard: 'a2-transfer', file: 'packages/core/src/transfer.ts', search: "if (Number(rRunning.n) > 0) throw", replace: 'if (false) throw', desc: 'transfer export taken while a research job is RUNNING (A2-F03)', tests: [T.rsrc] },
+  { id: 'M73', guard: 'a2-import', file: 'packages/service/src/research-service.ts', search: "AND j.state IN ('CANCELLED','FAILED_FINAL','BLOCKED')", replace: "AND j.state IN ('NONE')", desc: 'cancelled/failed import commit keeps the file locked as a phantom duplicate (R2-01)', tests: [T.rfx] },
+  { id: 'M74', guard: 'a2-import', file: 'packages/service/src/research-service.ts', search: "const fileLevel = (rec.errors as { row: number }[]).some((e) => e.row === 0);", replace: 'const fileLevel = false;', desc: 'broken header committed under VALID_ROWS_ONLY (R2-02)', tests: [T.rfx] },
+  { id: 'M75', guard: 'a2-import', file: 'packages/service/src/research-service.ts', search: "if (prev && String(prev.body_json) !== JSON.stringify(r)) {", replace: 'if (false) {', desc: 'corrected snapshot silently dropped (R2-03)', tests: [T.rfx] },
+  { id: 'M76', guard: 'a2-review', file: 'packages/service/src/research-service.ts', search: "AND r.status != 'UNREVIEWED' LIMIT 1`,", replace: "AND r.revision = -1 LIMIT 1`,", desc: 'agent silently supersedes an owner-reviewed candidate (R2-04)', tests: [T.rfx] },
+  { id: 'M77', guard: 'a2-replay', file: 'packages/service/src/research-service.ts', search: "AND (? IS NULL OR created_at <= ?) GROUP BY candidate_id", replace: "AND (? IS NULL OR ? IS NOT NULL) GROUP BY candidate_id", desc: 'scoring at an old cutoff uses revisions created after it (R2-05)', tests: [T.rfx, T.research] },
+  { id: 'M78', guard: 'a2-network', file: 'packages/research/src/fetch.ts', search: "if (g[0] === 0x2001 && g[1] === 0) return true;", replace: '', desc: 'Teredo 2001::/32 no longer blocked (R2-06)', tests: [T.rfx] },
+  { id: 'M79', guard: 'a2-network', file: 'packages/research/src/fetch.ts', search: "const bad = list.find((a) => isBlockedIp(a.address));", replace: 'const bad = undefined;', desc: 'DNS answers not checked (rebinding to loopback) (R2-07)', tests: [T.rfx] },
+  { id: 'M80', guard: 'a2-owner', file: 'packages/service/src/research-service.ts', search: "requireOwner(p, 'research import');", replace: '', desc: 'non-owner may preview/stage an import', tests: [T.research, T.rif] },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -555,6 +590,8 @@ function writeMd(report: Record<string, unknown>, results: MutantResult[], a0: R
 }
 
 async function main() {
+  const lease = acquireHeavyLock('mutation'); // CR-A1-02: one heavy suite at a time; released on exit
+  log(`heavy-suite lease ${lease.runId}${lease.recoveredStale ? ' (recovered stale lock)' : ''}${lease.override ? ' (OVERRIDE WR_HEAVY_LOCK=off)' : ''}`);
   fs.mkdirSync(OUT, { recursive: true });
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'wr-a1mut-reports-'));
   const started = new Date().toISOString();

@@ -1,0 +1,9 @@
+seed 11 ratio>=2: k=0 precision outlier=null naive=null recall=0 scored=0/38 lookAhead=0
+seed 11 ratio>=3: k=0 precision outlier=null naive=null recall=0 scored=0/38 lookAhead=0
+seed 11 ratio>=4: k=0 precision outlier=null naive=null recall=0 scored=0/38 lookAhead=0
+seed 23 ratio>=2: k=8 precision outlier=0.375 naive=0.625 recall=0.429 scored=19/52 lookAhead=0
+seed 23 ratio>=3: k=5 precision outlier=0.6 naive=1 recall=0.429 scored=19/52 lookAhead=0
+seed 23 ratio>=4: k=3 precision outlier=1 naive=1 recall=0.429 scored=19/52 lookAhead=0
+seed 37 ratio>=2: k=4 precision outlier=0.5 naive=0.5 recall=0.5 scored=20/43 lookAhead=0
+seed 37 ratio>=3: k=4 precision outlier=0.5 naive=0.5 recall=0.5 scored=20/43 lookAhead=0
+seed 37 ratio>=4: k=3 precision outlier=0.333 naive=0.667 recall=0.25 scored=20/43 lookAhead=0

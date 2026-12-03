@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "highPriority": {
+      "additionalProperties": false,
+      "properties": {
+        "conservativeMin": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "coverageMin": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "conservativeMin",
+        "coverageMin"
+      ],
+      "type": "object"
+    },
+    "researchMoreMin": {
+      "maximum": 100,
+      "minimum": 0,
+      "type": "number"
+    },
+    "similarityThreshold": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "staleDays": {
+      "additionalProperties": false,
+      "properties": {
+        "competitor": {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "type": "integer"
+        },
+        "evergreen": {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "type": "integer"
+        },
+        "pricing": {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "type": "integer"
+        },
+        "trend": {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "trend",
+        "competitor",
+        "pricing",
+        "evergreen"
+      ],
+      "type": "object"
+    },
+    "version": {
+      "pattern": "^score\\/\\d+(\\.\\d+)?$",
+      "type": "string"
+    },
+    "weights": {
+      "additionalProperties": false,
+      "properties": {
+        "competitorEvidence": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "demand": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "freshness": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "hook": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "monetization": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "originality": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "visualFeasibility": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "demand",
+        "competitorEvidence",
+        "hook",
+        "monetization",
+        "visualFeasibility",
+        "originality",
+        "freshness"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "version",
+    "weights",
+    "highPriority",
+    "researchMoreMin",
+    "staleDays",
+    "similarityThreshold"
+  ],
+  "title": "ScoreConfig",
+  "type": "object"
+}

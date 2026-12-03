@@ -61,3 +61,4 @@ export function rmDir(d: string): void {
     /* a killed child may still hold a handle on Windows */
   }
 }
+export * from './research-fixtures.ts';

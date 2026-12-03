@@ -1,0 +1,178 @@
+{
+  "kind": "SYNTHETIC_REPLAY",
+  "realBacktest": "NOT_RUN (no repeated real snapshots; 0 real video observations imported in A2)",
+  "algorithm": "outlier/1",
+  "config": {
+    "version": "outlier/1",
+    "ageBands": [
+      [
+        1,
+        7
+      ],
+      [
+        7,
+        30
+      ],
+      [
+        30,
+        90
+      ],
+      [
+        90,
+        null
+      ]
+    ],
+    "minAgeDays": 1,
+    "minPeers": 5,
+    "highConfidencePeers": 10,
+    "outlierRatio": 3
+  },
+  "caveat": "Synthetic world with planted breakouts. Shows the engine behaves as designed (no look-ahead, peer-relative ranking); says nothing about real YouTube performance or US demand.",
+  "rows": [
+    {
+      "seed": 11,
+      "outlierRatio": 2,
+      "cutoff": "2026-11-01T00:00:00Z",
+      "observationsVisible": 653,
+      "youngVideosInWindow": 38,
+      "scoredWithRatio": 0,
+      "insufficient": 34,
+      "k": 0,
+      "precisionOutlier": null,
+      "precisionNaiveRawViews": null,
+      "breakoutsInWindow": 7,
+      "recallOutlier": 0,
+      "lookAheadObservations": 0,
+      "inputDigest": "7e6e08af0a4d77695000a4fe6ab53a7988d08ef44d7f0d5e6b3878d968aecb43"
+    },
+    {
+      "seed": 11,
+      "outlierRatio": 3,
+      "cutoff": "2026-11-01T00:00:00Z",
+      "observationsVisible": 653,
+      "youngVideosInWindow": 38,
+      "scoredWithRatio": 0,
+      "insufficient": 34,
+      "k": 0,
+      "precisionOutlier": null,
+      "precisionNaiveRawViews": null,
+      "breakoutsInWindow": 7,
+      "recallOutlier": 0,
+      "lookAheadObservations": 0,
+      "inputDigest": "7e6e08af0a4d77695000a4fe6ab53a7988d08ef44d7f0d5e6b3878d968aecb43"
+    },
+    {
+      "seed": 11,
+      "outlierRatio": 4,
+      "cutoff": "2026-11-01T00:00:00Z",
+      "observationsVisible": 653,
+      "youngVideosInWindow": 38,
+      "scoredWithRatio": 0,
+      "insufficient": 34,
+      "k": 0,
+      "precisionOutlier": null,
+      "precisionNaiveRawViews": null,
+      "breakoutsInWindow": 7,
+      "recallOutlier": 0,
+      "lookAheadObservations": 0,
+      "inputDigest": "7e6e08af0a4d77695000a4fe6ab53a7988d08ef44d7f0d5e6b3878d968aecb43"
+    },
+    {
+      "seed": 23,
+      "outlierRatio": 2,
+      "cutoff": "2026-11-01T00:00:00Z",
+      "observationsVisible": 640,
+      "youngVideosInWindow": 52,
+      "scoredWithRatio": 19,
+      "insufficient": 32,
+      "k": 8,
+      "precisionOutlier": 0.375,
+      "precisionNaiveRawViews": 0.625,
+      "breakoutsInWindow": 7,
+      "recallOutlier": 0.429,
+      "lookAheadObservations": 0,
+      "inputDigest": "d1b3ee058b542c7c1e2806130cdd042e48e06dd15b4539056b85734b7b72d307"
+    },
+    {
+      "seed": 23,
+      "outlierRatio": 3,
+      "cutoff": "2026-11-01T00:00:00Z",
+      "observationsVisible": 640,
+      "youngVideosInWindow": 52,
+      "scoredWithRatio": 19,
+      "insufficient": 32,
+      "k": 5,
+      "precisionOutlier": 0.6,
+      "precisionNaiveRawViews": 1,
+      "breakoutsInWindow": 7,
+      "recallOutlier": 0.429,
+      "lookAheadObservations": 0,
+      "inputDigest": "d1b3ee058b542c7c1e2806130cdd042e48e06dd15b4539056b85734b7b72d307"
+    },
+    {
+      "seed": 23,
+      "outlierRatio": 4,
+      "cutoff": "2026-11-01T00:00:00Z",
+      "observationsVisible": 640,
+      "youngVideosInWindow": 52,
+      "scoredWithRatio": 19,
+      "insufficient": 32,
+      "k": 3,
+      "precisionOutlier": 1,
+      "precisionNaiveRawViews": 1,
+      "breakoutsInWindow": 7,
+      "recallOutlier": 0.429,
+      "lookAheadObservations": 0,
+      "inputDigest": "d1b3ee058b542c7c1e2806130cdd042e48e06dd15b4539056b85734b7b72d307"
+    },
+    {
+      "seed": 37,
+      "outlierRatio": 2,
+      "cutoff": "2026-11-01T00:00:00Z",
+      "observationsVisible": 657,
+      "youngVideosInWindow": 43,
+      "scoredWithRatio": 20,
+      "insufficient": 21,
+      "k": 4,
+      "precisionOutlier": 0.5,
+      "precisionNaiveRawViews": 0.5,
+      "breakoutsInWindow": 4,
+      "recallOutlier": 0.5,
+      "lookAheadObservations": 0,
+      "inputDigest": "f1c6d1d659a53256939ce28bf947a6be3488dd74bf9ccacd39e8da47ecf4fbde"
+    },
+    {
+      "seed": 37,
+      "outlierRatio": 3,
+      "cutoff": "2026-11-01T00:00:00Z",
+      "observationsVisible": 657,
+      "youngVideosInWindow": 43,
+      "scoredWithRatio": 20,
+      "insufficient": 21,
+      "k": 4,
+      "precisionOutlier": 0.5,
+      "precisionNaiveRawViews": 0.5,
+      "breakoutsInWindow": 4,
+      "recallOutlier": 0.5,
+      "lookAheadObservations": 0,
+      "inputDigest": "f1c6d1d659a53256939ce28bf947a6be3488dd74bf9ccacd39e8da47ecf4fbde"
+    },
+    {
+      "seed": 37,
+      "outlierRatio": 4,
+      "cutoff": "2026-11-01T00:00:00Z",
+      "observationsVisible": 657,
+      "youngVideosInWindow": 43,
+      "scoredWithRatio": 20,
+      "insufficient": 21,
+      "k": 3,
+      "precisionOutlier": 0.333,
+      "precisionNaiveRawViews": 0.667,
+      "breakoutsInWindow": 4,
+      "recallOutlier": 0.25,
+      "lookAheadObservations": 0,
+      "inputDigest": "f1c6d1d659a53256939ce28bf947a6be3488dd74bf9ccacd39e8da47ecf4fbde"
+    }
+  ],
+  "digest": "39d7407131705fc9bc68fab2e9016af7ebedc891eb69803dd3638f2a4f55be06"
+}

@@ -30,6 +30,7 @@ const STATUS: Record<string, number> = {
   VALIDATION_FAILED: 400, UNAUTHENTICATED: 401, CSRF_FAILED: 403, ORIGIN_REJECTED: 403, FORBIDDEN: 403, SCOPE_VIOLATION: 403, NOT_FOUND: 404, CONFLICT: 409,
   ILLEGAL_TRANSITION: 409, STALE_FENCE: 409, VERSION_MISMATCH: 409, APPROVAL_REQUIRED: 409, GATE_BLOCKED: 409, EMERGENCY_STOP: 423, PAUSED: 423, LIVE_DISABLED: 403,
   COST_NOT_AUTHORIZED: 402, PATH_ESCAPE: 400, TRANSFER_REJECTED: 409, HOST_INACTIVE: 409, RECONCILE_REQUIRED: 409, NOT_IMPLEMENTED: 501,
+  SOURCE_BLOCKED: 403, NETWORK_BLOCKED: 403, RATE_LIMITED: 429, SOURCE_UNAVAILABLE: 503,
 };
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 
@@ -197,6 +198,49 @@ export async function buildHttp(svc: AppService, o: HttpOptions): Promise<Fastif
     return ok(reply, svc.emergencyStop(p, b.on, b.reason));
   });
   app.post('/api/agents/discover', async (req, reply) => ok(reply, svc.agentStatus(mutation(req), ws, { discover: true })));
+
+  // ---- WR-01.A2 market research (reads: session; mutations: session + CSRF + Origin; owner-only in the service) ----
+  const R = svc.research;
+  const asOfQ = z.object({ asOf: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/).optional(), kind: z.string().max(32).optional(), sourceId: z.string().max(32).optional() }).strict();
+  const idParam = (req: FastifyRequest, k = 'id') => Id.parse((req.params as Record<string, string>)[k]);
+  app.get('/api/channels/:ch/research/status', async (req, reply) => ok(reply, R.status(reader(req), ws, chParam(req))));
+  app.get('/api/channels/:ch/research/profile', async (req, reply) => ok(reply, { profile: R.getProfile(reader(req), ws, chParam(req)), revisions: R.listProfileRevisions(reader(req), ws, chParam(req)) }));
+  app.get('/api/channels/:ch/research/sources', async (req, reply) => ok(reply, { publicReadEnabled: R.publicReadEnabled(ws), sources: R.sources(reader(req), ws, chParam(req)) }));
+  app.get('/api/channels/:ch/research/imports', async (req, reply) => ok(reply, R.listImports(reader(req), ws, chParam(req))));
+  app.get('/api/channels/:ch/research/imports/:id', async (req, reply) => ok(reply, R.getImport(reader(req), ws, chParam(req), idParam(req))));
+  app.get('/api/channels/:ch/research/evidence', async (req, reply) => ok(reply, R.evidence(reader(req), ws, chParam(req), asOfQ.parse(req.query))));
+  app.get('/api/channels/:ch/research/competitors', async (req, reply) => ok(reply, R.competitors(reader(req), ws, chParam(req))));
+  app.get('/api/channels/:ch/research/videos', async (req, reply) => {
+    const q = z.object({ competitorId: z.string().regex(/^[A-Za-z0-9_-]{3,40}$/).optional() }).strict().parse(req.query);
+    return ok(reply, R.videos(reader(req), ws, chParam(req), q.competitorId));
+  });
+  app.get('/api/channels/:ch/research/trends', async (req, reply) => ok(reply, R.trendSeries(reader(req), ws, chParam(req))));
+  app.get('/api/channels/:ch/research/runs', async (req, reply) => {
+    const q = z.object({ kind: z.enum(['OUTLIERS', 'TRENDS', 'SCORE', 'EXPORT', 'COLLECT']).optional() }).strict().parse(req.query);
+    return ok(reply, R.listRuns(reader(req), ws, chParam(req), q.kind));
+  });
+  app.get('/api/channels/:ch/research/runs/latest/:kind', async (req, reply) => ok(reply, R.latestRun(reader(req), ws, chParam(req), z.enum(['OUTLIERS', 'TRENDS', 'SCORE', 'EXPORT']).parse((req.params as Record<string, string>).kind))));
+  app.get('/api/channels/:ch/research/runs/:id', async (req, reply) => ok(reply, R.getRun(reader(req), ws, chParam(req), idParam(req))));
+  app.get('/api/channels/:ch/research/candidates', async (req, reply) => ok(reply, R.listCandidates(reader(req), ws, chParam(req))));
+  app.get('/api/channels/:ch/research/candidates/:id', async (req, reply) => {
+    const p = reader(req);
+    return ok(reply, { candidate: R.getCandidate(p, ws, chParam(req), idParam(req)), revisions: R.candidateRevisions(p, ws, chParam(req), idParam(req)) });
+  });
+  app.get('/api/channels/:ch/research/jobs', async (req, reply) => ok(reply, R.jobs(reader(req), ws, chParam(req))));
+  app.get('/api/channels/:ch/research/jobs/:id', async (req, reply) => ok(reply, R.job(reader(req), ws, chParam(req), idParam(req))));
+  app.get('/api/channels/:ch/research/exports/:id', async (req, reply) => ok(reply, R.getExport(reader(req), ws, chParam(req), idParam(req))));
+  app.put('/api/channels/:ch/research/profile', async (req, reply) => ok(reply, R.setProfile(mutation(req), ws, chParam(req), req.body)));
+  app.post('/api/channels/:ch/research/imports/preview', { bodyLimit: 3 * 1024 * 1024 }, async (req, reply) => ok(reply, R.previewImport(mutation(req), ws, chParam(req), req.body)));
+  app.post('/api/channels/:ch/research/imports/:id/commit', async (req, reply) => ok(reply, R.commitImport(mutation(req), ws, chParam(req), idParam(req))));
+  app.post('/api/channels/:ch/research/runs', async (req, reply) => ok(reply, R.requestRun(mutation(req), ws, chParam(req), req.body)));
+  app.post('/api/channels/:ch/research/collect', async (req, reply) => ok(reply, R.requestCollect(mutation(req), ws, chParam(req), req.body)));
+  app.post('/api/channels/:ch/research/candidates', async (req, reply) => ok(reply, R.proposeCandidate(mutation(req), ws, chParam(req), req.body)));
+  app.post('/api/channels/:ch/research/candidates/review', async (req, reply) => ok(reply, R.reviewCandidate(mutation(req), ws, chParam(req), req.body)));
+  app.post('/api/channels/:ch/research/jobs/:id/:action', async (req, reply) => {
+    const action = z.enum(['cancel', 'retry']).parse((req.params as Record<string, string>).action);
+    return ok(reply, R.jobAction(mutation(req), ws, chParam(req), idParam(req), action));
+  });
+  app.post('/api/research/public-read', async (req, reply) => ok(reply, R.setPublicRead(mutation(req), ws, z.object({ enabled: z.boolean() }).strict().parse(req.body).enabled)));
 
   // ---- dashboard static files (built SPA) ----
   app.get('/*', async (req, reply) => {

@@ -407,9 +407,130 @@ CREATE TABLE capability_snapshots (
 ) STRICT;
 `;
 
+/**
+ * v3 (WR-01.A2): market intelligence. Every table is channel-scoped with a composite FK to channels (F-18).
+ * Observations, evidence, runs, candidates and reviews are append-only (corrections = new row with `supersedes`).
+ * Import receipts allow only forward status transitions; a payload (schema+sha256) can be COMMITTED once per channel.
+ */
+const CH_FK = 'FOREIGN KEY (workspace_id, channel_id) REFERENCES channels(workspace_id, id)';
+const M0003 = `
+CREATE TABLE research_profiles (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, revision INTEGER NOT NULL CHECK (revision > 0),
+  body_json TEXT NOT NULL, digest TEXT NOT NULL, data_class TEXT NOT NULL CHECK (data_class IN ('FIXTURE','REAL')),
+  created_by TEXT NOT NULL, created_at TEXT NOT NULL,
+  PRIMARY KEY (workspace_id, channel_id, revision), ${CH_FK}
+) STRICT;
+${appendOnly('research_profiles')}
+CREATE TABLE research_imports (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, id TEXT NOT NULL,
+  schema_id TEXT NOT NULL, source_id TEXT NOT NULL, evidence_class TEXT NOT NULL, content_sha256 TEXT NOT NULL CHECK (length(content_sha256) = 64),
+  bytes INTEGER NOT NULL CHECK (bytes >= 0), staged_rel TEXT NOT NULL,
+  rows_total INTEGER NOT NULL, rows_valid INTEGER NOT NULL, rows_rejected INTEGER NOT NULL, errors_json TEXT NOT NULL,
+  partial_policy TEXT NOT NULL CHECK (partial_policy IN ('REJECT_BATCH','VALID_ROWS_ONLY')), meta_json TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('PREVIEWED','COMMIT_QUEUED','COMMITTED','REJECTED')),
+  created_by TEXT NOT NULL, created_at TEXT NOT NULL, committed_at TEXT, observations_added INTEGER, duplicate_of TEXT, reason TEXT,
+  PRIMARY KEY (workspace_id, channel_id, id), ${CH_FK}
+) STRICT;
+CREATE UNIQUE INDEX research_imports_committed_once ON research_imports(workspace_id, channel_id, schema_id, content_sha256) WHERE status = 'COMMITTED';
+CREATE TRIGGER research_imports_identity BEFORE UPDATE OF workspace_id, channel_id, id, schema_id, source_id, evidence_class, content_sha256, bytes, staged_rel, rows_total, rows_valid, rows_rejected, errors_json, partial_policy, meta_json, created_by, created_at ON research_imports
+BEGIN SELECT RAISE(ABORT, 'import receipt identity is immutable'); END;
+CREATE TRIGGER research_imports_status BEFORE UPDATE OF status ON research_imports
+WHEN NOT ((OLD.status = 'PREVIEWED' AND NEW.status IN ('COMMIT_QUEUED','REJECTED')) OR (OLD.status = 'COMMIT_QUEUED' AND NEW.status IN ('COMMITTED','REJECTED','PREVIEWED')))
+BEGIN SELECT RAISE(ABORT, 'illegal import status transition'); END;
+CREATE TRIGGER research_imports_no_delete BEFORE DELETE ON research_imports BEGIN SELECT RAISE(ABORT, 'research_imports is append-only'); END;
+CREATE TABLE research_evidence (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, id TEXT NOT NULL,
+  source_id TEXT NOT NULL, evidence_class TEXT NOT NULL, url TEXT, import_id TEXT, content_hash TEXT NOT NULL,
+  published_at TEXT, published_reason TEXT, retrieved_at TEXT NOT NULL, observed_at TEXT NOT NULL,
+  region TEXT NOT NULL, region_meaning TEXT NOT NULL, kind TEXT NOT NULL, claim_key TEXT, body_json TEXT NOT NULL,
+  dedup_key TEXT NOT NULL, supersedes TEXT, created_at TEXT NOT NULL,
+  CHECK (published_at IS NOT NULL OR published_reason IS NOT NULL),
+  PRIMARY KEY (workspace_id, channel_id, id), UNIQUE (workspace_id, channel_id, dedup_key), ${CH_FK}
+) STRICT;
+${appendOnly('research_evidence')}
+CREATE TABLE research_competitors (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, id TEXT NOT NULL, competitor_id TEXT NOT NULL,
+  observed_at TEXT NOT NULL, import_id TEXT NOT NULL, evidence_class TEXT NOT NULL, body_json TEXT NOT NULL, created_at TEXT NOT NULL,
+  PRIMARY KEY (workspace_id, channel_id, id), UNIQUE (workspace_id, channel_id, competitor_id, observed_at), ${CH_FK}
+) STRICT;
+${appendOnly('research_competitors')}
+CREATE TABLE research_videos (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, id TEXT NOT NULL, video_id TEXT NOT NULL, competitor_id TEXT NOT NULL,
+  format TEXT NOT NULL CHECK (format IN ('short','long','unknown')), published_at TEXT NOT NULL, observed_at TEXT NOT NULL,
+  views INTEGER CHECK (views IS NULL OR views >= 0), views_status TEXT NOT NULL CHECK (views_status IN ('VISIBLE','ROUNDED','HIDDEN','UNKNOWN')),
+  import_id TEXT NOT NULL, evidence_class TEXT NOT NULL, supersedes TEXT, body_json TEXT NOT NULL, created_at TEXT NOT NULL,
+  CHECK ((views IS NULL) = (views_status IN ('HIDDEN','UNKNOWN'))),
+  PRIMARY KEY (workspace_id, channel_id, id), ${CH_FK}
+) STRICT;
+CREATE UNIQUE INDEX research_videos_snapshot ON research_videos(workspace_id, channel_id, video_id, observed_at, coalesce(supersedes, ''));
+CREATE INDEX research_videos_by_comp ON research_videos(workspace_id, channel_id, competitor_id, format);
+${appendOnly('research_videos')}
+CREATE TABLE research_trend_points (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, import_id TEXT NOT NULL, series_key TEXT NOT NULL, term TEXT NOT NULL, geo TEXT NOT NULL,
+  property TEXT NOT NULL, category TEXT NOT NULL, period_start TEXT NOT NULL, granularity TEXT NOT NULL,
+  value INTEGER CHECK (value IS NULL OR (value BETWEEN 0 AND 100)), flag TEXT NOT NULL CHECK (flag IN ('VALUE','LT1','MISSING')),
+  CHECK ((flag = 'VALUE') = (value IS NOT NULL)),
+  PRIMARY KEY (workspace_id, channel_id, import_id, series_key, term, period_start), ${CH_FK}
+) STRICT;
+${appendOnly('research_trend_points')}
+CREATE TABLE research_runs (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, id TEXT NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('OUTLIERS','TRENDS','SCORE','EXPORT','COLLECT')),
+  config_json TEXT NOT NULL, cutoff TEXT NOT NULL, input_digest TEXT NOT NULL, output_json TEXT NOT NULL, output_digest TEXT NOT NULL,
+  data_class TEXT NOT NULL CHECK (data_class IN ('FIXTURE','REAL','MIXED')), job_id TEXT, created_at TEXT NOT NULL,
+  PRIMARY KEY (workspace_id, channel_id, id), ${CH_FK}
+) STRICT;
+${appendOnly('research_runs')}
+CREATE TABLE research_candidates (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, candidate_id TEXT NOT NULL, revision INTEGER NOT NULL CHECK (revision > 0),
+  profile_revision INTEGER NOT NULL, body_json TEXT NOT NULL, digest TEXT NOT NULL,
+  data_class TEXT NOT NULL CHECK (data_class IN ('FIXTURE','REAL')), created_by TEXT NOT NULL, created_at TEXT NOT NULL,
+  PRIMARY KEY (workspace_id, channel_id, candidate_id, revision),
+  FOREIGN KEY (workspace_id, channel_id, profile_revision) REFERENCES research_profiles(workspace_id, channel_id, revision)
+) STRICT;
+${appendOnly('research_candidates')}
+CREATE TABLE research_candidate_reviews (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, seq INTEGER NOT NULL, candidate_id TEXT NOT NULL, revision INTEGER NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('UNREVIEWED','OWNER_LIKED','OWNER_REJECTED','OWNER_HOLD')), note TEXT, actor TEXT NOT NULL, created_at TEXT NOT NULL,
+  PRIMARY KEY (workspace_id, channel_id, seq),
+  FOREIGN KEY (workspace_id, channel_id, candidate_id, revision) REFERENCES research_candidates(workspace_id, channel_id, candidate_id, revision)
+) STRICT;
+${appendOnly('research_candidate_reviews')}
+CREATE TABLE research_source_checks (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, source_id TEXT NOT NULL, checked_at TEXT NOT NULL,
+  status TEXT NOT NULL, reason TEXT NOT NULL, detail_json TEXT NOT NULL,
+  PRIMARY KEY (workspace_id, channel_id, source_id, checked_at), ${CH_FK}
+) STRICT;
+${appendOnly('research_source_checks')}
+CREATE TABLE research_jobs (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, id TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('IMPORT_COMMIT','OUTLIERS','TRENDS','SCORE','EXPORT','COLLECT')),
+  payload_json TEXT NOT NULL, idem_key TEXT NOT NULL,
+  state TEXT NOT NULL CHECK (state IN ('QUEUED','RUNNING','RETRYABLE','SUCCEEDED','FAILED_FINAL','CANCELLED','BLOCKED')),
+  reason TEXT, attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0), max_attempts INTEGER NOT NULL CHECK (max_attempts BETWEEN 1 AND 20),
+  fence INTEGER NOT NULL DEFAULT 0, lease_owner TEXT, lease_expires_at TEXT, next_run_at TEXT NOT NULL,
+  cancel_requested INTEGER NOT NULL DEFAULT 0 CHECK (cancel_requested IN (0,1)), result_json TEXT, created_by TEXT NOT NULL,
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+  PRIMARY KEY (workspace_id, channel_id, id), UNIQUE (workspace_id, channel_id, idem_key), ${CH_FK}
+) STRICT;
+CREATE INDEX research_jobs_claim ON research_jobs(state, next_run_at);
+CREATE TABLE research_job_attempts (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, job_id TEXT NOT NULL, fence INTEGER NOT NULL, worker TEXT NOT NULL,
+  started_at TEXT NOT NULL, ended_at TEXT, outcome TEXT, detail TEXT,
+  PRIMARY KEY (workspace_id, channel_id, job_id, fence),
+  FOREIGN KEY (workspace_id, channel_id, job_id) REFERENCES research_jobs(workspace_id, channel_id, id)
+) STRICT;
+CREATE TABLE research_effects (
+  workspace_id TEXT NOT NULL, channel_id TEXT NOT NULL, effect_key TEXT NOT NULL, job_id TEXT NOT NULL, fence INTEGER NOT NULL,
+  kind TEXT NOT NULL, detail_json TEXT NOT NULL, created_at TEXT NOT NULL,
+  PRIMARY KEY (workspace_id, channel_id, effect_key), ${CH_FK}
+) STRICT;
+${appendOnly('research_effects')}
+`;
+
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: 'base_schema', sql: M0001 },
   { version: 2, name: 'ops_tables', sql: M0002 },
+  { version: 3, name: 'research_tables', sql: M0003 },
 ];
 export const LATEST_SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]!.version;
 

@@ -46,6 +46,27 @@ export async function runWorker(svc: AppService, o: WorkerOpts): Promise<{ execu
     }
     const c = svc.claim(o.workerId, leaseMs, o.only);
     if (!c) {
+      // A2: research jobs (own queue, no external side effects except allowlisted public reads) when no A1 job is due.
+      const rc = svc.research.claim(o.workerId, leaseMs, o.only);
+      if (rc) {
+        idleSince = Date.now();
+        const rhb = setInterval(() => {
+          try {
+            svc.research.heartbeat(rc, o.workerId, leaseMs);
+          } catch {
+            /* DB busy: next beat */
+          }
+        }, Math.max(200, Math.floor(leaseMs / 3)));
+        try {
+          const r = await svc.research.execute(rc, o.workerId);
+          if (r === 'STALE') stale++;
+          o.log?.(`research ${rc.s.ch}/${rc.id} ${rc.kind} -> ${r}`);
+        } finally {
+          clearInterval(rhb);
+        }
+        executed++;
+        continue;
+      }
       if (o.idleExitMs !== undefined && Date.now() - idleSince > o.idleExitMs) break;
       await new Promise((r) => setTimeout(r, pollMs));
       continue;

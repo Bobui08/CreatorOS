@@ -29,6 +29,10 @@
         "HOST_INACTIVE",
         "RECONCILE_REQUIRED",
         "NOT_IMPLEMENTED",
+        "SOURCE_BLOCKED",
+        "NETWORK_BLOCKED",
+        "RATE_LIMITED",
+        "SOURCE_UNAVAILABLE",
         "INTERNAL"
       ],
       "type": "string"

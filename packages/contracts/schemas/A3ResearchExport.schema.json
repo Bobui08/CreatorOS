@@ -1,0 +1,1117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "asOf": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+      "type": "string"
+    },
+    "candidates": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate": {
+            "additionalProperties": false,
+            "properties": {
+              "body": {
+                "additionalProperties": false,
+                "properties": {
+                  "angle": {
+                    "maxLength": 400,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "benefit": {
+                    "maxLength": 300,
+                    "type": "string"
+                  },
+                  "blockers": {
+                    "items": {
+                      "maxLength": 200,
+                      "type": "string"
+                    },
+                    "maxItems": 20,
+                    "type": "array"
+                  },
+                  "claims": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "essential": {
+                          "type": "boolean"
+                        },
+                        "evidenceIds": {
+                          "items": {
+                            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                            "type": "string"
+                          },
+                          "maxItems": 20,
+                          "type": "array"
+                        },
+                        "status": {
+                          "enum": [
+                            "EVIDENCED",
+                            "INFERENCE",
+                            "HYPOTHESIS"
+                          ],
+                          "type": "string"
+                        },
+                        "text": {
+                          "maxLength": 300,
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "text",
+                        "status",
+                        "evidenceIds",
+                        "essential"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 20,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "classification": {
+                    "enum": [
+                      "EVERGREEN",
+                      "TRENDING",
+                      "SEASONAL"
+                    ],
+                    "type": "string"
+                  },
+                  "classificationIsHypothesis": {
+                    "const": true,
+                    "type": "boolean"
+                  },
+                  "components": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "competitorEvidence": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "basis": {
+                            "enum": [
+                              "MEASURED",
+                              "EDITORIAL_JUDGMENT",
+                              "DERIVED",
+                              "UNKNOWN"
+                            ],
+                            "type": "string"
+                          },
+                          "evidenceIds": {
+                            "items": {
+                              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                              "type": "string"
+                            },
+                            "maxItems": 20,
+                            "type": "array"
+                          },
+                          "reason": {
+                            "maxLength": 400,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "score": {
+                            "anyOf": [
+                              {
+                                "maximum": 100,
+                                "minimum": 0,
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "score",
+                          "reason",
+                          "evidenceIds",
+                          "basis"
+                        ],
+                        "type": "object"
+                      },
+                      "demand": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "basis": {
+                            "enum": [
+                              "MEASURED",
+                              "EDITORIAL_JUDGMENT",
+                              "DERIVED",
+                              "UNKNOWN"
+                            ],
+                            "type": "string"
+                          },
+                          "evidenceIds": {
+                            "items": {
+                              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                              "type": "string"
+                            },
+                            "maxItems": 20,
+                            "type": "array"
+                          },
+                          "reason": {
+                            "maxLength": 400,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "score": {
+                            "anyOf": [
+                              {
+                                "maximum": 100,
+                                "minimum": 0,
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "score",
+                          "reason",
+                          "evidenceIds",
+                          "basis"
+                        ],
+                        "type": "object"
+                      },
+                      "freshness": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "basis": {
+                            "enum": [
+                              "MEASURED",
+                              "EDITORIAL_JUDGMENT",
+                              "DERIVED",
+                              "UNKNOWN"
+                            ],
+                            "type": "string"
+                          },
+                          "evidenceIds": {
+                            "items": {
+                              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                              "type": "string"
+                            },
+                            "maxItems": 20,
+                            "type": "array"
+                          },
+                          "reason": {
+                            "maxLength": 400,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "score": {
+                            "anyOf": [
+                              {
+                                "maximum": 100,
+                                "minimum": 0,
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "score",
+                          "reason",
+                          "evidenceIds",
+                          "basis"
+                        ],
+                        "type": "object"
+                      },
+                      "hook": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "basis": {
+                            "enum": [
+                              "MEASURED",
+                              "EDITORIAL_JUDGMENT",
+                              "DERIVED",
+                              "UNKNOWN"
+                            ],
+                            "type": "string"
+                          },
+                          "evidenceIds": {
+                            "items": {
+                              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                              "type": "string"
+                            },
+                            "maxItems": 20,
+                            "type": "array"
+                          },
+                          "reason": {
+                            "maxLength": 400,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "score": {
+                            "anyOf": [
+                              {
+                                "maximum": 100,
+                                "minimum": 0,
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "score",
+                          "reason",
+                          "evidenceIds",
+                          "basis"
+                        ],
+                        "type": "object"
+                      },
+                      "monetization": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "basis": {
+                            "enum": [
+                              "MEASURED",
+                              "EDITORIAL_JUDGMENT",
+                              "DERIVED",
+                              "UNKNOWN"
+                            ],
+                            "type": "string"
+                          },
+                          "evidenceIds": {
+                            "items": {
+                              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                              "type": "string"
+                            },
+                            "maxItems": 20,
+                            "type": "array"
+                          },
+                          "reason": {
+                            "maxLength": 400,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "score": {
+                            "anyOf": [
+                              {
+                                "maximum": 100,
+                                "minimum": 0,
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "score",
+                          "reason",
+                          "evidenceIds",
+                          "basis"
+                        ],
+                        "type": "object"
+                      },
+                      "originality": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "basis": {
+                            "enum": [
+                              "MEASURED",
+                              "EDITORIAL_JUDGMENT",
+                              "DERIVED",
+                              "UNKNOWN"
+                            ],
+                            "type": "string"
+                          },
+                          "evidenceIds": {
+                            "items": {
+                              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                              "type": "string"
+                            },
+                            "maxItems": 20,
+                            "type": "array"
+                          },
+                          "reason": {
+                            "maxLength": 400,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "score": {
+                            "anyOf": [
+                              {
+                                "maximum": 100,
+                                "minimum": 0,
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "score",
+                          "reason",
+                          "evidenceIds",
+                          "basis"
+                        ],
+                        "type": "object"
+                      },
+                      "visualFeasibility": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "basis": {
+                            "enum": [
+                              "MEASURED",
+                              "EDITORIAL_JUDGMENT",
+                              "DERIVED",
+                              "UNKNOWN"
+                            ],
+                            "type": "string"
+                          },
+                          "evidenceIds": {
+                            "items": {
+                              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                              "type": "string"
+                            },
+                            "maxItems": 20,
+                            "type": "array"
+                          },
+                          "reason": {
+                            "maxLength": 400,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "score": {
+                            "anyOf": [
+                              {
+                                "maximum": 100,
+                                "minimum": 0,
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "score",
+                          "reason",
+                          "evidenceIds",
+                          "basis"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "demand",
+                      "competitorEvidence",
+                      "hook",
+                      "monetization",
+                      "visualFeasibility",
+                      "originality",
+                      "freshness"
+                    ],
+                    "type": "object"
+                  },
+                  "counterevidence": {
+                    "items": {
+                      "maxLength": 300,
+                      "type": "string"
+                    },
+                    "maxItems": 10,
+                    "type": "array"
+                  },
+                  "disclosures": {
+                    "items": {
+                      "enum": [
+                        "AI_ASSISTANCE",
+                        "AFFILIATE",
+                        "SPONSORED",
+                        "NONE"
+                      ],
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "distinctness": {
+                    "maxLength": 400,
+                    "type": "string"
+                  },
+                  "format": {
+                    "enum": [
+                      "short",
+                      "long"
+                    ],
+                    "type": "string"
+                  },
+                  "hookConcept": {
+                    "maxLength": 300,
+                    "type": "string"
+                  },
+                  "language": {
+                    "pattern": "^[a-z]{2}-[A-Z]{2}$",
+                    "type": "string"
+                  },
+                  "lumreelsFeasibility": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "basis": {
+                        "maxLength": 200,
+                        "type": "string"
+                      },
+                      "estimate": {
+                        "enum": [
+                          "LIKELY",
+                          "UNCERTAIN",
+                          "UNLIKELY"
+                        ],
+                        "type": "string"
+                      },
+                      "verifiedRender": {
+                        "const": false,
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "estimate",
+                      "basis",
+                      "verifiedRender"
+                    ],
+                    "type": "object"
+                  },
+                  "monetization": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "notes": {
+                        "maxLength": 300,
+                        "type": "string"
+                      },
+                      "route": {
+                        "enum": [
+                          "ads",
+                          "affiliate",
+                          "digital-product",
+                          "none"
+                        ],
+                        "type": "string"
+                      },
+                      "status": {
+                        "enum": [
+                          "POTENTIAL_UNVERIFIED",
+                          "TERMS_VERIFIED",
+                          "NOT_APPLICABLE"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "route",
+                      "status",
+                      "notes"
+                    ],
+                    "type": "object"
+                  },
+                  "painPoint": {
+                    "maxLength": 300,
+                    "type": "string"
+                  },
+                  "pillar": {
+                    "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                    "type": "string"
+                  },
+                  "recheckAt": {
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+                    "type": "string"
+                  },
+                  "requiredDemo": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "available": {
+                        "enum": [
+                          "YES",
+                          "NO",
+                          "UNKNOWN"
+                        ],
+                        "type": "string"
+                      },
+                      "description": {
+                        "maxLength": 300,
+                        "type": "string"
+                      },
+                      "needed": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "needed",
+                      "description",
+                      "available"
+                    ],
+                    "type": "object"
+                  },
+                  "resourceEstimate": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "basis": {
+                        "maxLength": 200,
+                        "type": "string"
+                      },
+                      "minutes": {
+                        "anyOf": [
+                          {
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "minutes",
+                      "basis"
+                    ],
+                    "type": "object"
+                  },
+                  "rightsNotes": {
+                    "maxLength": 300,
+                    "type": "string"
+                  },
+                  "title": {
+                    "maxLength": 120,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "unknowns": {
+                    "items": {
+                      "maxLength": 200,
+                      "type": "string"
+                    },
+                    "maxItems": 20,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "title",
+                  "angle",
+                  "language",
+                  "painPoint",
+                  "benefit",
+                  "pillar",
+                  "format",
+                  "classification",
+                  "classificationIsHypothesis",
+                  "hookConcept",
+                  "distinctness",
+                  "claims",
+                  "counterevidence",
+                  "unknowns",
+                  "requiredDemo",
+                  "rightsNotes",
+                  "disclosures",
+                  "lumreelsFeasibility",
+                  "resourceEstimate",
+                  "monetization",
+                  "components",
+                  "blockers",
+                  "recheckAt"
+                ],
+                "type": "object"
+              },
+              "candidateId": {
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                "type": "string"
+              },
+              "channelId": {
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                "type": "string"
+              },
+              "createdAt": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+                "type": "string"
+              },
+              "createdBy": {
+                "maxLength": 32,
+                "type": "string"
+              },
+              "dataClass": {
+                "enum": [
+                  "FIXTURE",
+                  "REAL"
+                ],
+                "type": "string"
+              },
+              "digest": {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              "profileRevision": {
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "type": "integer"
+              },
+              "reviewStatus": {
+                "enum": [
+                  "UNREVIEWED",
+                  "OWNER_LIKED",
+                  "OWNER_REJECTED",
+                  "OWNER_HOLD"
+                ],
+                "type": "string"
+              },
+              "revision": {
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "type": "integer"
+              },
+              "workspaceId": {
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspaceId",
+              "channelId",
+              "candidateId",
+              "revision",
+              "profileRevision",
+              "body",
+              "digest",
+              "dataClass",
+              "reviewStatus",
+              "createdBy",
+              "createdAt"
+            ],
+            "type": "object"
+          },
+          "score": {
+            "additionalProperties": false,
+            "properties": {
+              "candidateId": {
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                "type": "string"
+              },
+              "components": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "basis": {
+                      "maxLength": 32,
+                      "type": "string"
+                    },
+                    "contribution": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "key": {
+                      "enum": [
+                        "demand",
+                        "competitorEvidence",
+                        "hook",
+                        "monetization",
+                        "visualFeasibility",
+                        "originality",
+                        "freshness"
+                      ],
+                      "type": "string"
+                    },
+                    "score": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "weight": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "weight",
+                    "score",
+                    "basis",
+                    "contribution"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "confidence": {
+                "enum": [
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW",
+                  "NONE"
+                ],
+                "type": "string"
+              },
+              "configVersion": {
+                "maxLength": 32,
+                "type": "string"
+              },
+              "conflictedEvidence": {
+                "items": {
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "conservativeScore": {
+                "anyOf": [
+                  {
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "coverage": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "explanation": {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              "holdReasons": {
+                "items": {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "nearDuplicates": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "candidateId": {
+                      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                      "type": "string"
+                    },
+                    "similarity": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "candidateId",
+                    "similarity"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "observedScore": {
+                "anyOf": [
+                  {
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "priority": {
+                "enum": [
+                  "HIGH_PRIORITY",
+                  "RESEARCH_MORE",
+                  "LOW_PRIORITY",
+                  "HOLD",
+                  "NO_SCORE"
+                ],
+                "type": "string"
+              },
+              "revision": {
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "type": "integer"
+              },
+              "staleEvidence": {
+                "items": {
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "candidateId",
+              "revision",
+              "configVersion",
+              "observedScore",
+              "conservativeScore",
+              "coverage",
+              "confidence",
+              "priority",
+              "holdReasons",
+              "components",
+              "nearDuplicates",
+              "staleEvidence",
+              "conflictedEvidence",
+              "explanation"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "candidate",
+          "score"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "channelId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "dataClass": {
+      "enum": [
+        "FIXTURE",
+        "REAL",
+        "MIXED"
+      ],
+      "type": "string"
+    },
+    "digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "evidence": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "conflicted": {
+            "type": "boolean"
+          },
+          "contentHash": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "evidenceClass": {
+            "enum": [
+              "FIXTURE",
+              "OWNER_IMPORT",
+              "PUBLIC_READ_VERIFIED",
+              "DOC_ONLY",
+              "SEARCH_ONLY",
+              "UNKNOWN"
+            ],
+            "type": "string"
+          },
+          "evidenceId": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "type": "string"
+          },
+          "observedAt": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+            "type": "string"
+          },
+          "sourceId": {
+            "enum": [
+              "google-trends",
+              "youtube",
+              "official-docs",
+              "github",
+              "hackernews",
+              "reddit",
+              "creator-tools",
+              "audience-research",
+              "manual"
+            ],
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "evidenceId",
+          "sourceId",
+          "evidenceClass",
+          "url",
+          "contentHash",
+          "observedAt",
+          "stale",
+          "conflicted"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "measurementPlan": {
+      "items": {
+        "maxLength": 300,
+        "type": "string"
+      },
+      "maxItems": 20,
+      "type": "array"
+    },
+    "mixScenarios": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "maxLength": 300,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "isCalendar": {
+            "const": false,
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 80,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "basis",
+          "isCalendar"
+        ],
+        "type": "object"
+      },
+      "maxItems": 6,
+      "type": "array"
+    },
+    "notACalendar": {
+      "const": true,
+      "type": "boolean"
+    },
+    "profileDigest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "profileRevision": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+    },
+    "researchRunId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": "wr.a3-research-export/1",
+      "type": "string"
+    },
+    "sources": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "evidenceCount": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sourceId": {
+            "enum": [
+              "google-trends",
+              "youtube",
+              "official-docs",
+              "github",
+              "hackernews",
+              "reddit",
+              "creator-tools",
+              "audience-research",
+              "manual"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "AVAILABLE",
+              "PARTIAL",
+              "RATE_LIMITED",
+              "AUTH_REQUIRED",
+              "POLICY_BLOCKED",
+              "UNAVAILABLE",
+              "NOT_RUN"
+            ],
+            "type": "string"
+          },
+          "statusReason": {
+            "maxLength": 300,
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceId",
+          "status",
+          "statusReason",
+          "evidenceCount"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "unresolved": {
+      "items": {
+        "maxLength": 300,
+        "type": "string"
+      },
+      "maxItems": 40,
+      "type": "array"
+    },
+    "workspaceId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "workspaceId",
+    "channelId",
+    "profileRevision",
+    "profileDigest",
+    "asOf",
+    "researchRunId",
+    "dataClass",
+    "sources",
+    "evidence",
+    "candidates",
+    "mixScenarios",
+    "measurementPlan",
+    "unresolved",
+    "notACalendar",
+    "digest"
+  ],
+  "title": "A3ResearchExport",
+  "type": "object"
+}

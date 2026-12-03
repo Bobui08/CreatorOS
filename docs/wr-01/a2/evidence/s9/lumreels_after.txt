@@ -1,0 +1,5 @@
+# LumReels after A2 (read-only check, 2026-12-03T14:54:07Z)
+355da7331bab9d9f02ae70cec415de9a3de0766d
+ M package-lock.json
+ package-lock.json | 11 ++++-------
+ 1 file changed, 4 insertions(+), 7 deletions(-)

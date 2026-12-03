@@ -4,5 +4,5 @@
   "version": "0.1.0",
   "type": "module",
   "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@wr/contracts": "workspace:*" }
+  "dependencies": { "@wr/contracts": "workspace:*","zod": "4.6.7" }
 }

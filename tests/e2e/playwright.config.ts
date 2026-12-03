@@ -1,7 +1,9 @@
 import path from 'node:path';
 import { defineConfig } from '@playwright/test';
 
-const EVIDENCE = path.resolve(import.meta.dirname, '..', '..', 'docs', 'wr-01', 'a1', 'evidence', 's5', 'e2e');
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
+// Untracked by default (A2-F01). Phase evidence: set WR_E2E_EVIDENCE_DIR=docs/wr-01/<phase>/evidence/... explicitly.
+const EVIDENCE = process.env.WR_E2E_EVIDENCE_DIR ? path.resolve(process.env.WR_E2E_EVIDENCE_DIR) : path.join(ROOT, '.tmp', 'e2e');
 
 /**
  * A1-T17 dashboard E2E against the REAL local backend (server child process via `wr start` on a temp data dir).
@@ -11,7 +13,7 @@ const EVIDENCE = path.resolve(import.meta.dirname, '..', '..', 'docs', 'wr-01', 
 export default defineConfig({
   testDir: import.meta.dirname,
   testMatch: /.*\.spec\.ts$/,
-  outputDir: path.join(import.meta.dirname, '.results'),
+  outputDir: path.join(ROOT, '.tmp', 'e2e-results'),
   fullyParallel: false,
   workers: 1,
   retries: 0,

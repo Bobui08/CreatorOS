@@ -1,0 +1,2561 @@
+[
+  {
+    "key": "local-ai-vs-20-subscription",
+    "title": "Can a Free Local AI Replace a $20/Month Chatbot? A Fair Test",
+    "angle": "Run the same 5 everyday creator/freelancer tasks on a free local model (Ollama) and on a paid plan; show where local is enough and where it is not.",
+    "painPoint": "Paying ~$20/month for a chatbot while unsure a free local option could cover most of the work; privacy worries about sending client data to the cloud.",
+    "benefit": "A clear, honest decision rule for whether to keep, downgrade or cancel a paid chatbot plan.",
+    "pillar": "save-money-free-local-ai",
+    "format": "long",
+    "classification": "EVERGREEN",
+    "hookConcept": "Split screen: a $20 receipt on the left, a laptop running a local model offline (Wi-Fi icon off) on the right, same prompt typing into both.",
+    "distinctness": "Most coverage is either local-AI hype or developer benchmarks; this frames it as a budget decision for non-developers with tasks they actually do, and shows failures too.",
+    "claims": [
+      {
+        "text": "ChatGPT Plus and Claude Pro are listed at $20/month billed monthly.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+          "https://claude.com/pricing"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Ollama states running models on your own hardware is free and unlimited.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://ollama.com/pricing"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Many US adults worry AI will make personal information less secure (71%).",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://www.pewresearch.org/internet/2026/06/17/americans-and-ai-2026/"
+        ],
+        "essential": false
+      },
+      {
+        "text": "Whether a local model is \"good enough\" for these tasks on the owner's machine.",
+        "status": "HYPOTHESIS",
+        "evidenceUrls": [],
+        "essential": true
+      }
+    ],
+    "counterevidence": [
+      "HN commenters report small context windows on 16GB GPUs make local models struggle on longer/agentic tasks (https://news.ycombinator.com/item?id=49998405).",
+      "Local setup misconfiguration often makes models seem worse (https://news.ycombinator.com/item?id=49402232)."
+    ],
+    "unknowns": [
+      "Owner hardware specs and which model sizes run acceptably.",
+      "US search demand for this framing (Trends pending)."
+    ],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner must install Ollama on own machine, run the same tasks on local and paid models, screen-record both, and report results without claiming savings beyond what is shown.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "affiliate",
+    "monetizationNotes": "No official affiliate found for ChatGPT/Claude/Ollama in this research; potential future digital product (task checklist). Ads only after YPP eligibility.",
+    "componentDrafts": {
+      "demand": {
+        "score": 45,
+        "reason": "High HN engagement on cancelling ChatGPT (1000+ points) and repeated local-LLM threads; Ollama ~189k GitHub stars (developer popularity, not US viewer demand). No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=47190997",
+          "https://news.ycombinator.com/item?id=49996713",
+          "https://api.github.com/repos/ollama/ollama"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 70,
+        "reason": "Price-vs-free contrast is concrete and visual.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 25,
+        "reason": "No verified affiliate program for the tools compared; value is audience-building.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 75,
+        "reason": "Screen demo of two windows is easy to capture.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 55,
+        "reason": "Common theme; originality depends on honest failure cases.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 60,
+        "reason": "Ollama shipped a release within the last two weeks; local models change fast so results date quickly.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://api.github.com/repos/ollama/ollama/releases/latest"
+        ]
+      }
+    }
+  },
+  {
+    "key": "what-can-my-laptop-run",
+    "title": "Before You Buy a GPU: Check What Local AI Your Computer Can Already Run",
+    "angle": "Show a 3-step check (RAM/VRAM, pick a small model, try it) before spending on hardware.",
+    "painPoint": "Uncertainty about what hardware local AI needs; fear of overspending on a GPU or RAM.",
+    "benefit": "Try local AI on current hardware first, at zero cost.",
+    "pillar": "save-money-free-local-ai",
+    "format": "short",
+    "classification": "EVERGREEN",
+    "hookConcept": "Hand hovering over a \"Buy GPU\" button, then cut to the system-info panel showing RAM.",
+    "distinctness": "Hardware guides target builders; this is a \"don't buy yet\" check for creators.",
+    "claims": [
+      {
+        "text": "Tools exist to estimate local-LLM speed or fit before buying hardware, and draw strong HN interest.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=50127979",
+          "https://news.ycombinator.com/item?id=48146369"
+        ],
+        "essential": false
+      },
+      {
+        "text": "Ollama offers macOS, Windows and Linux downloads.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://ollama.com/download"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Around 16GB RAM can run roughly 7-8B models (secondary source, search snippet).",
+        "status": "INFERENCE",
+        "evidenceUrls": [
+          "https://engadget.com/2307701/pc-hardware-needed-run-local-ai-model/"
+        ],
+        "essential": true
+      }
+    ],
+    "counterevidence": [
+      "Mid-range GPU owners say most guides ignore their tier (https://news.ycombinator.com/item?id=49997922)."
+    ],
+    "unknowns": [
+      "Exact model sizes that run on the owner's demo machine."
+    ],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner records checking RAM/VRAM on own machine and running one small model; state the specs on screen.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "Audience-building Short; could later link to a long-form local AI guide.",
+    "componentDrafts": {
+      "demand": {
+        "score": 40,
+        "reason": "Show HN tools for \"what can my hardware run\" got 280-330 points each. No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=50127979",
+          "https://news.ycombinator.com/item?id=48146369"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 65,
+        "reason": "Stopping a purchase is a strong first-second hook.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 10,
+        "reason": "No direct route.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 80,
+        "reason": "Simple screen capture.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 50,
+        "reason": "Moderately common topic.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 50,
+        "reason": "Evergreen but model names change.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      }
+    }
+  },
+  {
+    "key": "ollama-vs-lm-studio",
+    "title": "Ollama vs LM Studio for Non-Developers: Which to Try First",
+    "angle": "Install both on camera, compare setup friction, model management and price terms for a non-developer.",
+    "painPoint": "Local AI tools look developer-oriented; people do not know which app to start with.",
+    "benefit": "Pick one tool in 10 minutes instead of trying everything.",
+    "pillar": "tool-comparisons",
+    "format": "long",
+    "classification": "EVERGREEN",
+    "hookConcept": "Two installers side by side with a stopwatch overlay.",
+    "distinctness": "HN debate is developer-centric (Ollama vs llama.cpp); this targets the creator who never opens a terminal.",
+    "claims": [
+      {
+        "text": "Ollama local use is free; Ollama also sells cloud plans ($20/$100).",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://ollama.com/pricing"
+        ],
+        "essential": true
+      },
+      {
+        "text": "LM Studio lists Free $0, Bionic+ $20/month, Pro $100/month; commercial-use terms not stated on the page.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://lmstudio.ai/pricing"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Ollama is widely seen as easier than llama.cpp for normal users.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=47788385"
+        ],
+        "essential": false
+      }
+    ],
+    "counterevidence": [
+      "Some users left Ollama over model-folder limitations (https://news.ycombinator.com/item?id=47788385)."
+    ],
+    "unknowns": [
+      "LM Studio commercial-use license terms.",
+      "Owner OS for demo."
+    ],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner installs both apps and records first-run experience on the same machine.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "No affiliate found. Ads later.",
+    "componentDrafts": {
+      "demand": {
+        "score": 40,
+        "reason": "Recurring HN threads on Ollama (600+ points) and LM Studio releases (200-400 points). No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=47788385",
+          "https://news.ycombinator.com/item?id=46799477",
+          "https://news.ycombinator.com/item?id=47651540"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 55,
+        "reason": "Head-to-head is clear but familiar.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 10,
+        "reason": "No verified affiliate.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 80,
+        "reason": "Screen demo.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 45,
+        "reason": "Comparisons exist; non-dev framing helps.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 55,
+        "reason": "Both tools updated recently (Ollama release late Nov 2026).",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://api.github.com/repos/ollama/ollama/releases/latest"
+        ]
+      }
+    }
+  },
+  {
+    "key": "ai-subscription-audit",
+    "title": "The AI Subscription Audit: A Simple Way to Decide What to Keep",
+    "angle": "Walk through a cost-per-use audit of common AI plans using official prices, with free alternatives where they exist.",
+    "painPoint": "Overlapping AI subscriptions that are underused.",
+    "benefit": "A repeatable audit method (not a promise of savings).",
+    "pillar": "save-money-free-local-ai",
+    "format": "long",
+    "classification": "EVERGREEN",
+    "hookConcept": "A bank statement with AI charges highlighted, then a red pen striking one.",
+    "distinctness": "Uses dated official pricing captures and an explicit method, rather than \"I cancelled X\" anecdotes.",
+    "claims": [
+      {
+        "text": "Official list prices: ChatGPT Plus $20, ChatGPT Go $8, Claude Pro $20 monthly, Notion Business $20/seat with AI.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+          "https://openai.com/index/introducing-chatgpt-go",
+          "https://claude.com/pricing",
+          "https://www.notion.com/pricing"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Writers report cancelling overlapping AI tools after audits.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://www.tomsguide.com/ai/i-was-paying-for-too-many-ai-tools-here-are-the-4-i-kept-and-3-i-cancelled",
+          "https://androidauthority.com/canceled-chatgpt-plus-perplexity-pro-firefly-replacements-3658171"
+        ],
+        "essential": false
+      },
+      {
+        "text": "Viewers will save money by following the audit.",
+        "status": "HYPOTHESIS",
+        "evidenceUrls": [],
+        "essential": false
+      }
+    ],
+    "counterevidence": [
+      "Some users find a single paid plan clearly worth it for heavy use; free tiers are being reduced (https://news.ycombinator.com/item?id=49942592)."
+    ],
+    "unknowns": [
+      "Which subscriptions the target audience actually holds."
+    ],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner shows a sample (fictional, labeled) subscription list and the audit spreadsheet; no real financial data.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "digital-product",
+    "monetizationNotes": "Natural fit for a paid/free audit template later; do not promise savings.",
+    "componentDrafts": {
+      "demand": {
+        "score": 35,
+        "reason": "Engagement on ChatGPT cancellation thread; multiple outlets publishing audit stories (search-only). No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=47190997",
+          "https://www.tomsguide.com/ai/i-was-paying-for-too-many-ai-tools-here-are-the-4-i-kept-and-3-i-cancelled"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 65,
+        "reason": "Personal finance framing is relatable.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 45,
+        "reason": "Template/worksheet digital product is plausible; unverified demand.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 60,
+        "reason": "Spreadsheet + price-page captures.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 50,
+        "reason": "Common theme; method-driven framing adds some originality.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 55,
+        "reason": "Prices captured 2026-12-03; must re-check before publish.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://claude.com/pricing"
+        ]
+      }
+    }
+  },
+  {
+    "key": "year-end-ai-renewal-check",
+    "title": "Before Your Annual AI Plans Renew: A Year-End Checklist",
+    "angle": "December reminder: check annual vs monthly billing and renewal dates for AI tools.",
+    "painPoint": "Annual plans auto-renew; monthly vs annual price gaps are easy to overlook.",
+    "benefit": "Avoid paying for a year of a tool you no longer use.",
+    "pillar": "save-money-free-local-ai",
+    "format": "short",
+    "classification": "SEASONAL",
+    "hookConcept": "Calendar flipping to January with a \"renews\" stamp.",
+    "distinctness": "Seasonal, practical; competitors mostly post tool lists.",
+    "claims": [
+      {
+        "text": "Annual billing is cheaper on several tools: Claude Pro $17/mo annual vs $20 monthly; Zapier Pro 750 tasks $19.99 annual vs $29.99 monthly; Obsidian Sync $4 vs $5.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://claude.com/pricing",
+          "https://zapier.com/pricing",
+          "https://obsidian.md/pricing"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Year-end is when people review subscriptions.",
+        "status": "HYPOTHESIS",
+        "evidenceUrls": [],
+        "essential": false
+      }
+    ],
+    "counterevidence": [],
+    "unknowns": [
+      "Whether this framing drives US views in December (no Trends data)."
+    ],
+    "requiredDemo": {
+      "needed": false,
+      "description": "No live demo required; on-screen official page captures (owner-dated) suffice.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "Audience-building; links to the long audit video.",
+    "componentDrafts": {
+      "demand": {
+        "score": null,
+        "reason": "No demand evidence for seasonal framing; Trends pending.",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 60,
+        "reason": "Timely and concrete.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 10,
+        "reason": "No direct route.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 70,
+        "reason": "Price page captures + text overlay.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 50,
+        "reason": "Simple but timely.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 80,
+        "reason": "Prices read 2026-12-03; December timing.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://zapier.com/pricing"
+        ]
+      }
+    }
+  },
+  {
+    "key": "free-tier-map-dec-2026",
+    "title": "What AI Free Tiers Actually Include Right Now (December 2026)",
+    "angle": "Fast tour of free-plan limits for chat, voice, editing and automation tools, captured from official pages.",
+    "painPoint": "Free tiers keep changing; people do not know what they lose by not paying.",
+    "benefit": "A dated snapshot to decide whether paying is necessary.",
+    "pillar": "save-money-free-local-ai",
+    "format": "short",
+    "classification": "TRENDING",
+    "hookConcept": "A \"$0\" price tag with a fine-print magnifier.",
+    "distinctness": "Dated, sourced snapshot instead of evergreen \"best free AI tools\" lists.",
+    "claims": [
+      {
+        "text": "Claude Free has usage limits every 5 hours and weekly.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://claude.com/pricing"
+        ],
+        "essential": true
+      },
+      {
+        "text": "ElevenLabs Free: 10k credits/month; Descript Free: 60 media minutes/month; Zapier Free: 100 tasks/month; Make Free: 1,000 credits/month.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://elevenlabs.io/pricing",
+          "https://www.descript.com/pricing",
+          "https://zapier.com/pricing",
+          "https://www.make.com/en/pricing"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Gemini moved Flash/Pro off the free tier (as reported on HN; official US page not verified).",
+        "status": "INFERENCE",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=49942592"
+        ],
+        "essential": false
+      }
+    ],
+    "counterevidence": [
+      "Free tiers change frequently; snapshot may be outdated within weeks."
+    ],
+    "unknowns": [
+      "US-specific Gemini and CapCut free/paid details (fetched pages were VN-localized)."
+    ],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner captures each official pricing page (US locale) on the day of recording.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "Possible affiliate links where programs exist (ElevenLabs, Descript), with FTC disclosure.",
+    "componentDrafts": {
+      "demand": {
+        "score": 35,
+        "reason": "HN thread on Gemini free-tier change (61 points, 53 comments) indicates interest in free-tier changes. No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=49942592"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 60,
+        "reason": "Free is a strong hook but common.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 20,
+        "reason": "Affiliate possible for ElevenLabs/Descript but not central.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://elevenlabs.io/affiliates",
+          "https://descript.com/affiliate"
+        ]
+      },
+      "visualFeasibility": {
+        "score": 75,
+        "reason": "Page captures.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 45,
+        "reason": "Many free-tool lists exist.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 85,
+        "reason": "Captured this week; time-sensitive.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://claude.com/pricing"
+        ]
+      }
+    }
+  },
+  {
+    "key": "chatgpt-go-vs-plus",
+    "title": "ChatGPT Go vs Plus: What the Extra $12 Gets You",
+    "angle": "Compare the $8 and $20 tiers, including OpenAI's stated plan to test ads on Free and Go in the US.",
+    "painPoint": "Choosing between cheaper and standard plans without clear differences.",
+    "benefit": "Know which tier fits light vs heavy use.",
+    "pillar": "tool-comparisons",
+    "format": "short",
+    "classification": "TRENDING",
+    "hookConcept": "$8 and $20 price tags on a scale.",
+    "distinctness": "Adds the ad-testing detail most quick comparisons skip.",
+    "claims": [
+      {
+        "text": "ChatGPT Go is $8/month in the US; Plus $20; Pro $200 (OpenAI, Jan 2026).",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://openai.com/index/introducing-chatgpt-go",
+          "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus"
+        ],
+        "essential": true
+      },
+      {
+        "text": "OpenAI said it planned to test ads in Free and Go in the US; Plus/Pro ad-free.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://openai.com/index/introducing-chatgpt-go"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Current ad status in Go.",
+        "status": "HYPOTHESIS",
+        "evidenceUrls": [],
+        "essential": true
+      }
+    ],
+    "counterevidence": [
+      "Current pricing page did not render prices; Jan 2026 announcement may be outdated."
+    ],
+    "unknowns": [
+      "Whether ads are live in Go today.",
+      "Current Go feature limits."
+    ],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner verifies current US pricing page and, if possible, shows both tiers side by side.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "No OpenAI affiliate found.",
+    "componentDrafts": {
+      "demand": {
+        "score": 30,
+        "reason": "ChatGPT is the most-used chatbot among US 30-49 (55%), implying broad relevance; no direct plan-comparison demand data. No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://www.pewresearch.org/internet/2026/06/11/how-opinions-and-use-of-ai-differ-by-age/"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 55,
+        "reason": "Simple price contrast.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 5,
+        "reason": "None.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 65,
+        "reason": "Pricing pages + app UI.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 40,
+        "reason": "Widely covered.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 50,
+        "reason": "Announcement is from Jan 2026; needs re-verification.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://openai.com/index/introducing-chatgpt-go"
+        ]
+      }
+    }
+  },
+  {
+    "key": "zapier-make-n8n-solo",
+    "title": "Zapier vs Make vs n8n for a One-Person Business",
+    "angle": "Build the same simple automation in all three; compare free limits, pricing model, and maintenance burden.",
+    "painPoint": "Zapier costs rise with volume; switching to self-hosted tools adds maintenance.",
+    "benefit": "Choose the right automation tool for a solo workload.",
+    "pillar": "tool-comparisons",
+    "format": "long",
+    "classification": "EVERGREEN",
+    "hookConcept": "Same workflow diagram rendered three times with three price meters.",
+    "distinctness": "Includes the hidden maintenance cost and licensing nuance (n8n Sustainable Use License) instead of pure price talk.",
+    "claims": [
+      {
+        "text": "Zapier Free is 100 tasks/month; Pro 750 tasks is $29.99 monthly / $19.99 annual.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://zapier.com/pricing"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Make Free includes 1,000 credits/month; paid USD prices not captured.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://www.make.com/en/pricing"
+        ],
+        "essential": true
+      },
+      {
+        "text": "n8n Cloud Starter is EUR 20/mo billed annually; self-hosted use is under the Sustainable Use License.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://n8n.io/pricing/",
+          "https://github.com/n8n-io/n8n/blob/master/LICENSE.md"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Cost is the most-cited reason people move from Zapier to n8n.",
+        "status": "INFERENCE",
+        "evidenceUrls": [
+          "https://discury.io/report/best-alternatives-to-zapier-reddit-2025",
+          "https://dev.to/flowyantradev/why-i-stopped-using-zapier-and-switched-to-n8n-and-saved-2400year-3o82"
+        ],
+        "essential": false
+      }
+    ],
+    "counterevidence": [
+      "Zapier argues self-hosting n8n shifts build-and-maintain work onto the business (https://zapier.com/blog/is-n8n-good-for-small-businesses)."
+    ],
+    "unknowns": [
+      "Make paid USD prices.",
+      "n8n monthly-billing price."
+    ],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner builds one identical automation (e.g., form -> sheet -> email) in all three using free tiers.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "affiliate",
+    "monetizationNotes": "Make affiliate: 35% (12 vs 24 months inconsistent on page), $100 minimum, no trademark in ads. n8n affiliate: 30% for 12 months on Cloud, paid ads prohibited. Disclose per FTC.",
+    "componentDrafts": {
+      "demand": {
+        "score": 40,
+        "reason": "n8n ~213k GitHub stars; HN Zapier/n8n alternative threads; search-only migration tallies. No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://api.github.com/repos/n8n-io/n8n",
+          "https://news.ycombinator.com/item?id=46234186",
+          "https://discury.io/report/best-alternatives-to-zapier-reddit-2025"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 55,
+        "reason": "Three-way comparison is familiar.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 60,
+        "reason": "Two official affiliate programs read (Make, n8n); commissions are program terms, not expected earnings.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://www.make.com/en/affiliate",
+          "https://n8n.io/affiliates/"
+        ]
+      },
+      "visualFeasibility": {
+        "score": 70,
+        "reason": "Screen builds are demoable but long.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 45,
+        "reason": "Heavily covered by automation channels.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 60,
+        "reason": "n8n released this week.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://api.github.com/repos/n8n-io/n8n/releases/latest"
+        ]
+      }
+    }
+  },
+  {
+    "key": "zapier-free-100-tasks",
+    "title": "What You Can Automate With Zapier's Free 100 Tasks",
+    "angle": "One useful automation that fits within the free tier, with the limits shown.",
+    "painPoint": "Assuming automation requires a paid plan.",
+    "benefit": "A first automation at $0.",
+    "pillar": "ai-automation",
+    "format": "short",
+    "classification": "EVERGREEN",
+    "hookConcept": "Counter ticking \"1 of 100 tasks\".",
+    "distinctness": "Constrained-budget framing.",
+    "claims": [
+      {
+        "text": "Zapier Free: 100 tasks/month, two-step Classic Zaps, 15-minute polling.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://zapier.com/pricing"
+        ],
+        "essential": true
+      }
+    ],
+    "counterevidence": [],
+    "unknowns": [],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner builds one 2-step Zap on a free account and shows the task counter.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "No Zapier affiliate terms verified.",
+    "componentDrafts": {
+      "demand": {
+        "score": null,
+        "reason": "No demand evidence specific to this framing.",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 50,
+        "reason": "Moderate.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 5,
+        "reason": "None verified.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 75,
+        "reason": "Easy screen demo.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 40,
+        "reason": "Common tutorial.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 60,
+        "reason": "Free tier read 2026-12-03.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://zapier.com/pricing"
+        ]
+      }
+    }
+  },
+  {
+    "key": "self-host-n8n-real-costs",
+    "title": "Self-Hosting n8n: The Costs That Don't Fit in a Thumbnail",
+    "angle": "Honest look at server, time and license considerations of self-hosting vs n8n Cloud.",
+    "painPoint": "\"Free\" self-hosting claims hide server costs and maintenance time.",
+    "benefit": "Realistic expectations before switching.",
+    "pillar": "ai-automation",
+    "format": "long",
+    "classification": "EVERGREEN",
+    "hookConcept": "A \"$0\" sticker peeling off to reveal a server bill and a clock.",
+    "distinctness": "Counter-hype angle vs \"I saved $X\" posts.",
+    "claims": [
+      {
+        "text": "n8n Sustainable Use License allows internal business and personal use; restricts commercial redistribution.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://github.com/n8n-io/n8n/blob/master/LICENSE.md"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Some self-reported switchers claim large savings.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://dev.to/flowyantradev/why-i-stopped-using-zapier-and-switched-to-n8n-and-saved-2400year-3o82"
+        ],
+        "essential": false
+      },
+      {
+        "text": "Maintenance burden is a real cost.",
+        "status": "INFERENCE",
+        "evidenceUrls": [
+          "https://zapier.com/blog/is-n8n-good-for-small-businesses"
+        ],
+        "essential": false
+      }
+    ],
+    "counterevidence": [],
+    "unknowns": [
+      "Owner's hosting setup and costs."
+    ],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner shows a running self-hosted instance and its actual hosting bill (or labeled example).",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "affiliate",
+    "monetizationNotes": "n8n Cloud affiliate (30%/12 months) possible; paid ads with links prohibited.",
+    "componentDrafts": {
+      "demand": {
+        "score": 35,
+        "reason": "n8n popularity on GitHub and HN interest in n8n alternatives. No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://api.github.com/repos/n8n-io/n8n",
+          "https://news.ycombinator.com/item?id=46234186"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 55,
+        "reason": "Counter-narrative hook.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 45,
+        "reason": "n8n affiliate exists for Cloud plans.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://n8n.io/affiliates/"
+        ]
+      },
+      "visualFeasibility": {
+        "score": 55,
+        "reason": "Server UI less visual.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 60,
+        "reason": "Fewer honest-cost takes.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 50,
+        "reason": "Evergreen.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      }
+    }
+  },
+  {
+    "key": "local-transcription-whisper",
+    "title": "Free Local Transcription With Whisper: Good Enough for Creators?",
+    "angle": "Transcribe the same clip locally (whisper.cpp or faster-whisper) and in a paid editor; compare accuracy and time.",
+    "painPoint": "Transcription/captions are needed every video; paid editors meter media hours.",
+    "benefit": "Know whether free local transcription fits your workflow.",
+    "pillar": "save-money-free-local-ai",
+    "format": "long",
+    "classification": "EVERGREEN",
+    "hookConcept": "Waveform turning into captions with a \"$0 / offline\" badge.",
+    "distinctness": "Accuracy-and-time comparison on a real creator clip, including diarization gaps.",
+    "claims": [
+      {
+        "text": "whisper.cpp, openai/whisper and faster-whisper are MIT-licensed open-source projects.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://api.github.com/repos/ggml-org/whisper.cpp",
+          "https://api.github.com/repos/openai/whisper",
+          "https://api.github.com/repos/SYSTRAN/faster-whisper"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Descript Free includes 60 media minutes/month.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://www.descript.com/pricing"
+        ],
+        "essential": false
+      },
+      {
+        "text": "DIY local transcription can be slow and lack speaker diarization.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=49072960"
+        ],
+        "essential": false
+      },
+      {
+        "text": "Accuracy on the owner's audio.",
+        "status": "HYPOTHESIS",
+        "evidenceUrls": [],
+        "essential": true
+      }
+    ],
+    "counterevidence": [
+      "A tester found a DIY local transcription workflow unusable (https://news.ycombinator.com/item?id=49072960)."
+    ],
+    "unknowns": [],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner runs one local Whisper variant on a sample clip and compares with a paid tool's output.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "affiliate",
+    "monetizationNotes": "Descript affiliate ($25 per new subscriber) if comparing; disclose.",
+    "componentDrafts": {
+      "demand": {
+        "score": 40,
+        "reason": "whisper.cpp ~56k and openai/whisper ~114k GitHub stars; local STT apps draw HN interest. No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://api.github.com/repos/ggml-org/whisper.cpp",
+          "https://api.github.com/repos/openai/whisper",
+          "https://news.ycombinator.com/item?id=47666024"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 55,
+        "reason": "Practical.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 35,
+        "reason": "Descript affiliate terms read.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://descript.com/affiliate"
+        ]
+      },
+      "visualFeasibility": {
+        "score": 70,
+        "reason": "Captions are visual.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 50,
+        "reason": "Moderately covered.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 55,
+        "reason": "whisper.cpp released 2026-11-23.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://api.github.com/repos/ggml-org/whisper.cpp/releases/latest"
+        ]
+      }
+    }
+  },
+  {
+    "key": "descript-free-vs-diy",
+    "title": "Descript's Free Plan vs a DIY Free Editor: Where Each Breaks",
+    "angle": "Show the concrete limits of the free plan vs the friction of DIY tools.",
+    "painPoint": "Paid editors feel expensive; DIY clones waste time.",
+    "benefit": "Avoid a time sink.",
+    "pillar": "tool-comparisons",
+    "format": "short",
+    "classification": "EVERGREEN",
+    "hookConcept": "\"$24/mo?\" text vs a crashing DIY editor.",
+    "distinctness": "Uses a real HN case where a DIY replacement failed.",
+    "claims": [
+      {
+        "text": "Descript Free: 60 media min/month, 720p export, 100 one-time AI credits.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://www.descript.com/pricing"
+        ],
+        "essential": true
+      },
+      {
+        "text": "An open-source Descript clone built to avoid a $24/mo fee was reported underbaked by testers.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=49065779",
+          "https://news.ycombinator.com/item?id=49072960"
+        ],
+        "essential": true
+      }
+    ],
+    "counterevidence": [
+      "Others argue $24/month is reasonable for a needed tool (https://news.ycombinator.com/item?id=49072256)."
+    ],
+    "unknowns": [],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner edits a short clip on Descript Free and shows the limits.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "affiliate",
+    "monetizationNotes": "Descript $25/new subscriber per official page.",
+    "componentDrafts": {
+      "demand": {
+        "score": 25,
+        "reason": "Single HN thread (39 points, 43 comments). No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=49065779"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 55,
+        "reason": "Price tension.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 40,
+        "reason": "Official affiliate terms read.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://descript.com/affiliate"
+        ]
+      },
+      "visualFeasibility": {
+        "score": 70,
+        "reason": "Editor UI.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 50,
+        "reason": "Moderate.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 45,
+        "reason": "Pricing read this week.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://www.descript.com/pricing"
+        ]
+      }
+    }
+  },
+  {
+    "key": "free-local-voiceover-vs-elevenlabs",
+    "title": "Free Local Voiceover vs ElevenLabs Starter: A Blind Listening Test",
+    "angle": "Generate the same script with a local CPU TTS (e.g., Kokoro) and ElevenLabs; viewers guess which is which.",
+    "painPoint": "Faceless creators need voiceover; paid TTS adds a monthly cost.",
+    "benefit": "Hear the quality gap before paying.",
+    "pillar": "save-money-free-local-ai",
+    "format": "long",
+    "classification": "EVERGREEN",
+    "hookConcept": "Two waveforms labeled A and B: \"One is free. Which?\"",
+    "distinctness": "Blind-test format and commercial-license nuance (Free ElevenLabs plan does not list a commercial license).",
+    "claims": [
+      {
+        "text": "ElevenLabs Starter is $6/month with a commercial license; Free has 10k credits/month without a listed commercial license.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://elevenlabs.io/pricing"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Kokoro is discussed as a CPU-friendly local TTS option.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=48821576"
+        ],
+        "essential": false
+      },
+      {
+        "text": "Listeners cannot tell the difference.",
+        "status": "HYPOTHESIS",
+        "evidenceUrls": [],
+        "essential": false
+      }
+    ],
+    "counterevidence": [
+      "Local TTS licensing per model must be checked before commercial use (unknown here)."
+    ],
+    "unknowns": [
+      "Kokoro model license terms (not read)."
+    ],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner generates both clips from the same script and records the comparison.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "affiliate",
+    "monetizationNotes": "ElevenLabs affiliate: 22% of payments for first 12 months (official page). Disclose.",
+    "componentDrafts": {
+      "demand": {
+        "score": 35,
+        "reason": "Kokoro local TTS thread 515 points; TTS model Show HNs frequent. No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=48821576"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 75,
+        "reason": "Blind test invites participation.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 55,
+        "reason": "Official affiliate terms read.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://elevenlabs.io/affiliates"
+        ]
+      },
+      "visualFeasibility": {
+        "score": 70,
+        "reason": "Audio-led; waveform visuals.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 60,
+        "reason": "Blind format is less common.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 50,
+        "reason": "Evergreen.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      }
+    }
+  },
+  {
+    "key": "clone-your-own-voice-disclosure",
+    "title": "Cloning Your Own Voice for YouTube: What You Do and Don't Have to Disclose",
+    "angle": "Explain YouTube's disclosure rules for AI voice and realistic content.",
+    "painPoint": "Confusion about labeling AI-assisted videos and fear of demonetization.",
+    "benefit": "Clear, sourced rules.",
+    "pillar": "ai-experiments",
+    "format": "short",
+    "classification": "EVERGREEN",
+    "hookConcept": "Microphone next to a waveform clone with a \"Label?\" question stamp.",
+    "distinctness": "Cites YouTube Help directly; corrects myths.",
+    "claims": [
+      {
+        "text": "Cloning your own voice for voiceovers does not require disclosure; realistic synthetic depictions do.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://support.google.com/youtube/answer/14328491"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Disclosure alone does not limit reach or monetization per YouTube Help.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://support.google.com/youtube/answer/14328491"
+        ],
+        "essential": true
+      }
+    ],
+    "counterevidence": [
+      "Policies change; re-verify on publish day."
+    ],
+    "unknowns": [],
+    "requiredDemo": {
+      "needed": false,
+      "description": "No live demo required; on-screen official page captures (owner-dated) suffice.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "Trust-building; no affiliate.",
+    "componentDrafts": {
+      "demand": {
+        "score": null,
+        "reason": "No demand data.",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 60,
+        "reason": "Myth-busting.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 5,
+        "reason": "None.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 60,
+        "reason": "Policy captures + motion graphics.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 55,
+        "reason": "Policy explainers less common in tool channels.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 55,
+        "reason": "Policy page read 2026-12-03.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://support.google.com/youtube/answer/14328491"
+        ]
+      }
+    }
+  },
+  {
+    "key": "faceless-ai-monetization-policy",
+    "title": "Faceless + AI on YouTube: What the Monetization Policy Actually Says",
+    "angle": "Walk through YPP eligibility and the inauthentic/reused content rules for AI-assisted faceless channels.",
+    "painPoint": "Myths about faceless/AI channels being banned or guaranteed income.",
+    "benefit": "Understand what keeps an AI-assisted channel eligible.",
+    "pillar": "ai-experiments",
+    "format": "long",
+    "classification": "EVERGREEN",
+    "hookConcept": "A faceless avatar behind a \"Monetization\" gate with a policy page scrolling.",
+    "distinctness": "Primary-source policy reading, no income claims.",
+    "claims": [
+      {
+        "text": "YPP eligibility: 1,000 subs + 4,000 watch hours/12 months, or 1,000 subs + 10M Shorts views/90 days.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://support.google.com/youtube/answer/72851"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Mass-produced/template AI content without creator perspective is ineligible; consistent formats are fine.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://support.google.com/youtube/answer/1311392"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Viewers notice low-effort AI video (study reported on HN).",
+        "status": "INFERENCE",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=46403805"
+        ],
+        "essential": false
+      }
+    ],
+    "counterevidence": [
+      "Self-referential for a new channel; may read as meta."
+    ],
+    "unknowns": [],
+    "requiredDemo": {
+      "needed": false,
+      "description": "No live demo required; on-screen official page captures (owner-dated) suffice.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "No income claims; no RPM numbers.",
+    "componentDrafts": {
+      "demand": {
+        "score": null,
+        "reason": "No demand data; faceless guides abundant (search only) but not measured.",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 55,
+        "reason": "Relevant to creators.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 5,
+        "reason": "None.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 55,
+        "reason": "Mostly text/policy visuals.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 50,
+        "reason": "Faceless guides are common; primary-source framing helps.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 50,
+        "reason": "Policy renamed 2025-07-15; read 2026-12-03.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://support.google.com/youtube/answer/1311392"
+        ]
+      }
+    }
+  },
+  {
+    "key": "private-ai-meeting-notes",
+    "title": "Private AI Meeting Notes Without Another Subscription",
+    "angle": "Show an open-source local notes/transcription app as an alternative to paid notetakers.",
+    "painPoint": "Client calls are sensitive; paid AI notetakers send audio to the cloud.",
+    "benefit": "Keep recordings on your machine.",
+    "pillar": "save-money-free-local-ai",
+    "format": "short",
+    "classification": "EVERGREEN",
+    "hookConcept": "Laptop with a lock icon over a waveform.",
+    "distinctness": "Privacy-first framing for freelancers.",
+    "claims": [
+      {
+        "text": "Open-source, free, private alternatives to paid meeting notetakers are being released and drew 300+ HN points.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=50454625"
+        ],
+        "essential": false
+      },
+      {
+        "text": "71% of US adults expect AI to make personal info less secure.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://www.pewresearch.org/internet/2026/06/17/americans-and-ai-2026/"
+        ],
+        "essential": false
+      },
+      {
+        "text": "Accuracy and setup effort on owner hardware.",
+        "status": "HYPOTHESIS",
+        "evidenceUrls": [],
+        "essential": true
+      }
+    ],
+    "counterevidence": [],
+    "unknowns": [
+      "Platform support and license of specific apps (not read)."
+    ],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner installs one local notes app and records a test call with consent.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "None.",
+    "componentDrafts": {
+      "demand": {
+        "score": 30,
+        "reason": "Single HN Show HN with 308 points. No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=50454625"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 60,
+        "reason": "Privacy resonates.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 5,
+        "reason": "None.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 65,
+        "reason": "App UI.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 55,
+        "reason": "Less covered.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 60,
+        "reason": "Recent (Nov 2026) release.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=50454625"
+        ]
+      }
+    }
+  },
+  {
+    "key": "local-dictation",
+    "title": "Talk Instead of Type: Trying Free Local Dictation",
+    "angle": "Try one free local speech-to-text app for drafting scripts or emails.",
+    "painPoint": "Typing drafts is slow; cloud dictation raises privacy concerns.",
+    "benefit": "Faster first drafts, offline.",
+    "pillar": "save-money-free-local-ai",
+    "format": "short",
+    "classification": "EVERGREEN",
+    "hookConcept": "Voice waveform typing words onto a blank doc.",
+    "distinctness": "Creator drafting use case.",
+    "claims": [
+      {
+        "text": "Local hold-to-talk speech-to-text apps are being released and drew 400+ HN points.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=47666024"
+        ],
+        "essential": false
+      },
+      {
+        "text": "Speed gains for the owner.",
+        "status": "HYPOTHESIS",
+        "evidenceUrls": [],
+        "essential": false
+      }
+    ],
+    "counterevidence": [],
+    "unknowns": [
+      "OS support (some are macOS-only)."
+    ],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner dictates a short script draft and shows the result unedited.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "None.",
+    "componentDrafts": {
+      "demand": {
+        "score": 30,
+        "reason": "HN interest in local STT apps. No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=47666024"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 55,
+        "reason": "Visual.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 5,
+        "reason": "None.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 70,
+        "reason": "Simple capture.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 45,
+        "reason": "Moderate.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 50,
+        "reason": "Evergreen.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      }
+    }
+  },
+  {
+    "key": "why-local-ai-feels-dumb",
+    "title": "Why Your Local AI Feels Dumb (Settings to Check First)",
+    "angle": "Demonstrate how model size, quantization and context settings change output quality.",
+    "painPoint": "First local AI attempt disappoints, so people give up.",
+    "benefit": "Better results from the same free tool.",
+    "pillar": "ai-experiments",
+    "format": "long",
+    "classification": "EVERGREEN",
+    "hookConcept": "Same prompt, two answers: one garbled, one clean, with a settings dial between them.",
+    "distinctness": "Fixes rather than reviews.",
+    "claims": [
+      {
+        "text": "Configuration choices often make local LLMs seem worse than they are (HN discussion, 511 points).",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=49402232"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Specific settings that improve output on the owner machine.",
+        "status": "HYPOTHESIS",
+        "evidenceUrls": [],
+        "essential": true
+      }
+    ],
+    "counterevidence": [],
+    "unknowns": [],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner runs controlled before/after comparisons on own machine.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "Possible digital product (settings cheat sheet).",
+    "componentDrafts": {
+      "demand": {
+        "score": 35,
+        "reason": "HN thread 511 points/207 comments. No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=49402232"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 65,
+        "reason": "Before/after contrast.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 25,
+        "reason": "Cheat-sheet product possible.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 70,
+        "reason": "Screen demo.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 60,
+        "reason": "Less covered for non-devs.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 50,
+        "reason": "Evergreen.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      }
+    }
+  },
+  {
+    "key": "comfyui-first-thumbnail-concept",
+    "title": "ComfyUI for Creators: A First Local Image Workflow",
+    "angle": "Beginner walkthrough of one local image workflow for concept art/thumbnail ideas.",
+    "painPoint": "Image generation subscriptions add up; node UIs look intimidating.",
+    "benefit": "A first working local workflow.",
+    "pillar": "ai-experiments",
+    "format": "long",
+    "classification": "EVERGREEN",
+    "hookConcept": "Node graph lighting up node by node.",
+    "distinctness": "Creator-first, single workflow.",
+    "claims": [
+      {
+        "text": "ComfyUI is GPL-3.0 open source with ~150k GitHub stars and a release on 2026-12-02.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://api.github.com/repos/Comfy-Org/ComfyUI",
+          "https://api.github.com/repos/Comfy-Org/ComfyUI/releases/latest"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Owner hardware can run it at acceptable speed.",
+        "status": "HYPOTHESIS",
+        "evidenceUrls": [],
+        "essential": true
+      }
+    ],
+    "counterevidence": [
+      "Requires capable GPU; may exclude many viewers."
+    ],
+    "unknowns": [],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner runs ComfyUI locally; any realistic outputs must follow YouTube AI disclosure rules.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "None.",
+    "componentDrafts": {
+      "demand": {
+        "score": 35,
+        "reason": "ComfyUI ~150k stars (developer popularity). No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://api.github.com/repos/Comfy-Org/ComfyUI"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 60,
+        "reason": "Visual.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 5,
+        "reason": "None.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 85,
+        "reason": "Highly visual.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 40,
+        "reason": "Crowded tutorial space.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 65,
+        "reason": "Release on 2026-12-02.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://api.github.com/repos/Comfy-Org/ComfyUI/releases/latest"
+        ]
+      }
+    }
+  },
+  {
+    "key": "obsidian-local-ai-second-brain",
+    "title": "A Local-First Second Brain: Obsidian Plus a Local Model",
+    "angle": "Keep notes in Obsidian (free) and query them with a local model.",
+    "painPoint": "Cloud AI note features raise privacy concerns and cost per seat.",
+    "benefit": "Private notes with AI help at $0 software cost.",
+    "pillar": "ai-automation",
+    "format": "long",
+    "classification": "EVERGREEN",
+    "hookConcept": "Notes vault with a lock and a local model icon.",
+    "distinctness": "Contrasts local-first with cloud AI notes (Notion AI security report).",
+    "claims": [
+      {
+        "text": "Obsidian is free for personal and commercial use; Sync/Publish are optional paid add-ons.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://obsidian.md/pricing"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Notion AI includes credits only on Business ($20/seat).",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://www.notion.com/pricing"
+        ],
+        "essential": false
+      },
+      {
+        "text": "A data exfiltration issue with Notion AI was reported (Jan 2026).",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=46531565"
+        ],
+        "essential": false
+      },
+      {
+        "text": "A local model can usefully query the owner's vault.",
+        "status": "HYPOTHESIS",
+        "evidenceUrls": [],
+        "essential": true
+      }
+    ],
+    "counterevidence": [],
+    "unknowns": [
+      "Which plugin/integration to use and its security posture (an Obsidian plugin was abused for malware per HN)."
+    ],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner sets up a sample vault and local model integration on camera.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "Notion affiliate not accepting new affiliates; Obsidian none found.",
+    "componentDrafts": {
+      "demand": {
+        "score": 35,
+        "reason": "Obsidian-related HN threads 350-730 points. No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=48179677"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 55,
+        "reason": "Second-brain is familiar.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 10,
+        "reason": "No open affiliate.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://www.notion.com/affiliates"
+        ]
+      },
+      "visualFeasibility": {
+        "score": 65,
+        "reason": "Notes UI.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 55,
+        "reason": "Local-AI twist.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 50,
+        "reason": "Evergreen.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      }
+    }
+  },
+  {
+    "key": "notion-ai-who-should-pay",
+    "title": "Notion AI Now Lives in the Business Plan: Who Should Pay $20 a Seat?",
+    "angle": "Explain where Notion AI sits in current plans and who benefits.",
+    "painPoint": "Unclear which Notion plan includes AI.",
+    "benefit": "Avoid upgrading for the wrong reason.",
+    "pillar": "tool-comparisons",
+    "format": "short",
+    "classification": "TRENDING",
+    "hookConcept": "Plan cards with AI sparkle appearing only on Business.",
+    "distinctness": "Plan-structure clarity rather than feature hype.",
+    "claims": [
+      {
+        "text": "Notion Plus ($10/seat) has only a Notion AI trial; Business ($20/seat) includes AI credits.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://www.notion.com/pricing"
+        ],
+        "essential": true
+      }
+    ],
+    "counterevidence": [
+      "Pricing pages may vary by workspace (\"may not be available for every workspace\")."
+    ],
+    "unknowns": [],
+    "requiredDemo": {
+      "needed": false,
+      "description": "No live demo required; on-screen official page captures (owner-dated) suffice.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "Notion affiliate is not accepting new affiliates (official page).",
+    "componentDrafts": {
+      "demand": {
+        "score": null,
+        "reason": "No direct demand evidence.",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 50,
+        "reason": "Moderate.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 5,
+        "reason": "Affiliate closed.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://www.notion.com/affiliates"
+        ]
+      },
+      "visualFeasibility": {
+        "score": 60,
+        "reason": "Pricing captures.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 45,
+        "reason": "Moderate.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 60,
+        "reason": "Read 2026-12-03.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://www.notion.com/pricing"
+        ]
+      }
+    }
+  },
+  {
+    "key": "rigged-best-ai-tool-lists",
+    "title": "Why \"Best AI Tool\" Lists (and AI Answers) Can Be Gamed",
+    "angle": "Explain a reported case of mass-produced \"best software\" pages being cited by AI search, and how to sanity-check recommendations.",
+    "painPoint": "Distrust of tool recommendations and listicles.",
+    "benefit": "A quick checklist to vet recommendations.",
+    "pillar": "ai-experiments",
+    "format": "short",
+    "classification": "EVERGREEN",
+    "hookConcept": "A stack of identical \"Best Tools 2026\" pages being photocopied.",
+    "distinctness": "Positions the channel as the honest tester.",
+    "claims": [
+      {
+        "text": "A report found three sites mass-produced \"best software\" pages that an AI answer engine cited (HN, 519 points).",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=49536375"
+        ],
+        "essential": true
+      }
+    ],
+    "counterevidence": [
+      "Single report; specifics should be read from the original source before scripting."
+    ],
+    "unknowns": [
+      "Original report details (only HN discussion read)."
+    ],
+    "requiredDemo": {
+      "needed": false,
+      "description": "No live demo required; on-screen official page captures (owner-dated) suffice.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "Trust-building.",
+    "componentDrafts": {
+      "demand": {
+        "score": 35,
+        "reason": "HN 519 points/251 comments. No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=49536375"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 70,
+        "reason": "Contrarian and relevant.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 5,
+        "reason": "None.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 55,
+        "reason": "Motion graphics.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 70,
+        "reason": "Rare in tool channels.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 50,
+        "reason": "Sept 2026 report.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=49536375"
+        ]
+      }
+    }
+  },
+  {
+    "key": "chatbot-plans-for-freelancers",
+    "title": "Claude vs ChatGPT vs Gemini Plans for Freelancers: Where the Limits Hit",
+    "angle": "Compare free and ~$20 tiers by usage limits and features relevant to freelance work.",
+    "painPoint": "Hitting usage limits mid-project; unclear which plan fits.",
+    "benefit": "Choose the plan matching your workload.",
+    "pillar": "tool-comparisons",
+    "format": "long",
+    "classification": "EVERGREEN",
+    "hookConcept": "Three progress bars filling to \"limit reached\".",
+    "distinctness": "Limit-focused rather than benchmark-focused.",
+    "claims": [
+      {
+        "text": "Claude Free has 5-hour and weekly limits; Pro $20 monthly.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://claude.com/pricing"
+        ],
+        "essential": true
+      },
+      {
+        "text": "ChatGPT Plus $20/month; Go $8.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+          "https://openai.com/index/introducing-chatgpt-go"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Google AI Pro is $19.99/month in the US (search snippets only).",
+        "status": "INFERENCE",
+        "evidenceUrls": [
+          "https://techcabal.com/2026/06/05/google-ai-subscription-plans-explained/"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Among US 30-49, ChatGPT ever-use 55%, Gemini 34%, Claude 9%.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://www.pewresearch.org/internet/2026/06/11/how-opinions-and-use-of-ai-differ-by-age/"
+        ],
+        "essential": false
+      }
+    ],
+    "counterevidence": [],
+    "unknowns": [
+      "Official US Gemini pricing (fetched page was VN-localized)."
+    ],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner captures each US pricing page and shows plan limits in-app.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "No affiliates found.",
+    "componentDrafts": {
+      "demand": {
+        "score": 30,
+        "reason": "Broad chatbot use among US 30-49 (Pew); no direct comparison demand data. No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://www.pewresearch.org/internet/2026/06/11/how-opinions-and-use-of-ai-differ-by-age/"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 50,
+        "reason": "Familiar.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 5,
+        "reason": "None.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 65,
+        "reason": "UI captures.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 35,
+        "reason": "Highly covered.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 55,
+        "reason": "Prices read this week.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://claude.com/pricing"
+        ]
+      }
+    }
+  },
+  {
+    "key": "solo-freelancer-agent-setup",
+    "title": "A Realistic AI Agent Setup for a Solo Freelancer",
+    "angle": "Show a minimal, maintainable agent/automation stack with what it actually does each week.",
+    "painPoint": "Agent hype vs what is practical for one person.",
+    "benefit": "A small stack you can maintain.",
+    "pillar": "ai-automation",
+    "format": "long",
+    "classification": "EVERGREEN",
+    "hookConcept": "One desk, one laptop, a small flow diagram labeled \"what actually runs\".",
+    "distinctness": "Minimalist, maintainable, not a 40-tool stack.",
+    "claims": [
+      {
+        "text": "About 38% of employed US adults use chatbots for work tasks (Pew 2026).",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://www.pewresearch.org/internet/2026/06/17/americans-and-ai-2026/"
+        ],
+        "essential": false
+      },
+      {
+        "text": "Upwork reports freelancers use AI agents more than employees (41% vs 34%, search snippet).",
+        "status": "INFERENCE",
+        "evidenceUrls": [
+          "https://www.upwork.com/research/research-future-workforce-index-2026"
+        ],
+        "essential": false
+      },
+      {
+        "text": "People are actively sharing personal agent setups (Ask HN, 700+ comments).",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=50366117"
+        ],
+        "essential": false
+      }
+    ],
+    "counterevidence": [],
+    "unknowns": [],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner shows their own working setup running one real task.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "digital-product",
+    "monetizationNotes": "Possible template pack later.",
+    "componentDrafts": {
+      "demand": {
+        "score": 35,
+        "reason": "Ask HN agentic setup 573 points/718 comments (developer audience). No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=50366117"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 55,
+        "reason": "Moderate.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 35,
+        "reason": "Template product plausible.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 60,
+        "reason": "Diagrams + screen.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 50,
+        "reason": "Crowded but minimalist angle helps.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 55,
+        "reason": "Agent tooling moving fast.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      }
+    }
+  },
+  {
+    "key": "estimate-automation-cost",
+    "title": "How to Estimate What an AI Automation Will Cost Per Month",
+    "angle": "Quick formula: runs x steps x per-task/credit price, shown with official pricing models.",
+    "painPoint": "Unpredictable automation and API bills.",
+    "benefit": "Budget before building.",
+    "pillar": "ai-automation",
+    "format": "short",
+    "classification": "EVERGREEN",
+    "hookConcept": "A calculator with a workflow diagram feeding it.",
+    "distinctness": "Math-first, tool-agnostic.",
+    "claims": [
+      {
+        "text": "Zapier prices by tasks; Make uses credits; n8n by executions.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://zapier.com/pricing",
+          "https://www.make.com/en/pricing",
+          "https://n8n.io/pricing/"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Developers report difficulty forecasting AI API costs for agent workflows.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=47332177"
+        ],
+        "essential": false
+      }
+    ],
+    "counterevidence": [],
+    "unknowns": [],
+    "requiredDemo": {
+      "needed": false,
+      "description": "No live demo required; on-screen official page captures (owner-dated) suffice.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "digital-product",
+    "monetizationNotes": "Calculator spreadsheet possible.",
+    "componentDrafts": {
+      "demand": {
+        "score": 20,
+        "reason": "Low-engagement Ask HN (5 points, 23 comments). No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=47332177"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 50,
+        "reason": "Moderate.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 30,
+        "reason": "Calculator product.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 60,
+        "reason": "Graphics.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 55,
+        "reason": "Less common.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 50,
+        "reason": "Evergreen.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      }
+    }
+  },
+  {
+    "key": "chatgpt-style-ui-for-local-models",
+    "title": "A ChatGPT-Style App for Local Models: Open WebUI vs Jan",
+    "angle": "Compare two free interfaces that make local models feel like a familiar chat app.",
+    "painPoint": "Local AI feels like a terminal tool.",
+    "benefit": "A familiar interface for free local AI.",
+    "pillar": "save-money-free-local-ai",
+    "format": "long",
+    "classification": "EVERGREEN",
+    "hookConcept": "Terminal window morphing into a chat UI.",
+    "distinctness": "UI-focused for non-developers.",
+    "claims": [
+      {
+        "text": "Open WebUI (~160k stars) and Jan (~46k stars) are active open-source projects with recent releases.",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://api.github.com/repos/open-webui/open-webui",
+          "https://api.github.com/repos/janhq/jan"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Ease of setup for non-developers.",
+        "status": "HYPOTHESIS",
+        "evidenceUrls": [],
+        "essential": true
+      }
+    ],
+    "counterevidence": [],
+    "unknowns": [
+      "License specifics (GitHub reports NOASSERTION for both)."
+    ],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner installs both on the same machine with the same model.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "None.",
+    "componentDrafts": {
+      "demand": {
+        "score": 35,
+        "reason": "GitHub popularity (developer proxy). No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://api.github.com/repos/open-webui/open-webui",
+          "https://api.github.com/repos/janhq/jan"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 55,
+        "reason": "Transformation visual.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 5,
+        "reason": "None.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 75,
+        "reason": "Screen demo.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 45,
+        "reason": "Moderate.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 60,
+        "reason": "Recent releases.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://api.github.com/repos/open-webui/open-webui/releases/latest"
+        ]
+      }
+    }
+  },
+  {
+    "key": "gemini-free-tier-change",
+    "title": "Gemini's Free Tier Changed: What Free Users Should Check",
+    "angle": "Explain the reported free-tier model change and alternatives.",
+    "painPoint": "Free users noticing quality drops.",
+    "benefit": "Know what changed and options.",
+    "pillar": "tool-comparisons",
+    "format": "short",
+    "classification": "TRENDING",
+    "hookConcept": "Model badge downgrading from \"Pro\" to \"Lite\".",
+    "distinctness": "Fast, sourced explainer.",
+    "claims": [
+      {
+        "text": "HN reported Gemini Flash/Pro moving to paid plans, leaving free users on Flash-Lite (Oct 2026).",
+        "status": "EVIDENCED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=49942592",
+          "https://news.ycombinator.com/item?id=49942593"
+        ],
+        "essential": true
+      },
+      {
+        "text": "Official US Gemini plan details.",
+        "status": "HYPOTHESIS",
+        "evidenceUrls": [
+          "https://gemini.google/subscriptions/"
+        ],
+        "essential": true
+      }
+    ],
+    "counterevidence": [
+      "HN thread links to a Reddit post, not an official announcement; official US page not verified (fetched page VN-localized)."
+    ],
+    "unknowns": [
+      "Official confirmation and current US free-tier models."
+    ],
+    "requiredDemo": {
+      "needed": true,
+      "description": "Owner verifies the current US Gemini plans page before recording.",
+      "available": "UNKNOWN"
+    },
+    "monetizationRoute": "none",
+    "monetizationNotes": "None.",
+    "componentDrafts": {
+      "demand": {
+        "score": 30,
+        "reason": "HN 61 points/53 comments. No Google Trends or YouTube search data yet; conservative.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=49942592"
+        ]
+      },
+      "competitorEvidence": {
+        "score": null,
+        "reason": "No YouTube video metrics or outlier analysis exist yet (owner capture pending; automated collection POLICY_BLOCKED).",
+        "basis": "UNKNOWN",
+        "evidenceUrls": []
+      },
+      "hook": {
+        "score": 55,
+        "reason": "Change news.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "monetization": {
+        "score": 5,
+        "reason": "None.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "visualFeasibility": {
+        "score": 55,
+        "reason": "UI captures.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "originality": {
+        "score": 40,
+        "reason": "News-like.",
+        "basis": "EDITORIAL_JUDGMENT",
+        "evidenceUrls": []
+      },
+      "freshness": {
+        "score": 40,
+        "reason": "Oct 2026 change; may be stale by launch.",
+        "basis": "DERIVED",
+        "evidenceUrls": [
+          "https://news.ycombinator.com/item?id=49942592"
+        ]
+      }
+    }
+  }
+]

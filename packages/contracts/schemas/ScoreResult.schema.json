@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "candidateId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "components": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "maxLength": 32,
+            "type": "string"
+          },
+          "contribution": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "key": {
+            "enum": [
+              "demand",
+              "competitorEvidence",
+              "hook",
+              "monetization",
+              "visualFeasibility",
+              "originality",
+              "freshness"
+            ],
+            "type": "string"
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "weight": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "weight",
+          "score",
+          "basis",
+          "contribution"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "confidence": {
+      "enum": [
+        "HIGH",
+        "MEDIUM",
+        "LOW",
+        "NONE"
+      ],
+      "type": "string"
+    },
+    "configVersion": {
+      "maxLength": 32,
+      "type": "string"
+    },
+    "conflictedEvidence": {
+      "items": {
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "conservativeScore": {
+      "anyOf": [
+        {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "coverage": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "explanation": {
+      "maxLength": 2000,
+      "type": "string"
+    },
+    "holdReasons": {
+      "items": {
+        "maxLength": 200,
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "nearDuplicates": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "candidateId": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "type": "string"
+          },
+          "similarity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "candidateId",
+          "similarity"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "observedScore": {
+      "anyOf": [
+        {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "priority": {
+      "enum": [
+        "HIGH_PRIORITY",
+        "RESEARCH_MORE",
+        "LOW_PRIORITY",
+        "HOLD",
+        "NO_SCORE"
+      ],
+      "type": "string"
+    },
+    "revision": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+    },
+    "staleEvidence": {
+      "items": {
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "candidateId",
+    "revision",
+    "configVersion",
+    "observedScore",
+    "conservativeScore",
+    "coverage",
+    "confidence",
+    "priority",
+    "holdReasons",
+    "components",
+    "nearDuplicates",
+    "staleEvidence",
+    "conflictedEvidence",
+    "explanation"
+  ],
+  "title": "ScoreResult",
+  "type": "object"
+}

@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "channelId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "competitorId": {
+      "pattern": "^[A-Za-z0-9_-]{3,40}$",
+      "type": "string"
+    },
+    "discovery": {
+      "maxLength": 120,
+      "type": "string"
+    },
+    "evidenceClass": {
+      "enum": [
+        "FIXTURE",
+        "OWNER_IMPORT",
+        "PUBLIC_READ_VERIFIED",
+        "DOC_ONLY",
+        "SEARCH_ONLY",
+        "UNKNOWN"
+      ],
+      "type": "string"
+    },
+    "handle": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "importId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "obsId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "observedAt": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+      "type": "string"
+    },
+    "platform": {
+      "const": "youtube",
+      "type": "string"
+    },
+    "relevance": {
+      "maximum": 5,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "relevanceReason": {
+      "maxLength": 300,
+      "type": "string"
+    },
+    "subscribers": {
+      "anyOf": [
+        {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "subscribersStatus": {
+      "enum": [
+        "EXACT",
+        "ROUNDED",
+        "HIDDEN",
+        "UNKNOWN"
+      ],
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 200,
+      "type": "string"
+    },
+    "url": {
+      "anyOf": [
+        {
+          "maxLength": 600,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "workspaceId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "workspaceId",
+    "channelId",
+    "obsId",
+    "platform",
+    "competitorId",
+    "handle",
+    "title",
+    "url",
+    "subscribers",
+    "subscribersStatus",
+    "observedAt",
+    "relevance",
+    "relevanceReason",
+    "discovery",
+    "importId",
+    "evidenceClass"
+  ],
+  "title": "CompetitorObservation",
+  "type": "object"
+}

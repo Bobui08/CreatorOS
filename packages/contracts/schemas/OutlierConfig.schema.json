@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "ageBands": {
+      "items": {
+        "items": false,
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "minimum": 0,
+            "type": "number"
+          },
+          {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        ],
+        "type": "array"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "type": "array"
+    },
+    "highConfidencePeers": {
+      "maximum": 9007199254740991,
+      "minimum": 2,
+      "type": "integer"
+    },
+    "minAgeDays": {
+      "minimum": 0,
+      "type": "number"
+    },
+    "minPeers": {
+      "maximum": 9007199254740991,
+      "minimum": 2,
+      "type": "integer"
+    },
+    "outlierRatio": {
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "version": {
+      "const": "outlier/1",
+      "type": "string"
+    }
+  },
+  "required": [
+    "version",
+    "ageBands",
+    "minAgeDays",
+    "minPeers",
+    "highConfidencePeers",
+    "outlierRatio"
+  ],
+  "title": "OutlierConfig",
+  "type": "object"
+}

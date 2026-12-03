@@ -4,5 +4,5 @@
   "version": "0.1.0",
   "type": "module",
   "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@wr/contracts": "workspace:*","@wr/core": "workspace:*","@wr/storage": "workspace:*","@wr/agents": "workspace:*","@wr/production": "workspace:*","@wr/publishing": "workspace:*","@wr/analytics": "workspace:*","@wr/research": "workspace:*","@wr/planner": "workspace:*" }
+  "dependencies": { "@wr/contracts": "workspace:*","@wr/core": "workspace:*","@wr/storage": "workspace:*","@wr/agents": "workspace:*","@wr/production": "workspace:*","@wr/publishing": "workspace:*","@wr/analytics": "workspace:*","@wr/research": "workspace:*","@wr/planner": "workspace:*","zod": "4.6.7" }
 }

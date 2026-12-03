@@ -45,7 +45,7 @@ export function toApiError(e: unknown): ApiError {
   return new ApiError({ code: 'NETWORK_ERROR', message: message || 'request failed', retryable: true, correlationId: null, evidenceId: null, state: null }, 0);
 }
 
-async function request<T>(method: 'GET' | 'POST' | 'PATCH', path: string, body?: unknown): Promise<T> {
+async function request<T>(method: 'GET' | 'POST' | 'PATCH' | 'PUT', path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = { accept: 'application/json' };
   const init: RequestInit = { method, credentials: 'same-origin', headers, cache: 'no-store' };
   if (method !== 'GET') {
@@ -81,6 +81,7 @@ export const api = {
   get: <T>(path: string) => request<T>('GET', path),
   post: <T>(path: string, body: unknown = {}) => request<T>('POST', path, body),
   patch: <T>(path: string, body: unknown = {}) => request<T>('PATCH', path, body),
+  put: <T>(path: string, body: unknown = {}) => request<T>('PUT', path, body),
 };
 
 /** Encode a path segment (ids are already constrained server-side, but never trust that here). */

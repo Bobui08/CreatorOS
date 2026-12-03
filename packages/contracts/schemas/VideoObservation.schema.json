@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "channelId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "competitorId": {
+      "pattern": "^[A-Za-z0-9_-]{3,40}$",
+      "type": "string"
+    },
+    "durationS": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evidenceClass": {
+      "enum": [
+        "FIXTURE",
+        "OWNER_IMPORT",
+        "PUBLIC_READ_VERIFIED",
+        "DOC_ONLY",
+        "SEARCH_ONLY",
+        "UNKNOWN"
+      ],
+      "type": "string"
+    },
+    "format": {
+      "enum": [
+        "short",
+        "long",
+        "unknown"
+      ],
+      "type": "string"
+    },
+    "formatEvidence": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "importId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "obsId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "observedAt": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+      "type": "string"
+    },
+    "platform": {
+      "const": "youtube",
+      "type": "string"
+    },
+    "publishedAt": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+      "type": "string"
+    },
+    "sourceUrl": {
+      "anyOf": [
+        {
+          "maxLength": 600,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "supersedes": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "title": {
+      "maxLength": 300,
+      "type": "string"
+    },
+    "videoId": {
+      "pattern": "^[A-Za-z0-9_-]{6,20}$",
+      "type": "string"
+    },
+    "views": {
+      "anyOf": [
+        {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "viewsReason": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "viewsStatus": {
+      "enum": [
+        "VISIBLE",
+        "ROUNDED",
+        "HIDDEN",
+        "UNKNOWN"
+      ],
+      "type": "string"
+    },
+    "workspaceId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "workspaceId",
+    "channelId",
+    "obsId",
+    "platform",
+    "videoId",
+    "competitorId",
+    "title",
+    "format",
+    "formatEvidence",
+    "publishedAt",
+    "observedAt",
+    "views",
+    "viewsStatus",
+    "viewsReason",
+    "durationS",
+    "importId",
+    "evidenceClass",
+    "sourceUrl",
+    "supersedes"
+  ],
+  "title": "VideoObservation",
+  "type": "object"
+}

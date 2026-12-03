@@ -12,6 +12,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { acquireHeavyLock } from '../heavy-lock.ts';
 import { systemClock } from '@wr/core';
 import { scope } from '@wr/storage';
 import { listIntents, SimPlatform } from '@wr/publishing';
@@ -232,6 +233,7 @@ async function workflow(seed: number) {
   return { r, violations };
 }
 
+acquireHeavyLock('stress'); // CR-A1-02: refuses while another heavy suite runs; released on exit
 fs.mkdirSync(OUT, { recursive: true });
 const summary: Array<Record<string, unknown>> = [];
 let failed = false;
