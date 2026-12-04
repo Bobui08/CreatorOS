@@ -13,6 +13,9 @@ export interface WorkerOpts {
   only?: Scope;
   signal?: AbortSignal;
   log?: (m: string) => void;
+  /** R1 CR-A4-10: injectable monotonic clock and idle sleep (default Date.now / setTimeout) for deterministic tests. */
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
 }
 
 /**
@@ -22,22 +25,33 @@ export interface WorkerOpts {
 export async function runWorker(svc: AppService, o: WorkerOpts): Promise<{ executed: number; stale: number }> {
   const leaseMs = o.leaseMs ?? 30_000;
   const pollMs = o.pollMs ?? 500;
+  const now = o.now ?? Date.now;
+  const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   let executed = 0;
   let stale = 0;
-  let idleSince = Date.now();
+  let idleSince = now();
   try {
     svc.reconcilePending(systemPrincipal('worker-startup'));
   } catch (e) {
     o.log?.(`reconcile at startup failed: ${(e as Error).message}`);
   }
+  // R1 CR-A4-05: before any retry, resolve a render orphaned by a dead worker (verified pid + start time only).
+  if (svc.production.engineConfigured) {
+    try {
+      const r = svc.production.reconcileOrphanRenders();
+      if (r.action !== 'NONE') o.log?.(`render ownership at startup: ${r.action} ${r.detail}`);
+    } catch (e) {
+      o.log?.(`render ownership reconcile failed: ${(e as Error).message}`);
+    }
+  }
   // R-09: held destinations are re-checked periodically, not only at startup (e.g. a HELD readback window that passes
   // while this worker is running, or a lease that expired on another worker).
   const reconcileEveryMs = o.reconcileEveryMs ?? 60_000;
-  let lastReconcile = Date.now();
+  let lastReconcile = now();
   while (!o.signal?.aborted) {
     if (o.maxJobs !== undefined && executed >= o.maxJobs) break;
-    if (Date.now() - lastReconcile >= reconcileEveryMs) {
-      lastReconcile = Date.now();
+    if (now() - lastReconcile >= reconcileEveryMs) {
+      lastReconcile = now();
       try {
         svc.reconcilePending(systemPrincipal('worker-periodic'));
       } catch (e) {
@@ -49,7 +63,7 @@ export async function runWorker(svc: AppService, o: WorkerOpts): Promise<{ execu
       // A4: production stage jobs (own claim on the shared queue, only when this process has a production engine).
       const pc = svc.production.engineConfigured ? svc.production.claim(o.workerId, leaseMs, o.only) : null;
       if (pc) {
-        idleSince = Date.now();
+        idleSince = now();
         const phb = setInterval(() => {
           try {
             svc.production.heartbeat(pc, o.workerId, leaseMs);
@@ -70,7 +84,7 @@ export async function runWorker(svc: AppService, o: WorkerOpts): Promise<{ execu
       // A2: research jobs (own queue, no external side effects except allowlisted public reads) when no A1 job is due.
       const rc = svc.research.claim(o.workerId, leaseMs, o.only);
       if (rc) {
-        idleSince = Date.now();
+        idleSince = now();
         const rhb = setInterval(() => {
           try {
             svc.research.heartbeat(rc, o.workerId, leaseMs);
@@ -88,11 +102,11 @@ export async function runWorker(svc: AppService, o: WorkerOpts): Promise<{ execu
         executed++;
         continue;
       }
-      if (o.idleExitMs !== undefined && Date.now() - idleSince > o.idleExitMs) break;
-      await new Promise((r) => setTimeout(r, pollMs));
+      if (o.idleExitMs !== undefined && now() - idleSince > o.idleExitMs) break;
+      await sleep(pollMs);
       continue;
     }
-    idleSince = Date.now();
+    idleSince = now();
     const hb = setInterval(() => {
       try {
         svc.heartbeat(c, o.workerId, leaseMs);

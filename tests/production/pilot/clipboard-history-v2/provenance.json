@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "wr.pilot-provenance/1",
+  "pilot": "pilot:clipboard-history-v2",
+  "mode": "ISOLATED_PILOT (not a real content-plan slot, no publish)",
+  "authoring": {
+    "source": "DEV_AGENT_AUTHORED",
+    "agent": "Claude Code development session (WR-01.A4.R1 Track B); no live runtime agent call, no model call inside the WR workflow",
+    "files": ["creative-bundle.json", "scene/index.html", "scene/audio.json"],
+    "supersedes": "tests/production/pilot/clipboard-history (V1, preserved unchanged)"
+  },
+  "sources": [
+    { "id": "ms-support-clipboard", "title": "Using the clipboard (Microsoft Support, Windows 11 / Windows 10)", "url": "https://support.microsoft.com/en-us/windows/clipboard-in-windows-c436501e-985d-1c8d-97ea-fe46ddf338c6", "accessed": "2026-12-04" },
+    { "id": "ms-support-shortcuts", "title": "Keyboard shortcuts in Windows (Microsoft Support)", "url": "https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec", "accessed": "2026-12-04" }
+  ],
+  "demo": { "status": "UNAVAILABLE", "substitute": "ILLUSTRATION", "onScreenLabel": "Illustration (top-right while the Win+V panel is shown, 9.25-29.4 s)", "reason": "No permissioned disposable Windows test context; owner clipboard settings/desktop must not be changed or captured." },
+  "assets": [
+    { "receiptId": "rr-voice-kokoro", "kind": "VOICE", "what": "Kokoro-82M (hexgrad/Kokoro-82M weights, kokoro 0.9.4) voice am_michael, local offline (HF_HUB_OFFLINE=1, venv .venv-tts)", "license": "Apache-2.0", "note": "synthetic stock voice, not a clone or imitation of a real person" },
+    { "receiptId": "rr-music-lumreels", "kind": "MUSIC", "what": "LumReels procedural music style upbeat, seed 7303, gain -14 dB, auto-ducked under voice", "license": "MIT (code-generated at render, no samples)" },
+    { "receiptId": "rr-sfx-lumreels", "kind": "SFX", "what": "LumReels procedural SFX, 44 cues (click, pop, thud, glitch, impact, swoosh, ding, whoosh, swipe, success, stamp, riser, sparkle, bubble, chime)", "license": "MIT (code-generated at render)" },
+    { "receiptId": "rr-font-ofl", "kind": "FONT", "what": "Space Grotesk, Manrope, JetBrains Mono bundled in LumReels engine/fonts", "license": "SIL OFL 1.1" },
+    { "receiptId": "rr-engine-lumreels", "kind": "CODE_ENGINE", "what": "LumReels 355da733 (MIT) + HyperFrames 0.9.102 (Apache-2.0) + GSAP 3.15.1", "license": "MIT / Apache-2.0 / GSAP Standard no-charge license (owner attestation pending, as in A4)" },
+    { "receiptId": null, "kind": "IMAGE", "what": "All visuals (message card, tray, keyboard, Win+V panel, icons, cursor, checklist) are inline HTML/CSS/SVG drawn for this video; no stock, no screenshots, no Windows logo", "license": "GENERATED_ORIGINAL" }
+  ],
+  "lint": "LumReels lintScene(restricted, 1080x1920) 0 errors/0 warnings; HyperFrames lint: only gsap_timeline_registered_before_async_build (engine runtime scene.js, A4 waiver scope unchanged: authored scene has no __timelines) + composition_file_too_large warning"
+}

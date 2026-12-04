@@ -1,0 +1,804 @@
+{
+ "wallSec": 278.8,
+ "log": [
+  "PREPARE#1 -> SUCCEEDED (64.9 s)",
+  "SCRIPT#1 -> SUCCEEDED (0.0 s)",
+  "STORYBOARD#1 -> SUCCEEDED (0.1 s)",
+  "ASSETS#1 -> SUCCEEDED (0.0 s)",
+  "VALIDATE#1 -> SUCCEEDED (11.4 s)",
+  "RENDER#1 -> SUCCEEDED (198.1 s)",
+  "TECH_QA#1 -> SUCCEEDED (4.3 s)",
+  "CONTENT_QA#1 -> SUCCEEDED (0.0 s)",
+  "REVIEW_READY#1 -> SUCCEEDED (0.1 s)"
+ ],
+ "status": {
+  "requestId": "pilot-clipboard-history-v2",
+  "channelId": "r1-pilot",
+  "mode": "ISOLATED_PILOT",
+  "contentKey": "pilot:clipboard-history-v2",
+  "digest": "46969e3299e24937e7a2cf74f188dbd87745e5e21ebf7dac2bff729cdf5510f0",
+  "status": "ACTIVE",
+  "heldReasons": [],
+  "runId": "prun-uoo3gxuf9rz9",
+  "createdAt": "2026-12-04T03:44:59.527Z",
+  "label": {
+   "engine": "NATIVE",
+   "creative": "DEV_AGENT_AUTHORED",
+   "publishing": "SIMULATION / NO LIVE PUBLISHING"
+  },
+  "gate": {
+   "mode": "ISOLATED_PILOT",
+   "pilotChannel": true,
+   "pilotAuth": {
+    "grantedBy": "DEV_TASK_A4",
+    "scope": "production-only, no publish",
+    "note": "A4.R1 V2 Short pilot, isolated workspace"
+   }
+  },
+  "stages": [
+   {
+    "stage": "PREPARE",
+    "job": {
+     "id": "prun-uoo3gxuf9rz9-prepare",
+     "state": "SUCCEEDED",
+     "reason": "accepted psr-btr4nxxewblr",
+     "attempts": 1,
+     "maxAttempts": 3,
+     "fence": 1
+    },
+    "accepted": {
+     "receiptId": "psr-btr4nxxewblr",
+     "inputDigest": "9e26bedf3b65452bf79101e868ad13026f79785405e44d971e78cbe1ae80d4c2",
+     "outputDigest": "ec81c0eecc8112631cbced0491bfb2b58d189bf3a11402c2ca07ff3b72ca814a",
+     "attemptFence": 1,
+     "artifactIds": [
+      "art-ylaf1s9nqsoi"
+     ],
+     "endedAt": "2026-12-04T03:44:59.527Z",
+     "detail": {
+      "enginePin": {
+       "name": "lumreels",
+       "head": "355da7331bab9d9f02ae70cec415de9a3de0766d",
+       "version": "0.1.0",
+       "renderer": "hyperframes@0.9.102",
+       "node": "v24.15.0"
+      }
+     }
+    }
+   },
+   {
+    "stage": "SCRIPT",
+    "job": {
+     "id": "prun-uoo3gxuf9rz9-script",
+     "state": "SUCCEEDED",
+     "reason": "accepted psr-td9dctj5ksle",
+     "attempts": 1,
+     "maxAttempts": 3,
+     "fence": 1
+    },
+    "accepted": {
+     "receiptId": "psr-td9dctj5ksle",
+     "inputDigest": "ef4773eb51adb18518bed419b8f756e4532cec635d4fb7ecf4ba33e91818e3e3",
+     "outputDigest": "7b2f8cd6b6f48a577c34634a046008166480c0ed99235af2e4044b7ab796fcf9",
+     "attemptFence": 1,
+     "artifactIds": [
+      "art-jqdqxobxufri"
+     ],
+     "endedAt": "2026-12-04T03:44:59.527Z",
+     "detail": {
+      "source": "DEV_AGENT_AUTHORED",
+      "totalSec": 36,
+      "beats": 12,
+      "claimsDemonstration": false
+     }
+    }
+   },
+   {
+    "stage": "STORYBOARD",
+    "job": {
+     "id": "prun-uoo3gxuf9rz9-storyboard",
+     "state": "SUCCEEDED",
+     "reason": "accepted psr-twx46x7uedor",
+     "attempts": 1,
+     "maxAttempts": 3,
+     "fence": 1
+    },
+    "accepted": {
+     "receiptId": "psr-twx46x7uedor",
+     "inputDigest": "78ddd366860172391f9c6989b00a3f9e6146cbe584f8851b1284579640f80b5d",
+     "outputDigest": "5c6e9244e2c23e303b194b6f909c38acb9b34f7f8fced0dc01984ac3b4d9d8f7",
+     "attemptFence": 1,
+     "artifactIds": [
+      "art-xcomcc1oydfd",
+      "art-lpecyin3vxxi",
+      "art-uon6jlfbt6mn"
+     ],
+     "endedAt": "2026-12-04T03:44:59.527Z",
+     "detail": {
+      "sceneSource": "DEV_AGENT_AUTHORED",
+      "sceneFiles": 2
+     }
+    }
+   },
+   {
+    "stage": "ASSETS",
+    "job": {
+     "id": "prun-uoo3gxuf9rz9-assets",
+     "state": "SUCCEEDED",
+     "reason": "accepted psr-eqyrs9lb4htt",
+     "attempts": 1,
+     "maxAttempts": 3,
+     "fence": 1
+    },
+    "accepted": {
+     "receiptId": "psr-eqyrs9lb4htt",
+     "inputDigest": "93196a66219f8cfe9ccb5b723430e7b62ee437b8ae8ae8e05f8c392d4f3ee1e9",
+     "outputDigest": "ae95e7bead25ca160097cbaa78c0d198dea0a59a44d9c3433e8e97e5e338c45b",
+     "attemptFence": 1,
+     "artifactIds": [
+      "art-wvnhwdlpwzj1"
+     ],
+     "endedAt": "2026-12-04T03:44:59.527Z",
+     "detail": {
+      "receipts": 5,
+      "notCleared": []
+     }
+    }
+   },
+   {
+    "stage": "VALIDATE",
+    "job": {
+     "id": "prun-uoo3gxuf9rz9-validate",
+     "state": "SUCCEEDED",
+     "reason": "accepted psr-xoen74t0glwg",
+     "attempts": 1,
+     "maxAttempts": 3,
+     "fence": 1
+    },
+    "accepted": {
+     "receiptId": "psr-xoen74t0glwg",
+     "inputDigest": "bd20acaea082eb5938ed45e8d06b903c5baeecf11426063bbe8b0ee6a29c0bd9",
+     "outputDigest": "8bf5a70a8c5f1abc47b19a0dde37fe8f79f38c383947a24dc9cb2de1c841414c",
+     "attemptFence": 1,
+     "artifactIds": [
+      "art-0eex1es9xyw8",
+      "art-n0mxsypfjcue"
+     ],
+     "endedAt": "2026-12-04T03:44:59.527Z",
+     "detail": {
+      "ok": true,
+      "findings": 2,
+      "waived": [
+       "hf:gsap_timeline_registered_before_async_build"
+      ],
+      "sceneManifestDigest": "a3f0cf0c7ad5a0383903ebe4710abb57049bb92fe189e62b8a8308f310cdb666",
+      "sceneFiles": 2
+     }
+    }
+   },
+   {
+    "stage": "RENDER",
+    "job": {
+     "id": "prun-uoo3gxuf9rz9-render",
+     "state": "SUCCEEDED",
+     "reason": "accepted psr-nzghi0vuvukq",
+     "attempts": 1,
+     "maxAttempts": 3,
+     "fence": 1
+    },
+    "accepted": {
+     "receiptId": "psr-nzghi0vuvukq",
+     "inputDigest": "e4797413ba129b1e6ed56cbec58c11971675f7869efbc37d595e9effa32d19d4",
+     "outputDigest": "f17c790bd7293e4832ae6ba9a6b0121ddebc417c305658db4c920bd95dabdbe2",
+     "attemptFence": 1,
+     "artifactIds": [
+      "art-kmwn5tldtxom",
+      "art-69vkk9pkyt5a",
+      "art-klwe7kcspncz"
+     ],
+     "endedAt": "2026-12-04T03:44:59.527Z",
+     "detail": {
+      "sha256": "3e28fac2a5de42c8eedfffa60abe081c4d31f670ac2395395f358fec8c39a693",
+      "bytes": 9293370,
+      "wallMs": 196875,
+      "voiceEngine": "kokoro",
+      "quality": "looks",
+      "sceneManifestDigest": "a3f0cf0c7ad5a0383903ebe4710abb57049bb92fe189e62b8a8308f310cdb666",
+      "offlineGuard": "ENFORCED",
+      "masterArtifactId": "art-kmwn5tldtxom",
+      "masterRevision": "m-87cae2841ece25590e78@r1"
+     }
+    }
+   },
+   {
+    "stage": "TECH_QA",
+    "job": {
+     "id": "prun-uoo3gxuf9rz9-tech-qa",
+     "state": "SUCCEEDED",
+     "reason": "accepted psr-ijcyhbnxpyvn",
+     "attempts": 1,
+     "maxAttempts": 3,
+     "fence": 1
+    },
+    "accepted": {
+     "receiptId": "psr-ijcyhbnxpyvn",
+     "inputDigest": "e66eef16c4fa5864bd79dc3e9556a28e07bb5e91d6a8f98ba862bf2442718811",
+     "outputDigest": "65473aa10045c4c6ef38af1a2bac4d55cd399f36935c1172cdb8eac6fff2df78",
+     "attemptFence": 1,
+     "artifactIds": [
+      "art-uzwd3ggyz0yw"
+     ],
+     "endedAt": "2026-12-04T03:44:59.527Z",
+     "detail": {
+      "verdict": "PASS",
+      "findings": [],
+      "masterArtifactId": "art-kmwn5tldtxom",
+      "masterSha256": "3e28fac2a5de42c8eedfffa60abe081c4d31f670ac2395395f358fec8c39a693"
+     }
+    }
+   },
+   {
+    "stage": "CONTENT_QA",
+    "job": {
+     "id": "prun-uoo3gxuf9rz9-content-qa",
+     "state": "SUCCEEDED",
+     "reason": "accepted psr-ohnswyyyrzk9",
+     "attempts": 1,
+     "maxAttempts": 3,
+     "fence": 1
+    },
+    "accepted": {
+     "receiptId": "psr-ohnswyyyrzk9",
+     "inputDigest": "ace8006be0ad300c0d390bdbfaf397d2dc839a6c4528a13fe624fa4cb35a2147",
+     "outputDigest": "5163a04df6b7a35ed1a3caa3951838761409aca7a98f1dd47c66b57a28162986",
+     "attemptFence": 1,
+     "artifactIds": [
+      "art-zfguvaeyhg0t"
+     ],
+     "endedAt": "2026-12-04T03:44:59.527Z",
+     "detail": {
+      "verdict": "HUMAN_PLAYBACK_REQUIRED"
+     }
+    }
+   },
+   {
+    "stage": "REVIEW_READY",
+    "job": {
+     "id": "prun-uoo3gxuf9rz9-review-ready",
+     "state": "SUCCEEDED",
+     "reason": "accepted psr-ekqkjo42ybrg",
+     "attempts": 1,
+     "maxAttempts": 3,
+     "fence": 1
+    },
+    "accepted": {
+     "receiptId": "psr-ekqkjo42ybrg",
+     "inputDigest": "1f558371cfd56a592939080c13d04c32ebbc2a8407b0cecfe20cc9986e9c29f6",
+     "outputDigest": "39ae9ff6c200f7b178f2df7dcc04915faa54b7809ecdfd65b806cfc077acf0d9",
+     "attemptFence": 1,
+     "artifactIds": [
+      "art-qsclygvbrumu"
+     ],
+     "endedAt": "2026-12-04T03:44:59.527Z",
+     "detail": {
+      "reviewReady": true,
+      "release": "HUMAN_PLAYBACK_PENDING"
+     }
+    }
+   }
+  ],
+  "release": {
+   "state": "HUMAN_PLAYBACK_PENDING",
+   "techQa": "PASS",
+   "contentQa": "HUMAN_PLAYBACK_REQUIRED",
+   "rightsPending": [],
+   "staleApproval": [],
+   "flags": {
+    "TECH_QA_PASS": true,
+    "CONTENT_QA_PASS": false,
+    "HUMAN_PLAYBACK_PENDING": true,
+    "RELEASE_RIGHTS_PENDING": false,
+    "STALE_APPROVAL": false,
+    "RELEASE_READY": false
+   },
+   "publishing": "NONE (A4 creates no publish intents; REVIEW_READY is not publish approval)"
+  },
+  "master": {
+   "workspaceId": "ws-main",
+   "channelId": "r1-pilot",
+   "id": "art-kmwn5tldtxom",
+   "contentId": "m-87cae2841ece25590e78",
+   "version": 1,
+   "kind": "render",
+   "relPath": "_production/pilot-clipboard-history-v2/render/attempt-1-prun-uoo3gxuf9rz9/out/master.mp4",
+   "sha256": "3e28fac2a5de42c8eedfffa60abe081c4d31f670ac2395395f358fec8c39a693",
+   "bytes": 9293370,
+   "label": "REAL",
+   "createdAt": "2026-12-04T03:44:59.527Z"
+  }
+ },
+ "artifacts": [
+  {
+   "artifactId": "art-0eex1es9xyw8",
+   "contentId": "p-441e6bbabe0c7610aa95",
+   "version": 1,
+   "kind": "qa",
+   "file": "pilot-clipboard-history-v2/validate/attempt-1-prun-uoo3gxuf9rz9/validate.json",
+   "sha256": "da4b07464354ca00eb8caa5aee4b78912efde54e3585f43644cda91b1ab957c3",
+   "bytes": 997,
+   "label": "FIXTURE",
+   "createdAt": "2026-12-04T03:44:59.527Z",
+   "mediaType": null
+  },
+  {
+   "artifactId": "art-69vkk9pkyt5a",
+   "contentId": "p-441e6bbabe0c7610aa95",
+   "version": 1,
+   "kind": "metadata",
+   "file": "pilot-clipboard-history-v2/render/attempt-1-prun-uoo3gxuf9rz9/render.json",
+   "sha256": "67f2b53080e098b2ae0078b6f1e56183888e929d7275cdb87e21f655022a818c",
+   "bytes": 2380,
+   "label": "REAL",
+   "createdAt": "2026-12-04T03:44:59.527Z",
+   "mediaType": null
+  },
+  {
+   "artifactId": "art-jqdqxobxufri",
+   "contentId": "p-441e6bbabe0c7610aa95",
+   "version": 1,
+   "kind": "script",
+   "file": "pilot-clipboard-history-v2/script/attempt-1-prun-uoo3gxuf9rz9/bundle.json",
+   "sha256": "6d8450fc6ca7be3bc1293bff37f2d96868f58dd212127c95fb6f5fff36b6d85d",
+   "bytes": 13198,
+   "label": "FIXTURE",
+   "createdAt": "2026-12-04T03:44:59.527Z",
+   "mediaType": null
+  },
+  {
+   "artifactId": "art-klwe7kcspncz",
+   "contentId": "p-441e6bbabe0c7610aa95",
+   "version": 1,
+   "kind": "metadata",
+   "file": "pilot-clipboard-history-v2/render/attempt-1-prun-uoo3gxuf9rz9/sealed-manifest.json",
+   "sha256": "fba42af21150f23c021b72c4fa4cc9100dc2007dc258725181dabdde18070969",
+   "bytes": 425,
+   "label": "REAL",
+   "createdAt": "2026-12-04T03:44:59.527Z",
+   "mediaType": null
+  },
+  {
+   "artifactId": "art-kmwn5tldtxom",
+   "contentId": "m-87cae2841ece25590e78",
+   "version": 1,
+   "kind": "render",
+   "file": "pilot-clipboard-history-v2/render/attempt-1-prun-uoo3gxuf9rz9/out/master.mp4",
+   "sha256": "3e28fac2a5de42c8eedfffa60abe081c4d31f670ac2395395f358fec8c39a693",
+   "bytes": 9293370,
+   "label": "REAL",
+   "createdAt": "2026-12-04T03:44:59.527Z",
+   "mediaType": "video/mp4"
+  },
+  {
+   "artifactId": "art-lpecyin3vxxi",
+   "contentId": "p-441e6bbabe0c7610aa95",
+   "version": 1,
+   "kind": "script",
+   "file": "pilot-clipboard-history-v2/storyboard/attempt-1-prun-uoo3gxuf9rz9/scene/index.html",
+   "sha256": "d5cd3a0351237df7359537aa9a6daee763d4e1492277af54a02121ee73c2ab94",
+   "bytes": 40800,
+   "label": "FIXTURE",
+   "createdAt": "2026-12-04T03:44:59.527Z",
+   "mediaType": null
+  },
+  {
+   "artifactId": "art-n0mxsypfjcue",
+   "contentId": "p-441e6bbabe0c7610aa95",
+   "version": 1,
+   "kind": "metadata",
+   "file": "pilot-clipboard-history-v2/validate/attempt-1-prun-uoo3gxuf9rz9/scene-manifest.json",
+   "sha256": "794c99c611e39b514432e3417bbb50eaf537f788a4eef1cf661cbb5343aa0c2b",
+   "bytes": 345,
+   "label": "FIXTURE",
+   "createdAt": "2026-12-04T03:44:59.527Z",
+   "mediaType": null
+  },
+  {
+   "artifactId": "art-qsclygvbrumu",
+   "contentId": "p-441e6bbabe0c7610aa95",
+   "version": 1,
+   "kind": "release",
+   "file": "pilot-clipboard-history-v2/review-ready/attempt-1-prun-uoo3gxuf9rz9/review.json",
+   "sha256": "9c5b59226a2b29b89c2b8af92e5dd8ab4f33d343067b44ccd9a14479058d2429",
+   "bytes": 544,
+   "label": "FIXTURE",
+   "createdAt": "2026-12-04T03:44:59.527Z",
+   "mediaType": null
+  },
+  {
+   "artifactId": "art-uon6jlfbt6mn",
+   "contentId": "p-441e6bbabe0c7610aa95",
+   "version": 1,
+   "kind": "script",
+   "file": "pilot-clipboard-history-v2/storyboard/attempt-1-prun-uoo3gxuf9rz9/scene/audio.json",
+   "sha256": "f06f4c92f6ae57fc92b1c9d832a5f360cafe1108a427b69e3cb0a89b437e9cf1",
+   "bytes": 3106,
+   "label": "FIXTURE",
+   "createdAt": "2026-12-04T03:44:59.527Z",
+   "mediaType": null
+  },
+  {
+   "artifactId": "art-uzwd3ggyz0yw",
+   "contentId": "p-441e6bbabe0c7610aa95",
+   "version": 1,
+   "kind": "qa",
+   "file": "pilot-clipboard-history-v2/tech-qa/attempt-1-prun-uoo3gxuf9rz9/techqa.json",
+   "sha256": "f49b4e5aeca762833430473385744f8b18e75ac786cc14942820b999f172add0",
+   "bytes": 1022,
+   "label": "FIXTURE",
+   "createdAt": "2026-12-04T03:44:59.527Z",
+   "mediaType": null
+  },
+  {
+   "artifactId": "art-wvnhwdlpwzj1",
+   "contentId": "p-441e6bbabe0c7610aa95",
+   "version": 1,
+   "kind": "metadata",
+   "file": "pilot-clipboard-history-v2/assets/attempt-1-prun-uoo3gxuf9rz9/assets.json",
+   "sha256": "4c90d109d595e3076937b9f74977bafc6064177d431f405830e196864ec4df73",
+   "bytes": 2405,
+   "label": "FIXTURE",
+   "createdAt": "2026-12-04T03:44:59.527Z",
+   "mediaType": null
+  },
+  {
+   "artifactId": "art-xcomcc1oydfd",
+   "contentId": "p-441e6bbabe0c7610aa95",
+   "version": 1,
+   "kind": "script",
+   "file": "pilot-clipboard-history-v2/storyboard/attempt-1-prun-uoo3gxuf9rz9/storyboard.json",
+   "sha256": "ab59d1ba235acc5c09a3817bab7dbdaab25d555c73198433a7c14117ff3d89ec",
+   "bytes": 8596,
+   "label": "FIXTURE",
+   "createdAt": "2026-12-04T03:44:59.527Z",
+   "mediaType": null
+  },
+  {
+   "artifactId": "art-ylaf1s9nqsoi",
+   "contentId": "p-441e6bbabe0c7610aa95",
+   "version": 1,
+   "kind": "metadata",
+   "file": "pilot-clipboard-history-v2/prepare/attempt-1-prun-uoo3gxuf9rz9/prepare.json",
+   "sha256": "895ab7003c98174488723b63e5124c786458c8cf8c07a9b6a23667cad198c5ba",
+   "bytes": 1151,
+   "label": "FIXTURE",
+   "createdAt": "2026-12-04T03:44:59.527Z",
+   "mediaType": null
+  },
+  {
+   "artifactId": "art-zfguvaeyhg0t",
+   "contentId": "p-441e6bbabe0c7610aa95",
+   "version": 1,
+   "kind": "qa",
+   "file": "pilot-clipboard-history-v2/content-qa/attempt-1-prun-uoo3gxuf9rz9/contentqa.json",
+   "sha256": "d7b0df64f752b954f89de9d2403b73371e7db51acc22da81814aa22f44a3f25c",
+   "bytes": 196,
+   "label": "FIXTURE",
+   "createdAt": "2026-12-04T03:44:59.527Z",
+   "mediaType": null
+  }
+ ],
+ "receipts": {
+  "stage": [
+   {
+    "receiptId": "psr-btr4nxxewblr",
+    "requestId": "pilot-clipboard-history-v2",
+    "stage": "PREPARE",
+    "jobId": "prun-uoo3gxuf9rz9-prepare",
+    "attemptFence": 1,
+    "inputDigest": "9e26bedf3b65452bf79101e868ad13026f79785405e44d971e78cbe1ae80d4c2",
+    "outputDigest": "ec81c0eecc8112631cbced0491bfb2b58d189bf3a11402c2ca07ff3b72ca814a",
+    "artifactIds": [
+     "art-ylaf1s9nqsoi"
+    ],
+    "engineVersion": "lumreels-native",
+    "outcome": "ACCEPTED",
+    "accepted": true,
+    "detail": {
+     "enginePin": {
+      "name": "lumreels",
+      "head": "355da7331bab9d9f02ae70cec415de9a3de0766d",
+      "version": "0.1.0",
+      "renderer": "hyperframes@0.9.102",
+      "node": "v24.15.0"
+     }
+    },
+    "startedAt": "2026-12-04T03:44:59.527Z",
+    "endedAt": "2026-12-04T03:44:59.527Z",
+    "invalidatedAt": null,
+    "invalidatedReason": null
+   },
+   {
+    "receiptId": "psr-ekqkjo42ybrg",
+    "requestId": "pilot-clipboard-history-v2",
+    "stage": "REVIEW_READY",
+    "jobId": "prun-uoo3gxuf9rz9-review-ready",
+    "attemptFence": 1,
+    "inputDigest": "1f558371cfd56a592939080c13d04c32ebbc2a8407b0cecfe20cc9986e9c29f6",
+    "outputDigest": "39ae9ff6c200f7b178f2df7dcc04915faa54b7809ecdfd65b806cfc077acf0d9",
+    "artifactIds": [
+     "art-qsclygvbrumu"
+    ],
+    "engineVersion": "none",
+    "outcome": "ACCEPTED",
+    "accepted": true,
+    "detail": {
+     "reviewReady": true,
+     "release": "HUMAN_PLAYBACK_PENDING"
+    },
+    "startedAt": "2026-12-04T03:44:59.527Z",
+    "endedAt": "2026-12-04T03:44:59.527Z",
+    "invalidatedAt": null,
+    "invalidatedReason": null
+   },
+   {
+    "receiptId": "psr-eqyrs9lb4htt",
+    "requestId": "pilot-clipboard-history-v2",
+    "stage": "ASSETS",
+    "jobId": "prun-uoo3gxuf9rz9-assets",
+    "attemptFence": 1,
+    "inputDigest": "93196a66219f8cfe9ccb5b723430e7b62ee437b8ae8ae8e05f8c392d4f3ee1e9",
+    "outputDigest": "ae95e7bead25ca160097cbaa78c0d198dea0a59a44d9c3433e8e97e5e338c45b",
+    "artifactIds": [
+     "art-wvnhwdlpwzj1"
+    ],
+    "engineVersion": "none",
+    "outcome": "ACCEPTED",
+    "accepted": true,
+    "detail": {
+     "receipts": 5,
+     "notCleared": []
+    },
+    "startedAt": "2026-12-04T03:44:59.527Z",
+    "endedAt": "2026-12-04T03:44:59.527Z",
+    "invalidatedAt": null,
+    "invalidatedReason": null
+   },
+   {
+    "receiptId": "psr-ijcyhbnxpyvn",
+    "requestId": "pilot-clipboard-history-v2",
+    "stage": "TECH_QA",
+    "jobId": "prun-uoo3gxuf9rz9-tech-qa",
+    "attemptFence": 1,
+    "inputDigest": "e66eef16c4fa5864bd79dc3e9556a28e07bb5e91d6a8f98ba862bf2442718811",
+    "outputDigest": "65473aa10045c4c6ef38af1a2bac4d55cd399f36935c1172cdb8eac6fff2df78",
+    "artifactIds": [
+     "art-uzwd3ggyz0yw"
+    ],
+    "engineVersion": "lumreels-native",
+    "outcome": "ACCEPTED",
+    "accepted": true,
+    "detail": {
+     "verdict": "PASS",
+     "findings": [],
+     "masterArtifactId": "art-kmwn5tldtxom",
+     "masterSha256": "3e28fac2a5de42c8eedfffa60abe081c4d31f670ac2395395f358fec8c39a693"
+    },
+    "startedAt": "2026-12-04T03:44:59.527Z",
+    "endedAt": "2026-12-04T03:44:59.527Z",
+    "invalidatedAt": null,
+    "invalidatedReason": null
+   },
+   {
+    "receiptId": "psr-nzghi0vuvukq",
+    "requestId": "pilot-clipboard-history-v2",
+    "stage": "RENDER",
+    "jobId": "prun-uoo3gxuf9rz9-render",
+    "attemptFence": 1,
+    "inputDigest": "e4797413ba129b1e6ed56cbec58c11971675f7869efbc37d595e9effa32d19d4",
+    "outputDigest": "f17c790bd7293e4832ae6ba9a6b0121ddebc417c305658db4c920bd95dabdbe2",
+    "artifactIds": [
+     "art-kmwn5tldtxom",
+     "art-69vkk9pkyt5a",
+     "art-klwe7kcspncz"
+    ],
+    "engineVersion": "lumreels-native",
+    "outcome": "ACCEPTED",
+    "accepted": true,
+    "detail": {
+     "sha256": "3e28fac2a5de42c8eedfffa60abe081c4d31f670ac2395395f358fec8c39a693",
+     "bytes": 9293370,
+     "wallMs": 196875,
+     "voiceEngine": "kokoro",
+     "quality": "looks",
+     "sceneManifestDigest": "a3f0cf0c7ad5a0383903ebe4710abb57049bb92fe189e62b8a8308f310cdb666",
+     "offlineGuard": "ENFORCED",
+     "masterArtifactId": "art-kmwn5tldtxom",
+     "masterRevision": "m-87cae2841ece25590e78@r1"
+    },
+    "startedAt": "2026-12-04T03:44:59.527Z",
+    "endedAt": "2026-12-04T03:44:59.527Z",
+    "invalidatedAt": null,
+    "invalidatedReason": null
+   },
+   {
+    "receiptId": "psr-ohnswyyyrzk9",
+    "requestId": "pilot-clipboard-history-v2",
+    "stage": "CONTENT_QA",
+    "jobId": "prun-uoo3gxuf9rz9-content-qa",
+    "attemptFence": 1,
+    "inputDigest": "ace8006be0ad300c0d390bdbfaf397d2dc839a6c4528a13fe624fa4cb35a2147",
+    "outputDigest": "5163a04df6b7a35ed1a3caa3951838761409aca7a98f1dd47c66b57a28162986",
+    "artifactIds": [
+     "art-zfguvaeyhg0t"
+    ],
+    "engineVersion": "none",
+    "outcome": "ACCEPTED",
+    "accepted": true,
+    "detail": {
+     "verdict": "HUMAN_PLAYBACK_REQUIRED"
+    },
+    "startedAt": "2026-12-04T03:44:59.527Z",
+    "endedAt": "2026-12-04T03:44:59.527Z",
+    "invalidatedAt": null,
+    "invalidatedReason": null
+   },
+   {
+    "receiptId": "psr-td9dctj5ksle",
+    "requestId": "pilot-clipboard-history-v2",
+    "stage": "SCRIPT",
+    "jobId": "prun-uoo3gxuf9rz9-script",
+    "attemptFence": 1,
+    "inputDigest": "ef4773eb51adb18518bed419b8f756e4532cec635d4fb7ecf4ba33e91818e3e3",
+    "outputDigest": "7b2f8cd6b6f48a577c34634a046008166480c0ed99235af2e4044b7ab796fcf9",
+    "artifactIds": [
+     "art-jqdqxobxufri"
+    ],
+    "engineVersion": "none",
+    "outcome": "ACCEPTED",
+    "accepted": true,
+    "detail": {
+     "source": "DEV_AGENT_AUTHORED",
+     "totalSec": 36,
+     "beats": 12,
+     "claimsDemonstration": false
+    },
+    "startedAt": "2026-12-04T03:44:59.527Z",
+    "endedAt": "2026-12-04T03:44:59.527Z",
+    "invalidatedAt": null,
+    "invalidatedReason": null
+   },
+   {
+    "receiptId": "psr-twx46x7uedor",
+    "requestId": "pilot-clipboard-history-v2",
+    "stage": "STORYBOARD",
+    "jobId": "prun-uoo3gxuf9rz9-storyboard",
+    "attemptFence": 1,
+    "inputDigest": "78ddd366860172391f9c6989b00a3f9e6146cbe584f8851b1284579640f80b5d",
+    "outputDigest": "5c6e9244e2c23e303b194b6f909c38acb9b34f7f8fced0dc01984ac3b4d9d8f7",
+    "artifactIds": [
+     "art-xcomcc1oydfd",
+     "art-lpecyin3vxxi",
+     "art-uon6jlfbt6mn"
+    ],
+    "engineVersion": "none",
+    "outcome": "ACCEPTED",
+    "accepted": true,
+    "detail": {
+     "sceneSource": "DEV_AGENT_AUTHORED",
+     "sceneFiles": 2
+    },
+    "startedAt": "2026-12-04T03:44:59.527Z",
+    "endedAt": "2026-12-04T03:44:59.527Z",
+    "invalidatedAt": null,
+    "invalidatedReason": null
+   },
+   {
+    "receiptId": "psr-xoen74t0glwg",
+    "requestId": "pilot-clipboard-history-v2",
+    "stage": "VALIDATE",
+    "jobId": "prun-uoo3gxuf9rz9-validate",
+    "attemptFence": 1,
+    "inputDigest": "bd20acaea082eb5938ed45e8d06b903c5baeecf11426063bbe8b0ee6a29c0bd9",
+    "outputDigest": "8bf5a70a8c5f1abc47b19a0dde37fe8f79f38c383947a24dc9cb2de1c841414c",
+    "artifactIds": [
+     "art-0eex1es9xyw8",
+     "art-n0mxsypfjcue"
+    ],
+    "engineVersion": "lumreels-native",
+    "outcome": "ACCEPTED",
+    "accepted": true,
+    "detail": {
+     "ok": true,
+     "findings": 2,
+     "waived": [
+      "hf:gsap_timeline_registered_before_async_build"
+     ],
+     "sceneManifestDigest": "a3f0cf0c7ad5a0383903ebe4710abb57049bb92fe189e62b8a8308f310cdb666",
+     "sceneFiles": 2
+    },
+    "startedAt": "2026-12-04T03:44:59.527Z",
+    "endedAt": "2026-12-04T03:44:59.527Z",
+    "invalidatedAt": null,
+    "invalidatedReason": null
+   }
+  ],
+  "assets": [
+   {
+    "workspaceId": "ws-main",
+    "channelId": "r1-pilot",
+    "receiptId": "rr-engine-lumreels",
+    "kind": "CODE_ENGINE",
+    "source": "LumReels 355da733 (MIT) + HyperFrames 0.9.102 (Apache-2.0) + GSAP 3.15.1",
+    "license": "MIT; Apache-2.0; GSAP Standard no-charge",
+    "licenseUrl": "https://gsap.com/standard-license",
+    "attribution": "",
+    "restrictions": "GSAP: no-charge standard license, owner attestation pending",
+    "fileSha256": null,
+    "verifiedBy": "FILE_LICENSE",
+    "status": "CLEARED",
+    "createdAt": "2026-12-04T03:44:59.527Z"
+   },
+   {
+    "workspaceId": "ws-main",
+    "channelId": "r1-pilot",
+    "receiptId": "rr-font-ofl",
+    "kind": "FONT",
+    "source": "Space Grotesk, Manrope, JetBrains Mono (LumReels engine/fonts/licenses)",
+    "license": "OFL-1.1",
+    "licenseUrl": "https://openfontlicense.org",
+    "attribution": "",
+    "restrictions": "",
+    "fileSha256": null,
+    "verifiedBy": "FILE_LICENSE",
+    "status": "CLEARED",
+    "createdAt": "2026-12-04T03:44:59.527Z"
+   },
+   {
+    "workspaceId": "ws-main",
+    "channelId": "r1-pilot",
+    "receiptId": "rr-music-lumreels",
+    "kind": "MUSIC",
+    "source": "LumReels procedural music (upbeat, seed 7303), generated at render",
+    "license": "MIT",
+    "licenseUrl": null,
+    "attribution": "",
+    "restrictions": "",
+    "fileSha256": null,
+    "verifiedBy": "GENERATED_ORIGINAL",
+    "status": "CLEARED",
+    "createdAt": "2026-12-04T03:44:59.527Z"
+   },
+   {
+    "workspaceId": "ws-main",
+    "channelId": "r1-pilot",
+    "receiptId": "rr-sfx-lumreels",
+    "kind": "SFX",
+    "source": "LumReels procedural SFX, generated at render",
+    "license": "MIT",
+    "licenseUrl": null,
+    "attribution": "",
+    "restrictions": "",
+    "fileSha256": null,
+    "verifiedBy": "GENERATED_ORIGINAL",
+    "status": "CLEARED",
+    "createdAt": "2026-12-04T03:44:59.527Z"
+   },
+   {
+    "workspaceId": "ws-main",
+    "channelId": "r1-pilot",
+    "receiptId": "rr-voice-kokoro",
+    "kind": "VOICE",
+    "source": "Kokoro-82M (hexgrad) via kokoro 0.9.4, local offline, voice am_michael",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://huggingface.co/hexgrad/Kokoro-82M",
+    "attribution": "",
+    "restrictions": "synthetic voice; disclose as synthesized",
+    "fileSha256": null,
+    "verifiedBy": "FILE_LICENSE",
+    "status": "CLEARED",
+    "createdAt": "2026-12-04T03:44:59.527Z"
+   }
+  ],
+  "humanReview": null
+ }
+}

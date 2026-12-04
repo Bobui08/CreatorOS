@@ -1,0 +1,132 @@
+/** R1-T08/T09 (fixture part): the LIVE Claude CLI adapter refuses before dispatch unless every gate holds. */
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { describe, it, expect } from 'vitest';
+import { ClaudeCliCreativeAgent, claudeCliDigest, claudeCliGateProblems, parseClaudeCliEnvelope, type ClaudeCliConfig, type ClaudeAuthStatus } from '../src/agent-claude-cli.ts';
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wr-claude-cli-test-'));
+const FAKE = path.join(tmp, 'fake-claude.mjs');
+// Fake CLI: records its argv/cwd/env-keys to a log, then prints a JSON envelope chosen by FAKE_MODE in its argv-visible input.
+fs.writeFileSync(
+  FAKE,
+  `import fs from 'node:fs';
+const args = process.argv.slice(2);
+fs.appendFileSync(${JSON.stringify(path.join(tmp, 'calls.log'))}, JSON.stringify({ args, cwd: process.cwd(), cwdEntries: fs.readdirSync(process.cwd()), envKeys: Object.keys(process.env) }) + '\\n');
+const input = args[1] ?? '';
+if (input.includes('MODE_SLEEP')) setTimeout(() => {}, 60000);
+else if (input.includes('MODE_REFUSE')) console.log(JSON.stringify({ type: 'result', is_error: false, stop_reason: 'refusal', result: '' }));
+else if (input.includes('MODE_QUOTA')) console.log(JSON.stringify({ type: 'result', is_error: true, subtype: 'error_during_execution', errors: ['usage limit reached (429)'] }));
+else if (input.includes('MODE_BUDGET')) console.log(JSON.stringify({ type: 'result', is_error: true, subtype: 'error_max_budget_usd', errors: ['Reached maximum budget ($0.02)'], total_cost_usd: 0.21, modelUsage: { m: { inputTokens: 1202, outputTokens: 38, cacheCreationInputTokens: 213291, costBasis: 'list' } } }));
+else if (input.includes('MODE_BIG')) console.log(JSON.stringify({ type: 'result', is_error: false, structured_output: { blob: 'x'.repeat(30000) } }));
+else console.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, structured_output: { ok: true }, total_cost_usd: 0.001, modelUsage: { m: { inputTokens: 900, outputTokens: 20, cacheCreationInputTokens: 0, cacheReadInputTokens: 0, costBasis: 'list' } } }));
+`,
+);
+const cfg = (o: Partial<ClaudeCliConfig> = {}): ClaudeCliConfig => ({
+  exe: process.execPath, exeArgs: [FAKE], model: 'claude-haiku-5-5', systemPrompt: 'Return JSON only.', jsonSchema: '{"type":"object"}', timeoutMs: 20_000, maxBudgetUsd: 0.1,
+  scratchRoot: path.join(tmp, 'scratch'), consumedDir: path.join(tmp, 'consumed'), ...o,
+});
+const SUB: ClaudeAuthStatus = { loggedIn: true, authMethod: 'claude.ai', apiProvider: 'firstParty', subscriptionType: 'team' };
+const approve = (c: ClaudeCliConfig, input: string) => ({ digest: claudeCliDigest(c, input), approvedBy: 'owner' as const, approvedAt: '2026-12-04T00:00:00Z', note: 'test' });
+const calls = () => (fs.existsSync(path.join(tmp, 'calls.log')) ? fs.readFileSync(path.join(tmp, 'calls.log'), 'utf8').trim().split('\n').filter(Boolean).length : 0);
+const cleanEnv = { PATH: process.env.PATH ?? '', SystemRoot: process.env.SystemRoot ?? '' };
+
+describe('R1-T08 Claude CLI LIVE adapter: approval, billing and tool scope fail closed', () => {
+  it('gates: missing/mismatched approval, API key env, non-subscription auth, unknown auth, oversize input, long timeout, option-like input', () => {
+    const c = cfg();
+    const input = 'Write a JSON storyboard.';
+    expect(claudeCliGateProblems(c, input, approve(c, input), 0, SUB, cleanEnv)).toEqual([]);
+    expect(claudeCliGateProblems(c, input, null, 0, SUB, cleanEnv).join()).toMatch(/no owner approval/);
+    expect(claudeCliGateProblems(c, input, approve(c, 'other input'), 0, SUB, cleanEnv).join()).toMatch(/digest does not match/);
+    expect(claudeCliGateProblems(cfg({ model: 'claude-opus-5-5' }), input, approve(c, input), 0, SUB, cleanEnv).join()).toMatch(/digest does not match/);
+    expect(claudeCliGateProblems(c, input, approve(c, input), 1, SUB, cleanEnv).join()).toMatch(/single-use/);
+    expect(claudeCliGateProblems(c, input, approve(c, input), 0, SUB, { ...cleanEnv, ANTHROPIC_API_KEY: 'sk-x' }).join()).toMatch(/ANTHROPIC_API_KEY/);
+    expect(claudeCliGateProblems(c, input, approve(c, input), 0, { ...SUB, authMethod: 'api-key' }, cleanEnv).join()).toMatch(/subscription login/);
+    expect(claudeCliGateProblems(c, input, approve(c, input), 0, { ...SUB, apiProvider: 'bedrock' }, cleanEnv).join()).toMatch(/firstParty/);
+    expect(claudeCliGateProblems(c, input, approve(c, input), 0, null, cleanEnv).join()).toMatch(/auth status unknown/);
+    const big = 'x'.repeat(12_001);
+    expect(claudeCliGateProblems(c, big, approve(c, big), 0, SUB, cleanEnv).join()).toMatch(/12000/);
+    const slow = cfg({ timeoutMs: 181_000 });
+    expect(claudeCliGateProblems(slow, input, approve(slow, input), 0, SUB, cleanEnv).join()).toMatch(/timeout/);
+    expect(claudeCliGateProblems(c, '--tools Bash', approve(c, '--tools Bash'), 0, SUB, cleanEnv).join()).toMatch(/must not start with/);
+  });
+
+  it('refused calls never spawn; an approved call runs once in a fresh empty dir with an allowlisted env and empty tools', async () => {
+    const before = calls();
+    const c = cfg();
+    const input = 'Write a JSON storyboard. MODE_OK';
+    const denied = new ClaudeCliCreativeAgent(c, approve(c, 'something else'), { authProbe: () => SUB, env: cleanEnv });
+    await expect(denied.invoke(input, { maxOutputChars: 24_000 })).rejects.toThrow(/refused before dispatch/);
+    expect(denied.receipts[0]!.outcome).toBe('BLOCKED');
+    await expect(new ClaudeCliCreativeAgent(c, approve(c, input), { authProbe: () => ({ ...SUB, authMethod: 'api-key' }), env: cleanEnv }).health()).resolves.toMatchObject({ available: false });
+    expect(calls()).toBe(before);
+
+    const a = new ClaudeCliCreativeAgent(c, approve(c, input), { authProbe: () => SUB, env: { ...cleanEnv, GITHUB_TOKEN: 'ghp_x', HTTPS_PROXY: 'http://p' } });
+    expect((await a.health()).available).toBe(true);
+    const out = await a.invoke(input, { maxOutputChars: 24_000 });
+    expect(out).toMatchObject({ outcome: 'OK', text: '{"ok":true}', tokensIn: 900, tokensOut: 20 });
+    expect(calls()).toBe(before + 1);
+    const log = JSON.parse(fs.readFileSync(path.join(tmp, 'calls.log'), 'utf8').trim().split('\n').at(-1)!) as { args: string[]; cwd: string; cwdEntries: string[]; envKeys: string[] };
+    expect(log.cwdEntries).toEqual([]);
+    expect(log.cwd.startsWith(path.join(tmp, 'scratch'))).toBe(true);
+    expect(log.envKeys.some((k) => /TOKEN|PROXY/i.test(k))).toBe(false);
+    expect(log.args[log.args.indexOf('--tools') + 1]).toBe('');
+    expect(log.args).toEqual(expect.arrayContaining(['--strict-mcp-config', '--disable-slash-commands', '--no-session-persistence', '--system-prompt']));
+    expect(log.args[log.args.indexOf('--setting-sources') + 1]).toBe('project'); // user/local settings (hooks, env, apiKeyHelper) not loaded
+    expect(JSON.parse(log.args[log.args.indexOf('--settings') + 1]!)).toEqual({ disableAllHooks: true });
+    expect(a.receipts[0]).toMatchObject({ outcome: 'OK', inputChars: input.length, auth: { authMethod: 'claude.ai', subscriptionType: 'team' } });
+    expect(JSON.stringify(a.receipts[0])).not.toContain(input); // the receipt keeps the input hash, not the text
+    // single use: a second call is refused before dispatch
+    await expect(a.invoke(input, { maxOutputChars: 24_000 })).rejects.toThrow(/single-use/);
+    expect(calls()).toBe(before + 1);
+    // ... also by a NEW instance / process holding the same approval: the consumed marker is persistent
+    expect(fs.existsSync(path.join(tmp, 'consumed', `${claudeCliDigest(c, input)}.consumed`))).toBe(true);
+    const again = new ClaudeCliCreativeAgent(c, approve(c, input), { authProbe: () => SUB, env: cleanEnv });
+    expect(again.liveApproved()).toBe(false);
+    expect((await again.health()).available).toBe(false);
+    await expect(again.invoke(input, { maxOutputChars: 24_000 })).rejects.toThrow(/single-use/);
+    expect(calls()).toBe(before + 1);
+  });
+
+  it('an already-cancelled call never consumes the approval; another executable at the same name needs a new approval', async () => {
+    const before = calls();
+    const c = cfg();
+    const input = 'storyboard MODE_OK cancelled';
+    const ac = new AbortController();
+    ac.abort();
+    const a = new ClaudeCliCreativeAgent(c, approve(c, input), { authProbe: () => SUB, env: cleanEnv });
+    await expect(a.invoke(input, { maxOutputChars: 24_000, signal: ac.signal })).rejects.toThrow(/cancelled before dispatch/);
+    expect(a.liveApproved()).toBe(true);
+    expect(calls()).toBe(before);
+    // the digest binds the resolved executable path and its file hash, not just the basename
+    const copyDir = path.join(tmp, 'other-bin');
+    fs.mkdirSync(copyDir, { recursive: true });
+    const other = path.join(copyDir, path.basename(process.execPath));
+    fs.writeFileSync(other, 'not the same binary');
+    expect(claudeCliDigest(cfg({ exe: other }), input)).not.toBe(claudeCliDigest(c, input));
+  });
+
+  it('timeout kills the call (TRANSIENT, approval still consumed); oversize output is INVALID, not accepted', async () => {
+    const c = cfg({ timeoutMs: 1_500 });
+    const slow = 'storyboard MODE_SLEEP';
+    const a = new ClaudeCliCreativeAgent(c, approve(c, slow), { authProbe: () => SUB, env: cleanEnv });
+    expect((await a.invoke(slow, { maxOutputChars: 24_000 })).outcome).toBe('TRANSIENT');
+    expect(a.receipts[0]!.timedOut).toBe(true);
+    expect((await a.health()).available).toBe(false);
+    const c2 = cfg();
+    const big = 'storyboard MODE_BIG';
+    const b = new ClaudeCliCreativeAgent(c2, approve(c2, big), { authProbe: () => SUB, env: cleanEnv });
+    const r = await b.invoke(big, { maxOutputChars: 24_000 });
+    expect(r.text).toBe('<invalid>');
+    expect(b.receipts[0]!.outcome).toBe('INVALID_OUTPUT');
+  });
+
+  it('envelope mapping: refusal sticky, quota fails over, post-hoc budget error is TRANSIENT with usage kept', () => {
+    expect(parseClaudeCliEnvelope('{"type":"result","stop_reason":"refusal"}').outcome).toBe('POLICY_REFUSAL');
+    expect(parseClaudeCliEnvelope('{"type":"result","is_error":true,"errors":["usage limit reached (429)"]}').outcome).toBe('QUOTA');
+    const b = parseClaudeCliEnvelope(JSON.stringify({ type: 'result', is_error: true, subtype: 'error_max_budget_usd', errors: ['Reached maximum budget ($0.02)'], total_cost_usd: 0.213473, modelUsage: { 'claude-haiku-5-5': { inputTokens: 1202, outputTokens: 38, cacheCreationInputTokens: 213291, costBasis: 'list' } } }));
+    expect(b).toMatchObject({ outcome: 'TRANSIENT', subtype: 'error_max_budget_usd', usage: { outputTokens: 38, cacheCreationTokens: 213291, listPriceUsd: 0.213473 } });
+    expect(parseClaudeCliEnvelope('not json').outcome).toBe('INVALID_OUTPUT');
+    expect(parseClaudeCliEnvelope('{"type":"result","is_error":false}').outcome).toBe('INVALID_OUTPUT');
+  });
+});

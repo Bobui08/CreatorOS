@@ -1,0 +1,30 @@
+{
+  "id": "CR-A4-06",
+  "date": "2026-12-04",
+  "status": "PARTIAL",
+  "serial": "RUN",
+  "parallel": "NOT_RUN",
+  "parallelReason": "RAM guard. One looks render of this scene took free RAM from about 10.5 GB to a minimum of 7.26 GB (s1) and 6.60 GB (s2), so one job used about 3.3-3.9 GB. Two jobs at once were projected to leave about 3 GB free, below the 6 GB floor. Track A test processes (about 20 node.exe) were also running on the same machine, so conditions were not controlled. No parallel speedup is claimed.",
+  "scene": "tests/production/pilot/clipboard-history-v2/scene (identical copy per job; index.html sha256 d5cd3a0351237df7359537aa9a6daee763d4e1492277af54a02121ee73c2ab94)",
+  "quality": "looks",
+  "engine": "LumReels 355da733, hyperframes 0.9.102, node v24.15.0, ffmpeg 8.0",
+  "host": { "cpu": "11th Gen Intel Core i5-11400H, 12 logical CPUs", "ramGB": 23.8, "gpu": "not measured (software capture)" },
+  "warmCache": "Chrome headless cache and Kokoro/HF cache already warm. Each job dir was pre-seeded with the final-r2 voice WAVs, so the log shows no Kokoro synthesis (voice cache hit). Music and SFX are synthesized per job.",
+  "sampling": "PowerShell every ~5 s (3 s sleep plus CIM query time): free RAM, Win32_Processor LoadPercentage, E: free",
+  "jobs": [
+    { "job": "s1", "wallMs": 155696, "engineReportedS": 155.3, "exit": 0, "minFreeRamGB": 7.26, "cpuAvgPct": 80.4, "outputDirMB": 57 },
+    { "job": "s2", "wallMs": 226371, "engineReportedS": 226.0, "exit": 0, "minFreeRamGB": 6.60, "cpuAvgPct": 89.8, "outputDirMB": 57 }
+  ],
+  "serialTotalMs": 382247,
+  "diskFreeGB": { "before": 283.8, "after": 283.7 },
+  "phases": "Per-phase times are not exposed by render.mjs (it only logs progress percentages: compile, capture n/1080, encode, then audio). Authoring (dev session) and QA (ffmpeg: decode about 3-10 s, ebur128 about 4 s, safe-zone scans about 20 s each) are separate and not included in render wall time.",
+  "otherRenders": [
+    { "attempt": "final-r1", "engineReportedS": 250.4, "note": "cold voice: Kokoro synthesized 11 lines" },
+    { "attempt": "final-r2", "engineReportedS": 245.5, "note": "cold voice: Kokoro synthesized 11 lines" }
+  ],
+  "observations": [
+    "Serial wall time varied from 155 to 226 s (45%) for identical input under concurrent Track A load. A single sample is not a capacity figure.",
+    "Native mixes of this scene with the r2 voice WAVs measured -0.6 dBTP after AAC in s1, s2 and r2, so the overshoot is deterministic for given voice audio. Kokoro voice audio itself differs between runs (r1 and r2 WAV hashes differ)."
+  ],
+  "extrapolation": "None. These 36 s results must not be extrapolated to long-form or monthly capacity. Default concurrency stays 1."
+}

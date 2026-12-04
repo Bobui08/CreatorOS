@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<!-- WR-01.A4.R1 Pilot V2 "clipboard-history-v2". DEV_AGENT_AUTHORED (Claude Code, development session, Track B).
+     The Win+V panel is an ILLUSTRATION (labelled on screen), not a screen recording or a Windows screenshot.
+     Claims: Microsoft Support "Using the clipboard" + "Keyboard shortcuts in Windows", read 2026-12-04.
+     Timing constants below must match audio.json (voice line t, sfx t). Pure render(t), no clocks, no randomness outside rng. -->
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#0B0B0C; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; background:#0B0B0C; }
+  .a { position:absolute; }
+  #dots { left:-60px; top:-60px; width:1200px; height:2040px; opacity:0.55;
+    background-image: radial-gradient(circle, #2A2A2F 2px, transparent 2.5px); background-size: 48px 48px; }
+  #vig { left:0; top:0; width:1080px; height:1920px; background: radial-gradient(ellipse at 50% 42%, rgba(11,11,12,0) 0%, rgba(11,11,12,0.55) 62%, rgba(11,11,12,0.95) 100%); }
+  #world { left:0; top:0; width:1080px; height:1920px; }
+  #brand { left:70px; top:168px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:30px; letter-spacing:0.14em; color:#F4F2EC; }
+  #brand b { color:#C6FF00; font-weight:700; }
+  #illus { right:70px; top:164px; padding:5px 16px; border:2px solid #8E8C86; border-radius:20px; font-family:'Manrope',sans-serif;
+    font-weight:700; font-size:28px; letter-spacing:0.06em; color:#C9C7C0; background:rgba(11,11,12,0.7); }
+
+  /* B1/B2/B10: message card, clipboard tray, chips */
+  #doc { left:110px; top:330px; width:860px; height:400px; border-radius:30px; background:#151517; border:2px solid #2C2C31; box-sizing:border-box; }
+  #docHead { left:36px; top:26px; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:28px; color:#8E8C86; letter-spacing:0.06em; }
+  .bub { left:36px; padding:22px 28px; border-radius:26px; background:#232328; font-family:'Manrope',sans-serif; font-weight:700; font-size:42px; color:#F4F2EC; white-space:nowrap; }
+  #bub1 { top:86px; }
+  #bub2 { top:230px; }
+  .sel { padding:2px 6px; border-radius:8px; }
+  #cc { left:690px; top:756px; display:flex; gap:14px; align-items:center; }
+  .kc { min-width:84px; height:76px; padding:0 18px; box-sizing:border-box; border-radius:16px; background:#1E1E22; border:2px solid #3A3A40; border-bottom-width:8px;
+    display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:34px; color:#F4F2EC; }
+  .kplus { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:40px; color:#8E8C86; }
+  #slotLbl { left:130px; top:856px; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:30px; letter-spacing:0.08em; color:#8E8C86; }
+  #slot { left:130px; top:900px; width:820px; height:190px; border-radius:30px; border:3px dashed #3A3A40; box-sizing:border-box; }
+  .chip { left:160px; top:930px; width:760px; height:130px; border-radius:22px; background:#1F1F24; border:2px solid #3A3A40; box-sizing:border-box;
+    display:flex; align-items:center; padding:0 36px; color:#F4F2EC; transform-origin:50% 50%; }
+  #chipA { font-family:'JetBrains Mono',monospace; font-weight:700; font-size:60px; letter-spacing:0.04em; }
+  #chipB { font-family:'Manrope',sans-serif; font-weight:700; font-size:50px; }
+  .frag { width:60px; height:40px; background:#1F1F24; border:2px solid #FF5A4E; border-radius:6px; box-sizing:border-box; left:0; top:0; }
+  #gone { left:0; top:1150px; width:1080px; text-align:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:220px; line-height:1; color:#FF5A4E; letter-spacing:-0.02em; }
+  #rw { left:390px; top:770px; display:flex; align-items:center; gap:14px; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:32px; color:#C6FF00; }
+  #nextLbl { left:130px; top:780px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:56px; color:#F4F2EC; }
+  #keep { left:540px; top:1110px; padding:10px 22px; border-radius:30px; background:#C6FF00; color:#0B0B0C; font-family:'Manrope',sans-serif; font-weight:800; font-size:32px; }
+
+  /* B3: macro keyboard */
+  #kbCam { left:0; top:520px; width:1080px; height:900px; perspective:1500px; perspective-origin:50% 10%; }
+  #kbPlane { left:-170px; top:80px; width:1420px; height:600px; border-radius:40px; background:#111113; border:2px solid #232327; transform-origin:50% 50%; }
+  .key { width:120px; height:120px; border-radius:18px; background:#050506; }
+  .cap { position:absolute; left:0; top:0; right:0; bottom:0; border-radius:18px; background:#1D1D21; border:2px solid #34343A; box-sizing:border-box;
+    display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:44px; color:#B9B7B0; }
+  #kWord { left:0; top:300px; width:1080px; text-align:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:170px; line-height:1; color:#F4F2EC; }
+  #kWord span { display:inline-block; }
+  #kWord .v { color:#C6FF00; }
+
+  /* B4-B9: Win+V panel (illustration) */
+  #pCam { left:0; top:0; width:1080px; height:1920px; perspective:2000px; perspective-origin:50% 40%; }
+  #pc { left:160px; top:300px; width:760px; height:960px; transform-origin:50% 0%; }
+  #bgWin { left:40px; top:230px; width:1000px; height:1120px; border-radius:26px; background:#141416; border:2px solid #222226; }
+  .bl { left:60px; height:22px; border-radius:11px; background:#232327; }
+  #panel { left:0; top:0; width:760px; height:960px; border-radius:30px; background:#1E1E22; border:2px solid #3A3A40; box-sizing:border-box; overflow:hidden;
+    box-shadow: 0 50px 90px rgba(0,0,0,0.65); }
+  .tab { top:24px; width:86px; height:58px; border-radius:14px; background:#26262B; display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:28px; color:#8E8C86; }
+  #tabOn { background:#2F2F35; color:#F4F2EC; }
+  #tabBar { left:556px; top:86px; width:66px; height:6px; border-radius:3px; background:#C6FF00; }
+  #pTitle { left:32px; top:112px; font-family:'Manrope',sans-serif; font-weight:700; font-size:38px; color:#F4F2EC; }
+  #clearAll { right:28px; top:106px; padding:8px 22px; border-radius:24px; border:2px solid #4A4A52; font-family:'Manrope',sans-serif; font-weight:700; font-size:30px; color:#F4F2EC; }
+  #offIcon { left:320px; top:300px; width:120px; height:120px; }
+  #offTxt { left:0; top:450px; width:760px; text-align:center; font-family:'Manrope',sans-serif; font-weight:700; font-size:40px; color:#C9C7C0; }
+  #turnOn { left:230px; top:560px; width:300px; height:96px; border-radius:48px; display:flex; align-items:center; justify-content:center;
+    font-family:'Manrope',sans-serif; font-weight:800; font-size:44px; }
+  #list { left:24px; top:180px; width:712px; height:760px; overflow:hidden; }
+  .card { left:0; top:0; width:712px; height:118px; border-radius:20px; background:#26262B; border:2px solid #303036; box-sizing:border-box;
+    display:flex; align-items:center; padding:0 22px; gap:20px; font-family:'Manrope',sans-serif; font-weight:700; font-size:40px; color:#F4F2EC; white-space:nowrap; }
+  .card .ty { width:56px; height:56px; flex:0 0 56px; border-radius:14px; background:#303036; display:flex; align-items:center; justify-content:center; }
+  .card .tx { flex:1 1 auto; overflow:hidden; text-overflow:clip; }
+  .card .mono { font-family:'JetBrains Mono',monospace; font-weight:700; letter-spacing:0.03em; }
+  .card .kept { position:absolute; right:96px; top:34px; padding:4px 14px; border-radius:16px; background:#C6FF00; color:#0B0B0C; font-size:28px; font-weight:800; }
+  .card .pin { position:absolute; right:22px; top:37px; width:44px; height:44px; }
+  .thumb { width:110px; height:66px; border-radius:8px; background:#16161A; position:relative; flex:0 0 110px; }
+  .thumb i { position:absolute; bottom:8px; width:14px; border-radius:3px; background:#8E8C86; }
+  #pcur { left:0; top:0; width:64px; height:64px; transform-origin:0 0; }
+  #dim { left:0; top:0; width:1080px; height:1920px; background:#0B0B0C; }
+  #ring { left:240px; top:500px; width:600px; height:600px; }
+  #restartW { left:0; top:752px; width:1080px; text-align:center; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:92px; letter-spacing:0.08em; color:#F4F2EC; }
+  .pt { width:14px; height:14px; border-radius:3px; background:#8E8C86; left:0; top:0; }
+  #badge { left:70px; top:1120px; width:250px; height:190px; border-radius:28px; background:#141416; border:3px solid #C6FF00; box-sizing:border-box; }
+  #badgeN { left:0; top:18px; width:250px; text-align:center; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:96px; line-height:1.05; color:#F4F2EC; }
+  #badgeL { left:0; top:128px; width:250px; text-align:center; font-family:'Manrope',sans-serif; font-weight:700; font-size:28px; color:#C9C7C0; }
+
+  /* B6: before/after split */
+  #lane1 { left:0; top:0; width:1080px; height:700px; }
+  #l1keys { left:120px; top:236px; display:flex; gap:14px; align-items:center; }
+  #l1note { left:470px; top:250px; font-family:'Manrope',sans-serif; font-weight:700; font-size:36px; color:#C9C7C0; }
+  #l1field { left:120px; top:350px; width:840px; height:120px; border-radius:22px; background:#151517; border:2px solid #3A3A40; box-sizing:border-box;
+    display:flex; align-items:center; padding:0 30px; font-family:'Manrope',sans-serif; font-weight:700; font-size:44px; color:#F4F2EC; }
+  #l1field small { font-size:30px; color:#8E8C86; margin-right:18px; font-weight:700; }
+  #l1ghost { left:150px; top:500px; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:50px; color:#6A6862; }
+  #l1strike { left:140px; top:530px; height:6px; border-radius:3px; background:#FF5A4E; }
+  #l1lost { left:480px; top:508px; font-family:'Manrope',sans-serif; font-weight:700; font-size:34px; color:#FF5A4E; }
+  #divider { left:120px; top:650px; height:3px; background:#3A3A40; }
+  #l2keys { left:616px; top:700px; display:flex; gap:12px; align-items:center; }
+  #l2field { left:616px; top:800px; width:380px; height:120px; border-radius:22px; background:#151517; border:2px solid #3A3A40; box-sizing:border-box;
+    display:flex; align-items:center; padding:0 24px; gap:14px; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:44px; color:#F4F2EC; }
+  #fly { left:0; top:0; width:420px; height:100px; border-radius:18px; background:#26262B; border:2px solid #C6FF00; box-sizing:border-box;
+    display:flex; align-items:center; padding:0 24px; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:44px; color:#F4F2EC; }
+
+  /* B10: payoff */
+  #pKeys { left:0; top:330px; width:1080px; display:flex; justify-content:center; align-items:center; gap:34px; }
+  .bigk { width:250px; height:210px; border-radius:36px; background:#050506; position:relative; }
+  .bigk .cap { border-radius:36px; font-size:84px; color:#F4F2EC; border-width:3px; }
+  #pPlus { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:110px; color:#8E8C86; }
+  .row { left:120px; width:840px; height:130px; border-radius:26px; background:#151517; border:2px solid #2C2C31; box-sizing:border-box;
+    display:flex; align-items:center; padding:0 30px; gap:28px; font-family:'Manrope',sans-serif; font-weight:800; font-size:48px; color:#F4F2EC; }
+  #r1 { top:660px; } #r2 { top:812px; }
+  .num { width:66px; height:66px; flex:0 0 66px; border-radius:33px; border:3px solid #8E8C86; box-sizing:border-box; display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:34px; color:#C9C7C0; }
+  .row .ck { margin-left:auto; width:64px; height:64px; }
+  #endBrand { left:0; top:1036px; width:1080px; text-align:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:64px; letter-spacing:0.12em; color:#F4F2EC; }
+  #endBrand b { color:#C6FF00; font-weight:700; }
+  #endSrc { left:120px; top:1140px; width:840px; text-align:center; font-family:'Manrope',sans-serif; font-weight:600; font-size:30px; line-height:1.35; color:#9C9A93; }
+
+  /* captions: one voice line at a time, inside 1400..1530 (Shorts UI starts at 1600; right action column avoided) */
+  #capBg { left:100px; top:1384px; width:880px; height:160px; border-radius:30px; background:rgba(11,11,12,0.78); }
+  #cap { left:120px; top:1400px; width:840px; text-align:center; font-family:'Manrope',sans-serif; font-weight:800; font-size:52px; line-height:1.2; color:#F4F2EC; }
+  #cap .hl { color:#C6FF00; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="36" data-fps="30" data-width="1080" data-height="1920">
+  <div id="dots" class="a"></div>
+  <div id="vig" class="a"></div>
+  <div id="world" class="a">
+    <!-- B1/B2: the problem (one-slot clipboard) and the rewind -->
+    <div id="doc" class="a">
+      <div id="docHead" class="a">MESSAGES</div>
+      <div id="bub1" class="a bub">Your code is <span id="sel1" class="sel">QX7-2M9P</span></div>
+      <div id="bub2" class="a bub"><span id="sel2" class="sel">ok see you there!</span></div>
+    </div>
+    <div id="cc" class="a"><div id="ccCtrl" class="kc">Ctrl</div><div class="kplus">+</div><div id="ccC" class="kc">C</div></div>
+    <div id="slotLbl" class="a">CLIPBOARD &middot; 1 ITEM</div>
+    <div id="nextLbl" class="a">Next time:</div>
+    <div id="slot" class="a"></div>
+    <div id="chipA" class="a chip">QX7-2M9P</div>
+    <div id="chipB" class="a chip">ok see you there!</div>
+    <div id="frags" class="a" style="left:0;top:0;"></div>
+    <div id="keep" class="a">still in history</div>
+    <div id="rw" class="a"><svg width="64" height="40" viewBox="0 0 32 20"><path fill="#C6FF00" d="M15 0v20L0 10zM32 0v20L17 10z"/></svg>REWIND</div>
+    <div id="gone" class="a">GONE.</div>
+
+    <!-- B3: macro keyboard -->
+    <div id="kbCam" class="a"><div id="kbPlane" class="a"></div></div>
+    <div id="kWord" class="a"><span id="kw1">Win</span> <span id="kw2"><span style="color:#8E8C86">+</span> <span class="v">V</span></span></div>
+
+    <!-- B4-B9: Win+V panel illustration, layered over a background window -->
+    <div id="bgWin" class="a">
+      <div class="a bl" style="top:40px;width:300px;background:#2A2A2F"></div>
+      <div class="a bl" style="top:120px;width:820px"></div><div class="a bl" style="top:166px;width:760px"></div>
+      <div class="a bl" style="top:212px;width:800px"></div><div class="a bl" style="top:258px;width:540px"></div>
+      <div class="a bl" style="top:340px;width:780px"></div><div class="a bl" style="top:386px;width:700px"></div>
+      <div class="a bl" style="top:432px;width:620px"></div><div class="a bl" style="top:514px;width:820px"></div>
+      <div class="a bl" style="top:560px;width:760px"></div><div class="a bl" style="top:606px;width:420px"></div>
+    </div>
+    <div id="pCam" class="a"><div id="pc" class="a">
+      <div id="panel" class="a">
+        <div class="a tab" style="left:28px">&lt;/&gt;</div>
+        <div class="a tab" style="left:130px"><svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#8E8C86" stroke-width="2.2"/><circle cx="8.5" cy="10" r="1.4" fill="#8E8C86"/><circle cx="15.5" cy="10" r="1.4" fill="#8E8C86"/><path d="M7.5 14.5q4.5 4 9 0" fill="none" stroke="#8E8C86" stroke-width="2"/></svg></div>
+        <div class="a tab" style="left:232px">GIF</div>
+        <div class="a tab" style="left:334px">;-)</div>
+        <div class="a tab" style="left:436px">#</div>
+        <div id="tabOn" class="a tab" style="left:546px"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5" fill="none" stroke="#F4F2EC" stroke-width="2.2"/><rect x="9" y="2.2" width="6" height="4" rx="1.2" fill="#F4F2EC"/></svg></div>
+        <div id="tabBar" class="a"></div>
+        <div id="pTitle" class="a">Clipboard history</div>
+        <div id="clearAll" class="a">Clear all</div>
+        <svg id="offIcon" class="a" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5" fill="none" stroke="#6A6862" stroke-width="1.6"/><rect x="9" y="2.2" width="6" height="4" rx="1.2" fill="#6A6862"/><path d="M8 11h8M8 14.5h6" stroke="#6A6862" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <div id="offTxt" class="a">History is off</div>
+        <div id="turnOn" class="a">Turn on</div>
+        <div id="list" class="a"></div>
+      </div>
+      <svg id="pcur" class="a" viewBox="0 0 24 24"><path fill="#F4F2EC" stroke="#0B0B0C" stroke-width="1.2" d="M4 2l15 11-7 1 4 8-3 1-4-8-5 5z"/></svg>
+    </div></div>
+    <div id="badge" class="a"><div id="badgeN" class="a">0</div><div id="badgeL" class="a">copies kept</div></div>
+
+    <!-- B6: before / after -->
+    <div id="lane1" class="a">
+      <div id="l1keys" class="a"><div class="kc">Ctrl</div><div class="kplus">+</div><div class="kc">V</div></div>
+      <div id="l1note" class="a">pastes only the latest</div>
+      <div id="l1field" class="a"><small>Pasted:</small>ok see you there!</div>
+      <div id="l1ghost" class="a">QX7-2M9P</div>
+      <div id="l1strike" class="a"></div>
+      <div id="l1lost" class="a">overwritten</div>
+    </div>
+    <div id="divider" class="a"></div>
+    <div id="l2keys" class="a"><div class="kc" style="border-color:#C6FF00">Win</div><div class="kplus">+</div><div class="kc" style="border-color:#C6FF00">V</div></div>
+    <div id="l2field" class="a"><span id="l2txt"></span><svg id="l2ck" width="44" height="44" viewBox="0 0 24 24"><path fill="none" stroke="#C6FF00" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6"/></svg></div>
+    <div id="fly" class="a">QX7-2M9P</div>
+
+    <!-- B8: restart -->
+    <div id="dim" class="a"></div>
+    <svg id="ring" class="a" viewBox="0 0 600 600"><circle cx="300" cy="300" r="260" fill="none" stroke="#2A2A2F" stroke-width="14"/>
+      <path id="ringArc" d="M300 40 A260 260 0 1 1 299.9 40" fill="none" stroke="#F4F2EC" stroke-width="14" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1"/></svg>
+    <div id="restartW" class="a">RESTART</div>
+    <div id="parts" class="a" style="left:0;top:0;"></div>
+
+    <!-- B10: payoff -->
+    <div id="pKeys" class="a"><div id="pkW" class="bigk"><div class="cap">Win</div></div><div id="pPlus">+</div><div id="pkV" class="bigk"><div class="cap">V</div></div></div>
+    <div id="r1" class="a row"><div class="num">1</div>Press Win + V<svg class="ck" viewBox="0 0 24 24"><path id="ck1" fill="none" stroke="#C6FF00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" pathLength="1" stroke-dasharray="1 1"/></svg></div>
+    <div id="r2" class="a row"><div class="num">2</div>Select Turn on<svg class="ck" viewBox="0 0 24 24"><path id="ck2" fill="none" stroke="#C6FF00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M4 12l5 5L20 6" pathLength="1" stroke-dasharray="1 1"/></svg></div>
+    <div id="endBrand" class="a">WORK <b>REWIRED</b></div>
+    <div id="endSrc" class="a">Source: Microsoft Support, &ldquo;Using the clipboard&rdquo; and &ldquo;Keyboard shortcuts in Windows&rdquo; (read Dec 4, 2026)</div>
+  </div>
+
+  <div id="brand" class="a">WORK <b>REWIRED</b></div>
+  <div id="illus" class="a">Illustration</div>
+  <div id="capBg" class="a"></div>
+  <div id="cap" class="a"></div>
+</div>
+<script>
+(function () {
+  var V = window.VideoScene, P = V.prog, L = V.lerp, E = V.ease;
+  var $ = function (id) { return document.getElementById(id); };
+  var PIN = '<path fill="none" stroke="#8E8C86" stroke-width="1.8" stroke-linejoin="round" d="M14 2l8 8-3 1-4 4 1 5-2 2-5-5-5 5-1-1 5-5-5-5 2-2 5 1 4-4z"/>';
+  var PIN_ON = '<path fill="#C6FF00" stroke="#C6FF00" stroke-width="1.8" stroke-linejoin="round" d="M14 2l8 8-3 1-4 4 1 5-2 2-5-5-5 5-1-1 5-5-5-5 2-2 5 1 4-4z"/>';
+  var IC_T = '<svg width="30" height="30" viewBox="0 0 24 24"><path d="M5 5h14M12 5v15" stroke="#C9C7C0" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  var IC_L = '<svg width="32" height="32" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1" fill="none" stroke="#C9C7C0" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+  // ---- static build (synchronous, before define) ----
+  // keyboard: 4 rows, unit 120, pitch 134
+  var KB = [
+    { y: 30, x0: 0, keys: 'Q W E R T Y U I O P'.split(' ') },
+    { y: 164, x0: 40, keys: 'A S D F G H J K L'.split(' ') },
+    { y: 298, x0: 100, keys: 'Z X C V B N M'.split(' ') },
+  ];
+  var kbHtml = '';
+  KB.forEach(function (r) { r.keys.forEach(function (k, i) {
+    kbHtml += '<div class="a key" id="key' + k + '" style="left:' + (160 + r.x0 + i * 134) + 'px;top:' + r.y + 'px"><div class="cap">' + k + '</div></div>';
+  }); });
+  [['Ctrl', 0, 168], ['Win', 182, 168], ['Alt', 364, 168], ['Spc', 546, 640]].forEach(function (k) {
+    kbHtml += '<div class="a key" id="key' + k[0] + '" style="left:' + (160 + k[1]) + 'px;top:432px;width:' + k[2] + 'px"><div class="cap">' + (k[0] === 'Spc' ? '' : k[0]) + '</div></div>';
+  });
+  $('kbPlane').innerHTML = kbHtml;
+
+  // clipboard cards (ids, label, kind)
+  var CARDS = [
+    ['cM', '123 Market St', 't'], ['cI', 'Screenshot', 'i'], ['cL', 'example.com/q3-report', 'l'],
+    ['cA', 'QX7-2M9P', 'm'], ['cB', 'ok see you there!', 't'],
+    ['f1', 'Invoice total: $1,240.00', 't'], ['f2', '=SUM(B2:B14)', 'm'], ['f3', 'Thanks, talk Monday', 't'], ['f4', 'Slide 4: Q3 wins', 't'],
+    ['f5', 'Draft reply v2', 't'], ['f6', 'Order #58213', 'm'], ['f7', 'Agenda for Friday', 't'], ['f8', 'Team photo', 'i'],
+    ['n1', 'Lunch: 2 tacos', 't'], ['n2', 'Call Jamie at 3', 't'],
+  ];
+  var listHtml = '';
+  CARDS.forEach(function (c) {
+    var ty = c[2] === 'l' ? IC_L : IC_T;
+    var body = c[2] === 'i'
+      ? '<div class="thumb"><i style="left:12px;height:22px"></i><i style="left:34px;height:38px"></i><i style="left:56px;height:30px;background:#C6FF00"></i><i style="left:78px;height:46px"></i></div><div class="tx">' + c[1] + '</div>'
+      : '<div class="ty">' + ty + '</div><div class="tx' + (c[2] === 'm' ? ' mono' : '') + '">' + c[1] + '</div>';
+    listHtml += '<div class="a card" id="' + c[0] + '">' + body + '<div class="kept" id="' + c[0] + 'k">kept</div><svg class="pin" id="' + c[0] + 'p" viewBox="0 0 24 24">' + PIN + '</svg></div>';
+  });
+  $('list').innerHTML = listHtml;
+
+  // shatter fragments (deterministic) and restart particles
+  var r = V.rng(4207);
+  var FR = [];
+  var fragHtml = '';
+  for (var i = 0; i < 16; i++) {
+    FR.push({ dx: -340 + r() * 680, dy: -45 + r() * 90, w: 40 + r() * 80, h: 26 + r() * 40, vx: -260 + r() * 900, vy: -950 + r() * 650, vr: -420 + r() * 840 });
+    fragHtml += '<div class="a frag" id="fr' + i + '"></div>';
+  }
+  $('frags').innerHTML = fragHtml;
+  var PT = [], ptHtml = '';
+  for (var j = 0; j < 30; j++) {
+    PT.push({ card: j % 3, ox: r() * 680, oy: r() * 110, vx: 80 + r() * 380, vy: -160 + r() * 200 });
+    ptHtml += '<div class="a pt" id="pt' + j + '"></div>';
+  }
+  $('parts').innerHTML = ptHtml;
+
+  var el = {};
+  ['dots','world','brand','illus','doc','bub2','sel1','sel2','cc','ccCtrl','ccC','slotLbl','nextLbl','slot','chipA','chipB','keep','rw','gone',
+   'kbCam','kbPlane','kWord','kw1','kw2','bgWin','pc','panel','tabBar','clearAll','offIcon','offTxt','turnOn','list','pcur','badge','badgeN',
+   'lane1','l1strike','divider','l2keys','l2field','l2txt','l2ck','fly','dim','ring','ringArc','restartW','parts',
+   'pKeys','pkW','pkV','r1','r2','ck1','ck2','endBrand','endSrc','cap','capBg'].forEach(function (k) { el[k] = $(k); });
+  CARDS.forEach(function (c) { el[c[0]] = $(c[0]); el[c[0] + 'k'] = $(c[0] + 'k'); el[c[0] + 'p'] = $(c[0] + 'p'); });
+  var keyWin = $('keyWin').firstChild, keyV = $('keyV').firstChild;
+  var pkW = el.pkW.firstChild, pkV = el.pkV.firstChild;
+
+  // ---- timing (seconds). Voice lines start at CAP[i][0]; durations measured from Kokoro am_michael (trimmed). ----
+  var CAP = [
+    [0.35, 2.6, 'You copy one thing. Then <span class="hl">something else.</span>'],
+    [2.75, 4.3, 'And the first one? <span class="hl">Gone.</span>'],
+    [4.55, 6.4, 'But Windows can <span class="hl">remember both.</span>'],
+    [6.6, 8.1, 'Press <span class="hl">Windows + V.</span>'],
+    [9.45, 12.75, 'It’s off by default. The first time, select <span class="hl">Turn on.</span>'],
+    [13.4, 16.35, 'From then on, it keeps your <span class="hl">last 25 copies.</span>'],
+    [17.3, 19.9, 'Not just the latest one. <span class="hl">Pick any of them.</span>'],
+    [20.4, 21.9, '<span class="hl">Pin</span> the ones you reuse.'],
+    [22.6, 26.25, 'Restart your PC, and the list clears. <span class="hl">Pinned items stay.</span>'],
+    [26.7, 28.9, 'Even <span class="hl">Clear all</span> leaves your pins alone.'],
+    [30.9, 33.85, '<span class="hl">Windows + V.</span> Turn it on now, before you need it.'],
+  ];
+  var INS = { cM: 13.6, cI: 13.85, cL: 14.1, cA: 14.35, cB: 14.6 };
+  var ORDER = ['cM', 'cI', 'cL', 'cA', 'cB'];
+  var PINT = { cA: 21.0, cM: 21.5 };
+  var lastCap = -2;
+
+  function io(t, a, b, fi, fo) { return Math.min(P(t, a, fi), 1 - P(t, b - fo, fo)); }
+  function S(e, o, tr) { o = Math.max(0, Math.min(1, o)); e.style.opacity = o.toFixed(3); e.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; if (tr !== undefined) e.style.transform = tr; }
+  function shake(t, a, d, amp) { return t >= a && t < a + d ? amp * (1 - (t - a) / d) * Math.sin((t - a) * 90) : 0; }
+  function pressCap(c, on) { c.style.transform = 'translateY(' + (on ? -3 : -14) + 'px)'; c.style.background = on ? '#C6FF00' : '#1D1D21'; c.style.color = on ? '#0B0B0C' : '#B9B7B0'; c.style.borderColor = on ? '#C6FF00' : '#34343A'; }
+  function pressBig(c, on) { c.style.transform = 'translateY(' + (on ? -4 : -20) + 'px)'; c.style.background = on ? '#C6FF00' : '#1D1D21'; c.style.color = on ? '#0B0B0C' : '#F4F2EC'; c.style.borderColor = on ? '#C6FF00' : '#3A3A40'; }
+  function kcFlash(e, on) { e.style.borderColor = on ? '#C6FF00' : '#3A3A40'; e.style.color = on ? '#C6FF00' : '#F4F2EC'; }
+
+  // list slot (fractional) of each card at time t
+  function slotOf(id, t) {
+    var s = 0, k = ORDER.indexOf(id);
+    if (k >= 0) for (var j = k + 1; j < ORDER.length; j++) s += E.outCubic(P(t, INS[ORDER[j]], 0.22));
+    var rr = E.inOutCubic(P(t, 24.7, 0.5));
+    if (id === 'cA') s = L(s, 0, rr);
+    if (id === 'cM') s = L(s, 1, rr);
+    if (id === 'cA' || id === 'cM') s += E.outCubic(P(t, 26.35, 0.22)) + E.outCubic(P(t, 26.55, 0.22)) - 2 * E.inOutCubic(P(t, 27.9, 0.4));
+    if (id === 'n1') s = E.outCubic(P(t, 26.55, 0.22));
+    if (id === 'n2') s = 0;
+    if (id.charAt(0) === 'f') s = 4 + Number(id.charAt(1));
+    return s;
+  }
+
+  VideoScene.define({
+    duration: 36, fps: 30, width: 1080, height: 1920,
+    render: function (t) {
+      var sx = shake(t, 1.58, 0.3, 14) + shake(t, 3.85, 0.35, 18);
+      el.world.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + (sx * 0.6).toFixed(1) + 'px)';
+      el.dots.style.transform = 'translateY(' + (-(t * 9) % 48).toFixed(2) + 'px)';
+      S(el.illus, io(t, 9.25, 29.4, 0.3, 0.3));
+      S(el.brand, 1 - P(t, 33.6, 0.4));
+
+      // ===== B1/B2 (0-6.6) + B10 callback (29.4-31.1): message card, tray, chips =====
+      var whip = E.inCubic(P(t, 6.1, 0.5));
+      var docO = t < 6.6 ? 1 - P(t, 5.9, 0.6) : 0;
+      S(el.doc, docO, 'translateY(' + (-160 * whip).toFixed(1) + 'px)');
+      S(el.bub2, P(t, 0.95, 0.18), 'translateY(' + L(24, 0, E.outCubic(P(t, 0.95, 0.3))).toFixed(1) + 'px)');
+      el.sel1.style.background = t < 1.1 ? 'rgba(198,255,0,0.30)' : 'rgba(0,0,0,0)';
+      el.sel2.style.background = t >= 1.12 ? 'rgba(198,255,0,0.30)' : 'rgba(0,0,0,0)';
+      S(el.cc, t < 2.6 ? 1 - P(t, 2.1, 0.4) : 0);
+      var ccOn = (t >= 0.12 && t < 0.34) || (t >= 1.27 && t < 1.49);
+      kcFlash(el.ccCtrl, ccOn); kcFlash(el.ccC, ccOn);
+
+      var trayO = t < 6.6 ? 1 - whip : io(t, 29.4, 31.1, 0.25, 0.35);
+      var trayY = t < 6.6 ? -160 * whip : L(80, 0, E.outCubic(P(t, 29.4, 0.4)));
+      var hist = t >= 5.3;
+      S(el.slot, trayO, 'translateY(' + trayY.toFixed(1) + 'px)');
+      el.slot.style.height = (t < 6.6 ? L(190, 340, E.inOutCubic(P(t, 5.05, 0.45))) : 340).toFixed(1) + 'px';
+      el.slot.style.borderColor = hist ? '#6E8F00' : '#3A3A40';
+      el.slot.style.borderStyle = hist ? 'solid' : 'dashed';
+      S(el.slotLbl, trayO, 'translateY(' + trayY.toFixed(1) + 'px)');
+      el.slotLbl.textContent = hist ? 'CLIPBOARD HISTORY' : 'CLIPBOARD · 1 ITEM';
+      el.slotLbl.style.color = hist ? '#C6FF00' : '#8E8C86';
+      S(el.nextLbl, io(t, 29.4, 31.1, 0.25, 0.35), 'translateY(' + (trayY - 70).toFixed(1) + 'px)');
+
+      // chip A: copied (0.15-0.55), shattered at 1.58, rebuilt in slot 2 at 5.1; B10: sits on top, pushed down (not lost)
+      var aO = 0, aTr = '';
+      if (t < 1.58) {
+        var qa = E.outBack(P(t, 0.15, 0.4));
+        aO = P(t, 0.15, 0.08);
+        aTr = 'translate(' + L(-30, 0, qa).toFixed(1) + 'px,' + L(-575, 0, qa).toFixed(1) + 'px) scale(' + L(0.42, 1, qa).toFixed(3) + ')';
+      } else if (t >= 5.1 && t < 6.6) {
+        aO = P(t, 5.08, 0.12);
+        aTr = 'translateY(' + (150 - 160 * whip).toFixed(1) + 'px) scale(' + L(1.06, 1, E.outCubic(P(t, 5.1, 0.25))).toFixed(3) + ')';
+      } else if (t >= 29.4) {
+        aO = io(t, 29.4, 31.1, 0.25, 0.35);
+        aTr = 'translateY(' + (trayY + 150 * E.inOutCubic(P(t, 29.95, 0.35))).toFixed(1) + 'px)';
+      }
+      S(el.chipA, aO, aTr);
+      el.chipA.style.borderColor = t >= 30.3 ? '#C6FF00' : '#3A3A40';
+      S(el.keep, io(t, 30.35, 31.1, 0.15, 0.35), 'translateY(' + (trayY + L(20, 0, E.outBack(P(t, 30.35, 0.3)))).toFixed(1) + 'px)');
+
+      var bO = 0, bTr = '';
+      if (t < 6.6) {
+        var qb = E.outCubic(P(t, 1.3, 0.28));
+        bO = P(t, 1.3, 0.06) * (1 - whip);
+        bTr = 'translate(' + L(-40, 0, qb).toFixed(1) + 'px,' + L(-440, 0, qb).toFixed(1) + 'px) scale(' + L(0.5, 1, qb).toFixed(3) + ') translateY(' + (-160 * whip).toFixed(1) + 'px)';
+      } else if (t >= 29.4) {
+        var qb2 = E.outCubic(P(t, 29.8, 0.28));
+        bO = Math.min(P(t, 29.8, 0.06), 1 - P(t, 30.75, 0.35));
+        bTr = 'translate(0px,' + (L(-560, 0, qb2) + trayY).toFixed(1) + 'px) scale(' + L(0.6, 1, qb2).toFixed(3) + ')';
+      }
+      S(el.chipB, bO, bTr);
+
+      // fragments: fall 1.58-3.0, rewind back into slot 2 at 4.5-5.1
+      var fallT = -1, rk = 0;
+      if (t >= 1.58 && t < 3.0) fallT = t - 1.58;
+      if (t >= 4.5 && t < 5.1) { rk = E.inOutCubic(P(t, 4.5, 0.6)); fallT = 1.4 * (1 - rk); }
+      for (var i = 0; i < FR.length; i++) {
+        var f = FR[i], fe = $('fr' + i);
+        if (fallT < 0) { S(fe, 0); continue; }
+        var homeY = rk > 0 ? 1145 : 995;
+        var fx = 540 + f.dx + f.vx * fallT, fy = homeY + f.dy + f.vy * fallT + 0.5 * 2800 * fallT * fallT;
+        fe.style.width = f.w.toFixed(0) + 'px'; fe.style.height = f.h.toFixed(0) + 'px';
+        S(fe, 1, 'translate(' + (fx - f.w / 2).toFixed(1) + 'px,' + (fy - f.h / 2).toFixed(1) + 'px) rotate(' + (f.vr * fallT).toFixed(1) + 'deg)');
+      }
+      S(el.gone, io(t, 3.85, 4.75, 0.06, 0.3), 'scale(' + L(1.45, 1, E.outExpo(P(t, 3.85, 0.35))).toFixed(3) + ')');
+      S(el.rw, io(t, 4.45, 5.45, 0.1, 0.25));
+
+      // ===== B3 macro keyboard (6.4-9.5) =====
+      var kbO = io(t, 6.4, 9.35, 0.25, 0.3);
+      S(el.kbCam, kbO);
+      if (kbO > 0) {
+        var kq = E.outCubic(P(t, 6.4, 0.6)), kd = E.inOutCubic(P(t, 6.4, 3.0)), kx = E.inCubic(P(t, 9.05, 0.5));
+        el.kbPlane.style.transform = 'translateY(' + (L(760, 0, kq) + 700 * kx).toFixed(1) + 'px) rotateX(' + L(56, 44, kd).toFixed(2) + 'deg) rotateZ(' + L(-15, -8, kd).toFixed(2) + 'deg) scale(' + L(1.18, 1.4, kd).toFixed(3) + ')';
+        pressCap(keyWin, t >= 7.0 && t < 8.75);
+        pressCap(keyV, t >= 7.7 && t < 8.75);
+      }
+      var w1 = P(t, 7.0, 0.18), w2 = P(t, 7.7, 0.18);
+      S(el.kWord, io(t, 6.9, 9.15, 0.05, 0.3));
+      S(el.kw1, w1, 'scale(' + L(1.35, 1, E.outBack(w1)).toFixed(3) + ')');
+      S(el.kw2, w2, 'scale(' + L(1.35, 1, E.outBack(w2)).toFixed(3) + ')');
+
+      // ===== B4-B9 panel (9.2-29.5) =====
+      var pO = io(t, 9.2, 29.55, 0.3, 0.35);
+      S(el.pc, pO);
+      S(el.bgWin, Math.min(pO, 1 - P(t, 17.1, 0.3) + P(t, 20.3, 0.3)) * 0.85, 'translateY(' + L(240, 0, E.outCubic(P(t, 9.2, 0.9))).toFixed(1) + 'px) scale(0.96)');
+      if (pO > 0) {
+        var pe = E.outCubic(P(t, 9.2, 0.75));
+        var px = 0, py = L(900, 0, pe), ps = L(0.92, 1, pe), rx = L(26, 5, pe), ry = L(-6, 3, E.inOutCubic(P(t, 9.9, 7.0)));
+        var sp = E.inOutCubic(P(t, 17.2, 0.45)), back = E.inOutCubic(P(t, 20.15, 0.45));
+        var sk = sp * (1 - back);                       // split weight
+        px = L(px, -218, sk); py = L(py, 400, sk); ps = L(ps, 0.7, sk); rx = L(rx, 0, sp); ry = L(ry, 0, sp);
+        ps = L(ps, 1.03, back);
+        var dimK = io(t, 22.65, 24.35, 0.3, 0.25);
+        ps -= 0.05 * dimK;
+        var cl = E.inOutCubic(P(t, 26.7, 0.6)) * (1 - P(t, 28.6, 0.6));
+        rx += 4 * cl; ry += -3 * cl;
+        py -= 260 * E.inCubic(P(t, 29.15, 0.4));
+        el.pc.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) scale(' + ps.toFixed(4) + ')';
+
+        // B4 off state + Turn on (click 12.2)
+        var offO = io(t, 9.3, 12.85, 0.3, 0.35);
+        S(el.offIcon, offO); S(el.offTxt, offO); S(el.turnOn, offO, 'scale(' + (t >= 12.2 && t < 12.32 ? 0.94 : 1) + ')');
+        var on = t >= 12.2;
+        el.turnOn.style.background = on ? '#C6FF00' : '#33333A';
+        el.turnOn.style.color = on ? '#0B0B0C' : '#F4F2EC';
+        el.turnOn.textContent = on ? 'On' : 'Turn on';
+        var caOn = t >= 27.35 && t < 28.5;
+        el.clearAll.style.borderColor = caOn ? '#C6FF00' : '#4A4A52';
+        el.clearAll.style.color = caOn ? '#C6FF00' : '#F4F2EC';
+        el.clearAll.style.transform = 'scale(' + (t >= 27.35 && t < 27.5 ? 1.1 : 1) + ')';
+
+        // cards
+        var scroll = -1060 * E.inOutCubic(P(t, 14.9, 0.9)) * (1 - E.inOutCubic(P(t, 16.35, 0.6)));
+        CARDS.forEach(function (c) {
+          var id = c[0], e = el[id], o = 0, xo = 0, sc = 1;
+          var isF = id.charAt(0) === 'f';
+          if (INS[id] !== undefined) {
+            o = P(t, INS[id], 0.15);
+            var pinned = id === 'cA' || id === 'cM';
+            if (!pinned) {
+              var d0 = 24.05 + 0.09 * ['cB', 'cL', 'cI'].indexOf(id);
+              var dk = P(t, d0, 0.45);
+              o *= 1 - dk; xo = 70 * dk; sc = 1 - 0.08 * dk;
+            }
+          } else if (isF) {
+            o = io(t, 14.85, 16.95, 0.2, 0.25);
+          } else {
+            var ni = id === 'n1' ? 26.35 : 26.55;
+            var out = E.inCubic(P(t, 27.5 + (id === 'n2' ? 0 : 0.08), 0.38));
+            o = P(t, ni, 0.12) * (1 - out); xo = 820 * out;
+          }
+          var s = slotOf(id, t);
+          var y = 8 + s * 132 + scroll + (INS[id] !== undefined || !isF ? L(-36, 0, E.outCubic(P(t, INS[id] !== undefined ? INS[id] : (id === 'n1' ? 26.35 : 26.55), 0.22))) : 0);
+          if (isF) y = 8 + s * 132 + scroll;
+          S(e, o, 'translate(' + xo.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')');
+          var pt = PINT[id], isPinned = pt !== undefined && t >= pt;
+          var hi = id === 'cA' && t >= 18.9 && t < 20.3;
+          e.style.borderColor = hi || isPinned ? '#C6FF00' : '#303036';
+          e.style.background = hi ? '#2A3312' : '#26262B';
+          el[id + 'p'].innerHTML = isPinned ? PIN_ON : PIN;
+          el[id + 'p'].style.transform = 'scale(' + (pt !== undefined && t >= pt && t < pt + 0.15 ? 1.35 : 1) + ')';
+          S(el[id + 'k'], pt !== undefined ? P(t, 25.3, 0.2) : 0, 'scale(' + L(0.6, 1, E.outBack(P(t, 25.3, 0.3))).toFixed(3) + ')');
+        });
+
+        // cursor (panel coordinates, counter-scaled so it stays the same size)
+        var cx = 700, cy = 900, cv = 0;
+        function path(a, d, x0, y0, x1, y1) { var q = E.inOutCubic(P(t, a, d)); cx = L(x0, x1, q); cy = L(y0, y1, q); }
+        if (t >= 10.9 && t < 12.95) { path(11.0, 0.9, 640, 900, 400, 630); cv = io(t, 10.9, 12.95, 0.2, 0.3); }
+        if (t >= 18.1 && t < 20.2) { path(18.2, 0.6, 700, 800, 500, 380); cv = io(t, 18.1, 20.2, 0.2, 0.3); }
+        if (t >= 20.45 && t < 22.45) { path(20.5, 0.45, 600, 820, 690, 392); if (t >= 21.1) path(21.1, 0.35, 690, 392, 690, 788); cv = io(t, 20.45, 22.45, 0.2, 0.3); }
+        if (t >= 26.75 && t < 28.7) { path(26.8, 0.5, 520, 760, 660, 135); cv = io(t, 26.75, 28.7, 0.2, 0.3); }
+        var clickS = (t >= 12.2 && t < 12.32) || (t >= 18.9 && t < 19.02) || (t >= 21.0 && t < 21.12) || (t >= 21.5 && t < 21.62) || (t >= 27.35 && t < 27.47) ? 0.85 : 1;
+        S(el.pcur, cv, 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px) scale(' + (clickS / ps).toFixed(3) + ')');
+
+        // 25 badge
+        var n = t < 14.9 ? ORDER.filter(function (k) { return t >= INS[k]; }).length : Math.round(L(5, 25, P(t, 14.9, 0.75)));
+        el.badgeN.textContent = String(n);
+        S(el.badge, io(t, 13.55, 17.25, 0.2, 0.3), 'scale(' + (t >= 15.65 && t < 15.85 ? 1.12 : 1) + ')');
+      } else {
+        S(el.badge, 0);
+        S(el.pcur, 0);
+      }
+
+      // ===== B6 before/after (17.2-20.3) =====
+      var spO = io(t, 17.55, 20.3, 0.25, 0.3);
+      S(el.lane1, spO, 'translateY(' + L(-40, 0, E.outCubic(P(t, 17.55, 0.4))).toFixed(1) + 'px)');
+      el.l1strike.style.width = (300 * E.outExpo(P(t, 17.7, 0.4))).toFixed(1) + 'px';
+      S(el.divider, spO); el.divider.style.width = (840 * E.outExpo(P(t, 17.3, 0.5))).toFixed(1) + 'px';
+      S(el.l2keys, io(t, 18.5, 20.3, 0.25, 0.3));
+      S(el.l2field, io(t, 18.5, 20.3, 0.25, 0.3));
+      el.l2txt.textContent = t >= 19.3 ? 'QX7-2M9P' : '';
+      S(el.l2ck, P(t, 19.35, 0.15));
+      el.l2field.style.borderColor = t >= 19.3 ? '#C6FF00' : '#3A3A40';
+      var fq = E.inOutCubic(P(t, 19.0, 0.3));
+      S(el.fly, t >= 19.0 && t < 19.32 ? 1 : 0, 'translate(' + L(112, 596, fq).toFixed(1) + 'px,' + L(915, 810, fq).toFixed(1) + 'px) scale(' + L(0.72, 0.9, fq).toFixed(3) + ')');
+
+      // ===== B8 restart (22.6-24.4) =====
+      var dK = io(t, 22.65, 24.35, 0.3, 0.25);
+      S(el.dim, 0.78 * dK);
+      S(el.ring, dK, 'rotate(' + (-30 + 60 * P(t, 22.7, 1.6)).toFixed(1) + 'deg)');
+      el.ringArc.style.strokeDashoffset = (1 - E.inOutCubic(P(t, 22.8, 1.3))).toFixed(4);
+      S(el.restartW, dK, 'scale(' + L(1.25, 1, E.outExpo(P(t, 22.7, 0.4))).toFixed(3) + ')');
+      // particles from the three unpinned cards (screen coords; panel scale ~1.06 at that time)
+      for (var j = 0; j < PT.length; j++) {
+        var q = PT[j], pe2 = $('pt' + j), tau = t - (24.05 + 0.09 * q.card);
+        if (tau < 0 || tau > 0.9) { S(pe2, 0); continue; }
+        var slotY = [0, 2, 3][q.card];
+        var bx = 540 - 380 * 1.03 + (24 + q.ox) * 1.03, by = 300 + (180 + 8 + slotY * 132 + q.oy) * 1.03;
+        S(pe2, 1 - tau / 0.9, 'translate(' + (bx + q.vx * tau).toFixed(1) + 'px,' + (by + q.vy * tau + 300 * tau * tau).toFixed(1) + 'px)');
+      }
+
+      // ===== B10 payoff (31.0-36) =====
+      var kO = P(t, 31.0, 0.3);
+      S(el.pKeys, kO, 'translateY(' + L(60, 0, E.outCubic(kO)).toFixed(1) + 'px)');
+      pressBig(pkW, t >= 31.2 && t < 32.0);
+      pressBig(pkV, t >= 31.5 && t < 32.0);
+      S(el.r1, P(t, 31.45, 0.3), 'translateX(' + L(-60, 0, E.outCubic(P(t, 31.45, 0.4))).toFixed(1) + 'px)');
+      S(el.r2, P(t, 32.25, 0.3), 'translateX(' + L(-60, 0, E.outCubic(P(t, 32.25, 0.4))).toFixed(1) + 'px)');
+      el.ck1.style.strokeDashoffset = (1 - E.outCubic(P(t, 31.8, 0.3))).toFixed(4);
+      el.ck2.style.strokeDashoffset = (1 - E.outCubic(P(t, 32.75, 0.3))).toFixed(4);
+      el.r1.style.borderColor = t >= 31.9 ? '#6E8F00' : '#2C2C31';
+      el.r2.style.borderColor = t >= 32.85 ? '#6E8F00' : '#2C2C31';
+      S(el.endBrand, P(t, 33.9, 0.4), 'translateY(' + L(24, 0, E.outCubic(P(t, 33.9, 0.5))).toFixed(1) + 'px)');
+      S(el.endSrc, P(t, 34.2, 0.4));
+
+      // ===== captions =====
+      var idx = -1;
+      for (var c = 0; c < CAP.length; c++) if (t >= CAP[c][0] && t < CAP[c][1] + 0.2) idx = c;
+      if (idx !== lastCap) { el.cap.innerHTML = idx < 0 ? '' : CAP[idx][2]; lastCap = idx; }
+      el.capBg.style.height = (el.cap.offsetHeight + 32) + 'px';
+      var ca = idx < 0 ? 0 : Math.min(P(t, CAP[idx][0], 0.12), 1 - P(t, CAP[idx][1] + 0.08, 0.12));
+      S(el.cap, ca);
+      S(el.capBg, ca * 1);
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "wr.creative-bundle/1",
+  "title": "Copied something and lost it? Windows clipboard history (Win+V), V2",
+  "hook": { "text": "(visual) A copied code is overwritten by the next copy and shatters, then: And the first one? Gone.", "startSec": 0, "endSec": 2.6 },
+  "audienceHypothesis": "US English office/knowledge workers 25-44 on Windows 11/10 who copy-paste all day and do not know clipboard history exists (hypothesis, not validated; no demand, view or retention evidence).",
+  "claims": [
+    { "id": "c1", "text": "Pressing Windows logo key + V opens clipboard history.", "sourceIds": ["ms-support-clipboard", "ms-support-shortcuts"], "kind": "ESSENTIAL" },
+    { "id": "c2", "text": "Clipboard history is not turned on by default; the first time, press Windows logo key + V and select Turn on.", "sourceIds": ["ms-support-clipboard", "ms-support-shortcuts"], "kind": "ESSENTIAL" },
+    { "id": "c3", "text": "Clipboard history is limited to 25 copied entries; older items are removed unless pinned.", "sourceIds": ["ms-support-clipboard"], "kind": "ESSENTIAL" },
+    { "id": "c4", "text": "You can paste items from clipboard history, not only the most recent copy.", "sourceIds": ["ms-support-clipboard"], "kind": "ESSENTIAL" },
+    { "id": "c5", "text": "You can pin items you use all the time.", "sourceIds": ["ms-support-clipboard"], "kind": "ESSENTIAL" },
+    { "id": "c6", "text": "Clipboard history is cleared each time you restart the PC, except pinned items.", "sourceIds": ["ms-support-clipboard"], "kind": "ESSENTIAL" },
+    { "id": "c7", "text": "Clearing clipboard history (Clear all in the panel, or Settings > System > Clipboard > Clear) removes everything except pinned items.", "sourceIds": ["ms-support-clipboard"], "kind": "ESSENTIAL" }
+  ],
+  "claimsDemonstration": false,
+  "voice": {
+    "speaker": "am_michael",
+    "lines": [
+      { "beatId": "b1", "text": "You copy one thing. Then something else." },
+      { "beatId": "b2", "text": "And the first one? Gone." },
+      { "beatId": "b3", "text": "But Windows can remember both." },
+      { "beatId": "b4", "text": "Press Windows plus V." },
+      { "beatId": "b5", "text": "It's off by default. The first time, select Turn on." },
+      { "beatId": "b6", "text": "From then on, it keeps your last twenty five copies." },
+      { "beatId": "b7", "text": "Not just the latest one. Pick any of them." },
+      { "beatId": "b8", "text": "Pin the ones you reuse." },
+      { "beatId": "b9", "text": "Restart your PC, and the list clears. Pinned items stay." },
+      { "beatId": "b10", "text": "Even Clear all leaves your pins alone." },
+      { "beatId": "b12", "text": "Windows plus V. Turn it on now, before you need it." }
+    ]
+  },
+  "beats": [
+    { "id": "b1", "startSec": 0, "endSec": 2.6, "purpose": "Visual-first hook: the relatable problem (copy overwritten), no title card", "visual": "Message card with a selected code QX7-2M9P, Ctrl+C keycaps flash; the code flies into a one-slot clipboard tray; a second copy slams in and the code shatters into fragments", "motion": "chip fly-in outBack at 0.15 s; second chip at 1.3 s; impact and camera shake at 1.58 s; fragments fall under gravity", "transition": "continuous", "narration": "You copy one thing. Then something else.", "caption": "You copy one thing. Then something else.", "assets": ["font-manrope", "font-jetbrains-mono", "music-upbeat", "sfx-lumreels"], "sfx": ["click", "pop", "click", "thud", "glitch"] },
+    { "id": "b2", "startSec": 2.6, "endSec": 4.45, "purpose": "Name the loss (kinetic type)", "visual": "Huge red GONE. slams in under the tray while the fragments leave the frame", "motion": "scale 1.45 to 1 outExpo at 3.85 s, camera shake", "transition": "rewind", "narration": "And the first one? Gone.", "caption": "And the first one? Gone.", "assets": ["font-space-grotesk", "voice-kokoro"], "sfx": ["impact"] },
+    { "id": "b3", "startSec": 4.45, "endSec": 6.4, "purpose": "Surprise: the copy can be kept", "visual": "REWIND tag; fragments fly back and rebuild the code under the new copy; the tray grows into CLIPBOARD HISTORY with 2 items", "motion": "reversed trajectories 4.5-5.1 s; tray height 190 to 340 px", "transition": "whip up and out", "narration": "But Windows can remember both.", "caption": "But Windows can remember both.", "assets": ["font-jetbrains-mono"], "sfx": ["swoosh", "ding", "whoosh"] },
+    { "id": "b4", "startSec": 6.4, "endSec": 9.2, "purpose": "Reveal the shortcut (macro keyboard)", "visual": "3D macro keyboard with a dolly move; the Win key then the V key press down and turn lime; kinetic Win + V above", "motion": "rotateX 56 to 44 deg, scale 1.18 to 1.4; key presses at 7.0 s and 7.7 s", "transition": "keyboard sinks, panel rises", "narration": "Press Windows plus V.", "caption": "Press Windows + V.", "assets": ["font-jetbrains-mono", "font-space-grotesk"], "sfx": ["click", "click"] },
+    { "id": "b5", "startSec": 9.2, "endSec": 13.4, "purpose": "First-time setup (off by default)", "visual": "Layered Win+V panel ILLUSTRATION over a dim background window; History is off; the cursor clicks Turn on", "motion": "panel rises with rotateX 26 to 5 deg and a slow rotateY drift; click at 12.2 s", "transition": "continuous", "narration": "It's off by default. The first time, select Turn on.", "caption": "It's off by default. The first time, select Turn on.", "assets": ["font-manrope"], "sfx": ["swipe", "click", "success"] },
+    { "id": "b6", "startSec": 13.4, "endSec": 17.2, "purpose": "Proof of the limit: last 25 entries", "visual": "Five copies drop in newest-first (text, link, screenshot); the list scrolls through older copies; a 25 counter badge overlaps the panel corner", "motion": "drops every 0.25 s; scroll 14.9-15.8 s; counter 5 to 25 with a punch at 15.65 s", "transition": "panel shrinks into a split", "narration": "From then on, it keeps your last twenty five copies.", "caption": "From then on, it keeps your last 25 copies.", "assets": ["font-manrope", "font-jetbrains-mono"], "sfx": ["pop", "pop", "pop", "pop", "pop", "whoosh", "ding"] },
+    { "id": "b7", "startSec": 17.2, "endSec": 20.3, "purpose": "Before/after: Ctrl+V vs Win+V", "visual": "Top lane: Ctrl+V pastes only the latest copy, the code is struck out as overwritten. Bottom lane: scaled panel, the cursor picks the code and it flies into a paste field with a check", "motion": "divider wipe; strike outExpo; pick at 18.9 s; fly 19.0-19.3 s", "transition": "split collapses, panel returns", "narration": "Not just the latest one. Pick any of them.", "caption": "Not just the latest one. Pick any of them.", "assets": ["font-manrope", "font-jetbrains-mono"], "sfx": ["swipe", "click", "pop"] },
+    { "id": "b8", "startSec": 20.3, "endSec": 22.6, "purpose": "Pinning", "visual": "Panel close-up; the cursor clicks the pin icons on the code and the address; the pins fill lime", "motion": "pin pops at 21.0 s and 21.5 s", "transition": "dim to restart", "narration": "Pin the ones you reuse.", "caption": "Pin the ones you reuse.", "assets": [], "sfx": ["whoosh", "stamp", "stamp"] },
+    { "id": "b9", "startSec": 22.6, "endSec": 26.3, "purpose": "Restart limit (kinetic)", "visual": "Screen dims; a restart ring draws around RESTART; unpinned cards disintegrate into particles; pinned cards restack and get kept tags", "motion": "ring 22.8-24.1 s; dissolve at 24.05 s; restack at 24.7 s; tags at 25.3 s", "transition": "continuous", "narration": "Restart your PC, and the list clears. Pinned items stay.", "caption": "Restart your PC, and the list clears. Pinned items stay.", "assets": [], "sfx": ["riser", "swoosh", "sparkle"] },
+    { "id": "b10", "startSec": 26.3, "endSec": 29.3, "purpose": "Correct Clear all behaviour (CR-A4-09)", "visual": "Two new copies drop in; the cursor clicks Clear all; the unpinned items swipe away and the pinned items stay", "motion": "drops at 26.35/26.55 s; click at 27.35 s; swipe at 27.5 s; restack at 27.9 s", "transition": "whip out", "narration": "Even Clear all leaves your pins alone.", "caption": "Even Clear all leaves your pins alone.", "assets": [], "sfx": ["pop", "pop", "click", "swipe", "ding"] },
+    { "id": "b11", "startSec": 29.3, "endSec": 30.9, "purpose": "Callback: the hook problem, now solved", "visual": "Next time: the same two copies land in CLIPBOARD HISTORY; the code slides down instead of shattering; still in history tag", "motion": "copy at 29.8 s; push down 29.95-30.3 s; tag at 30.35 s", "transition": "fade", "narration": "", "caption": "", "assets": [], "sfx": ["whoosh", "pop", "bubble", "chime"] },
+    { "id": "b12", "startSec": 30.9, "endSec": 36, "purpose": "Specific payoff: do it once now", "visual": "Big Win + V keycaps press; a 2-step checklist (Press Win + V, Select Turn on) ticks; brand lockup and source line", "motion": "key presses at 31.2/31.5 s; ticks at 31.8/32.75 s; brand at 33.9 s", "transition": "end", "narration": "Windows plus V. Turn it on now, before you need it.", "caption": "Windows + V. Turn it on now, before you need it.", "assets": ["font-space-grotesk"], "sfx": ["click", "click", "stamp", "stamp", "sparkle"] }
+  ],
+  "music": { "style": "upbeat", "gain": 0.2 },
+  "safeZones": { "topPx": 150, "bottomPx": 320, "sidePx": 70 },
+  "cta": "Press Windows key + V and select Turn on now, before you need it.",
+  "disclosures": [
+    "Win+V panel, keyboard and tray are illustrations, not a screen recording (demo unavailable).",
+    "Sources: Microsoft Support Using the clipboard; Keyboard shortcuts in Windows. Read 2026-12-04.",
+    "Script, storyboard and scene DEV_AGENT_AUTHORED (Claude Code dev session, Track B).",
+    "Voice synthesized locally (Kokoro-82M am_michael); music and SFX procedural (LumReels)."
+  ],
+  "assets": [
+    { "id": "voice-kokoro", "kind": "VOICE", "description": "Kokoro-82M am_michael, local offline synthesis (Apache-2.0 model), not a real-person clone", "receiptId": "rr-voice-kokoro" },
+    { "id": "music-upbeat", "kind": "MUSIC", "description": "LumReels procedural upbeat music, seed 7303, synthesized at render (MIT code, no samples)", "receiptId": "rr-music-lumreels" },
+    { "id": "sfx-lumreels", "kind": "SFX", "description": "LumReels procedural SFX (44 cues), synthesized at render (MIT code)", "receiptId": "rr-sfx-lumreels" },
+    { "id": "font-space-grotesk", "kind": "FONT", "description": "Space Grotesk (SIL OFL 1.1) bundled by LumReels", "receiptId": "rr-font-ofl" },
+    { "id": "font-manrope", "kind": "FONT", "description": "Manrope (SIL OFL 1.1) bundled by LumReels", "receiptId": "rr-font-ofl" },
+    { "id": "font-jetbrains-mono", "kind": "FONT", "description": "JetBrains Mono (SIL OFL 1.1) bundled by LumReels", "receiptId": "rr-font-ofl" },
+    { "id": "engine-lumreels", "kind": "CODE_ENGINE", "description": "LumReels (MIT) + HyperFrames (Apache-2.0) + GSAP 3.15.1 (GSAP Standard no-charge license)", "receiptId": "rr-engine-lumreels" }
+  ]
+}

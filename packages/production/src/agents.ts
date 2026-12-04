@@ -26,6 +26,8 @@ export interface CreativeAgent {
   capability(): AgentCapability;
   health(): Promise<AgentHealth>;
   invoke(input: string, caps: { maxOutputChars: number; signal?: AbortSignal }): Promise<AgentInvokeResult>;
+  /** R1: LIVE agents are invoked only when this returns true (an owner approval of an exact command is held). */
+  liveApproved?(): boolean;
 }
 
 /** Scripted FIXTURE agent: returns `output` (or scripted failures in order), counts calls. */

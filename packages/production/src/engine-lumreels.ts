@@ -16,7 +16,53 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
-import type { EngineAdapter, EngineDoctor, EngineFinding, EnginePin, MediaProbe, RenderReceipt } from './engine.ts';
+import { fileURLToPath } from 'node:url';
+import type { AudioRemasterReport, EngineAdapter, EngineDoctor, EngineFinding, EnginePin, MediaProbe, OfflineGuardReport, RenderReceipt } from './engine.ts';
+
+// ---------------- R1 CR-A4-02: offline TTS guard (WR-owned Python sitecustomize; LumReels untouched) ----------------
+/** Directory prepended to PYTHONPATH for every LumReels child: its sitecustomize.py installs the audit-hook guard. */
+export const PYGUARD_DIR = fileURLToPath(new URL('../assets/pyguard/', import.meta.url));
+export const PYGUARD_FILE = path.join(PYGUARD_DIR, 'sitecustomize.py');
+/** Python env for a guarded child: guard on PYTHONPATH, per-attempt log dir, model hubs offline (hygiene, not the boundary). */
+export function pyGuardEnv(base: NodeJS.ProcessEnv, logDir: string): NodeJS.ProcessEnv {
+  return { ...base, PYTHONPATH: PYGUARD_DIR, WR_PYGUARD_LOG_DIR: logDir, HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1', HF_DATASETS_OFFLINE: '1', PYTHONNOUSERSITE: '1' };
+}
+/** Self-test run in the configured Python BEFORE any render: the guard must refuse edge_tts and a TEST-NET connect. */
+export const PYGUARD_SELFTEST = [
+  'import importlib.util, socket',
+  'ok = []',
+  'try:\n    importlib.util.find_spec("edge_tts")\nexcept ModuleNotFoundError:\n    ok.append("import")',
+  's = socket.socket()\ns.settimeout(0.5)\ntry:\n    s.connect(("192.0.2.1", 9))\nexcept PermissionError:\n    ok.append("connect")\nexcept OSError:\n    pass\nfinally:\n    s.close()',
+  'print("WRGUARD-SELFTEST " + ",".join(ok))',
+].join('\n');
+
+export function readGuardLogs(logDir: string): { loaded: number[]; denials: Array<{ event: string; target: string }> } {
+  const lines = (f: string) => (fs.existsSync(path.join(logDir, f)) ? fs.readFileSync(path.join(logDir, f), 'utf8').split(/\r?\n/).filter((l) => l.trim()) : []);
+  const parse = (l: string): Record<string, unknown> => {
+    try {
+      return JSON.parse(l) as Record<string, unknown>;
+    } catch {
+      return { event: 'unparsable', target: l.slice(0, 100) };
+    }
+  };
+  return {
+    loaded: lines('loaded.log').map((l) => Number(parse(l).pid)).filter((n) => Number.isFinite(n)),
+    denials: lines('denied.log').map(parse).map((d) => ({ event: String(d.event), target: String(d.target) })),
+  };
+}
+
+/**
+ * Pure verdict (unit-tested, mutation target). Fail closed: no audio => NOT_APPLICABLE; failed self-test, any denial, or
+ * a voiced render whose Python processes never loaded the guard => BLOCKED.
+ */
+export function offlineGuardVerdict(i: { hasAudioSpec: boolean; hasVoice: boolean; selfTest: 'PASS' | 'FAIL' | 'NOT_RUN'; loadedProcs: number; denials: Array<{ event: string; target: string }>; guardSha256: string }): OfflineGuardReport {
+  const base = { guardSha256: i.guardSha256, selfTest: i.selfTest, loadedProcs: i.loadedProcs, denials: i.denials };
+  if (!i.hasAudioSpec) return { ...base, status: 'NOT_APPLICABLE', reason: null };
+  if (i.selfTest !== 'PASS') return { ...base, status: 'BLOCKED', reason: 'GUARD_SELFTEST_FAILED' };
+  if (i.denials.length) return { ...base, status: 'BLOCKED', reason: `NETWORK_TTS_ATTEMPT_DENIED (${i.denials.length})` };
+  if (i.hasVoice && i.loadedProcs < 1) return { ...base, status: 'BLOCKED', reason: 'GUARD_NOT_LOADED' };
+  return { ...base, status: 'ENFORCED', reason: null };
+}
 
 export interface LumReelsEngineOptions {
   /** LumReels checkout (read-only) */
@@ -75,11 +121,79 @@ function killTree(pid: number | undefined) {
 }
 
 interface RunResult { code: number | null; out: string; timedOut: boolean; cancelled: boolean; wallMs: number }
-function run(cmd: string, args: string[], o: { cwd: string; env: NodeJS.ProcessEnv; timeoutMs: number; signal?: AbortSignal; maxBuf?: number }): Promise<RunResult> {
+/** R1 re-master targets: TECH_QA limit is -1 dBTP; aim slightly lower (a larger cut would push loudness under -15 LUFS); never leave -14 +/- 1 LUFS. */
+export const REMASTER = { triggerAboveDbtp: -1.0, targetDbtp: -1.2, maxCutDb: 1.5, lufsMin: -15, lufsMax: -13 } as const;
+/** Gain (dB, <= 0) to bring a measured true peak to the target; null when not needed or the cut would be too large. */
+export function remasterGainDb(truePeakDbtp: number | null): number | null {
+  if (truePeakDbtp === null || truePeakDbtp <= REMASTER.triggerAboveDbtp) return null;
+  const g = Math.round((REMASTER.targetDbtp - truePeakDbtp) * 100) / 100;
+  return -g > REMASTER.maxCutDb ? null : g;
+}
+async function measureLoudness(ffmpeg: string, file: string, env: NodeJS.ProcessEnv): Promise<{ lufs: number | null; tp: number | null; durSec: number | null }> {
+  const r = await run(ffmpeg, ['-hide_banner', '-nostats', '-i', file, '-map', '0:a:0', '-af', 'ebur128=peak=true:framelog=quiet', '-f', 'null', '-'], { cwd: path.dirname(file), env, timeoutMs: 300_000 });
+  const p = parseFilterLog(r.out);
+  const d = r.out.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/);
+  return { lufs: p.integratedLufs, tp: p.truePeakDbtp, durSec: d ? +d[1]! * 3600 + +d[2]! * 60 + +d[3]! : null };
+}
+/** The engine mix must be the master's audio before AAC: same duration (+/- 0.25 s) and loudness (+/- 0.5 LU). */
+export const REMASTER_MIX_MATCH = { maxDurDiffSec: 0.25, maxLufsDiff: 0.5 } as const;
+async function videoStreamSha(ffmpeg: string, file: string, env: NodeJS.ProcessEnv): Promise<string | null> {
+  const r = await run(ffmpeg, ['-v', 'error', '-i', file, '-map', '0:v:0', '-c', 'copy', '-f', 'hash', '-hash', 'sha256', '-'], { cwd: path.dirname(file), env, timeoutMs: 300_000 });
+  const m = r.out.match(/SHA256=([0-9a-f]{64})/i);
+  return r.code === 0 && m ? m[1]!.toLowerCase() : null;
+}
+/** Re-master the master's audio from the engine mix if its true peak is over the limit (see AudioRemasterReport). */
+export async function audioTruePeakRemaster(ffmpeg: string, out: string, env: NodeJS.ProcessEnv): Promise<AudioRemasterReport> {
+  const before = await measureLoudness(ffmpeg, out, env);
+  const base: AudioRemasterReport = { status: 'NOT_NEEDED', reason: 'true peak within limit', truePeakBeforeDbtp: before.tp, truePeakAfterDbtp: before.tp, lufsAfter: before.lufs, gainDb: null, engineMasterSha256: null, videoStreamSha256: null };
+  if (before.tp === null) return { ...base, status: 'FAILED', reason: 'true peak not measurable' };
+  if (before.tp <= REMASTER.triggerAboveDbtp) return base;
+  const gain = remasterGainDb(before.tp);
+  const mix = path.join(path.dirname(out), 'audio', 'mix.wav');
+  if (gain === null) return { ...base, status: 'FAILED', reason: `true peak ${before.tp} dBTP needs more than ${REMASTER.maxCutDb} dB cut` };
+  if (!fs.existsSync(mix) || fs.lstatSync(mix).isSymbolicLink()) return { ...base, status: 'FAILED', reason: 'engine mix (audio/mix.wav) missing' };
+  const m = await measureLoudness(ffmpeg, mix, env);
+  if (m.lufs === null || before.lufs === null || m.durSec === null || before.durSec === null || Math.abs(m.lufs - before.lufs) > REMASTER_MIX_MATCH.maxLufsDiff || Math.abs(m.durSec - before.durSec) > REMASTER_MIX_MATCH.maxDurDiffSec)
+    return { ...base, status: 'FAILED', reason: `engine mix does not match the master audio (mix ${m.lufs} LUFS/${m.durSec} s, master ${before.lufs} LUFS/${before.durSec} s)` };
+  const engineCopy = out.replace(/\.mp4$/i, '.engine.mp4');
+  const tmp = out.replace(/\.mp4$/i, '.remaster.tmp.mp4');
+  if (fs.existsSync(engineCopy) || fs.existsSync(tmp)) return { ...base, status: 'FAILED', reason: 'attempt dir already has re-master files (attempt dirs are never reused)' };
+  const vBefore = await videoStreamSha(ffmpeg, out, env);
+  const enc = await run(ffmpeg, ['-v', 'error', '-i', out, '-i', mix, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-af', `volume=${gain}dB`, '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2', '-movflags', '+faststart', '-shortest', tmp], { cwd: path.dirname(out), env, timeoutMs: 300_000 });
+  const vAfter = enc.code === 0 && fs.existsSync(tmp) ? await videoStreamSha(ffmpeg, tmp, env) : null;
+  const after = enc.code === 0 && fs.existsSync(tmp) ? await measureLoudness(ffmpeg, tmp, env) : { lufs: null, tp: null };
+  const fail = (reason: string): AudioRemasterReport => {
+    try { fs.rmSync(tmp, { force: true }); } catch { /* keep going */ }
+    return { ...base, status: 'FAILED', reason, gainDb: gain, truePeakAfterDbtp: after.tp, lufsAfter: after.lufs, videoStreamSha256: vBefore };
+  };
+  if (!vBefore || vBefore !== vAfter) return fail('video stream changed or not hashable');
+  if (enc.code !== 0) return fail('re-encode failed');
+  if (after.tp === null || after.tp > REMASTER.triggerAboveDbtp) return fail(`true peak still ${after.tp} dBTP`);
+  if (after.lufs === null || after.lufs < REMASTER.lufsMin || after.lufs > REMASTER.lufsMax) return fail(`loudness ${after.lufs} LUFS outside ${REMASTER.lufsMin}..${REMASTER.lufsMax}`);
+  const engineSha = sha256File(out);
+  fs.renameSync(out, engineCopy);
+  try {
+    fs.renameSync(tmp, out);
+  } catch (e) {
+    // roll back so the attempt keeps the engine master (Windows can refuse a rename while a scanner holds the file)
+    try { fs.renameSync(engineCopy, out); } catch { /* the engine master stays as *.engine.mp4 */ }
+    return fail(`swap failed: ${(e as Error).message}`.slice(0, 200));
+  }
+  return { status: 'APPLIED', reason: `AAC true-peak overshoot ${before.tp} dBTP; engine mix re-encoded at ${gain} dB`, truePeakBeforeDbtp: before.tp, truePeakAfterDbtp: after.tp, lufsAfter: after.lufs, gainDb: gain, engineMasterSha256: engineSha, videoStreamSha256: vBefore };
+}
+
+function run(cmd: string, args: string[], o: { cwd: string; env: NodeJS.ProcessEnv; timeoutMs: number; signal?: AbortSignal; maxBuf?: number; onSpawn?: (pid: number) => void }): Promise<RunResult> {
   const t0 = Date.now();
   return new Promise((resolve) => {
     if (o.signal?.aborted) return resolve({ code: null, out: 'aborted before start', timedOut: false, cancelled: true, wallMs: 0 });
     const p = spawn(cmd, args, { cwd: o.cwd, env: o.env, windowsHide: true, shell: false, detached: process.platform !== 'win32' });
+    if (p.pid && o.onSpawn) {
+      try {
+        o.onSpawn(p.pid);
+      } catch {
+        killTree(p.pid); // ownership could not be persisted: never leave an unowned render running
+      }
+    }
     let out = '';
     const max = o.maxBuf ?? 4_000_000;
     const feed = (d: Buffer) => {
@@ -267,7 +381,7 @@ export function createLumReelsEngine(opts: LumReelsEngineOptions): EngineAdapter
       }
       const py = opts.python;
       if (py) {
-        const r = await run(py, ['-c', 'import kokoro, soundfile; print("kokoro ok")'], { cwd: root, env, timeoutMs: 120_000 });
+        const r = await run(py, ['-c', 'import kokoro, soundfile; print("kokoro ok")'], { cwd: root, env: pyGuardEnv(env, ''), timeoutMs: 120_000 });
         checks.push({ name: 'kokoro (isolated venv)', ok: r.code === 0 && r.out.includes('kokoro ok'), detail: r.code === 0 ? 'import ok' : 'import failed' });
       } else checks.push({ name: 'kokoro (isolated venv)', ok: false, detail: 'LUMREELS_PYTHON not configured' });
       return { ok: checks.every((c) => c.ok), pin: p, checks };
@@ -321,9 +435,34 @@ export function createLumReelsEngine(opts: LumReelsEngineOptions): EngineAdapter
       const attemptDir = path.dirname(dir);
       const rel = path.relative(attemptDir, out);
       const jail = !rel.startsWith('..') && !path.isAbsolute(rel) ? attemptDir : real(opts.workDir);
-      const r = await run(node, argv, { cwd: root, env: { ...env, LUMREELS_JAIL: jail }, timeoutMs: o.timeoutMs, signal: o.signal });
       const hasAudioSpec = fs.existsSync(path.join(dir, 'audio.json'));
-      const ok = r.code === 0 && !r.timedOut && !r.cancelled && fs.existsSync(out) && renderLogOk(r.out, hasAudioSpec);
+      // R1 CR-A4-02: offline TTS guard. Self-test the guard in the configured Python BEFORE the render (fail closed), then run
+      // every LumReels Python child with it on PYTHONPATH and verify its markers/denials afterwards.
+      const guardRoot = path.join(attemptDir, 'pyguard');
+      const selfDir = path.join(guardRoot, 'selftest');
+      const renderGuardDir = path.join(guardRoot, 'render');
+      for (const d of [selfDir, renderGuardDir]) {
+        fs.mkdirSync(d, { recursive: true });
+        assertInside(opts.workDir, d);
+        if (fs.readdirSync(d).length) throw new Error('offline guard log dir is not empty (attempt dirs are never reused)');
+      }
+      const guardSha256 = sha256File(PYGUARD_FILE);
+      let selfTest: 'PASS' | 'FAIL' | 'NOT_RUN' = 'NOT_RUN';
+      if (hasAudioSpec) {
+        const st = await run(opts.python ?? 'python', ['-c', PYGUARD_SELFTEST], { cwd: selfDir, env: pyGuardEnv(env, selfDir), timeoutMs: 60_000, signal: o.signal });
+        const logs = readGuardLogs(selfDir);
+        selfTest = st.code === 0 && /WRGUARD-SELFTEST import,connect/.test(st.out) && logs.loaded.length >= 1 && logs.denials.some((x) => x.event === 'import') && logs.denials.some((x) => x.event === 'socket.connect') ? 'PASS' : 'FAIL';
+        if (selfTest !== 'PASS') {
+          const offlineGuard = offlineGuardVerdict({ hasAudioSpec, hasVoice, selfTest, loadedProcs: 0, denials: [], guardSha256 });
+          return { ok: false, outFile: null, sha256: null, bytes: null, wallMs: st.wallMs, exitCode: null, timedOut: false, cancelled: st.cancelled, command: ['node', 'engine/render.mjs', '<scene>', '-o', '<out>', '--quality', o.quality], logTail: redact('offline guard self-test failed: ' + st.out.slice(-300), redactList()), voiceEngine: 'none', offlineGuard };
+        }
+      }
+      const r = await run(node, argv, { cwd: root, env: { ...pyGuardEnv(env, renderGuardDir), LUMREELS_JAIL: jail }, timeoutMs: o.timeoutMs, signal: o.signal, onSpawn: o.onSpawn });
+      const gl = readGuardLogs(renderGuardDir);
+      const offlineGuard = offlineGuardVerdict({ hasAudioSpec, hasVoice, selfTest, loadedProcs: gl.loaded.length, denials: gl.denials, guardSha256 });
+      const engineOk = r.code === 0 && !r.timedOut && !r.cancelled && fs.existsSync(out) && renderLogOk(r.out, hasAudioSpec) && offlineGuard.status !== 'BLOCKED';
+      const audioRemaster = engineOk && hasAudioSpec ? await audioTruePeakRemaster(ffmpeg, out, env) : undefined;
+      const ok = engineOk && audioRemaster?.status !== 'FAILED';
       const logTail = redact(r.out.split(/\r?\n/).filter((l) => l.trim()).slice(-40).join('\n'), redactList());
       return {
         ok,
@@ -337,6 +476,8 @@ export function createLumReelsEngine(opts: LumReelsEngineOptions): EngineAdapter
         command: ['node', 'engine/render.mjs', '<scene>', '-o', '<out>', '--quality', o.quality],
         logTail,
         voiceEngine: voiceFromLog(r.out, hasVoice),
+        offlineGuard,
+        ...(audioRemaster ? { audioRemaster } : {}),
       };
     },
 

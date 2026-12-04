@@ -265,16 +265,22 @@ describe('Independent review R-05 / R-07 / R-10 (queue and publish identity)', (
 });
 
 describe('Independent review R-09 / R-11 (worker loop, export ordering)', () => {
-  it('R-09 the worker loop re-runs reconcilePending periodically, not only at startup', async () => {
+  it('R-09 the worker loop re-runs reconcilePending periodically, not only at startup (deterministic virtual clock, R1 CR-A4-10)', async () => {
     const { svc } = newService();
-    let calls = 0;
+    // R1 CR-A4-10: no wall clock. The loop's clock only advances when it sleeps, so the reconcile schedule is exact:
+    // startup (t=0) then every reconcileEveryMs of idle time until idleExitMs; same invariant, no timing flake.
+    let t = 0;
+    const at: number[] = [];
     const orig = svc.reconcilePending.bind(svc);
     svc.reconcilePending = (p) => {
-      calls++;
+      at.push(t);
       return orig(p);
     };
-    await runWorker(svc, { workerId: 'w', pollMs: 5, idleExitMs: 120, reconcileEveryMs: 10 });
-    expect(calls).toBeGreaterThanOrEqual(3);
+    const sleeps: number[] = [];
+    await runWorker(svc, { workerId: 'w', pollMs: 5, idleExitMs: 120, reconcileEveryMs: 10, now: () => t, sleep: async (ms) => { sleeps.push(ms); t += ms; } });
+    expect(at).toEqual([0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120]);
+    expect(sleeps.every((ms) => ms === 5)).toBe(true);
+    expect(t).toBe(125); // idle exit strictly after idleExitMs, measured on the injected clock
     svc.close();
   });
 

@@ -1,0 +1,8 @@
+
+> wr-studio@0.1.0 test:stress E:\Downloads\wr-studio
+> node tests/stress/run-stress.ts
+
+[a1-stress] reports -> .tmp\runs\a1-stress-20261204T041524Z-18300
+seed 11: PASS (burst 40/40 by 6 procs; workflow 145 jobs {"SUCCEEDED":145})
+seed 23: PASS (burst 40/40 by 6 procs; workflow 145 jobs {"SUCCEEDED":145})
+seed 37: PASS (burst 40/40 by 6 procs; workflow 145 jobs {"SUCCEEDED":145})

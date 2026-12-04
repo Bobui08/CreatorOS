@@ -2,6 +2,7 @@
  * WR-01.A4 subprocess helpers for engine adapters: argument arrays only (no shell), controlled cwd, a minimal environment
  * allowlist (no API keys/tokens ever reach an engine), and an OWNED process tree that is killed on cancel or timeout.
  */
+import fs from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 
 /** Variables an engine may receive. Anything else (keys, tokens, proxies, user profile secrets) is dropped. */
@@ -106,4 +107,30 @@ export function redactLogTail(s: string, maxLines = 40): string {
     .replace(/[A-Za-z]:\\[^\s"'<>|]*/g, '<path>')
     .replace(/\/(?:Users|home|tmp|var|private)\/[^\s"'<>|]*/g, '<path>')
     .replace(/(sk-[A-Za-z0-9_-]{8,}|ghp_[A-Za-z0-9]{8,}|[A-Za-z0-9_-]{32,})/g, '<redacted>');
+}
+
+/**
+ * R1 CR-A4-05: OS start time of a live process (opaque string), used with the pid as a process IDENTITY so a recycled pid
+ * is never mistaken for an owned render. Windows: Get-Process StartTime (UTC ticks); Linux: /proc/<pid>/stat field 22;
+ * macOS: `ps -o lstart=`. null = not running or not verifiable (callers must then refuse to kill).
+ */
+export function processStartTime(pid: number): string | null {
+  if (!Number.isInteger(pid) || pid <= 0) return null;
+  try {
+    if (process.platform === 'win32') {
+      const r = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', `(Get-Process -Id ${pid} -ErrorAction Stop).StartTime.ToUniversalTime().Ticks`], { encoding: 'utf8', windowsHide: true, timeout: 20_000 });
+      const v = r.status === 0 ? r.stdout.trim() : '';
+      return /^\d{10,}$/.test(v) ? `win-ticks:${v}` : null;
+    }
+    if (process.platform === 'linux') {
+      const stat = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
+      const f = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+      return f[19] ? `linux-ticks:${f[19]}` : null;
+    }
+    const r = spawnSync('ps', ['-o', 'lstart=', '-p', String(pid)], { encoding: 'utf8', timeout: 20_000 });
+    const v = r.status === 0 ? r.stdout.trim() : '';
+    return v ? `ps-lstart:${v}` : null;
+  } catch {
+    return null;
+  }
 }

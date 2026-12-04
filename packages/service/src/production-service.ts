@@ -6,6 +6,7 @@
  * publish intent is ever written. Engines are reached only through the frozen EngineAdapter interface.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {
   AppError, AssetReceiptInputSchema, CreativeBundleSchema, Id, PRODUCTION_STAGES, ProductionRequestSchema, ProductionStageSchema, bundleTotalSec, canonicalJson, digest, sha256Hex,
@@ -17,8 +18,8 @@ import {
 } from '@wr/core';
 import { scope, type Db, type Scope } from '@wr/storage';
 import {
-  assertContained, assertTreeClean, copyTreeContained, dirBytes, ensureDirContained, placeholderScene, realInside, sha256File, storyboard, techQa, voiceProvenanceProblem,
-  type CreativeAgent, type EngineAdapter,
+  assertContained, assertTreeClean, copyTreeContained, dirBytes, ensureDirContained, killTree, manifestDiff, offlineGuardProblem, pidAlive, placeholderScene, processStartTime, realInside, sha256File, storyboard, techQa, treeManifest, voiceProvenanceProblem,
+  type CreativeAgent, type EngineAdapter, type ManifestEntry,
 } from '@wr/production';
 
 type R = Record<string, string | number | null>;
@@ -30,6 +31,20 @@ const PILOT_KEY = 'production.pilot_channels';
 const LOCK_KEY = 'production.render_lock';
 const CARRIER_PLAN = 'a4-pilot-carrier';
 const AGENT_BUDGET = { maxCallsPerDigest: 1, maxRepairs: 1 } as const;
+/** R1 CR-A4-04: rights events live in the existing append-only receipts table (no schema migration). */
+const RIGHTS_EVENT_KIND = 'ASSET_RIGHTS_EVENT';
+const RIGHTS_ACTIONS = ['REVOKE', 'SUPERSEDE', 'EXPIRE'] as const;
+type RightsAction = (typeof RIGHTS_ACTIONS)[number];
+export interface AssetRightsEvent { eventId: string; targetReceiptId: string; action: RightsAction; effectiveAt: string; replacementReceiptId: string | null; reason: string; recordedAt: string; by: string }
+export type EffectiveRightsStatus = 'CLEARED' | 'UNKNOWN' | 'RESTRICTED' | 'REVOKED' | 'EXPIRED' | 'SUPERSEDE_INVALID';
+/** Receipt kinds whose file is an authored scene asset (hash-bound when fileSha256 is set). VOICE/CODE_ENGINE are produced or run at render time. */
+const SCENE_BOUND_KINDS = new Set(['MUSIC', 'SFX', 'FONT', 'IMAGE', 'FOOTAGE', 'DEMO_CAPTURE']);
+/** R1 CR-A4-03: paths the ENGINE writes into the sealed scene during a render (LumReels syncLib + HyperFrames cache). */
+const ENGINE_MANAGED = ['lib/', '.hyperframes/'] as const;
+const authored = (m: readonly ManifestEntry[]) => m.filter((x) => !ENGINE_MANAGED.some((p) => x.path.startsWith(p)));
+/** R1 CR-A4-05: render ownership persisted in the render-lock row BEFORE the engine is spawned. */
+interface RenderLockValue { holder: string; expiresAt: string; job?: { ws: string; ch: string; jobId: string; fence: number }; owner?: RenderOwnership }
+export interface RenderOwnership { attemptId: string; host: string; workerPid: number; workerStart?: string | null; fence: number; state: 'SPAWNING' | 'RUNNING'; proc: { pid: number; startTime: string | null } | null; since: string }
 
 export interface ProductionOptions {
   /** Root for production media; files live at <mediaRoot>/<ws>/<ch>/_production/<requestId>/<stage>/attempt-<fence>/. */
@@ -56,6 +71,8 @@ export class ProductionService {
   private enginePromise: Promise<EngineAdapter> | null = null;
   /** In-process aborters of running stages (cancel => abort => engine kills its owned process tree). */
   private readonly running = new Map<string, AbortController>();
+  /** R1 CR-A4-05: stage attempts executing in THIS process ('ws/ch/jobId#fence'). */
+  private readonly runningAttempts = new Set<string>();
   readonly mediaRoot: string;
 
   constructor(db: Db, clock: Clock, store: ArtifactStore, o: ProductionOptions) {
@@ -146,6 +163,129 @@ export class ProductionService {
   }
   listAssetReceipts(_p: Principal, ws: string, ch: string) {
     return this.assetReceipts(this.sc(ws, ch));
+  }
+
+  // ---------------- R1 CR-A4-04: rights revocation / supersession / expiry (append-only events; owner-only) ----------------
+  /**
+   * Record an owner rights event against an existing asset receipt. Append-only (the `receipts` table refuses UPDATE and
+   * DELETE); nothing is erased. REVOKE and EXPIRE take effect at `effectiveAt` (past or future); SUPERSEDE points the receipt
+   * at a replacement receipt of the same kind (its status and file hash then govern). Rights are re-evaluated before RENDER,
+   * before REVIEW_READY and on every release-status read.
+   */
+  recordRightsEvent(p: Principal, ws: string, ch: string, raw: unknown): AssetRightsEvent {
+    requireOwner(p, 'recording an asset rights revocation/supersession');
+    const s = this.sc(ws, ch);
+    const b = (raw ?? {}) as Record<string, unknown>;
+    const allowed = new Set(['eventId', 'targetReceiptId', 'action', 'effectiveAt', 'replacementReceiptId', 'reason']);
+    const extra = Object.keys(b).filter((k) => !allowed.has(k));
+    if (extra.length) throw new AppError('VALIDATION_FAILED', `unknown field(s): ${extra.join(', ')}`);
+    const eventId = Id.parse(b.eventId);
+    const target = Id.parse(b.targetReceiptId);
+    const action = String(b.action) as RightsAction;
+    if (!RIGHTS_ACTIONS.includes(action)) throw new AppError('VALIDATION_FAILED', `action must be one of ${RIGHTS_ACTIONS.join('|')}`);
+    const effectiveAt = String(b.effectiveAt ?? '');
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/.test(effectiveAt) || !Number.isFinite(Date.parse(effectiveAt))) throw new AppError('VALIDATION_FAILED', 'effectiveAt must be an ISO-8601 UTC instant');
+    const reason = String(b.reason ?? '').trim();
+    if (reason.length < 3 || reason.length > 500) throw new AppError('VALIDATION_FAILED', 'reason (3-500 chars) is required');
+    const receipts = new Map(this.assetReceipts(s).map((x) => [x.receiptId, x]));
+    const t = receipts.get(target);
+    if (!t) throw new AppError('NOT_FOUND', 'target receipt not found in this channel');
+    let replacement: string | null = null;
+    if (action === 'SUPERSEDE') {
+      replacement = Id.parse(b.replacementReceiptId);
+      const r = receipts.get(replacement);
+      if (!r) throw new AppError('NOT_FOUND', 'replacement receipt not found in this channel');
+      if (replacement === target || r.kind !== t.kind) throw new AppError('VALIDATION_FAILED', 'replacement must be a different receipt of the same kind');
+    } else if (b.replacementReceiptId !== undefined && b.replacementReceiptId !== null) throw new AppError('VALIDATION_FAILED', 'replacementReceiptId is only valid for SUPERSEDE');
+    const key = `asset-rights:${s.ws}:${s.ch}:${eventId}`;
+    if (this.db.get('SELECT 1 AS x FROM receipts WHERE effect_key = ?', [key])) throw new AppError('CONFLICT', 'rights event id exists (events are append-only; record a new id)');
+    const ev: AssetRightsEvent = { eventId, targetReceiptId: target, action, effectiveAt, replacementReceiptId: replacement, reason, recordedAt: this.clock.nowIso(), by: p.kind };
+    this.db.run(`INSERT INTO receipts(workspace_id, channel_id, id, effect_key, kind, job_id, intent_id, body_json, created_at) VALUES (?,?,?,?,?,NULL,NULL,?,?)`, [s.ws, s.ch, newId('rgt'), key, RIGHTS_EVENT_KIND, JSON.stringify(ev), ev.recordedAt]);
+    this.log(p, s, 'production.asset_rights.event', target, { eventId, action, effectiveAt, replacement });
+    return ev;
+  }
+  private rightsEvents(s: Scope): AssetRightsEvent[] {
+    return this.db
+      .all<{ b: string }>('SELECT body_json AS b FROM receipts WHERE workspace_id = ? AND channel_id = ? AND kind = ? ORDER BY created_at, id', [s.ws, s.ch, RIGHTS_EVENT_KIND])
+      .map((r) => JSON.parse(r.b) as AssetRightsEvent);
+  }
+  listRightsEvents(_p: Principal, ws: string, ch: string) {
+    return this.rightsEvents(this.sc(ws, ch));
+  }
+  /** Effective rights of every receipt at `atIso` (events effective at or before it apply; supersession is followed). */
+  effectiveRights(s: Scope, atIso = this.clock.nowIso()): Map<string, { status: EffectiveRightsStatus; fileSha256: string | null; kind: string; via: string[] }> {
+    const base = new Map(this.assetReceipts(s).map((x) => [x.receiptId, x]));
+    const at = Date.parse(atIso);
+    const evs = this.rightsEvents(s).filter((e) => Date.parse(e.effectiveAt) <= at);
+    const out = new Map<string, { status: EffectiveRightsStatus; fileSha256: string | null; kind: string; via: string[] }>();
+    const evalOne = (id: string, seen: string[]): { status: EffectiveRightsStatus; fileSha256: string | null; kind: string; via: string[] } => {
+      const r = base.get(id)!;
+      const mine = evs.filter((e) => e.targetReceiptId === id);
+      if (mine.some((e) => e.action === 'REVOKE')) return { status: 'REVOKED', fileSha256: r.fileSha256, kind: r.kind, via: [...seen, id] };
+      if (mine.some((e) => e.action === 'EXPIRE')) return { status: 'EXPIRED', fileSha256: r.fileSha256, kind: r.kind, via: [...seen, id] };
+      const sup = mine.filter((e) => e.action === 'SUPERSEDE').at(-1);
+      if (sup?.replacementReceiptId) {
+        if (seen.includes(sup.replacementReceiptId) || seen.length > 8 || !base.has(sup.replacementReceiptId)) return { status: 'SUPERSEDE_INVALID', fileSha256: r.fileSha256, kind: r.kind, via: [...seen, id] };
+        return evalOne(sup.replacementReceiptId, [...seen, id]);
+      }
+      return { status: r.status, fileSha256: r.fileSha256, kind: r.kind, via: [...seen, id] };
+    };
+    for (const id of base.keys()) out.set(id, evalOne(id, []));
+    return out;
+  }
+  /**
+   * Rights problems that block RENDER / REVIEW_READY (and release): a used receipt that is REVOKED, EXPIRED, has a broken
+   * supersession chain, or (scene-bound kinds with a file hash) whose hash is not a file of the scene being rendered/accepted.
+   * UNKNOWN/RESTRICTED stay release-pending (A4 semantics), they do not block a render.
+   */
+  rightsProblems(s: Scope, req: ProductionRequest, sceneShas: Set<string> | null): string[] {
+    const eff = this.effectiveRights(s);
+    const out: string[] = [];
+    for (const id of this.usedReceiptIds(s, req)) {
+      const e = eff.get(id);
+      if (!e) {
+        out.push(`RECEIPT_${id}_MISSING`);
+        continue;
+      }
+      if (e.status === 'REVOKED' || e.status === 'EXPIRED' || e.status === 'SUPERSEDE_INVALID') out.push(`RECEIPT_${id}_${e.status}`);
+      else if (sceneShas && e.fileSha256 && SCENE_BOUND_KINDS.has(e.kind) && !sceneShas.has(e.fileSha256)) out.push(`RECEIPT_${id}_ASSET_HASH_CHANGED`);
+    }
+    return [...new Set(out)].sort();
+  }
+  /** sha256 set of the authored scene accepted at VALIDATE (from its verified scene-manifest.json), or null if none. */
+  private validatedSceneShas(s: Scope, requestId: string): Set<string> | null {
+    const m = this.validatedManifest(s, requestId);
+    return m ? new Set(m.map((x) => x.sha256)) : null;
+  }
+  private validatedManifest(s: Scope, requestId: string): ManifestEntry[] | null {
+    const a = this.accepted(s, requestId, 'VALIDATE');
+    if (!a) return null;
+    for (const id of a.artifactIds) {
+      const ref = this.store.get(this.db, s, id);
+      if (!ref.relPath.endsWith('/scene-manifest.json')) continue;
+      const m = JSON.parse(this.readProductionFile(s, id).toString('utf8')) as { files: ManifestEntry[] };
+      if (digest(m.files) !== a.detail.sceneManifestDigest) throw new AppError('VALIDATION_FAILED', 'SCENE_INTEGRITY: VALIDATE manifest does not match its receipt');
+      return m.files;
+    }
+    return null;
+  }
+  /** Manifest of the authored scene as registered by the accepted STORYBOARD (artifact hashes, the source of truth). */
+  private storyboardManifest(s: Scope, requestId: string): { dir: string; files: ManifestEntry[] } | null {
+    const a = this.accepted(s, requestId, 'STORYBOARD');
+    if (!a) return null;
+    const sb = this.acceptedFileOf(s, requestId, 'STORYBOARD', 'storyboard.json');
+    if (!sb) return null;
+    const dir = path.join(path.dirname(sb), 'scene');
+    const base = this.mediaBase(s);
+    const files: ManifestEntry[] = [];
+    for (const id of a.artifactIds) {
+      const ref = this.store.get(this.db, s, id);
+      const abs = path.join(base, ...ref.relPath.split('/'));
+      const rel = path.relative(dir, abs);
+      if (rel.startsWith('..') || path.isAbsolute(rel)) continue;
+      files.push({ path: rel.split(path.sep).join('/'), bytes: ref.bytes, sha256: ref.sha256 });
+    }
+    return { dir, files: files.sort((x, y) => (x.path < y.path ? -1 : x.path > y.path ? 1 : 0)) };
   }
 
   // ---------------- requests ----------------
@@ -332,6 +472,20 @@ export class ProductionService {
     this.log(p, s, 'production.human_review', requestId, { artifactId: b.artifactId, verdict: b.verdict });
     return this.status(p, ws, ch, requestId);
   }
+  private humanReviewMeta(s: Scope, requestId: string, artifactId: string): { verdict: 'PASS' | 'FAIL'; notes: string; sha256: string; createdAt: string } | null {
+    const r = this.db.get<{ b: string; at: string }>('SELECT body_json AS b, created_at AS at FROM receipts WHERE effect_key = ?', [`human-review:${s.ws}:${s.ch}:${requestId}:${artifactId}`]);
+    if (!r) return null;
+    const b = JSON.parse(r.b) as { verdict: 'PASS' | 'FAIL'; notes: string; sha256: string };
+    return { verdict: b.verdict, notes: b.notes, sha256: b.sha256, createdAt: r.at };
+  }
+  /** VALIDATE scene hashes for release reads; a broken manifest yields an empty set (every hash-bound receipt then fails). */
+  private validatedSceneShasSafe(s: Scope, requestId: string): Set<string> | null {
+    try {
+      return this.validatedSceneShas(s, requestId);
+    } catch {
+      return new Set();
+    }
+  }
   private humanReview(s: Scope, requestId: string, artifactId: string): { verdict: 'PASS' | 'FAIL'; notes: string } | null {
     const r = this.db.get<{ b: string }>('SELECT body_json AS b FROM receipts WHERE effect_key = ?', [`human-review:${s.ws}:${s.ch}:${requestId}:${artifactId}`]);
     return r ? (JSON.parse(r.b) as { verdict: 'PASS' | 'FAIL'; notes: string }) : null;
@@ -389,9 +543,21 @@ export class ProductionService {
     const tq = this.accepted(s, req.requestId, 'TECH_QA');
     const techQa = !tq ? 'PENDING' : (tq.detail.verdict as string) === 'PASS' ? 'PASS' : 'FAIL';
     const master = this.master(s, req.requestId);
-    const hr = master ? this.humanReview(s, req.requestId, master.id) : null;
+    const hr0 = master ? this.humanReviewMeta(s, req.requestId, master.id) : null;
+    // R1 CR-A4-04: an approval is stale when it is bound to other master bytes, or when the rights of a used asset changed
+    // (an event became effective) after it was recorded. A stale approval counts as no approval; history is kept.
+    const staleApproval: string[] = [];
+    if (tq && master && tq.detail.masterSha256 !== undefined && tq.detail.masterSha256 !== master.sha256) staleApproval.push('TECH_QA_MASTER_MISMATCH');
+    if (hr0 && master && hr0.sha256 !== master.sha256) staleApproval.push('STALE_APPROVAL_MASTER_CHANGED');
+    const eff = this.effectiveRights(s);
+    const used = this.usedReceiptIds(s, req);
+    const chain = new Set([...used].flatMap((id) => eff.get(id)?.via ?? [id]));
+    const now = this.clock.nowIso();
+    // an event recorded after the human review counts even when it is backdated (max of effectiveAt and recordedAt)
+    if (hr0 && this.rightsEvents(s).some((e) => chain.has(e.targetReceiptId) && Date.parse(e.effectiveAt) <= Date.parse(now) && Math.max(Date.parse(e.effectiveAt), Date.parse(e.recordedAt)) > Date.parse(hr0.createdAt))) staleApproval.push('STALE_APPROVAL_RIGHTS_CHANGED');
+    const hr = staleApproval.length ? null : hr0;
     const contentQa = !hr ? 'HUMAN_PLAYBACK_REQUIRED' : hr.verdict;
-    const all = new Map(this.assetReceipts(s).map((x) => [x.receiptId, x]));
+    const all = new Map([...eff].map(([id, x]) => [id, { ...x, receiptId: id }]));
     const b = this.bundleOf(s, req);
     const rightsPending: string[] = [];
     for (const a of b?.assets ?? []) if (!a.receiptId) rightsPending.push(`ASSET_${a.id}_NO_RECEIPT`);
@@ -400,16 +566,17 @@ export class ProductionService {
       if (!x) rightsPending.push(`RECEIPT_${id}_MISSING`);
       else if (x.status !== 'CLEARED') rightsPending.push(`RECEIPT_${id}_${x.status}`);
     }
+    rightsPending.push(...this.rightsProblems(s, req, this.validatedSceneShasSafe(s, req.requestId)));
     if (!b) rightsPending.push('NO_CREATIVE_BUNDLE');
     else if (b.claimsDemonstration) {
       const d = req.receipts.demo ? all.get(req.receipts.demo) : undefined;
       if (!d || d.kind !== 'DEMO_CAPTURE' || d.status !== 'CLEARED') rightsPending.push('DEMO_RECEIPT_REQUIRED');
     }
     const rightsOk = rightsPending.length === 0;
-    const state: ReleaseState = techQa === 'PENDING' ? 'TECH_QA_PENDING' : techQa === 'FAIL' ? 'TECH_QA_FAIL' : contentQa === 'HUMAN_PLAYBACK_REQUIRED' ? 'HUMAN_PLAYBACK_PENDING' : contentQa === 'FAIL' ? 'CONTENT_QA_FAIL' : !rightsOk ? 'RELEASE_RIGHTS_PENDING' : 'RELEASE_READY';
+    const state: ReleaseState = techQa === 'PENDING' ? 'TECH_QA_PENDING' : techQa === 'FAIL' || staleApproval.includes('TECH_QA_MASTER_MISMATCH') ? 'TECH_QA_FAIL' : contentQa === 'HUMAN_PLAYBACK_REQUIRED' ? 'HUMAN_PLAYBACK_PENDING' : contentQa === 'FAIL' ? 'CONTENT_QA_FAIL' : !rightsOk ? 'RELEASE_RIGHTS_PENDING' : 'RELEASE_READY';
     return {
-      state, techQa, contentQa, rightsPending: [...new Set(rightsPending)],
-      flags: { TECH_QA_PASS: techQa === 'PASS', CONTENT_QA_PASS: contentQa === 'PASS', HUMAN_PLAYBACK_PENDING: contentQa === 'HUMAN_PLAYBACK_REQUIRED', RELEASE_RIGHTS_PENDING: !rightsOk, RELEASE_READY: state === 'RELEASE_READY' },
+      state, techQa, contentQa, rightsPending: [...new Set(rightsPending)], staleApproval,
+      flags: { TECH_QA_PASS: techQa === 'PASS', CONTENT_QA_PASS: contentQa === 'PASS', HUMAN_PLAYBACK_PENDING: contentQa === 'HUMAN_PLAYBACK_REQUIRED', RELEASE_RIGHTS_PENDING: !rightsOk, STALE_APPROVAL: staleApproval.length > 0, RELEASE_READY: state === 'RELEASE_READY' },
       publishing: 'NONE (A4 creates no publish intents; REVIEW_READY is not publish approval)',
     };
   }
@@ -503,7 +670,10 @@ export class ProductionService {
     let extra: unknown = null;
     if (stage === 'ASSETS') {
       const used = this.usedReceiptIds(s, r.req);
-      extra = this.assetReceipts(s).filter((x) => used.has(x.receiptId)).map((x) => [x.receiptId, x.status, x.fileSha256]);
+      // R1 CR-A4-04: the EFFECTIVE rights (revocations/supersessions/expiries applied) are part of the ASSETS input, so a
+      // rights change re-runs ASSETS on restart/retry and, if its output changes, invalidates everything downstream.
+      const eff = this.effectiveRights(s);
+      extra = this.assetReceipts(s).filter((x) => used.has(x.receiptId)).map((x) => [x.receiptId, x.status, x.fileSha256, eff.get(x.receiptId)?.status ?? null, eff.get(x.receiptId)?.fileSha256 ?? null]);
     }
     if (stage === 'CONTENT_QA') {
       const m = this.master(s, requestId);
@@ -521,6 +691,7 @@ export class ProductionService {
     const key = `${s.ws}/${s.ch}/${c.id}`;
     const ac = new AbortController();
     this.running.set(key, ac);
+    this.runningAttempts.add(`${key}#${c.fence}`);
     const poll = setInterval(() => {
       try {
         if (getJob(this.db, s, c.id).cancelRequested) ac.abort();
@@ -556,6 +727,7 @@ export class ProductionService {
     } finally {
       clearInterval(poll);
       this.running.delete(key);
+      this.runningAttempts.delete(`${key}#${c.fence}`);
     }
     if (result.kind === 'ACCEPT') {
       try {
@@ -727,18 +899,24 @@ export class ProductionService {
         const used = [...this.usedReceiptIds(s, req)];
         const missing = used.filter((x) => !all.has(x));
         if (missing.length) return { kind: 'JOB', to: 'BLOCKED', reason: `RECEIPT_MISSING: ${missing.slice(0, 5).join(',')}` };
-        const manifest = { assets: (bundle?.assets ?? []).map((a) => ({ assetId: a.id, kind: a.kind, receiptId: a.receiptId, status: a.receiptId ? all.get(a.receiptId)!.status : 'NO_RECEIPT' })), receipts: used.map((id) => ({ receiptId: id, kind: all.get(id)!.kind, status: all.get(id)!.status, verifiedBy: all.get(id)!.verifiedBy })) };
-        return { kind: 'ACCEPT', files: [{ abs: this.writeJson(dir, 'assets.json', manifest), artifactKind: 'metadata' }], detail: { receipts: used.length, notCleared: manifest.receipts.filter((x) => x.status !== 'CLEARED').map((x) => x.receiptId) } };
+        const eff = this.effectiveRights(s);
+        const manifest = { assets: (bundle?.assets ?? []).map((a) => ({ assetId: a.id, kind: a.kind, receiptId: a.receiptId, status: a.receiptId ? all.get(a.receiptId)!.status : 'NO_RECEIPT', effectiveStatus: a.receiptId ? (eff.get(a.receiptId)?.status ?? 'MISSING') : 'NO_RECEIPT' })), receipts: used.map((id) => ({ receiptId: id, kind: all.get(id)!.kind, status: all.get(id)!.status, effectiveStatus: eff.get(id)?.status ?? 'MISSING', effectiveVia: eff.get(id)?.via ?? [], verifiedBy: all.get(id)!.verifiedBy })) };
+        return { kind: 'ACCEPT', files: [{ abs: this.writeJson(dir, 'assets.json', manifest), artifactKind: 'metadata' }], detail: { receipts: used.length, notCleared: manifest.receipts.filter((x) => x.effectiveStatus !== 'CLEARED').map((x) => x.receiptId) } };
       }
       case 'VALIDATE': {
-        const sceneSrc = path.join(path.dirname(this.acceptedFileOf(s, requestId, 'STORYBOARD', 'storyboard.json') ?? ''), 'scene');
-        if (!fs.existsSync(sceneSrc)) return { kind: 'JOB', to: 'BLOCKED', reason: 'NO_ACCEPTED_SCENE' };
+        const sbm = this.storyboardManifest(s, requestId);
+        if (!sbm || !fs.existsSync(sbm.dir)) return { kind: 'JOB', to: 'BLOCKED', reason: 'NO_ACCEPTED_SCENE' };
         const sceneDir = path.join(dir, 'scene');
-        copyTreeContained(this.mediaRoot, sceneSrc, sceneDir);
+        copyTreeContained(this.mediaRoot, sbm.dir, sceneDir);
+        // R1 CR-A4-03: the validated copy must be exactly the STORYBOARD-registered scene; its manifest is accepted with VALIDATE.
+        const manifest = treeManifest(this.mediaRoot, sceneDir);
+        const d0 = manifestDiff(sbm.files, manifest);
+        if (d0.length) return { kind: 'JOB', to: 'BLOCKED', reason: `SCENE_INTEGRITY: ${d0.slice(0, 6).join(',')}`.slice(0, 300), errorClass: 'SCENE_INTEGRITY' };
+        const mf = this.writeJson(dir, 'scene-manifest.json', { schema: 'wr.scene-manifest/1', files: manifest });
         const v = await engine!.validate(sceneDir);
         const report = this.writeJson(dir, 'validate.json', v);
         if (!v.ok) return { kind: 'JOB', to: 'BLOCKED', reason: `SCENE_VALIDATION_FAILED: ${v.findings.filter((f) => f.severity === 'error' && !f.waived).map((f) => f.code).slice(0, 6).join(',')}`.slice(0, 300), errorClass: 'VALIDATION_FAILED' };
-        return { kind: 'ACCEPT', files: [{ abs: report, artifactKind: 'qa' }], detail: { ok: true, findings: v.findings.length, waived: v.findings.filter((f) => f.waived).map((f) => f.code) } };
+        return { kind: 'ACCEPT', files: [{ abs: report, artifactKind: 'qa' }, { abs: mf, artifactKind: 'metadata' }], detail: { ok: true, findings: v.findings.length, waived: v.findings.filter((f) => f.waived).map((f) => f.code), sceneManifestDigest: digest(manifest), sceneFiles: manifest.length } };
       }
       case 'RENDER': {
         const h = held();
@@ -746,19 +924,45 @@ export class ProductionService {
         const quota = req.budget.maxDiskMB * 1024 * 1024;
         const used = dirBytes(this.requestDir(s, requestId));
         if (used > quota) return { kind: 'JOB', to: 'BLOCKED', reason: `DISK_QUOTA_EXCEEDED: ${used} bytes > ${req.budget.maxDiskMB} MB` };
+        // R1 CR-A4-05: resolve an orphaned render (dead worker) BEFORE taking the lock; unknown ownership is refused.
+        const rec = this.reconcileOrphanRenders();
+        if (rec.refused) return { kind: 'JOB', to: 'BLOCKED', reason: `RENDER_OWNERSHIP_UNKNOWN: ${rec.action} ${rec.detail}`.slice(0, 300), errorClass: 'RENDER_OWNERSHIP' };
+        if (rec.action === 'OWNER_WORKER_ALIVE') return { kind: 'JOB', to: 'RETRYABLE', reason: `RENDER_LOCK_BUSY: ${rec.detail}`.slice(0, 300), retryDelayMs: 2_000, refundAttempt: true };
         const holder = `${s.ws}/${s.ch}/${c.id}#${c.fence}`;
-        if (!this.acquireRenderLock(holder, req.budget.maxRenderMin * 60_000 + 120_000, { ws: s.ws, ch: s.ch, jobId: c.id, fence: c.fence })) return { kind: 'JOB', to: 'RETRYABLE', reason: 'RENDER_LOCK_BUSY: another heavy render holds the host lock', retryDelayMs: 2_000, refundAttempt: true };
+        const own: RenderOwnership = { attemptId: `${requestId}/${path.basename(dir)}`, host: os.hostname(), workerPid: process.pid, workerStart: processStartTime(process.pid), fence: c.fence, state: 'SPAWNING', proc: null, since: this.clock.nowIso() };
+        const got = this.acquireRenderLock(holder, req.budget.maxRenderMin * 60_000 + 120_000, { ws: s.ws, ch: s.ch, jobId: c.id, fence: c.fence }, own);
+        if (got === 'UNRESOLVED') return { kind: 'JOB', to: 'BLOCKED', reason: 'RENDER_OWNERSHIP_UNKNOWN: the previous render owner is not live and its process could not be verified', errorClass: 'RENDER_OWNERSHIP' };
+        if (!got) return { kind: 'JOB', to: 'RETRYABLE', reason: 'RENDER_LOCK_BUSY: another heavy render holds the host lock', retryDelayMs: 2_000, refundAttempt: true };
         try {
-          const vDir = this.acceptedFileOf(s, requestId, 'VALIDATE', 'validate.json');
-          const sceneSrc = vDir ? path.join(path.dirname(vDir), 'scene') : '';
-          if (!sceneSrc || !fs.existsSync(sceneSrc)) return { kind: 'JOB', to: 'BLOCKED', reason: 'NO_VALIDATED_SCENE' };
+          // R1 CR-A4-03: sealed per-attempt snapshot. Copy the STORYBOARD-registered scene, hash it, compare with the manifest
+          // accepted at VALIDATE (and the STORYBOARD artifact hashes); render ONLY from this copy; re-check it after the render.
+          let expected: ManifestEntry[] | null;
+          let sbm: { dir: string; files: ManifestEntry[] } | null;
+          try {
+            expected = this.validatedManifest(s, requestId);
+            sbm = this.storyboardManifest(s, requestId);
+          } catch (e) {
+            return { kind: 'JOB', to: 'BLOCKED', reason: `SCENE_INTEGRITY: ${(e as Error).message}`.slice(0, 300), errorClass: 'SCENE_INTEGRITY' };
+          }
+          if (!expected || !sbm || !fs.existsSync(sbm.dir)) return { kind: 'JOB', to: 'BLOCKED', reason: 'NO_VALIDATED_SCENE: no accepted VALIDATE scene manifest (redo VALIDATE)' };
           const sceneDir = path.join(dir, 'scene');
-          copyTreeContained(this.mediaRoot, sceneSrc, sceneDir);
+          copyTreeContained(this.mediaRoot, sbm.dir, sceneDir);
+          const sealed = treeManifest(this.mediaRoot, sceneDir);
+          const sd = [...new Set([...manifestDiff(expected, sealed), ...manifestDiff(sbm.files, sealed)])];
+          if (sd.length) return { kind: 'JOB', to: 'BLOCKED', reason: `SCENE_INTEGRITY: ${sd.slice(0, 6).join(',')}`.slice(0, 300), errorClass: 'SCENE_INTEGRITY' };
+          const sealedDigest = digest(sealed);
+          const sealedFile = this.writeJson(dir, 'sealed-manifest.json', { schema: 'wr.scene-manifest/1', files: sealed, digest: sealedDigest });
+          // R1 CR-A4-04: rights re-evaluated right before the render (revoked / expired / changed asset hash => BLOCKED).
+          const rp = this.rightsProblems(s, req, new Set(sealed.map((x) => x.sha256)));
+          if (rp.length) return { kind: 'JOB', to: 'BLOCKED', reason: `RIGHTS_INVALID: ${rp.slice(0, 6).join(',')}`.slice(0, 300), errorClass: 'RIGHTS_INVALID' };
           const outDir = ensureDirContained(this.mediaRoot, path.join(dir, 'out'));
           const outFile = path.join(outDir, 'master.mp4');
-          const rr = await engine!.render(sceneDir, outFile, { quality: req.quality, timeoutMs: req.budget.maxRenderMin * 60_000, signal });
+          const rr = await engine!.render(sceneDir, outFile, { quality: req.quality, timeoutMs: req.budget.maxRenderMin * 60_000, signal, onSpawn: (pid) => this.recordRenderProcess(holder, pid) });
           if (rr.cancelled || signal.aborted) return { kind: 'JOB', to: 'CANCELLED', reason: 'CANCELLED_BY_OWNER (engine process tree killed)' };
           if (rr.timedOut) return { kind: 'JOB', to: 'BLOCKED', reason: `RENDER_TIMEOUT after ${req.budget.maxRenderMin} min` };
+          // R1 CR-A4-02: offline TTS guard (fail closed BEFORE network; a denied attempt never yields a master)
+          const gp = offlineGuardProblem(req.enginePin.name !== 'fake', this.bundleOf(s, req)?.voice.lines.length ?? 0, rr.offlineGuard);
+          if (gp) return { kind: 'JOB', to: gp.to, reason: gp.reason.slice(0, 300), errorClass: 'OFFLINE_TTS_GUARD' };
           if (!rr.ok || !rr.outFile) return { kind: 'JOB', to: 'RETRYABLE', reason: `RENDER_FAILED exit=${rr.exitCode}` };
           if (path.resolve(rr.outFile) !== path.resolve(outFile)) return { kind: 'JOB', to: 'BLOCKED', reason: 'PATH_ESCAPE: engine reported an output outside the attempt dir', errorClass: 'PATH_ESCAPE' };
           assertContained(base, outFile, 'render output');
@@ -767,9 +971,12 @@ export class ProductionService {
           if (rr.sha256 && h2.sha256 !== rr.sha256) return { kind: 'JOB', to: 'BLOCKED', reason: 'OUTPUT_HASH_MISMATCH' };
           const vp = voiceProvenanceProblem(req.enginePin.name !== 'fake', this.bundleOf(s, req)?.voice.lines.length ?? 0, rr.voiceEngine);
           if (vp) return { kind: 'JOB', to: 'BLOCKED', reason: vp };
+          // R1 CR-A4-03: the sealed authored files must be unchanged after the render (engine-managed lib/ and cache excepted).
+          const pd = manifestDiff(authored(sealed), authored(treeManifest(this.mediaRoot, sceneDir)));
+          if (pd.length) return { kind: 'JOB', to: 'BLOCKED', reason: `SCENE_INTEGRITY_AFTER_RENDER: ${pd.slice(0, 6).join(',')}`.slice(0, 300), errorClass: 'SCENE_INTEGRITY' };
           if (dirBytes(this.requestDir(s, requestId)) > quota) return { kind: 'JOB', to: 'BLOCKED', reason: `DISK_QUOTA_EXCEEDED after render (${req.budget.maxDiskMB} MB)` };
-          const rec = { ...rr, outFile: 'out/master.mp4' };
-          return { kind: 'ACCEPT', files: [{ abs: outFile, artifactKind: 'render', master: true }, { abs: this.writeJson(dir, 'render.json', rec), artifactKind: 'metadata' }], detail: { sha256: h2.sha256, bytes: h2.bytes, wallMs: rr.wallMs, voiceEngine: rr.voiceEngine, quality: req.quality } };
+          const renderRec = { ...rr, outFile: 'out/master.mp4' };
+          return { kind: 'ACCEPT', files: [{ abs: outFile, artifactKind: 'render', master: true }, { abs: this.writeJson(dir, 'render.json', renderRec), artifactKind: 'metadata' }, { abs: sealedFile, artifactKind: 'metadata' }], detail: { sha256: h2.sha256, bytes: h2.bytes, wallMs: rr.wallMs, voiceEngine: rr.voiceEngine, quality: req.quality, sceneManifestDigest: sealedDigest, offlineGuard: rr.offlineGuard?.status ?? 'NOT_REPORTED' } };
         } finally {
           this.releaseRenderLock(holder);
         }
@@ -778,10 +985,22 @@ export class ProductionService {
         const master = this.master(s, requestId);
         const bundle = this.bundleOf(s, req);
         if (!master || !bundle) return { kind: 'JOB', to: 'BLOCKED', reason: 'NO_ACCEPTED_MASTER' };
-        const abs = this.mediaFile(principalSystem, s.ws, s.ch, master.id).abs;
-        const probe = await engine!.inspect(abs);
+        // R1 CR-A4-03 / R2-4: probe an immutable, hash-verified COPY of the master (bytes read once and checked against the
+        // artifact sha256), re-hashed after the probe; never the mutable master path.
+        let mf: ReturnType<ProductionService['mediaFile']>;
+        try {
+          mf = this.mediaFile(principalSystem, s.ws, s.ch, master.id);
+        } catch (e) {
+          return { kind: 'JOB', to: 'BLOCKED', reason: `MASTER_HASH_MISMATCH: ${(e as Error).message}`.slice(0, 300), errorClass: 'SCENE_INTEGRITY' };
+        }
+        const copy = path.join(ensureDirContained(this.mediaRoot, path.join(dir, 'probe')), 'master.mp4');
+        fs.writeFileSync(copy, mf.buf, { flag: 'wx' });
+        if (sha256File(copy).sha256 !== master.sha256) return { kind: 'JOB', to: 'BLOCKED', reason: 'MASTER_HASH_MISMATCH: probe copy differs from the accepted master', errorClass: 'SCENE_INTEGRITY' };
+        const probe = await engine!.inspect(copy);
+        const probed = sha256File(copy).sha256;
+        if (probed !== master.sha256) return { kind: 'JOB', to: 'BLOCKED', reason: 'MASTER_HASH_MISMATCH: probed copy changed during inspection', errorClass: 'SCENE_INTEGRITY' };
         const q = techQa(probe, bundleTotalSec(bundle));
-        return { kind: 'ACCEPT', files: [{ abs: this.writeJson(dir, 'techqa.json', { master: { artifactId: master.id, sha256: master.sha256 }, ...q, probe }), artifactKind: 'qa' }], detail: { verdict: q.verdict, findings: q.findings.map((f) => `${f.severity}:${f.code}`), masterArtifactId: master.id } };
+        return { kind: 'ACCEPT', files: [{ abs: this.writeJson(dir, 'techqa.json', { master: { artifactId: master.id, sha256: master.sha256 }, probedSha256: probed, ...q, probe }), artifactKind: 'qa' }], detail: { verdict: q.verdict, findings: q.findings.map((f) => `${f.severity}:${f.code}`), masterArtifactId: master.id, masterSha256: probed } };
       }
       case 'CONTENT_QA': {
         const master = this.master(s, requestId);
@@ -794,6 +1013,16 @@ export class ProductionService {
         const tq = this.accepted(s, requestId, 'TECH_QA');
         const critical = ((tq?.detail.findings as string[] | undefined) ?? []).filter((f) => f.startsWith('critical:'));
         if (!tq || tq.detail.verdict !== 'PASS' || critical.length) return { kind: 'JOB', to: 'BLOCKED', reason: `NOT_REVIEW_READY: TECH_QA ${String(tq?.detail.verdict ?? 'missing')} ${((tq?.detail.findings as string[] | undefined) ?? []).slice(0, 5).join(',')}`.slice(0, 300) };
+        // R1 CR-A4-03: the master bytes must equal the hash TECH_QA probed; R1 CR-A4-04: rights re-evaluated now.
+        const m = this.master(s, requestId);
+        if (!m || tq.detail.masterArtifactId !== m.id || tq.detail.masterSha256 !== m.sha256) return { kind: 'JOB', to: 'BLOCKED', reason: 'MASTER_HASH_MISMATCH: TECH_QA receipt is not bound to the current master bytes', errorClass: 'SCENE_INTEGRITY' };
+        try {
+          this.mediaFile(principalSystem, s.ws, s.ch, m.id);
+        } catch (e) {
+          return { kind: 'JOB', to: 'BLOCKED', reason: `MASTER_HASH_MISMATCH: ${(e as Error).message}`.slice(0, 300), errorClass: 'SCENE_INTEGRITY' };
+        }
+        const rrp = this.rightsProblems(s, req, this.validatedSceneShasSafe(s, requestId));
+        if (rrp.length) return { kind: 'JOB', to: 'BLOCKED', reason: `RIGHTS_INVALID: ${rrp.slice(0, 6).join(',')}`.slice(0, 300), errorClass: 'RIGHTS_INVALID' };
         const rel = this.release(s, req);
         return { kind: 'ACCEPT', files: [{ abs: this.writeJson(dir, 'review.json', { reviewReady: true, notPublishApproval: true, release: rel }), artifactKind: 'release' }], detail: { reviewReady: true, release: rel.state } };
       }
@@ -806,20 +1035,109 @@ export class ProductionService {
    * RUNNING attempt of that job (worker crashed and its lease expired / was recovered, or the job was cancelled): a killed
    * worker must not block every render until the TTL.
    */
-  private acquireRenderLock(holder: string, ttlMs: number, job?: { ws: string; ch: string; jobId: string; fence: number }): boolean {
+  private readLock(): RenderLockValue | null {
+    const row = this.db.get<{ v: string }>('SELECT value_json AS v FROM settings WHERE key = ? ORDER BY workspace_id LIMIT 1', [LOCK_KEY]);
+    return row ? (JSON.parse(row.v) as RenderLockValue | null) : null;
+  }
+  private writeLock(v: RenderLockValue | null) {
+    const wsId = this.db.get<{ id: string }>('SELECT id FROM workspaces ORDER BY id LIMIT 1')!.id;
+    this.db.run('INSERT INTO settings(workspace_id, key, value_json, updated_at) VALUES (?,?,?,?) ON CONFLICT(workspace_id, key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at', [wsId, LOCK_KEY, JSON.stringify(v), this.clock.nowIso()]);
+  }
+  /** The lock holder is the live RUNNING attempt of its job (same fence, unexpired lease). */
+  private lockHolderLive(cur: RenderLockValue): boolean {
+    const hj = cur.job ? this.db.get<{ state: string; fence: number; exp: string | null }>('SELECT state, fence, lease_expires_at AS exp FROM jobs WHERE workspace_id = ? AND channel_id = ? AND id = ?', [cur.job.ws, cur.job.ch, cur.job.jobId]) : undefined;
+    return !cur.job || (!!hj && hj.state === 'RUNNING' && hj.fence === cur.job.fence && (!hj.exp || hj.exp > this.clock.nowIso()));
+  }
+  /**
+   * R1 CR-A4-05: a lock that carries render OWNERSHIP is never taken over while that ownership is unresolved: if its holder is
+   * live the lock is busy; if not, reconcileOrphanRenders() must first prove the render process gone or kill the verified tree
+   * ('UNRESOLVED' otherwise). Rows without ownership keep the A4 rule (free when expired or the holder is not live).
+   */
+  private acquireRenderLock(holder: string, ttlMs: number, job?: { ws: string; ch: string; jobId: string; fence: number }, owner?: RenderOwnership): boolean | 'UNRESOLVED' {
     return this.db.tx(() => {
-      const row = this.db.get<{ v: string }>('SELECT value_json AS v FROM settings WHERE key = ? ORDER BY workspace_id LIMIT 1', [LOCK_KEY]);
-      const cur = row ? (JSON.parse(row.v) as { holder: string; expiresAt: string; job?: { ws: string; ch: string; jobId: string; fence: number } } | null) : null;
-      if (cur && cur.holder !== holder && cur.expiresAt > this.clock.nowIso()) {
-        const hj = cur.job ? this.db.get<{ state: string; fence: number; exp: string | null }>('SELECT state, fence, lease_expires_at AS exp FROM jobs WHERE workspace_id = ? AND channel_id = ? AND id = ?', [cur.job.ws, cur.job.ch, cur.job.jobId]) : undefined;
-        const holderLive = !cur.job || (!!hj && hj.state === 'RUNNING' && hj.fence === cur.job.fence && (!hj.exp || hj.exp > this.clock.nowIso()));
-        if (holderLive) return false;
+      const cur = this.readLock();
+      if (cur && cur.holder !== holder) {
+        const live = this.lockHolderLive(cur);
+        if (cur.owner) {
+          if (live) return false;
+          return 'UNRESOLVED';
+        }
+        if (cur.expiresAt > this.clock.nowIso() && live) return false;
       }
-      const wsId = this.db.get<{ id: string }>('SELECT id FROM workspaces ORDER BY id LIMIT 1')!.id;
-      const v = JSON.stringify({ holder, expiresAt: new Date(this.clock.nowMs() + ttlMs).toISOString(), ...(job ? { job } : {}) });
-      this.db.run('INSERT INTO settings(workspace_id, key, value_json, updated_at) VALUES (?,?,?,?) ON CONFLICT(workspace_id, key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at', [wsId, LOCK_KEY, v, this.clock.nowIso()]);
+      this.writeLock({ holder, expiresAt: new Date(this.clock.nowMs() + ttlMs).toISOString(), ...(job ? { job } : {}), ...(owner ? { owner } : {}) });
       return true;
     });
+  }
+  /** onSpawn: persist the engine process identity (pid + OS start time) in the lock row; failure => the caller kills the child. */
+  private recordRenderProcess(holder: string, pid: number) {
+    const put = (startTime: string | null) =>
+      this.db.tx(() => {
+        const cur = this.readLock();
+        if (!cur || cur.holder !== holder || !cur.owner) throw new AppError('STALE_FENCE', 'render lock no longer held by this attempt');
+        this.writeLock({ ...cur, owner: { ...cur.owner, state: 'RUNNING', proc: { pid, startTime } } });
+      });
+    put(null); // phase 1 (same tick as spawn): the pid is durable before the slow start-time lookup
+    const startTime = processStartTime(pid);
+    if (!startTime) throw new AppError('CONFLICT', 'render process identity not verifiable');
+    put(startTime); // phase 2: full identity (pid + OS start time)
+  }
+  /**
+   * R1 CR-A4-05 startup/pre-render reconciliation of an orphaned render (worker died while its engine tree kept running).
+   * Never PID-only: the recorded process is killed only when it is on THIS host, still alive, and its OS start time equals the
+   * recorded one (same process, not a recycled pid), and only when the owning job attempt is no longer live. Anything that
+   * cannot be verified is refused (lock kept, RENDER BLOCKED) until the owner clears it (clearRenderOwnership).
+   */
+  reconcileOrphanRenders(): { action: 'NONE' | 'HOLDER_LIVE' | 'OWNER_WORKER_ALIVE' | 'GONE' | 'PID_REUSED' | 'KILLED_VERIFIED' | 'UNKNOWN_OWNERSHIP' | 'KILL_FAILED'; refused: boolean; detail: string } {
+    const cur = this.readLock();
+    if (!cur?.owner) return { action: 'NONE', refused: false, detail: '' };
+    if (this.lockHolderLive(cur)) return { action: 'HOLDER_LIVE', refused: false, detail: cur.holder };
+    const o = cur.owner;
+    const done = (action: 'GONE' | 'PID_REUSED' | 'KILLED_VERIFIED', detail: string) => {
+      this.db.tx(() => {
+        if (this.readLock()?.holder === cur.holder) this.writeLock(null);
+      });
+      this.auditOrphan(cur, action, detail);
+      return { action, refused: false, detail };
+    };
+    const refuse = (action: 'UNKNOWN_OWNERSHIP' | 'KILL_FAILED', detail: string) => {
+      this.auditOrphan(cur, action, detail);
+      return { action, refused: true, detail };
+    };
+    if (o.host !== os.hostname()) return refuse('UNKNOWN_OWNERSHIP', 'render owned by another host');
+    if (!o.proc) {
+      // No engine process was recorded. The pid is persisted in the same tick as spawn(), so a dead owner worker means no
+      // render was started (residual: a hard kill between the spawn syscall and that write). A live owner worker may still
+      // spawn: wait (lock busy), never take over.
+      const ownerAlive = o.workerPid === process.pid ? !!cur.job && this.runningAttempts.has(`${cur.job.ws}/${cur.job.ch}/${cur.job.jobId}#${o.fence}`) : pidAlive(o.workerPid) && (!o.workerStart || processStartTime(o.workerPid) === o.workerStart); // pid reuse check
+      if (!ownerAlive) return done('GONE', `owner worker ${o.workerPid} is no longer executing that attempt (no render process was recorded)`);
+      return { action: 'OWNER_WORKER_ALIVE', refused: false, detail: `owner worker ${o.workerPid} is alive` };
+    }
+    if (!pidAlive(o.proc.pid)) return done('GONE', `pid ${o.proc.pid} not running`);
+    if (!o.proc.startTime) return refuse('UNKNOWN_OWNERSHIP', `pid ${o.proc.pid} alive but its start time was never recorded`);
+    const st = processStartTime(o.proc.pid);
+    if (st === null) return pidAlive(o.proc.pid) ? refuse('UNKNOWN_OWNERSHIP', 'process start time not verifiable') : done('GONE', `pid ${o.proc.pid} exited`);
+    if (st !== o.proc.startTime) return done('PID_REUSED', `pid ${o.proc.pid} now belongs to another process (not killed)`);
+    killTree(o.proc.pid);
+    const sab = new Int32Array(new SharedArrayBuffer(4));
+    for (let i = 0; i < 100 && pidAlive(o.proc.pid); i++) Atomics.wait(sab, 0, 0, 50);
+    if (pidAlive(o.proc.pid)) return refuse('KILL_FAILED', `verified pid ${o.proc.pid} still alive after tree kill`);
+    return done('KILLED_VERIFIED', `verified tree of pid ${o.proc.pid} killed`);
+  }
+  private auditOrphan(cur: RenderLockValue, action: string, detail: string) {
+    try {
+      if (cur.job) this.log(principalSystem, scope(cur.job.ws, cur.job.ch), 'production.render.orphan_reconcile', cur.job.jobId, { action, detail, owner: cur.owner });
+    } catch {
+      /* audit is best effort here; the decision itself is fail-closed */
+    }
+  }
+  /** Owner-only: after verifying by hand that an UNKNOWN-ownership render is gone, release the lock (audited). */
+  clearRenderOwnership(p: Principal, o: { confirm: boolean; note: string }) {
+    requireOwner(p, 'clearing render ownership');
+    if (!o.confirm) throw new AppError('VALIDATION_FAILED', 'confirmation required (--yes)');
+    const cur = this.readLock();
+    this.db.tx(() => this.writeLock(null));
+    if (cur?.job) this.log(p, scope(cur.job.ws, cur.job.ch), 'production.render.ownership_cleared', cur.job.jobId, { previous: cur, note: o.note.slice(0, 300) });
+    return { cleared: !!cur, previous: cur };
   }
   private releaseRenderLock(holder: string) {
     this.db.tx(() => {
@@ -857,20 +1175,34 @@ export class ProductionService {
     const record = (a: CreativeAgent, outcome: string, attempt: number, inChars: number, outChars: number, output: unknown, ms: number) =>
       this.db.run(
         `INSERT INTO planner_strategy_calls(workspace_id, channel_id, id, cache_key, input_digest, provider, mode, attempt, outcome, input_chars, output_chars, tokens_in, tokens_out, tokens_basis, duration_ms, output_json, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,NULL,NULL,'UNKNOWN',?,?,?)`,
-        [s.ws, s.ch, newId('pac'), a.label === 'LIVE' ? 'n/a' : keyOf(a.id), inputDigest, a.id, a.label, attempt, outcome, inChars, outChars, ms, output === null ? null : JSON.stringify(output), this.clock.nowIso()],
+        [s.ws, s.ch, newId('pac'), outcome === 'BLOCKED' ? 'n/a' : keyOf(a.id), inputDigest, a.id, a.label, attempt, outcome, inChars, outChars, ms, output === null ? null : JSON.stringify(output), this.clock.nowIso()],
       );
     for (const a of agents) {
-      if (a.label !== 'FIXTURE') {
-        record(a, 'BLOCKED', 1, input.length, 0, null, 0);
-        continue; // LIVE creative agents are disabled in A4 (no verified billing/consent)
-      }
+      const live = a.label !== 'FIXTURE';
       if (failedOver.has(a.id)) continue;
-      if (!(await a.health()).available) continue;
+      // R1 review: at most one LIVE call per digest per provider across runs/processes (no LIVE repair after a retry)
+      if (live && ledger.some((x) => x.cache_key === keyOf(a.id))) continue;
+      const h = live && a.liveApproved?.() !== true ? { available: false, reason: 'LIVE agent without an owner approval' } : await a.health();
+      if (!h.available) {
+        // R1 CR-A4-01: a LIVE agent runs only with a single-use owner approval of the exact command (adapter gates);
+        // without it the attempt is recorded as BLOCKED and the next provider is tried.
+        if (live) record(a, 'BLOCKED', 1, input.length, 0, null, 0);
+        continue;
+      }
       let attempt = ledger.filter((x) => x.cache_key === keyOf(a.id)).length;
-      while (used < budget) {
+      // LIVE agents never get an automatic repair call (R1: a repair needs its own owner approval).
+      const cap = live ? Math.min(budget, used + AGENT_BUDGET.maxCallsPerDigest) : budget;
+      while (used < cap) {
         attempt++;
         const t0 = Date.now();
-        const out = await a.invoke(input, { maxOutputChars: 24_000, signal });
+        let out: Awaited<ReturnType<CreativeAgent['invoke']>>;
+        try {
+          out = await a.invoke(input, { maxOutputChars: 24_000, signal });
+        } catch (e) {
+          if (!live) throw e; // FIXTURE adapter bugs are not disguised as a refusal
+          record(a, 'BLOCKED', attempt, input.length, 0, null, Date.now() - t0); // refused before dispatch by the adapter
+          break;
+        }
         calls++;
         if (out.outcome === 'POLICY_REFUSAL') {
           record(a, 'POLICY_REFUSAL', attempt, input.length, 0, null, Date.now() - t0);
@@ -898,7 +1230,7 @@ export class ProductionService {
       }
       if (used >= budget) return { status: 'NO_VALID_OUTPUT', bundle: null, provider: a.id, reason: 'call+repair budget for this input digest is spent', calls };
     }
-    return { status: 'WAITING_AGENT', bundle: null, provider: null, reason: agents.length ? 'no available FIXTURE agent (all unavailable, quota or transient); LIVE agents are disabled' : 'no creative agent configured; LIVE agents are disabled in A4 (supply a DEV_AGENT_AUTHORED bundle)', calls };
+    return { status: 'WAITING_AGENT', bundle: null, provider: null, reason: agents.length ? 'no available provider (FIXTURE unavailable, quota or transient; a LIVE agent needs a single-use owner approval of the exact command)' : 'no creative agent configured (supply a DEV_AGENT_AUTHORED bundle, or an owner-approved LIVE agent)', calls };
   }
 
   isOwnerPrincipal(p: Principal) {

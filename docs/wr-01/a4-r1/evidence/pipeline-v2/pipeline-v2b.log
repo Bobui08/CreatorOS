@@ -1,0 +1,124 @@
+PREPARE#1 -> SUCCEEDED (21.7 s)
+SCRIPT#1 -> SUCCEEDED (0.0 s)
+STORYBOARD#1 -> SUCCEEDED (0.1 s)
+ASSETS#1 -> SUCCEEDED (0.0 s)
+VALIDATE#1 -> SUCCEEDED (2.5 s)
+RENDER#1 -> SUCCEEDED (200.1 s)
+TECH_QA#1 -> SUCCEEDED (4.1 s)
+CONTENT_QA#1 -> SUCCEEDED (0.0 s)
+REVIEW_READY#1 -> SUCCEEDED (0.0 s)
+{
+ "requestId": "pilot-clipboard-history-v2",
+ "channelId": "r1-pilot",
+ "mode": "ISOLATED_PILOT",
+ "contentKey": "pilot:clipboard-history-v2",
+ "digest": "46969e3299e24937e7a2cf74f188dbd87745e5e21ebf7dac2bff729cdf5510f0",
+ "status": "ACTIVE",
+ "heldReasons": [],
+ "runId": "prun-piwo20dr7r1t",
+ "createdAt": "2026-12-04T04:03:35.207Z",
+ "label": {
+  "engine": "NATIVE",
+  "creative": "DEV_AGENT_AUTHORED",
+  "publishing": "SIMULATION / NO LIVE PUBLISHING"
+ },
+ "gate": {
+  "mode": "ISOLATED_PILOT",
+  "pilotChannel": true,
+  "pilotAuth": {
+   "grantedBy": "DEV_TASK_A4",
+   "scope": "production-only, no publish",
+   "note": "A4.R1 V2 Short pilot, isolated workspace"
+  }
+ },
+ "stages": [
+  {
+   "stage": "PREPARE",
+   "job": {
+    "id": "prun-piwo20dr7r1t-prepare",
+    "state": "SUCCEEDED",
+    "reason": "accepted psr-9g8enijxcrxz",
+    "attempts": 1,
+    "maxAttempts": 3,
+    "fence": 1
+   },
+   "accepted": {
+    "receiptId": "psr-9g8enijxcrxz",
+    "inputDigest": "9e26bedf3b65452bf79101e868ad13026f79785405e44d971e78cbe1ae80d4c2",
+    "outputDigest": "ec81c0eecc8112631cbced0491bfb2b58d189bf3a11402c2ca07ff3b72ca814a",
+    "attemptFence": 1,
+    "artifactIds": [
+     "art-ins6l9trjqvx"
+    ],
+    "endedAt": "2026-12-04T04:03:35.207Z",
+    "detail": {
+     "enginePin": {
+      "name": "lumreels",
+      "head": "355da7331bab9d9f02ae70cec415de9a3de0766d",
+      "version": "0.1.0",
+      "renderer": "hyperframes@0.9.102",
+      "node": "v24.15.0"
+     }
+    }
+   }
+  },
+  {
+   "stage": "SCRIPT",
+   "job": {
+    "id": "prun-piwo20dr7r1t-script",
+    "state": "SUCCEEDED",
+    "reason": "accepted psr-nykf6if1kaxo",
+    "attempts": 1,
+    "maxAttempts": 3,
+    "fence": 1
+   },
+   "accepted": {
+    "receiptId": "psr-nykf6if1kaxo",
+    "inputDigest": "ef4773eb51adb18518bed419b8f756e4532cec635d4fb7ecf4ba33e91818e3e3",
+    "outputDigest": "7b2f8cd6b6f48a577c34634a046008166480c0ed99235af2e4044b7ab796fcf9",
+    "attemptFence": 1,
+    "artifactIds": [
+     "art-clkwdsr6i0od"
+    ],
+    "endedAt": "2026-12-04T04:03:35.207Z",
+    "detail": {
+     "source": "DEV_AGENT_AUTHORED",
+     "totalSec": 36,
+     "beats": 12,
+     "claimsDemonstration": false
+    }
+   }
+  },
+  {
+   "stage": "STORYBOARD",
+   "job": {
+    "id": "prun-piwo20dr7r1t-storyboard",
+    "state": "SUCCEEDED",
+    "reason": "accepted psr-rzfhixkrs2jy",
+    "attempts": 1,
+    "maxAttempts": 3,
+    "fence": 1
+   },
+   "accepted": {
+    "receiptId": "psr-rzfhixkrs2jy",
+    "inputDigest": "78ddd366860172391f9c6989b00a3f9e6146cbe584f8851b1284579640f80b5d",
+    "outputDigest": "5c6e9244e2c23e303b194b6f909c38acb9b34f7f8fced0dc01984ac3b4d9d8f7",
+    "attemptFence": 1,
+    "artifactIds": [
+     "art-9myju0wbtu0o",
+     "art-ovpyrklym3sh",
+     "art-a3hj5fwev5rv"
+    ],
+    "endedAt": "2026-12-04T04:03:35.207Z",
+    "detail": {
+     "sceneSource": "DEV_AGENT_AUTHORED",
+     "sceneFiles": 2
+    }
+   }
+  },
+  {
+   "stage": "ASSETS",
+   "job": {
+    "id": "prun-piwo20dr7r1t-assets",
+    "state": "SUCCEEDED",
+    "reason": 

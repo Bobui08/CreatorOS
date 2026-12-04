@@ -1,0 +1,23 @@
+{
+  "receiptKind": "OWNER_DISPATCHED_CANARY",
+  "dispatchedBy": "owner, manually, in their own PowerShell terminal (not by the agent)",
+  "localTime": "2026-12-04T09:29:16+07:00",
+  "cwd": "E:\Downloads\lumreels (NOT the proposed empty temp dir)",
+  "command": "'Reply with exactly this JSON and nothing else: {\"ok\":true,\"canary\":\"wr-a4\"}' | claude -p --model claude-haiku-5-5 --output-format json --tools \"\" --strict-mcp-config --no-session-persistence --max-turns 1 --max-budget-usd 0.02",
+  "cliVersion": "2.1.333",
+  "auth": "claude.ai subscription login (team plan); no API key; usage credits disabled (checked via app usage API before dispatch)",
+  "result": {
+    "type": "result", "subtype": "error_max_budget_usd", "is_error": true, "terminal_reason": "budget_exhausted",
+    "num_turns": 1, "duration_ms": 1999, "duration_api_ms": 941, "permission_denials": [],
+    "resultTextPresent": false,
+    "modelUsage": { "claude-haiku-5-5": { "inputTokens": 1202, "outputTokens": 38, "cacheCreationInputTokens": 213291, "cacheReadInputTokens": 0, "costUSD": 0.213473, "costBasis": "list" } },
+    "total_cost_usd_listPrice": 0.213473
+  },
+  "assessment": [
+    "One model call reached the provider (38 output tokens) but the CLI withheld the result: --max-budget-usd is checked AFTER the call, so it bounded nothing (list-price cost 10.7x the cap).",
+    "213,291 cache-creation tokens = the default Claude Code system prompt plus user/project context (CLAUDE.md, skills, plugins) loaded from the lumreels cwd. --tools \"\" does not remove it.",
+    "costBasis=list is a notional list price; the login is a subscription with usage credits disabled, so no incremental charge is expected. It does consume subscription quota.",
+    "Schema check: FAIL (no result text). LIVE_PROVIDER_VERIFIED = PARTIAL (auth + dispatch + model reached; output not delivered)."
+  ],
+  "nextAttempt": "Not retried. Any further call needs a new exact-command approval (see AGENT_CANARY_STATUS.md)."
+}

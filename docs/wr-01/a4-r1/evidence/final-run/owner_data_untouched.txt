@@ -1,0 +1,4 @@
+## owner .wr-data (stat only, never opened)
+.wr-data/wr.db 831488 bytes mtime=2026-12-03 20:13:28.111895300 +0700
+.wr-data/wr.db-wal 0 bytes mtime=2026-12-03 23:20:00.458667600 +0700
+.wr-data/wr.db-shm 32768 bytes mtime=2026-12-04 00:23:54.138704000 +0700

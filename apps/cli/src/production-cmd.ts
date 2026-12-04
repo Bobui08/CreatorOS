@@ -9,6 +9,9 @@ export const PRODUCTION_USAGE = `Production (A4; owner key; SIMULATION / NO LIVE
   wr production doctor [--engine lumreels|fake]            engine checks (NOT_AVAILABLE until engine-lumreels.ts exists)
   wr production pilot <ch> on|off                          flag an account-less channel as an isolated pilot
   wr production receipt add <ch> --file <json> | receipt list <ch>   asset/rights receipts (append-only)
+  wr production rights event <ch> --file <json> | rights list <ch>    revoke/supersede/expire a receipt (append-only, owner)
+     json: {eventId, targetReceiptId, action: REVOKE|SUPERSEDE|EXPIRE, effectiveAt: ISO-UTC, replacementReceiptId?, reason}
+  wr production render-lock [clear --yes --note "..."]   show / clear (after manual verification) render ownership
   wr production request <ch> --file <wr.production-request/1 json>
   wr production start <ch> <requestId> [--run --engine lumreels|fake]  enqueue stage jobs (owner); --run drains them here
   wr production run [--engine lumreels|fake] [--max-steps N]          execute queued production stage jobs in this process
@@ -61,6 +64,9 @@ export async function productionCmd(
   const runQueue = async () => {
     const worker = `cli-prod-${process.pid}`;
     const log: string[] = [];
+    // R1 CR-A4-05: resolve a render orphaned by a dead worker before any retry (verified pid + start time only).
+    const orphan = PR.reconcileOrphanRenders();
+    if (orphan.action !== 'NONE') log.push(`render ownership: ${orphan.action} ${orphan.detail}`);
     for (let i = 0; i < Number(flags['max-steps'] ?? 50); i++) {
       const c = PR.claim(worker, 30 * 60_000);
       if (!c) break;
@@ -105,6 +111,13 @@ export async function productionCmd(
       if (a1 === 'add') return show(PR.addAssetReceipt(owner, ws, need(a2, 'ch'), readJson(flags.file))), 0;
       if (a1 === 'list') return show(PR.listAssetReceipts(owner, ws, need(a2, 'ch'))), 0;
       break;
+    case 'rights':
+      if (a1 === 'event') return show(PR.recordRightsEvent(owner, ws, need(a2, 'ch'), readJson(flags.file))), 0;
+      if (a1 === 'list') return show(PR.listRightsEvents(owner, ws, need(a2, 'ch'))), 0;
+      break;
+    case 'render-lock':
+      if (a1 === 'clear') return show(PR.clearRenderOwnership(owner, { confirm: flags.yes === true, note: typeof flags.note === 'string' ? flags.note : '' })), 0;
+      return show({ lock: PR.renderLock() }), 0;
     case 'request':
       return show(PR.createRequest(owner, ws, need(a1, 'ch'), readJson(flags.file))), 0;
     case 'start': {

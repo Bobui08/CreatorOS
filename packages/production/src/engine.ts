@@ -37,6 +37,40 @@ export interface RenderReceipt {
   command: string[]; // argv as executed (no env values)
   logTail: string; // last lines, local paths redacted
   voiceEngine: 'kokoro' | 'none' | 'other';
+  /** R1 CR-A4-02: WR offline TTS guard evidence for this render (native adapters). Absent = not reported. */
+  offlineGuard?: OfflineGuardReport;
+  /** R1: WR audio true-peak re-master (AAC encoding can overshoot the engine's -1.5 dBTP mix). Absent = not evaluated. */
+  audioRemaster?: AudioRemasterReport;
+}
+
+/**
+ * R1 audio re-master receipt. Applied only when the encoded master's true peak exceeds the TECH_QA limit: the engine's
+ * own mix (audio/mix.wav next to the master) is re-encoded once with a measured negative gain; the video stream is
+ * stream-copied and its hash must be identical; the engine master is kept beside it as `*.engine.mp4`.
+ */
+export interface AudioRemasterReport {
+  status: 'NOT_NEEDED' | 'APPLIED' | 'FAILED';
+  reason: string;
+  truePeakBeforeDbtp: number | null;
+  truePeakAfterDbtp: number | null;
+  lufsAfter: number | null;
+  gainDb: number | null;
+  engineMasterSha256: string | null;
+  videoStreamSha256: string | null;
+}
+
+/**
+ * R1 CR-A4-02. ENFORCED: the WR Python guard (audit hook: no non-loopback socket; edge_tts import refused) passed its
+ * self-test in the configured Python and was loaded by the render's Python processes, with no denial. BLOCKED: self-test
+ * failed, guard not loaded, or a network/edge-tts attempt was denied (fail closed). NOT_APPLICABLE: scene has no audio.json.
+ */
+export interface OfflineGuardReport {
+  status: 'ENFORCED' | 'NOT_APPLICABLE' | 'BLOCKED';
+  guardSha256: string;
+  selfTest: 'PASS' | 'FAIL' | 'NOT_RUN';
+  loadedProcs: number;
+  denials: Array<{ event: string; target: string }>;
+  reason: string | null;
 }
 
 export interface MediaProbe {
@@ -57,6 +91,7 @@ export interface EngineAdapter {
   doctor(): Promise<EngineDoctor>;
   /** Strict validation of an authored scene dir. Fail-closed: any non-waived error => ok=false. */
   validate(sceneDir: string): Promise<{ ok: boolean; findings: EngineFinding[] }>;
-  render(sceneDir: string, outFile: string, opts: { quality: 'draft' | 'looks' | 'delivery'; timeoutMs: number; signal?: AbortSignal }): Promise<RenderReceipt>;
+  /** onSpawn (R1 CR-A4-05): called with the engine root process pid right after spawn, so the caller can persist ownership. */
+  render(sceneDir: string, outFile: string, opts: { quality: 'draft' | 'looks' | 'delivery'; timeoutMs: number; signal?: AbortSignal; onSpawn?: (pid: number) => void }): Promise<RenderReceipt>;
   inspect(mp4: string): Promise<MediaProbe>;
 }

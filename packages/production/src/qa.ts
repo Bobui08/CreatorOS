@@ -1,7 +1,19 @@
 /**
  * WR-01.A4 TECH_QA thresholds over an engine MediaProbe. Deterministic; UNKNOWN measurements are findings, never PASS.
  */
-import type { MediaProbe } from './engine.ts';
+import type { MediaProbe, OfflineGuardReport } from './engine.ts';
+
+/**
+ * R1 CR-A4-02 offline TTS gate for a native render (FIXTURE engines exempt). Any BLOCKED guard report fails; a script with
+ * voice lines additionally needs an ENFORCED report (an engine that reports no guard is refused). A denied network/edge-tts
+ * attempt is RETRYABLE (Kokoro may succeed on retry; bounded by the job's attempts); anything else is BLOCKED.
+ */
+export function offlineGuardProblem(native: boolean, voiceLines: number, g: OfflineGuardReport | undefined): { to: 'BLOCKED' | 'RETRYABLE'; reason: string } | null {
+  if (!native) return null;
+  if (g?.status === 'BLOCKED') return { to: g.denials.length ? 'RETRYABLE' : 'BLOCKED', reason: `OFFLINE_TTS_GUARD: ${g.reason ?? 'blocked'}` };
+  if (voiceLines > 0 && g?.status !== 'ENFORCED') return { to: 'BLOCKED', reason: `OFFLINE_TTS_GUARD: not enforced for a voiced render (${g?.status ?? 'not reported'})` };
+  return null;
+}
 
 /**
  * A4 voice provenance gate: a native render of a script with voice lines must have been voiced by the local Kokoro model in

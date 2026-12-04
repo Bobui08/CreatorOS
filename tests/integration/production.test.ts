@@ -9,7 +9,7 @@ import { CreativeBundleSchema, ProductionRequestSchema } from '@wr/contracts';
 import { agentPrincipal, executedCandidates, FakeClock, mcpPrincipal } from '@wr/core';
 import { scope } from '@wr/storage';
 import { AppService } from '@wr/service';
-import { FakeEngine, FixtureCreativeAgent, minimalEnv, pidAlive, runOwned, techQa, type CreativeAgent, type FakeEngineOptions } from '@wr/production';
+import { ClaudeCliCreativeAgent, FakeEngine, FixtureCreativeAgent, minimalEnv, type ClaudeCliConfig, pidAlive, runOwned, techQa, type CreativeAgent, type FakeEngineOptions } from '@wr/production';
 import { tmpDir } from '@wr/testing';
 import { buildHttp } from '@wr/server';
 import { seedTwoChannels, WS } from './helpers.ts';
@@ -420,6 +420,87 @@ describe('WR-01.A4 production workflow (FakeEngine)', () => {
     await drainProduction(x4.svc, x4.clock);
     expect(x4.svc.production.status(x4.owner, WS, PILOT, 'r1').stages[1]!.job!.state).toBe('WAITING_AGENT');
     expect(down.calls).toBe(0);
+    x4.svc.close();
+  });
+
+  it('R1-T10/T11 LIVE Claude CLI adapter through the shared ledger: no approval -> BLOCKED; approved -> exactly one call, no automatic repair, FIXTURE fallback on the same digest; sticky refusal not shopped', async () => {
+    const good = () => JSON.stringify(fxBundle());
+    const dir = tmpDir('wr-r1-live-');
+    const log = path.join(dir, 'calls.log');
+    const fake = path.join(dir, 'fake-claude.mjs');
+    fs.writeFileSync(fake, `import fs from 'node:fs'; fs.appendFileSync(${JSON.stringify(log)}, 'x\\n'); const mode = fs.existsSync(${JSON.stringify(path.join(dir, 'REFUSE'))}) ? 'refuse' : 'ok';
+console.log(JSON.stringify(mode === 'refuse' ? { type: 'result', stop_reason: 'refusal', is_error: false } : { type: 'result', is_error: false, structured_output: { not: 'a bundle' }, modelUsage: { m: { inputTokens: 10, outputTokens: 5 } } }));`);
+    const n = () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n').filter(Boolean).length : 0);
+    const cfg: ClaudeCliConfig = { exe: process.execPath, exeArgs: [fake], model: 'claude-haiku-5-5', systemPrompt: 'JSON only.', jsonSchema: '{"type":"object"}', timeoutMs: 20_000, maxBudgetUsd: 0.1, scratchRoot: path.join(dir, 'scratch'), consumedDir: path.join(dir, 'consumed') };
+    const SUB = () => ({ loggedIn: true, authMethod: 'claude.ai', apiProvider: 'firstParty', subscriptionType: 'team' });
+    const env = { PATH: process.env.PATH ?? '', SystemRoot: process.env.SystemRoot ?? '' };
+    const reqNoBundle = (id: string) => fxPilotRequest(id, { creative: undefined });
+    // 1) no approval: never spawned, BLOCKED in the ledger, the FIXTURE provider serves the digest
+    const fx1 = new FixtureCreativeAgent('fx-1', good);
+    const x1 = pilotSetup({ agents: [new ClaudeCliCreativeAgent(cfg, null, { authProbe: SUB, env }), fx1] });
+    x1.svc.production.createRequest(x1.owner, WS, PILOT, reqNoBundle('r1'));
+    x1.svc.production.start(x1.owner, WS, PILOT, 'r1');
+    await drainProduction(x1.svc, x1.clock);
+    expect([n(), fx1.calls]).toEqual([0, 1]);
+    x1.svc.close();
+    // 2) an approval for a different command: refused by the adapter gate before dispatch; the receipt shows the exact digest
+    const probe = new ClaudeCliCreativeAgent(cfg, { digest: 'f'.repeat(64), approvedBy: 'owner', approvedAt: '2026-12-04T00:00:00Z', note: 'wrong' }, { authProbe: SUB, env });
+    const fx2 = new FixtureCreativeAgent('fx-2', good);
+    const x2 = pilotSetup({ agents: [probe, fx2] });
+    x2.svc.production.createRequest(x2.owner, WS, PILOT, reqNoBundle('r1'));
+    x2.svc.production.start(x2.owner, WS, PILOT, 'r1');
+    await drainProduction(x2.svc, x2.clock);
+    expect(n()).toBe(0);
+    expect(probe.receipts[0]!.outcome).toBe('BLOCKED');
+    const exactDigest = probe.receipts[0]!.digest;
+    x2.svc.close();
+    // 3) owner approves that exact digest: one LIVE call (invalid output), NO automatic LIVE repair; the remaining shared
+    //    per-digest budget lets the FIXTURE provider finish the same digest
+    const approved = new ClaudeCliCreativeAgent(cfg, { digest: exactDigest, approvedBy: 'owner', approvedAt: '2026-12-04T00:00:00Z', note: 'test approval' }, { authProbe: SUB, env });
+    const fx3 = new FixtureCreativeAgent('fx-3', good);
+    const x3 = pilotSetup({ agents: [approved, fx3] });
+    x3.svc.production.createRequest(x3.owner, WS, PILOT, reqNoBundle('r1'));
+    x3.svc.production.start(x3.owner, WS, PILOT, 'r1');
+    await drainProduction(x3.svc, x3.clock);
+    expect([n(), approved.calls, fx3.calls]).toEqual([1, 1, 1]);
+    const rows = x3.svc.db.all<{ provider: string; outcome: string; mode: string }>(`SELECT provider, outcome, mode FROM planner_strategy_calls ORDER BY created_at, id`);
+    expect(rows.map((r) => `${r.provider}:${r.mode}:${r.outcome}`).sort()).toEqual(['claude-code-cli:LIVE:INVALID_OUTPUT', 'fx-3:FIXTURE:OK']); // same FakeClock instant: order by id is random
+    x3.svc.close();
+    // 3b) the same approval in a NEW process (fresh instance) is refused: the single-use marker is persistent
+    const reuse = new ClaudeCliCreativeAgent(cfg, { digest: exactDigest, approvedBy: 'owner', approvedAt: '2026-12-04T00:00:00Z', note: 'test approval' }, { authProbe: SUB, env });
+    expect(reuse.liveApproved()).toBe(false);
+    // 3c) even with the marker lost (another consumedDir), a retried run never makes a second LIVE call for the digest
+    const lost = { ...cfg, consumedDir: path.join(dir, 'consumed-lost') };
+    const agents5: ClaudeCliCreativeAgent[] = [new ClaudeCliCreativeAgent(lost, { digest: exactDigest, approvedBy: 'owner', approvedAt: '2026-12-04T00:00:00Z', note: 'test approval' }, { authProbe: SUB, env })];
+    const x5 = pilotSetup({ agents: agents5 });
+    x5.svc.production.createRequest(x5.owner, WS, PILOT, reqNoBundle('r1'));
+    x5.svc.production.start(x5.owner, WS, PILOT, 'r1');
+    await drainProduction(x5.svc, x5.clock);
+    expect(n()).toBe(2); // the one LIVE call of this ledger (INVALID output), no LIVE repair
+    agents5[0] = new ClaudeCliCreativeAgent({ ...lost, consumedDir: path.join(dir, 'consumed-lost-2') }, { digest: exactDigest, approvedBy: 'owner', approvedAt: '2026-12-04T00:00:00Z', note: 'test approval' }, { authProbe: SUB, env });
+    x5.svc.production.retry(x5.owner, WS, PILOT, 'r1');
+    await drainProduction(x5.svc, x5.clock);
+    expect(n()).toBe(2);
+    expect(x5.svc.db.all<{ outcome: string }>(`SELECT outcome FROM planner_strategy_calls WHERE mode = 'LIVE' AND outcome <> 'BLOCKED'`).length).toBe(1);
+    x5.svc.close();
+    // 4) a LIVE refusal is sticky: the FIXTURE provider is not asked for the same digest (new approval: other model)
+    fs.writeFileSync(path.join(dir, 'REFUSE'), '');
+    const cfg4 = { ...cfg, model: 'claude-sonnet-5-5' };
+    const probe4 = new ClaudeCliCreativeAgent(cfg4, { digest: 'e'.repeat(64), approvedBy: 'owner', approvedAt: '2026-12-04T00:00:00Z', note: 'wrong' }, { authProbe: SUB, env });
+    const x6 = pilotSetup({ agents: [probe4] });
+    x6.svc.production.createRequest(x6.owner, WS, PILOT, reqNoBundle('r1'));
+    x6.svc.production.start(x6.owner, WS, PILOT, 'r1');
+    await drainProduction(x6.svc, x6.clock);
+    const digest4 = probe4.receipts[0]!.digest;
+    x6.svc.close();
+    const refuser = new ClaudeCliCreativeAgent(cfg4, { digest: digest4, approvedBy: 'owner', approvedAt: '2026-12-04T00:00:00Z', note: 'test approval' }, { authProbe: SUB, env });
+    const fx4 = new FixtureCreativeAgent('fx-4', good);
+    const x4 = pilotSetup({ agents: [refuser, fx4] });
+    x4.svc.production.createRequest(x4.owner, WS, PILOT, reqNoBundle('r1'));
+    x4.svc.production.start(x4.owner, WS, PILOT, 'r1');
+    await drainProduction(x4.svc, x4.clock);
+    expect([n(), fx4.calls]).toEqual([3, 0]);
+    expect(x4.svc.production.status(x4.owner, WS, PILOT, 'r1').stages[1]!.job!.reason).toMatch(/POLICY_REFUSAL/);
     x4.svc.close();
   });
 

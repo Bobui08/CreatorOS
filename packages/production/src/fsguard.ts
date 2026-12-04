@@ -117,3 +117,28 @@ export function copyTreeContained(root: string, src: string, dst: string): void 
     else if (st.isFile()) fs.copyFileSync(a, b, fs.constants.COPYFILE_EXCL);
   }
 }
+
+/** R1 CR-A4-03: one entry per regular file of a scene tree (POSIX relative path, size, sha256), sorted by path. */
+export interface ManifestEntry { path: string; bytes: number; sha256: string }
+/** Manifest of `dir` (inside `root`); links/junctions or entries resolving outside root throw PATH_ESCAPE (assertTreeClean). */
+export function treeManifest(root: string, dir: string): ManifestEntry[] {
+  return assertTreeClean(root, dir)
+    .map((abs) => ({ path: path.relative(dir, abs).split(path.sep).join('/'), ...sha256File(abs) }))
+    .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+}
+/**
+ * Differences between an expected and an actual manifest: changed, missing and added files. `allowAddedUnder` lists path
+ * prefixes the ENGINE itself writes during a render (e.g. 'lib/', '.hyperframes/'); every authored file must be identical.
+ */
+export function manifestDiff(expected: readonly ManifestEntry[], actual: readonly ManifestEntry[], allowAddedUnder: readonly string[] = []): string[] {
+  const e = new Map(expected.map((x) => [x.path, x]));
+  const a = new Map(actual.map((x) => [x.path, x]));
+  const out: string[] = [];
+  for (const [p, x] of e) {
+    const y = a.get(p);
+    if (!y) out.push(`missing:${p}`);
+    else if (y.sha256 !== x.sha256 || y.bytes !== x.bytes) out.push(`changed:${p}`);
+  }
+  for (const p of a.keys()) if (!e.has(p) && !allowAddedUnder.some((pre) => p.startsWith(pre))) out.push(`added:${p}`);
+  return out.sort();
+}
