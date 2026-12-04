@@ -45,6 +45,17 @@ process.stdout.write(
     writeApp: w('app'),
     writeRuntime: w(path.join('runtime', 'node')),
     readVault: r('vault'),
+    // CR-A5R1-05: effective rights as the real publisher identity, not only static ACEs
+    writeRoot: w('.'),
+    writeInbox: w('inbox'),
+    readDeployRecord: (() => {
+      try {
+        JSON.parse(fs.readFileSync(path.join(R, 'deploy-record.json'), 'utf8'));
+        return 'ALLOWED';
+      } catch (e) {
+        return e.code ? code(e) : 'ERROR: unparseable';
+      }
+    })(),
     user: os.userInfo().username,
     keyDiffers,
     envClean,

@@ -1,0 +1,36 @@
+[mutation 13:04:38] heavy-suite lease 647b9d9b-254c-48e0-93ea-6a46f8837ef2
+[mutation 13:04:38] baseline: 6 test files in an unmutated copy
+[mutation 13:05:23] baseline: PASS (88/88 passed, 15s)
+[mutation 13:05:53] M178 KILLED   (1/29, 30s) A5-T04 only the owner can approve (API/CLI/MCP principals cannot mint approval) a row inserted straight into SQLite (no owner key) fails the seal check
+[mutation 13:05:55] M179 KILLED   (2/29, 30s) A5-T05 replay, expiry, revoke and edits invalidate the approval an approval bound to one intent cannot be replayed onto another
+[mutation 13:06:28] M180 KILLED   (3/29, 35s) A5-T05 replay, expiry, revoke and edits invalidate the approval expiry and revocation block dispatch
+[mutation 13:06:29] M181 KILLED   (4/29, 34s) A5 live gate (deny by default) live transport and the live flag can never pass
+[mutation 13:06:59] M182 KILLED   (5/29, 30s) A5 live gate (deny by default) live transport and the live flag can never pass
+[mutation 13:07:00] M183 KILLED   (6/29, 30s) A5-T04/T25 publishing interfaces CLI parity: policy, manifest, playback, approve, queue, dry-run (never dispatches), manual export, revoke
+[mutation 13:07:26] M184 KILLED   (7/29, 27s) A5-T08/T09/T10 credentials, account binding and channel isolation wrong external id (approved channel vs account) and wrong identity readback block before any write
+[mutation 13:07:28] M185 KILLED   (8/29, 27s) A5-T08/T09/T10 credentials, account binding and channel isolation wrong external id (approved channel vs account) and wrong identity readback block before any write
+[mutation 13:07:56] M186 KILLED   (9/29, 29s) A5-T08/T09/T10 credentials, account binding and channel isolation credential ref must be bound to this ws/channel/platform/account and connected
+[mutation 13:07:58] M187 KILLED   (10/29, 31s) A5-T06 immutable spool: hash, traversal and junction defence rejects wrong bytes, wrong size, outside-root and symlink/junction sources; re-verifies the copy
+[mutation 13:08:43] M188 KILLED   (11/29, 47s) A5-T06 immutable spool: hash, traversal and junction defence rejects wrong bytes, wrong size, outside-root and symlink/junction sources; re-verifies the copy
+[mutation 13:08:45] M189 KILLED   (12/29, 46s) CR-A5-08 verified handle, hash-while-send openForSend refuses a same-size swap before any byte is streamed (pre-hash on the send descriptor)
+[mutation 13:09:20] M190 KILLED   (13/29, 36s) A5 review fixes and mutation gaps (round 2) M190: ambiguous without an id on a platform without marker search stays HELD forever (no blind retry)
+[mutation 13:09:22] M191 KILLED   (14/29, 37s) A5 fixture demo: 2 channels x (YouTube ok, Facebook ambiguous->reconciled, TikTok manual) + restart runs end to end with independent destination states and no duplicate remote objects
+[mutation 13:09:54] M192 KILLED   (15/29, 34s) A5 dispatch through the A1 state machine (stub adapter) privacy mismatch on readback is held, never adopted as success
+[mutation 13:09:55] M193 KILLED   (16/29, 33s) A5-T05 replay, expiry, revoke and edits invalidate the approval metadata edit, schedule edit, master change, rights revoke and wrong channel all block
+[mutation 13:11:00] M194 KILLED   (17/29, 66s) A5-T05 replay, expiry, revoke and edits invalidate the approval metadata edit, schedule edit, master change, rights revoke and wrong channel all block
+[mutation 13:11:02] M195 KILLED   (18/29, 67s) A5-T05 replay, expiry, revoke and edits invalidate the approval an approval bound to one intent cannot be replayed onto another
+[mutation 13:11:38] M196 KILLED   (19/29, 38s) A5-T04 only the owner can approve (API/CLI/MCP principals cannot mint approval) LIVE approvals are refused in A5; approval without human playback of THIS master is refused
+[mutation 13:11:40] M197 KILLED   (20/29, 37s) A5-T04 only the owner can approve (API/CLI/MCP principals cannot mint approval) agent, MCP, worker and a forged {kind:owner} object are refused; nothing is stored
+[mutation 13:12:12] M198 KILLED   (21/29, 33s) A5-T05 replay, expiry, revoke and edits invalidate the approval expiry and revocation block dispatch
+[mutation 13:12:13] M199 KILLED   (22/29, 33s) A5-T05 replay, expiry, revoke and edits invalidate the approval kill switch blocks new dispatch before any adapter call
+[mutation 13:12:53] M200 KILLED   (23/29, 41s) A5 review fixes and mutation gaps (round 2) review P1-1: a known remote id that cannot be read back is HELD, never SAFE_TO_RETRY (no duplicate upload)
+[mutation 13:12:57] M201 KILLED   (24/29, 43s) A5 review fixes and mutation gaps (round 2) review P1-2: the A1 simulator reconcile and worker sweep never touch an A5-owned intent
+[mutation 13:13:46] M202 KILLED   (25/29, 53s) A5.R1 CR-A5-14 (M202): A1 publish job never dispatches an A5-owned intent a retried A1 publish job hits the A5_INTENT guard and leaves the intent untouched
+[mutation 13:13:48] M203 KILLED   (26/29, 51s) A5 live gate (deny by default) live transport and the live flag can never pass
+[mutation 13:14:15] M205 KILLED   (27/29, 27s) A5 YouTube adapter review P2-5: a session URI on any other host never receives the bytes or the credential
+[mutation 13:14:20] M204 KILLED   (28/29, 34s) A5-T04/T25 publishing interfaces review P2-2/P2-3/P2-8: approve and manual export need a manifest that passes the CURRENT policy and a scope that matches it; re-set policy wins
+[mutation 13:14:49] M206 KILLED   (29/29, 34s) A5 review fixes and mutation gaps (round 2) review P3: a BLOCKED prepare never consumes the approval
+[mutation 13:14:49] A1: selected 29 executed 29 killed 29 survived 0 invalid 0 timeout 0 infra 0
+[mutation 13:14:49] integrity: OK
+[mutation 13:14:49] wrote docs\wr-01\a5-r1\evidence\mutation\mutation_cpa_m178_m206.json and .md
+EXIT=0

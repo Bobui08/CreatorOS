@@ -10,3 +10,9 @@
 1. **Checkpoint A:** approve or reject the native deployment proposal by the SHA-256 above. If approved, a new task first re-reviews the N1–N9 fixes, then the owner runs Stages 1–3 and the S2 probes.
 2. **Checkpoints B–F:** each needs its own separate approval. See `YOUTUBE_LIVE_PREP_AND_CANARY_PLAN.md` §5.
 3. **WR-01.A6:** NOT_STARTED. It is not to be started without a new GO.
+
+## CP-A update (supersedes the checkpoint A line above)
+
+- Proposal **R1.1**: SHA-256 `9bddb8e62971eb2088d0174109c0b75544b4e7b865f7f78417a21ead585745fc`. The R1 digest `d4fa748f…c672` is withdrawn.
+- Report: `CP-A_HANDOFF.md`. The CP-A work is in the commit that adds it (docs and PowerShell only; no TypeScript change).
+- Waiting on A0: approval of the R1.1 digest and the Stage 1 scope. Nothing native was run.

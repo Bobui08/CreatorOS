@@ -62,7 +62,15 @@ The code refuses any other scope in the consent URL and in the granted-scope cal
 
 ## 4. Run order (each step needs its checkpoint approval)
 
-1. **A:** owner approves `NATIVE_BOUNDARY_PROPOSAL_R1.md` by SHA-256. Owner runs Stage 1 to 2. S2 probes PASS (agent + publisher). Then `SECURITY_BOUNDARY_NATIVE = PASS` is recorded with the probe JSON.
+1. **A:** the sub-steps A0–A5 in `NATIVE_BOUNDARY_PROPOSAL_R1.md` §0:
+   - A0: approve the R1.1 digest and the Stage 1 scope;
+   - A1: agent builds Stage 1, non-elevated;
+   - A2: owner's release-trust decision;
+   - A3: owner runs Stage 2 in the hardened admin shell;
+   - A4: probes (agent script plus P.1), with separate approval;
+   - A5: `SECURITY_BOUNDARY_NATIVE` recorded with the probe receipts.
+
+   The R1 digest `d4fa748f…c672` is withdrawn.
 2. **B:** owner watches the master at the path above and records HUMAN_PLAYBACK **in the publisher store** (as wr-publisher). Rights attestation from the A4 receipts must be `CLEARED`; its digest goes into the approval scope.
 3. **C:** reviewed commit that wires the live executor behind `LIVE_PUBLISHING_ENABLED` and adds the publisher-mode identity check + bounded inbox. Release rebuilt (Stage 1), digest re-approved (Stage 2), probes re-run.
 4. **D:** owner creates or chooses the Google Cloud project and the test channel. Owner runs the consent **themselves** in the publisher session, with exactly the two scopes. The refresh token is sealed by DPAPI in `E:\wr-publisher\vault`. Testing status means a 7-day expiry: re-consent per canary, or the owner decides to publish the app.
@@ -76,7 +84,7 @@ The code refuses any other scope in the consent URL and in the granted-scope cal
 
 | Id | Owner approves | Evidence produced | Unlocks |
 |---|---|---|---|
-| A | OS commands + `NATIVE_BOUNDARY_PROPOSAL_R1.md` SHA-256 + release digest | probe JSON (agent + publisher) | S2 PASS → security gate review |
+| A (A0–A5) | R1.1 SHA-256 + Stage 1 scope (A0); release trust + digest (A2); Stage 2 run by the owner (A3); probe run (A4) | provenance, release digest, probe receipts (agent + P.1) | S2 PASS → security gate review (gate stays HOLD until owner acceptance) |
 | B | Human playback of the exact master + rights attestation digest | HUMAN_PLAYBACK + rights receipts in the publisher store | release approval possible |
 | C | Protected release + live-gate code review (commit + digest) | new release digest, probes | live transport usable by the publisher only |
 | D | OAuth client, test channel id, exactly 2 scopes | sealed token (no value anywhere else) | identity readback |

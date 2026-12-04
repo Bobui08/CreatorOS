@@ -2,10 +2,10 @@
   WR-01.A5 native security boundary probe (Windows). Canonical: docs/wr-01/a5-r1/NATIVE_BOUNDARY_PROPOSAL_R1.md (S2).
 
   Run in a NORMAL (non-elevated) PowerShell: that is the same identity the AI agents use.
-    powershell -ExecutionPolicy Bypass -File scripts\native-boundary\windows-boundary-check.ps1 [-Root E:\wr-publisher] [-AsPublisher] [-Out <file.json>]
+    powershell -ExecutionPolicy Bypass -File scripts\native-boundary\windows-boundary-check.ps1 [-Root E:\wr-publisher] [-Out <file.json>]
 
   Every probe really attempts the operation against the OS (no mocks). A forbidden write that succeeds is deleted again
-  and reported as FAIL. -AsPublisher asks for the wr-publisher password (typed by the owner) to check the publisher side.
+  and reported as FAIL. The publisher side is proposal block P.1 (hardened Administrator shell), not this script.
   The script changes nothing outside <Root>\inbox (a temporary junction and probe files it removes again). Rights such as
   DELETE, WRITE_DAC and WRITE_OWNER are probed by opening a handle for that right only, so nothing is renamed or re-ACLed.
 #>
@@ -124,39 +124,14 @@ if ($acl) {
   Add-Probe 'data-acl-has-no-agent-or-broad-ace' '-' 'ALLOWED' 'ALLOWED' 'ACL not readable by the agent (expected)'
 }
 
-# --- publisher side (owner types the wr-publisher password) ------------------------------------------------------
-if ($AsPublisher) {
-  $cred = Get-Credential -UserName $Publisher -Message 'Owner: wr-publisher password (boundary probe only)'
-  # The probe code runs from the SEALED release (admin-owned, digest-checked): never from inbox, which the agent writes.
-  $jsFile = Join-Path $Root 'app\scripts\native-boundary\publisher-probe.cjs'
-  # sha256 of the AGENT-side owner key (main repo .wr-data): the publisher must use a different key (CR-A5-03)
-  $agentKey = Join-Path (Resolve-Path (Join-Path $PSScriptRoot '..\..')) '.wr-data\owner.key'
-  $agentKeySha = if (Test-Path -LiteralPath $agentKey) { (Get-FileHash -LiteralPath $agentKey -Algorithm SHA256).Hash.ToLowerInvariant() } else { 'none' }
-  # Explicit minimal environment (NOT Start-Process -UseNewEnvironment, which in Windows PowerShell 5.1 copies the
-  # caller's HKCU\Environment variables, writable by the agent). No existence check on node.exe: the agent cannot see it.
-  $psi = New-Object System.Diagnostics.ProcessStartInfo
-  $psi.FileName = $nodeExe
-  $psi.Arguments = "`"$jsFile`" `"$Root`" $agentKeySha"
-  $psi.UserName = $Publisher; $psi.Domain = $env:COMPUTERNAME; $psi.Password = $cred.Password
-  $psi.LoadUserProfile = $true; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true; $psi.WorkingDirectory = $Root
-  $psi.RedirectStandardOutput = $true
-  $psi.EnvironmentVariables.Clear()
-  $psi.EnvironmentVariables['SystemRoot'] = $env:SystemRoot
-  $psi.EnvironmentVariables['PATH'] = "$env:SystemRoot\System32"
-  $proc = [System.Diagnostics.Process]::Start($psi)
-  $stdout = $proc.StandardOutput.ReadToEnd()
-  $proc.WaitForExit()
-  $o = $stdout | ConvertFrom-Json
-  Add-Probe 'publisher-can-write-data' 'publisher' 'ALLOWED' $o.writeData
-  Add-Probe 'publisher-can-read-inbox' 'publisher' 'ALLOWED' $o.readInbox
-  Add-Probe 'publisher-can-write-outbox' 'publisher' 'ALLOWED' $o.writeOutbox
-  Add-Probe 'publisher-cannot-write-app' 'publisher' 'DENIED' $o.writeApp
-  Add-Probe 'publisher-cannot-write-runtime' 'publisher' 'DENIED' $o.writeRuntime
-  Add-Probe 'publisher-can-read-vault' 'publisher' 'ALLOWED' $o.readVault
-  Add-Probe 'publisher-runs-as-wr-publisher' 'publisher' 'ALLOWED' $(if ($o.user -eq $Publisher) { 'ALLOWED' } else { 'DENIED' }) $o.user
-  Add-Probe 'publisher-owner-key-differs-from-agent-key' 'publisher' 'ALLOWED' $o.keyDiffers
-  Add-Probe 'publisher-env-has-no-preload' 'publisher' 'ALLOWED' $o.envClean
-}
+# --- publisher side --------------------------------------------------------------------------------------------
+# Removed from this script (CP-A re-review P1): it ran Get-Credential inside an agent-writable script in a medium-
+# integrity agent process, so the agent could capture the wr-publisher password. The publisher-side probe is block P.1
+# of the proposal, pasted into the hardened Administrator shell. This script only prints the agent key hash P.1 needs.
+if ($AsPublisher) { throw 'publisher-side probing moved to proposal block P.1 (hardened Administrator shell)' }
+$agentKey = Join-Path (Resolve-Path (Join-Path $PSScriptRoot '..\..')) '.wr-data\owner.key'
+$agentKeySha = if (Test-Path -LiteralPath $agentKey) { (Get-FileHash -LiteralPath $agentKey -Algorithm SHA256).Hash.ToLowerInvariant() } else { 'none' }
+Write-Host "agentKeySha (type into P.1): $agentKeySha"
 
 $results | Format-Table id, actor, expect, result, pass -AutoSize | Out-String | Write-Host
 $results | ConvertTo-Json | Set-Content -Encoding UTF8 $Out

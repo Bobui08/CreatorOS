@@ -15,3 +15,11 @@ All paths are relative to `E:\Downloads\wr-studio\docs\wr-01\a5-r1\evidence\`. P
 | `mutation/mutation_r1_rerun2.{json,md}`, `regression/mutation-rerun2.tail.txt` | FIXTURE | Run 3: M223, M224, M230, M232 (all killed) |
 
 There is no NATIVE or LIVE evidence (S2 BLOCKED, no OAuth, no upload).
+
+## CP-A (R1.1)
+
+| File | Kind | What it shows |
+|---|---|---|
+| `cp-a/rollback-fixture.txt` | FIXTURE (non-elevated, disposable folder, no ACL change) | robocopy purge deletes through junctions; `rmdir /s` does not. Proposal R.0, R.P and R.3 blocks extracted and run: 7/7 PASS, sentinel behind 2 junctions intact |
+| `cp-a/rb-fixture.ps1`, `cp-a/rb-probe.ps1` | harness | Scripts that produced the file above (they run from the scratchpad; the root path is substituted) |
+| `mutation/mutation_cpa_m178_m206.{json,md}`, `regression/mutation-cpa.tail.txt` | FIXTURE | M178–M206 on final code `e75cfd9`: 29/29 killed |

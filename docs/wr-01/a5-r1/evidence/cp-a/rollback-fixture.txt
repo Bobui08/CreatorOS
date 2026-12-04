@@ -1,0 +1,17 @@
+# CP-A rollback fixture (non-elevated, disposable folder, no ACL change), 2026-12-04T13:13:34Z
+## 1. delete-method isolation (junction in root -> sentinel outside)
+robocopy /MIR /XJ -> exit 2 sentinel=False junction=False
+robocopy /MIR /XJD /XJF -> exit 2 sentinel=False junction=False
+robocopy /PURGE /E /XJ -> exit 2 sentinel=False junction=False
+robocopy /MIR /SL /XJ -> exit 2 sentinel=False junction=False
+rmdir /s only -> sentinel=True root=False
+## 2. proposal R.0 / R.P / R.3 blocks extracted from NATIVE_BOUNDARY_PROPOSAL_R1.md
+PASS R.3 refuses without confirmation
+PASS R.0 + R.3 remove the root
+PASS junction targets intact after R.0 + R.3
+PASS R.P refuses root without deploy-state
+PASS R.P + R.3 recover a partial deployment
+PASS junction targets intact after R.P + R.3
+PASS R.P refuses a wrong confirmation
+fixture=~\AppData\Local\Temp\claude\ad3602b5dad0a096\f9c7a4a3-b2d9-4498-8097-4f7f9a424889\scratchpad\rb-fixture-bc39100b elevated=False
+RESULT PASS

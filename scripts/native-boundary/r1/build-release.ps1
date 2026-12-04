@@ -75,7 +75,7 @@ Remove-Item -LiteralPath $tar
 # 1.5 offline, frozen, production-only, scripts disabled, copied files, hoisted (no virtual store links)
 Push-Location $app
 try {
-  Run $pnpm @('install', '--prod', '--frozen-lockfile', '--offline', '--ignore-scripts', '--ignore-pnpmfile', '--config.package-import-method=copy', '--config.node-linker=hoisted', '--config.side-effects-cache=false', '--reporter=append-only')
+  Run $pnpm @('install', '--prod', '--frozen-lockfile', '--offline', '--ignore-scripts', '--ignore-pnpmfile', '--config.verify-store-integrity=true', '--config.package-import-method=copy', '--config.node-linker=hoisted', '--config.side-effects-cache=false', '--reporter=append-only')
 } finally { Pop-Location }
 
 # 1.6 materialize every remaining link (workspace packages) as a real copy; links to outside the release are refused.
@@ -121,6 +121,12 @@ $mf = Join-Path $dst 'manifest.tsv'
 [IO.File]::WriteAllText($mf, (($sorted -join "`n") + "`n"), (New-Object Text.UTF8Encoding($false)))
 $digest = (Get-FileHash -LiteralPath $mf -Algorithm SHA256).Hash.ToLowerInvariant()
 [IO.File]::WriteAllText((Join-Path $dst 'release-digest.txt'), "$digest`n")
+# provenance for RELEASE TRUST (not only integrity): the exact source the bytes came from
+$tree = (& $git -C $Repo rev-parse "$Commit^{tree}"); if ($LASTEXITCODE -ne 0) { Fail 'git rev-parse tree' }
+$lock = (Get-FileHash -LiteralPath (Join-Path $app 'pnpm-lock.yaml') -Algorithm SHA256).Hash.ToLowerInvariant()
+[IO.File]::WriteAllText((Join-Path $Out "$Commit.provenance.txt"),  # beside, not inside, the release (the digest covers app+runtime only)
+ "commit $Commit`ntree $tree`nlockfile-sha256 $lock`nnode-sha256 $h`nbuilt-by-sid $($me.User.Value)`n")
+Write-Host "commit $Commit tree $tree lockfile-sha256 $lock"
 Write-Host "files: $($sorted.Count)"
 Write-Host "RELEASE DIGEST (owner reviews, then types it into Stage 2): $digest"
 Write-Host "release dir: $dst"
