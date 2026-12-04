@@ -1,0 +1,32 @@
+WR-01.A5.R1.CP-A step A1: Stage 1 release build (FIXTURE-FREE, real build; NOT elevated)
+Approval: owner "Duyệt A0" in chat, 2026-12-04 (proposal R1.1 sha256 9bddb8e62971eb2088d0174109c0b75544b4e7b865f7f78417a21ead585745fc + Stage 1 scope).
+Command (proposal §4.1): powershell -NoProfile -ExecutionPolicy Bypass -File scripts\native-boundary\r1\build-release.ps1 -Commit <HEAD>
+Writes: E:\Downloads\wr-studio\.tmp\wr-release\ only. No user, ACL, registry or elevated action.
+
+Attempts (failed builds were disposable and removed with cmd /d /c rmdir /s /q, which does not follow links):
+ 1. a5b8f2c  FAIL before writing: $PSScriptRoot empty in a param() default under PS 5.1 -File.
+ 2. a5b8f2c  (-Out passed explicitly) FAIL after pnpm install: empty Get-Links result -> $null.Count under StrictMode.
+    fix commit b7eaea5.
+ 3. b7eaea5  FAIL during link materialization: `dir /s /al` descends into junctions, so a link was listed again under
+    alias paths; after its real location became a copy, [IO.Directory]::Delete (non-recursive) refused a non-empty
+    real directory. Fail-safe: nothing outside the build was touched. fix commit e4fb23a (real location only).
+ 4. e4fb23a  PASS, exit 0 (about 12 min; most of it hashing 37,440 files).
+
+Output of run 4 (SID redacted):
+ agent user SID (type this into Stage 2): S-1-5-21-…-1001
+ node.exe OK: 3331e1ffe19874215472217c5e94f5a0c6d8e18c4ac7111d3937aa0ad5e9b4a5 (Authenticode Valid, OpenJS Foundation)
+ pnpm: offline, frozen lockfile, prod, ignore-scripts, verify-store-integrity; 139 packages reused, 0 downloaded
+ commit e4fb23a15bb4cbdd80c0821b75777963c66957e7 tree 0df3de78ae20ed210d68c5d4f705300f1d0a82f7
+ lockfile-sha256 8332571cf76695927f4f28ad198bf6094b6e9575f14b0995538899129d2e7561
+ files: 37440
+ RELEASE DIGEST: e99f459fb0843a0e7d7affa0d50685e51eae9fa41c886081107f94277362ebb9
+
+Independent checks after the build:
+ lockfile at commit (git show e4fb23a:pnpm-lock.yaml) sha256 = 8332571c…7561  -> MATCH provenance
+ sha256(manifest.tsv) = e99f459f…ebb9 = release-digest.txt                    -> MATCH
+ reparse points in the release (dir /s /al) = 0
+ manifest rows = 37440; rows matching .env / .sqlite / .db / .mp4 = 0
+ working tree clean (release is under git-ignored .tmp)
+
+Not done (owner, A2): source review of e4fb23a, second independent build for reproducibility (ideally owner-started
+with no agent process running), trust decision. Stage 2 must use digest e99f459f…ebb9 only if A2 accepts it.

@@ -1,6 +1,6 @@
 # WR-01.A5.R1.CP-A: handoff
 
-**Verdict: CP-A PREPARED, NOT EXECUTED.** Steps 1–3 of the GO are done. Steps 4–7 (Stage 1 build, Stage 2, native probes) wait for the owner approvals A0–A4 (`NATIVE_BOUNDARY_PROPOSAL_R1.md` §0). There are no native probe receipts yet.
+**Verdict: CP-A A1 DONE (Stage 1 built); A2–A5 pending.** Steps 1–3 of the GO are done. Steps 4–7 (Stage 1 build, Stage 2, native probes) wait for the owner approvals A0–A4 (`NATIVE_BOUNDARY_PROPOSAL_R1.md` §0). There are no native probe receipts yet.
 
 **New approval digest: proposal R1.1, SHA-256 `9bddb8e62971eb2088d0174109c0b75544b4e7b865f7f78417a21ead585745fc`.** The R1 digest `d4fa748f…c672` is **withdrawn**; do not reuse it.
 
@@ -47,3 +47,11 @@
 - it uses an offline pnpm install from the existing store.
 
 Optionally, also decide on the separate admin account (T12) and the N8 option (a).
+
+## A1 result (after owner approval of A0, 2026-12-04)
+
+- Stage 1 built non-elevated at commit `e4fb23a15bb4cbdd80c0821b75777963c66957e7`, exit 0.
+- **RELEASE DIGEST `e99f459fb0843a0e7d7affa0d50685e51eae9fa41c886081107f94277362ebb9`**, 37,440 files, 0 links. Lockfile hash matches the commit.
+- Provenance: `E:\Downloads\wr-studio\.tmp\wr-release\e4fb23a15bb4cbdd80c0821b75777963c66957e7.provenance.txt`.
+- The first three attempts failed on real `build-release.ps1` defects, fixed in commits `b7eaea5` and `e4fb23a`. All three failures were fail-safe. Details are in `evidence/cp-a/a1-stage1.txt`. The proposal R1.1 digest is unchanged, but the build commit is `e4fb23a`, not the CP-A commit `a5b8f2c`: review the two script fix diffs at A2.
+- **Next, A2 (owner):** review the source and decide on release trust. Ideally, run a second build of `e4fb23a` with no agent running; it must give the same digest.

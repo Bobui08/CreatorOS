@@ -23,3 +23,4 @@ There is no NATIVE or LIVE evidence (S2 BLOCKED, no OAuth, no upload).
 | `cp-a/rollback-fixture.txt` | FIXTURE (non-elevated, disposable folder, no ACL change) | robocopy purge deletes through junctions; `rmdir /s` does not. Proposal R.0, R.P and R.3 blocks extracted and run: 7/7 PASS, sentinel behind 2 junctions intact |
 | `cp-a/rb-fixture.ps1`, `cp-a/rb-probe.ps1` | harness | Scripts that produced the file above (they run from the scratchpad; the root path is substituted) |
 | `mutation/mutation_cpa_m178_m206.{json,md}`, `regression/mutation-cpa.tail.txt` | FIXTURE | M178–M206 on final code `e75cfd9`: 29/29 killed |
+| `cp-a/a1-stage1.txt` | REAL (non-elevated build, approved A0) | Stage 1 at `e4fb23a`: digest `e99f459f…ebb9`, 37,440 files, 0 links, lockfile match; 3 failed attempts and their fixes |
