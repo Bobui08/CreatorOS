@@ -54,18 +54,24 @@ function verifyReadback(db: Db, clock: Clock, s: Scope, i: PublishIntent, obj: R
  *  3. the remote id is persisted as soon as it is returned; 4. readback verifies schedule/visibility.
  * Local receipts are unique; that is NOT exactly-once delivery to a real API.
  */
-export function executePublish(db: Db, clock: Clock, platform: PublishPlatform, s: Scope, intentId: string, job: JobOwner, scheduledFor: string | null, hooks: { afterIntent?: () => void; afterCall?: () => void } = {}): PublishOutcome {
+export function executePublish(db: Db, clock: Clock, platform: PublishPlatform, s: Scope, intentId: string, job: JobOwner, scheduledFor: string | null, hooks: { afterIntent?: () => void; afterCall?: () => void; preCallGate?: () => string[] } = {}): PublishOutcome {
   let i = getIntent(db, s, intentId);
   if (VERIFIED_INTENT_STATES.has(i.state)) return { kind: 'ALREADY_VERIFIED', state: i.state, remoteId: i.remoteId };
   if (['UPLOAD_STARTED', 'UPLOAD_ACCEPTED', 'PROCESSING', 'RECONCILE_REQUIRED'].includes(i.state)) return { kind: 'RECONCILE_REQUIRED', reason: `intent in ${i.state}: possible remote effect, reconcile first` };
   if (i.state !== 'LOCAL_QUEUED') return { kind: 'BLOCKED', reason: `intent in ${i.state}` };
   const m = marker(i);
+  let gate: string[] = [];
   db.tx(() => {
     assertOwnership(db, clock, s, job.id, job.fence, job.worker); // heartbeat/ownership check immediately pre-call
     const h = getHostState(db);
     if (h.emergencyStop) throw Object.assign(new Error('EMERGENCY_STOP'), { stop: true });
+    // A5.R1 CR-A5-10: the caller's full gate (pause/revoke/kill/rights/expiry/digest) is re-evaluated in the SAME
+    // transaction that persists the send intent; any problem leaves the intent LOCAL_QUEUED (nothing was sent).
+    gate = hooks.preCallGate?.() ?? [];
+    if (gate.length) return;
     setIntentState(db, clock, s, i.id, 'LOCAL_QUEUED', 'UPLOAD_STARTED', { marker: m, attemptFence: job.fence, remoteScheduledFor: scheduledFor, reason: 'intent persisted before simulated call' });
   });
+  if (gate.length) return { kind: 'BLOCKED', reason: `PRE_CALL_GATE: ${gate.join(',')}`.slice(0, 300) };
   hooks.afterIntent?.();
   let remoteId: string;
   try {
@@ -99,6 +105,17 @@ export function executePublish(db: Db, clock: Clock, platform: PublishPlatform, 
     return { kind: 'RECONCILE_REQUIRED', reason: 'READBACK_MISSING' };
   }
   return db.tx(() => verifyReadback(db, clock, s, i, obj, scheduledFor, 'UPLOAD_ACCEPTED'));
+}
+
+/**
+ * A5.R1 CR-A5-12: owner adopts ONE verified remote object for a held intent. The caller has read `obj` back by id and
+ * checked its marker; this only records it through the same readback verification (schedule/privacy/processing).
+ */
+export function adoptVerifiedRemote(db: Db, clock: Clock, s: Scope, intentId: string, obj: RemoteObject, expectedSchedule: string | null): PublishOutcome {
+  const i = getIntent(db, s, intentId);
+  if (i.state !== 'RECONCILE_REQUIRED') return { kind: 'BLOCKED', reason: `nothing to adopt in ${i.state}` };
+  if (i.remoteId && i.remoteId !== obj.remoteId) return { kind: 'BLOCKED', reason: 'ADOPT_REMOTE_ID_CONFLICT: intent already has another remote id' };
+  return db.tx(() => verifyReadback(db, clock, s, i, obj, expectedSchedule, 'RECONCILE_REQUIRED'));
 }
 
 export type ReconcileOutcome = PublishOutcome | { kind: 'HELD'; reason: string } | { kind: 'SAFE_TO_RETRY'; reason: string };
@@ -136,6 +153,11 @@ export function reconcileIntent(db: Db, clock: Clock, platform: PublishPlatform,
     return { kind: 'BLOCKED', reason: 'DUPLICATE_REMOTE_OBJECTS' };
   }
   if (found.length === 1) return db.tx(() => verifyReadback(db, clock, s, cur, found[0]!, expectedSchedule, 'RECONCILE_REQUIRED'));
+  if (platform.absenceProvesNoEffect !== true) {
+    // A5.R1 CR-A5-15: a call was made (marker persisted) and the marker is not found. On a real platform that is not
+    // proof of "no effect" (indexing lag, missing tags, partial session): owner decides, never SAFE_TO_RETRY.
+    return { kind: 'HELD', reason: 'MARKER_NOT_FOUND_IS_NOT_PROOF: a call was made; owner must check the account (no automatic re-upload)' };
+  }
   const age = clock.nowMs() - Date.parse(cur.updatedAt);
   const window = opts.visibilityWindowMs ?? platform.visibilityDelayMs + 60_000;
   if (age < window) return { kind: 'HELD', reason: `no object visible yet; holding until the readback window (${window} ms) passes` };

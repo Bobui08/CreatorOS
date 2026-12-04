@@ -197,6 +197,9 @@ export async function executeJob(deps: WorkflowDeps, c: Claimed, worker: string)
     case 'production':
       // A4 production stages are claimed and executed only by ProductionService (kinds ['production']), never here.
       return { to: 'BLOCKED', reason: 'PRODUCTION_STAGE_NOT_EXECUTED_BY_A1_WORKFLOW' };
+    case 'publish_a5':
+      // A5.R1 CR-A5-09: A5 dispatch jobs are claimed and executed only by the A5 worker (runA5PublishJob), never here.
+      return { to: 'BLOCKED', reason: 'A5_JOB_NOT_EXECUTED_BY_A1_WORKFLOW' };
     case 'analytics': {
       for (const i of listIntents(db, s, contentId)) {
         const snaps = mockSnapshots(s, { platform: i.destination, accountId: i.accountId, contentId, periodStart: clock.nowIso(), periodEnd: clock.nowIso(), nowIso: clock.nowIso(), seed: `${i.id}` });

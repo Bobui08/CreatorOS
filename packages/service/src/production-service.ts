@@ -353,6 +353,25 @@ export class ProductionService {
     if (digest(req) !== r.digest) throw new AppError('VALIDATION_FAILED', 'REQUEST_DIGEST_MISMATCH: stored request does not match its digest');
     return { req, status: String(r.status), held: JSON.parse(String(r.held_reasons_json)) as string[], runId: (r.run_id as string) ?? null, redo: JSON.parse(String(r.redo_json)) as Record<string, number>, digest: String(r.digest), createdAt: String(r.created_at), createdBy: String(r.created_by) };
   }
+  /**
+   * A5.R1 CR-A5-13: rights snapshot for the A5 publisher: the ACTUAL used asset receipts with their effective status,
+   * the rendered master and the A4 release reasons that keep rights pending. Null when the production does not exist.
+   */
+  a5RightsSnapshot(s: Scope, requestId: string): { contentId: string; masterSha256: string; receipts: Array<{ receiptId: string; kind: string; status: string; fileSha256: string | null }>; pending: string[] } | null {
+    let r;
+    try {
+      r = this.loadRequest(s, requestId);
+    } catch {
+      return null;
+    }
+    const eff = this.effectiveRights(s);
+    const receipts = [...this.usedReceiptIds(s, r.req)].map((id) => {
+      const e = eff.get(id);
+      return { receiptId: id, kind: e?.kind ?? 'MISSING', status: e?.status ?? 'MISSING', fileSha256: e?.fileSha256 ?? null };
+    });
+    const rel = this.release(s, r.req);
+    return { contentId: requestId, masterSha256: this.master(s, requestId)?.sha256 ?? '', receipts, pending: rel.rightsPending };
+  }
   private setRequestState(s: Scope, requestId: string, status: string, held: string[], runId?: string) {
     this.db.run(`UPDATE production_requests SET status = ?, held_reasons_json = ?, run_id = coalesce(?, run_id), updated_at = ? WHERE workspace_id = ? AND channel_id = ? AND id = ?`, [status, JSON.stringify(held), runId ?? null, this.clock.nowIso(), s.ws, s.ch, requestId]);
   }

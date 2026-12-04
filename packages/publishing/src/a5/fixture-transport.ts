@@ -1,4 +1,4 @@
-import { sha256Hex, type PublishTransport, type TransportRequest, type TransportResult } from '@wr/contracts';
+import { sha256Hex, type PublishTransport, type TransportCtx, type TransportRequest, type TransportResult } from '@wr/contracts';
 import { ENDPOINTS, isObj, normalizeInstant } from './capabilities.ts';
 
 /**
@@ -17,6 +17,8 @@ export interface RecordedRequest {
   file: TransportRequest['file'] | null;
   /** The credential REFERENCE passed by the caller (never a secret value). */
   credentialRef: string;
+  /** A5.R1 CR-A5-08: what was actually streamed from the verified handle (null when no handle was passed). */
+  streamed: { sha256: string; bytes: number; hashMatches: boolean } | null;
 }
 
 const SECRET_LIKE = /\s|^(?:bearer|basic)\b|^ya29\.|^EAA|^sk-|^ghp_|^gho_|^xox[abp]-/i;
@@ -55,7 +57,7 @@ export class FixtureTransport implements PublishTransport {
     return op === undefined ? this.recorded : this.recorded.filter((r) => r.op === op);
   }
 
-  send(req: TransportRequest, ctx: { credentialRef: string }): TransportResult {
+  send(req: TransportRequest, ctx: TransportCtx): TransportResult {
     if (typeof ctx.credentialRef !== 'string' || ctx.credentialRef.length === 0 || ctx.credentialRef.length > 128 || SECRET_LIKE.test(ctx.credentialRef)) {
       throw new Error('FIXTURE_SECRET_REJECTED: credentialRef must be a reference, not a secret');
     }
@@ -67,9 +69,25 @@ export class FixtureTransport implements PublishTransport {
       body: clone(req.body) ?? null,
       file: req.file ? { ...req.file } : null,
       credentialRef: ctx.credentialRef,
+      streamed: null,
     });
+    // CR-A5-08: stream the verified handle (hash-while-send) exactly like a live transport would. A mismatch after the
+    // bytes left is AMBIGUOUS: the remote may have accepted them, so it is never retried.
+    let postSend: TransportResult | null = null;
+    if (req.file && ctx.upload) {
+      if (ctx.upload.sha256 !== req.file.sha256 || ctx.upload.bytes !== req.file.bytes) throw new Error('FIXTURE_UPLOAD_HANDLE_MISMATCH: handle is for other bytes');
+      for (const c of ctx.upload.chunks()) void c;
+      const got = ctx.upload.result();
+      const hashMatches = got.sha256 === req.file.sha256 && got.bytes === req.file.bytes;
+      this.recorded[this.recorded.length - 1]!.streamed = { ...got, hashMatches };
+      if (!hashMatches) postSend = { kind: 'AMBIGUOUS', reason: 'POST_SEND_HASH_MISMATCH: streamed bytes differ from the approved sha256' };
+    }
     const q = this.queues.get(req.op);
     const step = q && q.length > 0 ? q.shift() : undefined;
+    if (postSend) {
+      if (step === undefined ? this.remote : step && 'effect' in step) this.remote?.handle(clone(req));
+      return postSend;
+    }
     if (step === undefined) {
       if (this.remote) return this.remote.handle(clone(req));
       throw new Error(`FIXTURE_NO_SCRIPT: ${req.op}`);
@@ -258,7 +276,8 @@ export class FixtureRemote {
           processedMs: this.nowMs + this.processingDelayMs,
         };
         this.youtube.set(id, o);
-        return ok(this.ytResource(o), {}, 200);
+        // Final resumable PUT succeeds with 201 Created (guides/using_resumable_upload_protocol, read 2026-12-04).
+        return ok(this.ytResource(o), {}, 201);
       }
       case yt.status.op: {
         const ids = (req.query?.['id'] ?? '').split(',').filter(Boolean);

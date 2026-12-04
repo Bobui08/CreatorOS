@@ -55,7 +55,8 @@
         "metadata",
         "publish",
         "analytics",
-        "production"
+        "production",
+        "publish_a5"
       ],
       "type": "string"
     },

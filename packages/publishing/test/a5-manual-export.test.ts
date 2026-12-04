@@ -28,7 +28,7 @@ const CREATIVE: CreativeInput = {
   claims: [],
   affiliate: { urls: ['https://go.example.com/tool'] },
   paidPromotion: false,
-  syntheticMedia: true,
+  syntheticMedia: true, madeForKids: false,
 };
 const manifest = buildManifest(MASTER, POLICY, CREATIVE, { tiktok: { scheduleUtc: '2026-12-10T15:00:00Z' } }).manifest!;
 const OPTS = { spoolRelPath: 'spool/c1-r2.mp4', displayZones: ['Asia/Ho_Chi_Minh'] };

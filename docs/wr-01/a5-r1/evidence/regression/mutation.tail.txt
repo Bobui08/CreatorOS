@@ -1,0 +1,40 @@
+[mutation 10:19:39] M193 KILLED   (16/51, 34s) A5-T05 replay, expiry, revoke and edits invalidate the approval metadata edit, schedule edit, master change, rights revoke and wrong channel all block
+[mutation 10:20:11] M194 KILLED   (17/51, 34s) A5-T05 replay, expiry, revoke and edits invalidate the approval metadata edit, schedule edit, master change, rights revoke and wrong channel all block
+[mutation 10:20:12] M195 KILLED   (18/51, 33s) A5-T05 replay, expiry, revoke and edits invalidate the approval an approval bound to one intent cannot be replayed onto another
+[mutation 10:20:45] M196 KILLED   (19/51, 34s) A5-T04 only the owner can approve (API/CLI/MCP principals cannot mint approval) LIVE approvals are refused in A5; approval without human playback of THIS master is refused
+[mutation 10:20:46] M197 KILLED   (20/51, 34s) A5-T04 only the owner can approve (API/CLI/MCP principals cannot mint approval) agent, MCP, worker and a forged {kind:owner} object are refused; nothing is stored
+[mutation 10:21:35] M198 KILLED   (21/51, 50s) A5-T05 replay, expiry, revoke and edits invalidate the approval expiry and revocation block dispatch
+[mutation 10:21:38] M199 KILLED   (22/51, 52s) A5-T05 replay, expiry, revoke and edits invalidate the approval kill switch blocks new dispatch before any adapter call
+[mutation 10:22:10] M200 KILLED   (23/51, 34s) A5 review fixes and mutation gaps (round 2) review P1-1: a known remote id that cannot be read back is HELD, never SAFE_TO_RETRY (no duplicate upload)
+[mutation 10:22:13] M201 KILLED   (24/51, 34s) A5 review fixes and mutation gaps (round 2) review P1-2: the A1 simulator reconcile and worker sweep never touch an A5-owned intent
+[mutation 10:22:44] M202 KILLED   (25/51, 34s) A5.R1 CR-A5-14 (M202): A1 publish job never dispatches an A5-owned intent a retried A1 publish job hits the A5_INTENT guard and leaves the intent untouched
+[mutation 10:22:47] M203 KILLED   (26/51, 34s) A5 live gate (deny by default) live transport and the live flag can never pass
+[mutation 10:23:18] M205 KILLED   (27/51, 31s) A5 YouTube adapter review P2-5: a session URI on any other host never receives the bytes or the credential
+[mutation 10:23:21] M204 KILLED   (28/51, 37s) A5-T04/T25 publishing interfaces review P2-2/P2-3/P2-8: approve and manual export need a manifest that passes the CURRENT policy and a scope that matches it; re-set policy wins
+[mutation 10:23:52] M207 INVALID  (29/51, 31s) typecheck failed: packages/publishing/src/dispatch.ts(334,29): error TS18048: 'row' is possibly 'undefined'.
+[mutation 10:24:14] M206 KILLED   (30/51, 56s) A5 review fixes and mutation gaps (round 2) review P3: a BLOCKED prepare never consumes the approval
+[mutation 10:25:08] M208 KILLED   (31/51, 75s) CR-A5-07 trusted storage by id a manifest that is not in the store, or an account whose stored identity differs, blocks before any call
+[mutation 10:25:20] M209 KILLED   (32/51, 65s) CR-A5-08 verified handle, hash-while-send streams the verified spool bytes once; the transport sees a matching hash
+[mutation 10:25:45] M210 KILLED   (33/51, 37s) CR-A5-08 verified handle, hash-while-send bytes changed after verification are AMBIGUOUS (never retried), not a definite failure
+[mutation 10:25:59] M211 KILLED   (34/51, 39s) CR-A5-09 dedicated job kind and worker refuses a non-publish_a5 job and a payload with extra fields
+[mutation 10:26:33] M212 KILLED   (35/51, 47s) CR-A5-09 dedicated job kind and worker no environment variable or self-declared transport enables a live path
+[mutation 10:26:43] M213 SURVIVED (36/51, 44s) all 23 targeted tests passed
+[mutation 10:27:09] M214 KILLED   (37/51, 36s) CR-A5-10 atomic re-check at the send-intent tx and the final pre-network boundary rights revoked between the gate and the send-intent transaction: BLOCKED, intent stays LOCAL_QUEUED, nothing sent
+[mutation 10:27:19] M215 KILLED   (38/51, 35s) CR-A5-10 atomic re-check at the send-intent tx and the final pre-network boundary approval revoked or lease lost right before the network: definite BLOCKED, no initiate
+[mutation 10:27:46] M216 KILLED   (39/51, 37s) CR-A5-11 least-privilege installed-app OAuth (no consent, no network) requests exactly youtube.upload + youtube.readonly with PKCE S256, state and a 127.0.0.1 loopback
+[mutation 10:27:54] M217 KILLED   (40/51, 35s) CR-A5-12 owner-only HELD resolution agents cannot resolve; ABANDON blocks for good and never re-uploads
+[mutation 10:28:23] M218 KILLED   (41/51, 37s) CR-A5-12 owner-only HELD resolution ADOPT requires a readable object carrying this intent marker
+[mutation 10:28:32] M219 KILLED   (42/51, 37s) CR-A5-13 rights bound to the A4 receipts, master and playback pending code/GSAP receipt -> UNKNOWN; revoked -> REVOKED; other master -> problem
+[mutation 10:28:59] M220 KILLED   (43/51, 36s) CR-A5-13 rights bound to the A4 receipts, master and playback pending code/GSAP receipt -> UNKNOWN; revoked -> REVOKED; other master -> problem
+[mutation 10:29:08] M221 KILLED   (44/51, 36s) CR-A5-15 no retry from marker absence; durable send journal ambiguous before an id, marker not found after the window: HELD (owner), never SAFE_TO_RETRY
+[mutation 10:29:31] M222 KILLED   (45/51, 32s) CR-A5-15 no retry from marker absence; durable send journal ambiguous before an id, marker not found after the window: HELD (owner), never SAFE_TO_RETRY
+[mutation 10:29:39] M223 KILLED   (46/51, 31s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) insert body: private, explicit paid-placement false, made-for-kids from the content
+[mutation 10:30:00] M225 INVALID  (47/51, 20s) typecheck failed: packages/publishing/src/a5/youtube.ts(191,11): error TS2367: This comparison appears to be unintentional because the types '200 | 201' and '299' have no overlap.
+[mutation 10:30:02] M224 KILLED   (48/51, 31s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) insert body: private, explicit paid-placement false, made-for-kids from the content
+[mutation 10:30:32] M226 KILLED   (49/51, 32s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) executor: refused URLs are never fetched; redirects/oversize after a write are AMBIGUOUS; the token never leaks
+[mutation 10:30:34] M227 KILLED   (50/51, 32s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) allowlist: https, exact hosts/paths, default port, no userinfo or fragment
+[mutation 10:31:05] M228 KILLED   (51/51, 32s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) executor: refused URLs are never fetched; redirects/oversize after a write are AMBIGUOUS; the token never leaks
+[mutation 10:31:05] A1: selected 51 executed 51 killed 47 survived 2 invalid 2 timeout 0 infra 0
+[mutation 10:31:05] integrity: OK
+[mutation 10:31:05] wrote docs\wr-01\a5-r1\evidence\mutation\mutation_r1.json and .md
+EXIT=0

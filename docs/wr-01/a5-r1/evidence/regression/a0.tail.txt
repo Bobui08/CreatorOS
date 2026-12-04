@@ -1,0 +1,40 @@
+✔ Q-06 channel-scoped claim never returns another channel's job; FK rejects unknown channel (24.6101ms)
+✔ Q-07 (F-03) a job that crashes on every claim is parked FAILED_FINAL after max_attempts, not reclaimed forever (30.1623ms)
+✔ C2-01 Claude success, no fallback (361.3305ms)
+✔ C2-02 Claude quota -> Antigravity success (832.8996ms)
+✔ C2-03 Claude + Antigravity quota -> Codex success (643.1834ms)
+✔ C2-04 all exhausted -> WAITING_AGENT (no recursion, bounded) (687.2505ms)
+✔ C2-05 AUTH_REQUIRED disables provider; next provider used; second task skips it (611.3755ms)
+✔ C2-06 transient retry bounded to 2, then alternate (802.549ms)
+✔ C2-07 transient then success on same provider (570.1778ms)
+✔ C2-08 invalid output -> one repair -> success (463.2597ms)
+✔ C2-09 invalid twice -> alternate provider (671.9372ms)
+✔ C2-10 POLICY_REFUSAL stops; never routed to alternate (188.3715ms)
+✔ C2-11 PERMISSION_DENIED stops; never routed to alternate (189.9532ms)
+✔ C2-12 UNKNOWN failure stops for diagnosis (240.5204ms)
+✔ C2-13 timeout kills the whole process tree (child + grandchild) (7224.3583ms)
+✔ C2-14 metered / unknown billing blocked at $0 -> BLOCKED COST_NOT_AUTHORIZED (17.2282ms)
+✔ C2-15 provider not installed/ready -> skipped; none ready -> WAITING_AGENT (17.2157ms)
+✔ C2-16 cross-channel output rejected (identity check) (394.6379ms)
+✔ C2-17 output written outside workdir is never adopted (440.9808ms)
+✔ C2-18 model claiming QA PASS does not bypass independent schema check (461.377ms)
+✔ C2-19 stale attempt output is fenced (late result rejected) (60.51ms)
+✔ C2-20 resume from neutral checkpoint: validated artifact reused, no provider call (227.1759ms)
+✔ C2-21 tampered adopted artifact is not trusted on resume (494.1744ms)
+✔ C2-22 same taskId with different content is refused (immutable task) (285.4766ms)
+✔ C2-23 invalid task envelopes rejected before dispatch (1.5338ms)
+✔ C2-24 global maxAttempts bounds total work across providers (793.2727ms)
+✔ C2-25 role capability filters providers before preference order (214.8152ms)
+✔ C2-26 isInside rejects traversal (3.826ms)
+✔ C2-27 (F-01) refusal is sticky: re-routing the same task later never dispatches to an alternate (433.2266ms)
+✔ C2-28 (F-02) late output from a superseded attempt is never adopted (per-attempt dirs) (3730.8996ms)
+✔ C2-29 (F-03) maxAttempts is durable across route() calls (526.3545ms)
+✔ C2-30 (F-06) output reached through a junction/symlink outside the attempt dir is rejected (401.622ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22474.8886

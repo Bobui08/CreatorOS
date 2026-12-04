@@ -22,6 +22,11 @@ import { MARKER_TAG_LENGTH, youtubeTagsLength } from './metadata.ts';
  */
 export const CANCEL_UNSUPPORTED_REASON = 'remote delete/unschedule is a destructive external effect; owner-only with separate approval';
 
+/** Session URI without its upload_id (which authorises writes to the session): safe to journal. */
+export function redactSession(uri: string): string {
+  return uri.replace(/([?&]upload_id=)[^&#]*/u, '$1<redacted>');
+}
+
 /** Searchable marker tag: `wrm-` + first 12 hex of sha256(marker). */
 export function youtubeMarkerTag(marker: string): string {
   return `wrm-${sha256Hex(marker).slice(0, 12)}`;
@@ -124,10 +129,13 @@ export class YouTubeAdapter implements PublisherAdapter {
         snippet: { title: y.title, description: y.description, tags: [...y.tags, youtubeMarkerTag(ctx.marker)], categoryId: y.categoryId, defaultLanguage: y.defaultLanguage },
         status: {
           privacyStatus: 'private',
-          selfDeclaredMadeForKids: false,
+          selfDeclaredMadeForKids: y.selfDeclaredMadeForKids,
           containsSyntheticMedia: y.containsSyntheticMedia,
           ...(y.publishAtUtc !== null ? { publishAt: y.publishAtUtc } : {}),
         },
+        // CR-A5-16: since 2026-11-16 an omitted declaration is "unset", not false (revision_history). A5 paid promotion is
+        // UNSUPPORTED on YouTube (blocked at validation), so the declaration is always explicit false.
+        paidProductPlacementDetails: { hasPaidProductPlacement: false },
       },
     };
     const put: TransportRequest = {
@@ -156,8 +164,11 @@ export class YouTubeAdapter implements PublisherAdapter {
     if (p.platform !== 'youtube' || p.requests.length !== 2) return { kind: 'BLOCKED', reason: 'PREPARED_SHAPE_INVALID' };
     if (p.requestDigest !== digest(p.requests)) return { kind: 'BLOCKED', reason: 'PREPARED_DIGEST_MISMATCH' };
     if (p.marker !== ctx.marker) return { kind: 'BLOCKED', reason: 'MARKER_MISMATCH' };
+    // No verified upload handle: refuse before the insert is initiated, so no orphan upload session is opened.
+    if (!ctx.upload) return { kind: 'BLOCKED', reason: 'UPLOAD_HANDLE_MISSING' };
     const [initReq, putReq] = p.requests as [TransportRequest, TransportRequest];
     const c = { credentialRef: ctx.credentialRef };
+    ctx.journal?.({ kind: 'INIT_SENT', op: initReq.op });
     const init = t.send(initReq, c);
     if (init.kind === 'NOT_SENT') return { kind: 'RETRYABLE', reason: `INIT_NOT_SENT:${init.reason}`, retryAfterMs: null };
     if (init.kind === 'AMBIGUOUS') return { kind: 'AMBIGUOUS', reason: `INIT_AMBIGUOUS:${init.reason}` };
@@ -166,13 +177,20 @@ export class YouTubeAdapter implements PublisherAdapter {
     if (!session) return { kind: 'AMBIGUOUS', reason: 'INIT_NO_SESSION_URI' };
     // Review P2-5: never send bytes or the credential to a host the init response chose. A session may exist remotely.
     if (!/^https:\/\/www\.googleapis\.com\/upload\/youtube\/v3\/videos\?[^#]*upload_id=/.test(session)) return { kind: 'AMBIGUOUS', reason: 'INIT_SESSION_URI_UNTRUSTED_HOST' };
+    // CR-A5-15: journal the (redacted) session before any byte is sent; the upload_id itself is a bearer-like secret.
+    ctx.journal?.({ kind: 'SESSION_OPENED', sessionRedacted: redactSession(session), sessionDigest: sha256Hex(session) });
+    if (!ctx.upload) return { kind: 'AMBIGUOUS', reason: 'UPLOAD_HANDLE_MISSING_AFTER_SESSION' };
     // Session exists: from here on, be conservative — a transport failure is AMBIGUOUS, never retried blindly.
-    const put = t.send({ ...putReq, url: session }, c);
+    const put = t.send({ ...putReq, url: session }, { ...c, upload: ctx.upload });
     if (put.kind === 'NOT_SENT') return { kind: 'AMBIGUOUS', reason: `UPLOAD_NOT_SENT_AFTER_SESSION:${put.reason}` };
     if (put.kind === 'AMBIGUOUS') return { kind: 'AMBIGUOUS', reason: `UPLOAD_AMBIGUOUS:${put.reason}` };
     if (put.status === 200 || put.status === 201) {
-      const id = isObj(put.body) && typeof put.body['id'] === 'string' ? put.body['id'] : null;
+      const id = isObj(put.body) && typeof put.body['id'] === 'string' && /^[A-Za-z0-9_-]{6,64}$/.test(put.body['id']) ? put.body['id'] : null;
       if (!id) return { kind: 'AMBIGUOUS', reason: 'UPLOAD_OK_WITHOUT_ID' };
+      ctx.journal?.({ kind: 'REMOTE_ID', remoteId: id });
+      // CR-A5-16: the documented completion status is 201 Created. Anything else with an id is kept as an early id and
+      // read back by reconcile, never treated as a verified create.
+      if (put.status !== 201) return { kind: 'AMBIGUOUS', reason: `UPLOAD_UNEXPECTED_${put.status}`, remoteId: id };
       return { kind: 'ACCEPTED', remoteId: id };
     }
     if (put.status === 401) return { kind: 'AUTH_REQUIRED', reason: `UPLOAD_HTTP_401:${errorReason(put.body)}` };

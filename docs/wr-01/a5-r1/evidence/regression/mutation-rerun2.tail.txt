@@ -1,0 +1,10 @@
+[mutation 12:22:54] heavy-suite lease 135cd4c9-2094-4e09-9463-ee99690863db
+[mutation 12:22:55] baseline: 1 test files in an unmutated copy
+[mutation 12:23:27] baseline: PASS (26/26 passed, 11s)
+[mutation 12:24:08] M223 KILLED   (1/4, 41s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) insert body: private, explicit paid-placement false, made-for-kids from the content
+[mutation 12:24:10] M224 KILLED   (2/4, 42s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) insert body: private, explicit paid-placement false, made-for-kids from the content
+[mutation 12:24:46] M230 KILLED   (3/4, 38s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) no upload handle: refused before the insert is initiated (no orphan session)
+[mutation 12:24:47] M232 KILLED   (4/4, 37s) CR-A5-13 rights bound to the A4 receipts, master and playback pending code/GSAP receipt -> UNKNOWN; revoked -> REVOKED; other master -> problem
+[mutation 12:24:48] A1: selected 4 executed 4 killed 4 survived 0 invalid 0 timeout 0 infra 0
+[mutation 12:24:48] integrity: OK
+[mutation 12:24:48] wrote docs\wr-01\a5-r1\evidence\mutation\mutation_r1_rerun2.json and .md

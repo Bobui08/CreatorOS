@@ -30,12 +30,11 @@ Date: 2026-12-04. Budget: $0 extra. Nothing in A5 connected an account, used OAu
 
 A real boundary needs a second OS principal that owns the credential store, the authorization ledger and the spool. The agent's user can then neither read nor write them. Creating a local user or changing ACLs on real directories requires owner approval, which A5 does not have. So no native adversarial test ran, and **A5_SECURITY_GATE stays HOLD**. Mock isolation is not claimed as real isolation.
 
-Proposed minimal Windows setup, for the owner to approve separately. None of this has been done.
-1. Create a standard (non-admin) local user `wr-publisher` with no interactive logon right (`secpol` → Deny log on locally).
-2. Create `C:\ProgramData\wr-publisher\{spool,ledger,keys}`. Disable ACL inheritance. Grant full control to `wr-publisher` and SYSTEM, and read-only on `spool` for the owner user. The agent user gets no ACE.
-3. Store OAuth tokens in `wr-publisher`'s own Credential Manager (DPAPI, per-user). The app's `Keychain` interface gets an OS backend that runs only inside the publisher process.
-4. Run the publisher as that user: a Task Scheduler task or service, manual start only (no scheduler activation in A5). It listens on a named pipe ACL'd to the owner user and accepts only typed, allowlisted requests (`dispatch <intentId>`, `status`, `reconcile`). Approvals are verified against a key that only the publisher can read.
-5. Native adversarial test, run as the agent/owner user, must all fail with access denied: read `keys`, write `ledger`, replace a spool file, send an unapproved pipe request, and change bytes after approval.
+**Canonical native-boundary plan (A5.R1, CR-A5-06):** `E:\Downloads\wr-studio\docs\wr-01\a5-r1\NATIVE_BOUNDARY_PROPOSAL_R1.md`.
+- **What it uses:** only `E:\wr-publisher`, a non-admin local user `wr-publisher`, SID-based ACLs, and a release built non-elevated and re-verified by digest.
+- **What it does not need:** no registry change, no `secpol` (not available on Windows Home), no service and no scheduled task.
+- **Withdrawn:** the earlier five-step list in this section (`C:\ProgramData\wr-publisher`, `secpol` logon denial, Task Scheduler or service, named pipe). Do not use it.
+- **Status:** proposed, not approved, not executed (S2 BLOCKED).
 
 macOS equivalent (MACOS = NOT_RUN): a dedicated hidden user and launchd daemon, a per-user keychain for that user, and a `0700` spool owned by it.
 

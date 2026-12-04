@@ -1,0 +1,254 @@
+{
+  "schema": "wr.a1.mutation-report/1",
+  "task": "A1-T22",
+  "command": "node tests/mutation/run-mutations.ts --only M223,M224,M230,M232 --no-a0 --concurrency 2 --timeout 300 --out docs/wr-01/a5-r1/evidence/mutation --report mutation_r1_rerun2",
+  "startedAt": "2026-12-04T12:22:54.974Z",
+  "finishedAt": "2026-12-04T12:24:48.170Z",
+  "durationMs": 113196,
+  "host": {
+    "platform": "win32 10.0.26340",
+    "arch": "x64",
+    "hostname": "<host>",
+    "cpus": 12,
+    "totalMemGb": 23.8,
+    "freeMemGbAtStart": 8.5
+  },
+  "node": "v24.15.0",
+  "gitHead": "74ab5db380fc28a16eb788e450082d1827a89a0b",
+  "gitHeadNote": "working tree differs from HEAD in 34 path(s) under packages/apps/tests (mutants ran against the working tree; the commit that adds this report contains it): apps/cli/src/main.ts, packages/contracts/schemas/A5DestinationMeta.schema.json, packages/contracts/schemas/A5YouTubeMeta.schema.json, packages/contracts/schemas/Job.schema.json, packages/contracts/schemas/MetadataManifest.schema.json, packages/contracts/src/publishing-a5.ts, packages/contracts/src/schemas.ts, packages/core/src/keychain.ts, packages/publishing/src/a5/facebook.ts, packages/publishing/src/a5/fixture-transport.ts, packages/publishing/src/a5/index.ts, packages/publishing/src/a5/metadata.ts, packages/publishing/src/a5/youtube.ts, packages/publishing/src/dispatch.ts, packages/publishing/src/publisher.ts, packages/publishing/src/release-approval.ts, packages/publishing/src/sim-platform.ts, packages/publishing/src/spool.ts, packages/publishing/test/a5-adapters.test.ts, packages/publishing/test/a5-demo.test.ts, packages/publishing/test/a5-manual-export.test.ts, packages/publishing/test/a5-metadata.test.ts, packages/service/src/production-service.ts, packages/service/src/publishing-a5-service.ts, packages/service/src/service.ts, packages/service/src/workflow.ts, tests/e2e/publishing.spec.ts, tests/integration/publishing-a5-interfaces.test.ts, tests/mutation/run-mutations.ts, tests/stress/publishing-a5-stress.ts, packages/publishing/src/a5/live/, packages/publishing/src/a5/rights.ts, packages/publishing/test/a5-r1.test.ts, tests/integration/a5-m202.test.ts",
+  "concurrency": 2,
+  "perMutantTimeoutMs": 300000,
+  "isolation": "per-mutant copy in os.tmpdir() excluding .git/.tmp/docs/spikes/node_modules; node_modules rebuilt with junctions to the original store, @wr/* re-pointed into the copy (verified by realpath before each run)",
+  "classificationRules": {
+    "KILLED": ">= 1 targeted test failed with an assertion failure (vitest JSON assertionResults)",
+    "SURVIVED": "all targeted tests passed",
+    "INVALID": "replacement did not apply exactly once, typecheck (tsc -p tsconfig.json) failed, test files failed to collect/load, or tests failed only with non-assertion errors",
+    "TIMEOUT": "per-mutant deadline 300s; process tree killed",
+    "INFRA": "harness/runner problem (no JSON report, copy failure)"
+  },
+  "baseline": {
+    "status": "PASS",
+    "files": [
+      "packages/publishing/test/a5-r1.test.ts"
+    ],
+    "typecheck": {
+      "ok": true,
+      "ms": 20051,
+      "errors": ""
+    },
+    "tests": {
+      "total": 26,
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0
+    },
+    "perFileMs": {
+      "packages/publishing/test/a5-r1.test.ts": 3662
+    },
+    "failures": [],
+    "ms": 10635,
+    "cleanup": null
+  },
+  "a1": {
+    "summary": {
+      "selected": 4,
+      "executed": 4,
+      "killed": 4,
+      "survived": 0,
+      "invalid": 0,
+      "timeout": 0,
+      "infra": 0
+    },
+    "survivors": [],
+    "mutants": [
+      {
+        "id": "M223",
+        "guard": "a5r1-policy",
+        "file": "packages/publishing/src/a5/youtube.ts",
+        "desc": "paid placement declaration left unset (CR-A5-16)",
+        "search": "        paidProductPlacementDetails: { hasPaidProductPlacement: false },\n",
+        "replace": "",
+        "targetTests": [
+          "packages/publishing/test/a5-r1.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "CR-A5-16 request policy and the strict live executor (injected fetch, no network) insert body: private, explicit paid-placement false, made-for-kids from the content",
+          "file": "publishing/test/a5-r1.test.ts",
+          "message": "AssertionError: expected undefined to deeply equal { hasPaidProductPlacement: false } | at ~/AppData/Local/Temp/wr-a1mut-M223-mz6awF/packages/publishing/test/a5-r1.test.ts:338:49"
+        },
+        "failingTests": [
+          "CR-A5-16 request policy and the strict live executor (injected fetch, no network) insert body: private, explicit paid-placement false, made-for-kids from the content"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24897,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 14603
+        },
+        "durationMs": 40604,
+        "cleanup": null
+      },
+      {
+        "id": "M224",
+        "guard": "a5r1-policy",
+        "file": "packages/publishing/src/a5/youtube.ts",
+        "desc": "made-for-kids sent as a global literal (CR-A5-16)",
+        "search": "          selfDeclaredMadeForKids: y.selfDeclaredMadeForKids,",
+        "replace": "          selfDeclaredMadeForKids: false,",
+        "targetTests": [
+          "packages/publishing/test/a5-r1.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "CR-A5-16 request policy and the strict live executor (injected fetch, no network) insert body: private, explicit paid-placement false, made-for-kids from the content",
+          "file": "publishing/test/a5-r1.test.ts",
+          "message": "AssertionError: expected false to be true // Object.is equality | at ~/AppData/Local/Temp/wr-a1mut-M224-5IX30g/packages/publishing/test/a5-r1.test.ts:345:152"
+        },
+        "failingTests": [
+          "CR-A5-16 request policy and the strict live executor (injected fetch, no network) insert body: private, explicit paid-placement false, made-for-kids from the content"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 25189,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 15265
+        },
+        "durationMs": 41833,
+        "cleanup": null
+      },
+      {
+        "id": "M230",
+        "guard": "a5r1-handle",
+        "file": "packages/publishing/src/a5/youtube.ts",
+        "desc": "insert initiated without a verified upload handle (orphan session) (review P3)",
+        "search": "    if (!ctx.upload) return { kind: 'BLOCKED', reason: 'UPLOAD_HANDLE_MISSING' };",
+        "replace": "",
+        "targetTests": [
+          "packages/publishing/test/a5-r1.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "CR-A5-16 request policy and the strict live executor (injected fetch, no network) no upload handle: refused before the insert is initiated (no orphan session)",
+          "file": "publishing/test/a5-r1.test.ts",
+          "message": "AssertionError: expected { kind: 'AMBIGUOUS', …(1) } to deeply equal { kind: 'BLOCKED', …(1) } | at ~/AppData/Local/Temp/wr-a1mut-M230-gd8ij3/packages/publishing/test/a5-r1.test.ts:398:73"
+        },
+        "failingTests": [
+          "CR-A5-16 request policy and the strict live executor (injected fetch, no network) no upload handle: refused before the insert is initiated (no orphan session)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24296,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11532
+        },
+        "durationMs": 37792,
+        "cleanup": null
+      },
+      {
+        "id": "M232",
+        "guard": "a5r1-rights",
+        "file": "packages/publishing/src/a5/rights.ts",
+        "desc": "rights binding echoes the request instead of the snapshot (review P2-10)",
+        "search": "binding: { contentId: snap.contentId, masterSha256: snap.masterSha256,",
+        "replace": "binding: { contentId: binding.contentId, masterSha256: binding.masterSha256,",
+        "targetTests": [
+          "packages/publishing/test/a5-r1.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "CR-A5-13 rights bound to the A4 receipts, master and playback pending code/GSAP receipt -> UNKNOWN; revoked -> REVOKED; other master -> problem",
+          "file": "publishing/test/a5-r1.test.ts",
+          "message": "AssertionError: expected '8f9d1bf454d63cd9fc6edbe8f3f2331cc1f9b…' to be 'fffffffffffffffffffffffffffffffffffff…' // Object.is equality | at ~/AppData/Local/Temp/wr-a1mut-M232-sw27s5/packages/publishing/test/a5-r1.test.ts:288:100"
+        },
+        "failingTests": [
+          "CR-A5-13 rights bound to the A4 receipts, master and playback pending code/GSAP receipt -> UNKNOWN; revoked -> REVOKED; other master -> problem"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23729,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11296
+        },
+        "durationMs": 36869,
+        "cleanup": null
+      }
+    ]
+  },
+  "a0": null,
+  "summary": {
+    "selected": 4,
+    "executed": 4,
+    "killed": 4,
+    "survived": 0,
+    "invalid": 0,
+    "timeout": 0,
+    "infra": 0
+  },
+  "integrity": {
+    "ok": true,
+    "rule": "every production file targeted by a mutant has the same SHA-256 in the real repo before and after the run (all mutations are written only inside per-mutant temp copies; the harness asserts each write path is inside its copy)",
+    "targetFilesChecked": 43,
+    "targetFilesChanged": [],
+    "treeFilesHashed": 252,
+    "otherTreeChangesObserved": [],
+    "otherTreeChangesNote": "none",
+    "gitStatusBefore": " M apps/cli/src/main.ts\n M packages/contracts/schemas/A5DestinationMeta.schema.json\n M packages/contracts/schemas/A5YouTubeMeta.schema.json\n M packages/contracts/schemas/Job.schema.json\n M packages/contracts/schemas/MetadataManifest.schema.json\n M packages/contracts/src/publishing-a5.ts\n M packages/contracts/src/schemas.ts\n M packages/core/src/keychain.ts\n M packages/publishing/src/a5/facebook.ts\n M packages/publishing/src/a5/fixture-transport.ts\n M packages/publishing/src/a5/index.ts\n M packages/publishing/src/a5/metadata.ts\n M packages/publishing/src/a5/youtube.ts\n M packages/publishing/src/dispatch.ts\n M packages/publishing/src/publisher.ts\n M packages/publishing/src/release-approval.ts\n M packages/publishing/src/sim-platform.ts\n M packages/publishing/src/spool.ts\n M packages/publishing/test/a5-adapters.test.ts\n M packages/publishing/test/a5-demo.test.ts\n M packages/publishing/test/a5-manual-export.test.ts\n M packages/publishing/test/a5-metadata.test.ts\n M packages/service/src/production-service.ts\n M packages/service/src/publishing-a5-service.ts\n M packages/service/src/service.ts\n M packages/service/src/workflow.ts\n?? packages/publishing/src/a5/live/\n?? packages/publishing/src/a5/rights.ts\n?? packages/publishing/test/a5-r1.test.ts\n",
+    "gitStatusAfter": " M apps/cli/src/main.ts\n M packages/contracts/schemas/A5DestinationMeta.schema.json\n M packages/contracts/schemas/A5YouTubeMeta.schema.json\n M packages/contracts/schemas/Job.schema.json\n M packages/contracts/schemas/MetadataManifest.schema.json\n M packages/contracts/src/publishing-a5.ts\n M packages/contracts/src/schemas.ts\n M packages/core/src/keychain.ts\n M packages/publishing/src/a5/facebook.ts\n M packages/publishing/src/a5/fixture-transport.ts\n M packages/publishing/src/a5/index.ts\n M packages/publishing/src/a5/metadata.ts\n M packages/publishing/src/a5/youtube.ts\n M packages/publishing/src/dispatch.ts\n M packages/publishing/src/publisher.ts\n M packages/publishing/src/release-approval.ts\n M packages/publishing/src/sim-platform.ts\n M packages/publishing/src/spool.ts\n M packages/publishing/test/a5-adapters.test.ts\n M packages/publishing/test/a5-demo.test.ts\n M packages/publishing/test/a5-manual-export.test.ts\n M packages/publishing/test/a5-metadata.test.ts\n M packages/service/src/production-service.ts\n M packages/service/src/publishing-a5-service.ts\n M packages/service/src/service.ts\n M packages/service/src/workflow.ts\n?? packages/publishing/src/a5/live/\n?? packages/publishing/src/a5/rights.ts\n?? packages/publishing/test/a5-r1.test.ts\n",
+    "gitHeadBefore": "74ab5db380fc28a16eb788e450082d1827a89a0b",
+    "gitHeadAfter": "74ab5db380fc28a16eb788e450082d1827a89a0b",
+    "realNodeModulesIntact": true
+  }
+}

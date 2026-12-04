@@ -1,0 +1,23 @@
+== S0 2026-12-04T09:49:35Z
+HEAD 74ab5db380fc28a16eb788e450082d1827a89a0b
+tree 211147249e8b393229ef30cac235ab4e5d68ece6
+a5-core-code a88e518; a5 docs followups 205afd2, 74ab5db
+status-clean: yes
+{"totalFiles":319,"totalSha256":"4abc31aa2bf506d6cc0d13b3afa27c9cc143c8a4b7fa5bae06ce991edaf7ed2c","engine":null}
+owner-db (hash of files, not opened): 
+ed55c519a73a… *.wr-data/wr.db
+650e91df393e… *.wr-data/owner.key
+wal-bytes 0
+lumreels HEAD 355da73 status:  M package-lock.json 
+user=<host><user> sid=S-1-5-21-<redacted>
+elevated=False
+integrity=Mandatory Label\Medium Mandatory Level Label S-1-16-8192 
+ram_free_mb=8675 ram_total_mb=24339
+drive C free_gb=42.8
+drive E free_gb=283.5
+node_cmd=C:\nvm4w\nodejs\node.exe target=
+node_exe_sha256=3331e1ffe19874215472217c5e94f5a0c6d8e18c4ac7111d3937aa0ad5e9b4a5 official=3331e1ffe19874215472217c5e94f5a0c6d8e18c4ac7111d3937aa0ad5e9b4a5 match=True
+node_authenticode=Valid signer=CN=OpenJS Foundation, O=OpenJS Foundation, L=San Francisco, S=California, C=US
+node_version=v24.15.0
+pnpm=~\AppData\Roaming\npm\pnpm.ps1 v10.17.1
+git=D:\Github\Git\cmd\git.exe

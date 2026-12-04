@@ -1,0 +1,40 @@
+   ✓ A2-T04 source capability matrix fails closed; manual import works offline; no unexpected network (1)
+     ✓ A2-T04 matrix statuses, collect blocked while public read is off, zero transport calls during import/run/export 464ms
+   ✓ A2-T02 backup/restore covers research tables and staged/exported research artifacts (1)
+     ✓ A2-T02 transfer bundle: research rows + _research files restored byte-identical; logical digest equal 673ms
+ ✓ tests/integration/research-r1.test.ts (11 tests) 817ms
+ ✓ packages/publishing/test/a5-demo.test.ts (1 test) 712ms
+   ✓ A5 fixture demo: 2 channels x (YouTube ok, Facebook ambiguous->reconciled, TikTok manual) + restart (1)
+     ✓ runs end to end with independent destination states and no duplicate remote objects 706ms
+ ✓ tests/integration/contracts-migrations.test.ts (12 tests) 829ms
+[heavy-lock] recovering stale lock {"suite":"test-holder","runId":"af95351d-a35a-4119-8cf5-dfc5f3172259","pid":36368,"startedAt":"2026-12-04T12:27:40.742Z"} (holder process is gone)
+ ✓ tests/integration/heavy-lock.test.ts (1 test) 314ms
+   ✓ A2-T16 / CR-A1-02 single heavy-suite lease (1)
+     ✓ a live holder blocks a second suite (holder is not killed); a dead holder is recovered explicitly; release is owner-only 311ms
+ ✓ packages/analytics/test/snapshots.test.ts (8 tests) 303ms
+ ✓ packages/publishing/test/a5-metadata.test.ts (23 tests) 260ms
+ ✓ tests/integration/cli-parse.test.ts (2 tests) 257ms
+ ✓ packages/publishing/test/a5-adapters.test.ts (32 tests) 88ms
+ ✓ packages/publishing/test/a5-manual-export.test.ts (5 tests) 101ms
+
+ Test Files  40 passed (40)
+      Tests  429 passed (429)
+   Start at  19:25:34
+   Duration  128.42s (tests 92%, import 7%)
+
+JSON report written to E:/Downloads/wr-studio/.tmp/runs/vitest-20261204T122534453Z-55264.json
+
+> wr-studio@0.1.0 build:dashboard E:\Downloads\wr-studio
+> vite build apps/dashboard
+
+[36mvite v8.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 41 modules transformed.
+rendering chunks...
+computing gzip size...
+apps/dashboard/dist/index.html                   0.44 kB │ gzip:  0.27 kB
+apps/dashboard/dist/assets/index-BjfQXsCC.css   15.97 kB │ gzip:  4.04 kB
+apps/dashboard/dist/assets/index-CTbjnoyT.js   351.59 kB │ gzip: 97.42 kB
+
+[32m✓ built in 589ms[39m
+EXIT=0

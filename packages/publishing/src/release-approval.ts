@@ -95,6 +95,10 @@ export function revokeReleaseApproval(db: Db, clock: Clock, principal: Principal
 function isRevoked(db: Db, s: Scope, id: string): boolean {
   return !!db.get('SELECT 1 AS x FROM receipts WHERE workspace_id = ? AND channel_id = ? AND effect_key = ?', [s.ws, s.ch, `relrevoke:${id}`]);
 }
+/** Which intent consumed this approval (the `relconsume:<id>` receipt), or null. */
+export function releaseApprovalUsedBy(db: Db, s: Scope, id: string): string | null {
+  return usedBy(db, s, id);
+}
 function usedBy(db: Db, s: Scope, id: string): string | null {
   return db.get<Row>('SELECT body_json, created_at, intent_id FROM receipts WHERE workspace_id = ? AND channel_id = ? AND effect_key = ?', [s.ws, s.ch, `relconsume:${id}`])?.intent_id ?? null;
 }

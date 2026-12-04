@@ -72,7 +72,7 @@ describe('A5 fixture demo: 2 channels x (YouTube ok, Facebook ambiguous->reconci
         const dest = Object.fromEntries(c.dests.map((d) => [d, { scheduleUtc: c.sched }])) as Partial<Record<Platform, { scheduleUtc: string | null }>>;
         const built = buildManifest(master, policy(c), {
           kind: 'FIXTURE', title: c.title, hook: c.title, beats: ['Step one, shown on screen.', 'Step two, shown on screen.'], cta: 'Follow for the next one.',
-          claims: [{ text: 'Works offline on a laptop', sourceIds: ['src-1'] }], affiliate: null, paidPromotion: false, syntheticMedia: true,
+          claims: [{ text: 'Works offline on a laptop', sourceIds: ['src-1'] }], affiliate: null, paidPromotion: false, syntheticMedia: true, madeForKids: false,
         }, dest);
         expect(built.problems).toEqual([]);
         const manifest = built.manifest!;

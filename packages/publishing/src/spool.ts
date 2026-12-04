@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AppError } from '@wr/contracts';
+import { AppError, type VerifiedUpload } from '@wr/contracts';
 
 /**
  * WR-01.A5 publisher spool (S1). Approved bytes are COPIED into a publisher-owned directory and verified from the copy;
@@ -147,6 +147,58 @@ export class PublisherSpool {
       fs.closeSync(fd);
     }
     return { path: expectedPath, sha256: ref.sha256, bytes: ref.bytes };
+  }
+  /**
+   * A5.R1 CR-A5-08: open the content-addressed spool file ONCE, verify it from that descriptor, and stream the same
+   * descriptor while hashing (hash-while-send). The caller must close() it. The path is never re-opened for sending.
+   */
+  openForSend(ref: SpoolRef): VerifiedUpload & { close(): void } {
+    if (!SHA_RE.test(ref.sha256)) throw new AppError('VALIDATION_FAILED', 'spool sha256 is malformed');
+    const real = assertPlainPathInside([this.root], this.fileFor(ref.sha256), 'spool file');
+    const fd = fs.openSync(real, 'r');
+    let closed = false;
+    const close = () => {
+      if (!closed) fs.closeSync(fd);
+      closed = true;
+    };
+    try {
+      const st = fs.fstatSync(fd);
+      if (!st.isFile() || st.size !== ref.bytes) throw new AppError('VALIDATION_FAILED', 'SPOOL_SIZE_MISMATCH');
+      const pre = hashFd(fd, ref.bytes);
+      if (pre.sha256 !== ref.sha256 || pre.bytes !== ref.bytes) throw new AppError('VALIDATION_FAILED', 'SPOOL_HASH_MISMATCH');
+    } catch (e) {
+      close();
+      throw e;
+    }
+    let h = createHash('sha256');
+    let sent = 0;
+    let done: { sha256: string; bytes: number } | null = null;
+    const limit = ref.bytes;
+    return {
+      sha256: ref.sha256,
+      bytes: ref.bytes,
+      *chunks() {
+        if (closed) throw new AppError('CONFLICT', 'upload handle is closed');
+        h = createHash('sha256');
+        sent = 0;
+        done = null;
+        const buf = Buffer.allocUnsafe(CHUNK);
+        for (;;) {
+          const n = fs.readSync(fd, buf, 0, CHUNK, sent);
+          if (n <= 0) break;
+          sent += n;
+          const c = Buffer.from(buf.subarray(0, n));
+          h.update(c);
+          yield c;
+          if (sent > limit) break; // grew: stop streaming; result() reports the mismatch
+        }
+        done = { sha256: h.digest('hex'), bytes: sent };
+      },
+      result() {
+        return done ?? { sha256: '', bytes: sent };
+      },
+      close,
+    };
   }
   /** Spool reference for a sha (no I/O beyond verify). */
   refFor(sha256: string, bytes: number): SpoolRef {

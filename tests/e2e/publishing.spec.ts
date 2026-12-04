@@ -29,7 +29,7 @@ function writeFixtures(dir: string, sched: string) {
     const [d, sched] = [process.argv[1], process.argv[2]];
     const policy = { workspaceId: 'ws-main', channelId: '${CH}', locale: 'en-US', timezone: 'America/New_York', youtube: { categoryId: '28', defaultTags: ['local ai'] }, facebook: { pageId: '100000000000001' }, tiktok: { defaultHashtags: ['#localai'] }, allowedUrlHosts: [], affiliateDisclosureText: 'As an affiliate I may earn from qualifying purchases.', syntheticDisclosureText: 'This video contains AI-generated media.', paidPromotionDisclosureText: 'Includes paid promotion.' };
     const master = { contentId: 'c-e2e-a5', revision: 1, sha256: createHash('sha256').update('e2e-a5').digest('hex'), bytes: 6, durationSec: 40, width: 1080, height: 1920, label: 'FIXTURE' };
-    const b = buildManifest(master, policy, { kind: 'FIXTURE', title: 'Summarize a PDF offline', hook: 'Summarize a PDF offline', beats: ['One step.'], cta: 'Follow.', claims: [{ text: 'Runs offline', sourceIds: ['s1'] }], affiliate: null, paidPromotion: false, syntheticMedia: true }, { youtube: { scheduleUtc: sched } });
+    const b = buildManifest(master, policy, { kind: 'FIXTURE', title: 'Summarize a PDF offline', hook: 'Summarize a PDF offline', beats: ['One step.'], cta: 'Follow.', claims: [{ text: 'Runs offline', sourceIds: ['s1'] }], affiliate: null, paidPromotion: false, syntheticMedia: true, madeForKids: false }, { youtube: { scheduleUtc: sched } });
     if (b.problems.length) throw new Error(b.problems.join(','));
     fs.writeFileSync(path.join(d, 'policy.json'), JSON.stringify(policy));
     fs.writeFileSync(path.join(d, 'manifest.json'), JSON.stringify(b.manifest));

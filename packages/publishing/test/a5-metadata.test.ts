@@ -39,7 +39,7 @@ const CREATIVE: CreativeInput = {
   claims: [{ text: 'Batching reduces context switches', sourceIds: ['src-1'] }],
   affiliate: null,
   paidPromotion: false,
-  syntheticMedia: true,
+  syntheticMedia: true, madeForKids: false,
 };
 const AT = '2026-12-10T15:00:00Z';
 const ALL = { youtube: { scheduleUtc: AT }, facebook: { scheduleUtc: AT }, tiktok: { scheduleUtc: AT } };

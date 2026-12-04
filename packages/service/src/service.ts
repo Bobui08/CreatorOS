@@ -98,7 +98,7 @@ export class AppService {
     this.research = new ResearchService(this.db, this.clock, this.store);
     this.planner = new PlannerService(this.db, this.clock, this.store, this.research, o.strategyProviders ?? []);
     this.production = new ProductionService(this.db, this.clock, this.store, { mediaRoot: o.productionMediaRoot ?? this.store.root, engineFactory: o.productionEngine ?? null, agents: o.creativeAgents ?? [], authority: this.authority });
-    this.publishingA5 = new PublishingA5Service(this.db, this.clock, { authority: this.authority, keychain: this.keychain, dataDir: this.dataDir });
+    this.publishingA5 = new PublishingA5Service(this.db, this.clock, { authority: this.authority, keychain: this.keychain, dataDir: this.dataDir, rightsSource: (s, id) => this.production.a5RightsSnapshot(s, id) });
   }
   close() {
     this.db.close();
@@ -507,7 +507,8 @@ export class AppService {
   // ---------- worker ----------
   claim(worker: string, leaseMs: number, only?: Scope): Claimed | null {
     // A4: production stage jobs are claimed only by the production worker (svc.production.claim), never by the A1 workflow.
-    return claimNext(this.db, this.clock, { worker, leaseMs, only, kinds: JOB_KINDS.filter((k) => k !== 'production') });
+    // A5.R1 CR-A5-09: publish_a5 jobs are claimed only by the A5 worker (kinds ['publish_a5']).
+    return claimNext(this.db, this.clock, { worker, leaseMs, only, kinds: JOB_KINDS.filter((k) => k !== 'production' && k !== 'publish_a5') });
   }
   heartbeat(c: Claimed, worker: string, leaseMs: number) {
     return heartbeat(this.db, this.clock, c.s, c.id, c.fence, worker, leaseMs);

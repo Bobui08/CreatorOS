@@ -172,7 +172,7 @@ export class FacebookAdapter implements PublisherAdapter {
     const amb = (reason: string): AdapterResult => ({ kind: 'AMBIGUOUS', reason, remoteId: videoId });
     const returned = isObj(s.body) && typeof s.body['upload_url'] === 'string' && s.body['upload_url'].startsWith('https://rupload.facebook.com/') ? s.body['upload_url'] : null;
     const upReq = withVideoId(uploadReq, videoId);
-    const u = t.send(returned ? { ...upReq, url: returned } : upReq, c);
+    const u = t.send(returned ? { ...upReq, url: returned } : upReq, ctx.upload ? { ...c, upload: ctx.upload } : c);
     if (u.kind !== 'RESPONSE') return amb(`UPLOAD_${u.kind}:${u.reason}`);
     if (u.status < 200 || u.status > 299 || !(isObj(u.body) && u.body['success'] === true)) return amb(`UPLOAD_HTTP_${u.status}`);
     const fz = t.send(withVideoId(finishReq, videoId), c);

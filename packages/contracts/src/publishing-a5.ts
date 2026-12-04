@@ -41,7 +41,8 @@ export const A5YouTubeMetaSchema = z
     categoryId: z.string().regex(/^\d{1,3}$/),
     defaultLanguage: z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$/),
     containsSyntheticMedia: z.boolean(),
-    selfDeclaredMadeForKids: z.literal(false),
+    /** A5.R1 CR-A5-16: declared per content (CreativeInput.madeForKids), never a global literal. */
+    selfDeclaredMadeForKids: z.boolean(),
     /** A5 never sets public directly. publishAt (private -> public at that instant) is the only path to public. */
     privacyStatus: z.literal('private'),
     publishAtUtc: IsoInstant.nullable(),
@@ -159,6 +160,22 @@ export type TransportRequest = {
   /** Upload bytes come only from the verified publisher spool. */
   file?: { spoolPath: string; sha256: string; bytes: number };
 };
+/**
+ * A5.R1 CR-A5-08: an already-open, verified spool handle. The transport streams `chunks()` (hash-while-send) and checks
+ * `result()` after the last byte; a mismatch after bytes left is AMBIGUOUS (never a retry). The path is never re-opened.
+ */
+export interface VerifiedUpload {
+  readonly sha256: string;
+  readonly bytes: number;
+  chunks(): Iterable<Uint8Array>;
+  /** Hash and size of the bytes actually streamed so far (call after the last chunk). */
+  result(): { sha256: string; bytes: number };
+}
+export interface TransportCtx {
+  credentialRef: string;
+  /** Present only for the request that carries `file`. */
+  upload?: VerifiedUpload;
+}
 export type TransportResult =
   | { kind: 'RESPONSE'; status: number; headers: Record<string, string>; body: unknown }
   /** Definitely not sent (DNS/connect refused before any byte). */
@@ -167,7 +184,7 @@ export type TransportResult =
   | { kind: 'AMBIGUOUS'; reason: string };
 export interface PublishTransport {
   readonly kind: 'fixture' | 'live';
-  send(req: TransportRequest, ctx: { credentialRef: string }): TransportResult;
+  send(req: TransportRequest, ctx: TransportCtx): TransportResult;
 }
 
 export type RemoteStatus = 'PROCESSING' | 'SCHEDULED' | 'PUBLISHED' | 'PRIVATE' | 'FAILED' | 'NOT_FOUND';
@@ -194,7 +211,16 @@ export interface PublishContext {
   credentialRef: string;
   marker: string;
   spool: { path: string; sha256: string; bytes: number };
+  /** A5.R1 CR-A5-08: verified open handle for the upload request (set by the dispatcher, never by the adapter). */
+  upload?: VerifiedUpload;
+  /** A5.R1 CR-A5-15: durable send journal (redacted session URI, early id) written before the next network step. */
+  journal?: (e: SendJournalEvent) => void;
 }
+export type SendJournalEvent =
+  | { kind: 'INIT_SENT'; op: string }
+  | { kind: 'SESSION_OPENED'; sessionRedacted: string; sessionDigest: string }
+  | { kind: 'BYTES_SENT'; sha256: string; bytes: number; hashMatches: boolean }
+  | { kind: 'REMOTE_ID'; remoteId: string };
 export interface PublisherAdapter {
   readonly platform: Platform;
   capabilities(): CapabilityRecord[];

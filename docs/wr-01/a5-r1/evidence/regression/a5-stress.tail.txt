@@ -1,0 +1,4 @@
+[a5-stress] seed 11: 125 jobs, 125 claims by 30 claimers, violations 0
+[a5-stress] seed 23: 125 jobs, 125 claims by 30 claimers, violations 0
+[a5-stress] seed 37: 125 jobs, 125 claims by 30 claimers, violations 0
+[a5-stress] PASS 3/3 seeds -> .tmp\runs\a5-publishing-stress-20261204T123527Z-38776

@@ -37,7 +37,6 @@
       ]
     },
     "selfDeclaredMadeForKids": {
-      "const": false,
       "type": "boolean"
     },
     "tags": {

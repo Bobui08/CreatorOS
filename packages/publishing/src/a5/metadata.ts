@@ -46,6 +46,8 @@ export interface CreativeInput {
   affiliate: { urls: string[] } | null;
   paidPromotion: boolean;
   syntheticMedia: boolean;
+  /** A5.R1 CR-A5-16: audience declared for THIS content (YouTube selfDeclaredMadeForKids). Never defaulted. */
+  madeForKids: boolean;
 }
 export type DestinationRequest = Partial<Record<Platform, { scheduleUtc: string | null }>>;
 
@@ -156,7 +158,7 @@ function guardDestination(meta: Record<string, unknown>, d: Disclosure, policy: 
     if (d.affiliate && !(policy.affiliateDisclosureText.length > 0 && description.includes(policy.affiliateDisclosureText))) problems.push('AFFILIATE_DISCLOSURE_MISSING:youtube');
     if (d.syntheticMedia && meta['containsSyntheticMedia'] !== true) problems.push('SYNTHETIC_DISCLOSURE_MISSING:youtube');
     if (meta['privacyStatus'] !== 'private') problems.push('PRIVACY_NOT_PRIVATE:youtube');
-    if (meta['selfDeclaredMadeForKids'] !== false) problems.push('MADE_FOR_KIDS_NOT_FALSE:youtube');
+    if (typeof meta['selfDeclaredMadeForKids'] !== 'boolean') problems.push('MADE_FOR_KIDS_NOT_DECLARED:youtube');
     if (policy.youtube && meta['categoryId'] !== policy.youtube.categoryId) problems.push('CATEGORY_MISMATCH:youtube');
   } else if (p === 'facebook') {
     const description = str(meta['description']);
@@ -263,6 +265,7 @@ export function buildManifest(
 ): { manifest: MetadataManifest | null; problems: string[] } {
   const problems: string[] = [];
   if (!MasterRefSchema.safeParse(master).success) problems.push('MASTER_INVALID');
+  if (typeof (creative as { madeForKids?: unknown }).madeForKids !== 'boolean') problems.push('MADE_FOR_KIDS_NOT_DECLARED');
   const disclosure: Disclosure = { syntheticMedia: creative.syntheticMedia, affiliate: creative.affiliate !== null, paidPromotion: creative.paidPromotion };
   creative.claims.forEach((c, i) => {
     if (c.sourceIds.filter((s) => s.trim().length > 0).length === 0) problems.push(`CLAIM_UNSOURCED:${i}`);
@@ -300,7 +303,7 @@ export function buildManifest(
         categoryId: policy.youtube.categoryId,
         defaultLanguage: policy.locale,
         containsSyntheticMedia: disclosure.syntheticMedia,
-        selfDeclaredMadeForKids: false,
+        selfDeclaredMadeForKids: creative.madeForKids,
         privacyStatus: 'private',
         publishAtUtc: schedule,
       };

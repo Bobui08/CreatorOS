@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { AppError } from '@wr/contracts';
 
 /**
@@ -52,5 +53,69 @@ export class OsKeychainNotEnabled implements Keychain {
   }
   listRefs(): string[] {
     return this.no();
+  }
+}
+
+/**
+ * A5.R1 CR-A5-11: secret store for the publisher identity. Values are sealed by an injected codec: on Windows the codec is
+ * DPAPI CurrentUser (bound to the wr-publisher account, so the agent account cannot unseal them; losing that profile loses
+ * the secrets, re-consent is then required). Only sealed bytes reach disk, one file per ref (sha256 name), written
+ * exclusively. The OS codec binding is NOT_RUN in A5.R1 (needs the native boundary, S2); tests use a sentinel codec.
+ */
+export interface SecretCodec {
+  readonly kind: 'dpapi-current-user' | 'test-sentinel';
+  protect(plain: Buffer): Buffer;
+  unprotect(sealed: Buffer): Buffer;
+}
+export interface SealedFs {
+  mkdir(d: string): void;
+  write(p: string, b: Buffer): void;
+  read(p: string): Buffer | null;
+  remove(p: string): void;
+  list(d: string): string[];
+}
+export class SealedFileKeychain implements Keychain {
+  /** 'os' only with the real DPAPI codec; a test codec never presents itself as an OS store (review P2-13). */
+  readonly kind: 'fake' | 'os';
+  private readonly dir: string;
+  private readonly codec: SecretCodec;
+  private readonly fsx: SealedFs;
+  constructor(dir: string, codec: SecretCodec, fsx: SealedFs) {
+    this.dir = dir;
+    this.codec = codec;
+    this.fsx = fsx;
+    this.kind = codec.kind === 'dpapi-current-user' ? 'os' : 'fake';
+    fsx.mkdir(dir);
+  }
+  private file(ref: string) {
+    if (!REF_RE.test(ref)) throw new AppError('VALIDATION_FAILED', 'invalid secret ref');
+    return `${this.dir}/${createHash('sha256').update(ref).digest('hex')}.sealed`;
+  }
+  set(ref: string, value: string) {
+    if (value.length === 0 || value.length > 8192) throw new AppError('VALIDATION_FAILED', 'secret length out of bounds');
+    const body = Buffer.from(JSON.stringify({ ref, value }), 'utf8');
+    this.fsx.write(this.file(ref), this.codec.protect(body));
+  }
+  get(ref: string) {
+    const b = this.fsx.read(this.file(ref));
+    if (!b) return null;
+    const o = JSON.parse(this.codec.unprotect(b).toString('utf8')) as { ref: string; value: string };
+    if (o.ref !== ref) throw new AppError('VALIDATION_FAILED', 'sealed secret is bound to another ref');
+    return o.value;
+  }
+  delete(ref: string) {
+    this.fsx.remove(this.file(ref));
+  }
+  /** Sealed files are named by sha256(ref); without unsealing, only those ids are listable (`sealed:<sha256>`). */
+  listRefs(): string[] {
+    return this.fsx
+      .list(this.dir)
+      .map((n) => n.split(/[\/]/).pop() ?? '')
+      .filter((n) => /^[0-9a-f]{64}\.sealed$/.test(n))
+      .map((n) => `sealed:${n.slice(0, 64)}`)
+      .sort();
+  }
+  toJSON() {
+    return { kind: this.kind, codec: this.codec.kind };
   }
 }

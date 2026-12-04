@@ -107,7 +107,7 @@ async function once(seed: number) {
       const sha = createHash('sha256').update(bytes).digest('hex');
       spool.ingest(mp, { sha256: sha, bytes: bytes.length }, [media]);
       const master: MasterRef = { contentId: content, revision: 1, sha256: sha, bytes: bytes.length, durationSec: 40, width: 1080, height: 1920, label: 'FIXTURE' };
-      const b = buildManifest(master, policy(c), { kind: 'FIXTURE', title: `Stress topic ${i}`, hook: `Stress topic ${i}`, beats: ['A step.'], cta: 'Follow.', claims: [{ text: 'Fixture claim', sourceIds: ['s1'] }], affiliate: null, paidPromotion: false, syntheticMedia: true },
+      const b = buildManifest(master, policy(c), { kind: 'FIXTURE', title: `Stress topic ${i}`, hook: `Stress topic ${i}`, beats: ['A step.'], cta: 'Follow.', claims: [{ text: 'Fixture claim', sourceIds: ['s1'] }], affiliate: null, paidPromotion: false, syntheticMedia: true, madeForKids: false },
         Object.fromEntries(c.dests.map((d) => [d, { scheduleUtc: SCHED }])));
       if (b.problems.length) throw new Error(`manifest problems: ${b.problems.join(',')}`);
       const m = b.manifest as MetadataManifest;

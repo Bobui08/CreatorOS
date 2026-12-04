@@ -31,6 +31,11 @@ export interface PublishPlatform {
   readonly visibilityDelayMs: number;
   /** A5: false when the platform cannot prove absence by marker search (then reconcile never concludes "safe to retry"). */
   readonly canSearchByMarker?: boolean;
+  /**
+   * A5.R1 CR-A5-15: true only when "no object found by marker after the window" PROVES there was no remote effect (the A1
+   * simulator). Real platforms never prove absence that way, so reconcile then holds for the owner instead of retrying.
+   */
+  readonly absenceProvesNoEffect?: boolean;
   upload(platform: Platform, s: Scope, accountId: string, marker: string, scheduledFor: string | null): { remoteId: string };
   getById(platform: Platform, remoteId: string): RemoteObject | null;
   searchByMarker(platform: Platform, s: Scope, accountId: string, marker: string): RemoteObject[];
@@ -54,6 +59,7 @@ export class SimPlatform implements PublishPlatform {
   readonly visibilityDelayMs: number;
   /** The simulator indexes markers, so absence is provable here (A5 review P1-2: must be explicit, never inferred). */
   readonly canSearchByMarker = true;
+  readonly absenceProvesNoEffect = true;
   constructor(db: Db, clock: Clock, opts: { faults?: Partial<Record<Platform, Fault[]>>; visibilityDelayMs?: number } = {}) {
     this.db = db;
     this.clock = clock;

@@ -48,7 +48,7 @@ const CREATIVE: CreativeInput = {
   claims: [],
   affiliate: null,
   paidPromotion: false,
-  syntheticMedia: true,
+  syntheticMedia: true, madeForKids: false,
 };
 const AT = '2026-12-10T15:00:00Z';
 const manifest = buildManifest(MASTER, POLICY, CREATIVE, { youtube: { scheduleUtc: AT }, facebook: { scheduleUtc: AT }, tiktok: { scheduleUtc: AT } }).manifest!;
@@ -61,6 +61,8 @@ const ctx = (over: Partial<PublishContext> = {}): PublishContext => ({
   credentialRef: 'cred:main',
   marker: 'wr-intent1-r1',
   spool: { path: 'spool/c1-r2.mp4', sha256: MASTER.sha256, bytes: MASTER.bytes },
+  // unit tests: a stand-in for the verified spool handle (the real one is PublisherSpool.openForSend)
+  upload: { sha256: MASTER.sha256, bytes: MASTER.bytes, chunks: () => [], result: () => ({ sha256: MASTER.sha256, bytes: MASTER.bytes }) },
   ...over,
 });
 const fbCtx = (over: Partial<PublishContext> = {}) => ctx({ destinationExternalId: PAGE, ...over });

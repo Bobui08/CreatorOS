@@ -26,7 +26,7 @@ const POLICY: ChannelPolicy = {
 };
 const MASTER: MasterRef = { contentId: 'c-a5-iface', revision: 1, sha256: createHash('sha256').update('iface').digest('hex'), bytes: 5, durationSec: 40, width: 1080, height: 1920, label: 'FIXTURE' };
 function manifest() {
-  const b = buildManifest(MASTER, POLICY, { kind: 'FIXTURE', title: 'Summarize a PDF offline', hook: 'Summarize a PDF offline', beats: ['One step.'], cta: 'Follow.', claims: [{ text: 'Runs offline', sourceIds: ['s1'] }], affiliate: null, paidPromotion: false, syntheticMedia: true }, {
+  const b = buildManifest(MASTER, POLICY, { kind: 'FIXTURE', title: 'Summarize a PDF offline', hook: 'Summarize a PDF offline', beats: ['One step.'], cta: 'Follow.', claims: [{ text: 'Runs offline', sourceIds: ['s1'] }], affiliate: null, paidPromotion: false, syntheticMedia: true, madeForKids: false }, {
     youtube: { scheduleUtc: '2026-12-08T23:00:00Z' }, tiktok: { scheduleUtc: '2026-12-08T23:00:00Z' },
   });
   expect(b.problems).toEqual([]);
@@ -134,7 +134,7 @@ describe('A5-T04/T25 publishing interfaces', () => {
     expect(await cli('publish', 'dry-run', CH, approvalId)).toBe(0);
     const dry = last();
     expect(dry).toMatchObject({ dryRun: true, wouldDispatch: false });
-    expect(dry.problems).toEqual(expect.arrayContaining(['LIVE_PUBLISHING_DISABLED_IN_A5', 'RIGHTS_NOT_SUPPLIED']));
+    expect(dry.problems).toEqual(expect.arrayContaining(['LIVE_PUBLISHING_DISABLED_IN_A5', expect.stringMatching(/^RIGHTS:/)]));
     expect(dry.prepared.requests.length).toBeGreaterThan(0);
     expect(JSON.stringify(dry)).not.toMatch(/Bearer|access_token/);
     expect(await cli('publish', 'queue', CH)).toBe(0);

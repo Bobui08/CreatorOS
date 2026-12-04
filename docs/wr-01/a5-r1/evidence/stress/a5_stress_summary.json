@@ -1,0 +1,56 @@
+[
+  {
+    "seed": 11,
+    "jobs": 125,
+    "claims": 125,
+    "claimers": 30,
+    "staleRefused": 32,
+    "remoteObjects": {
+      "work-rewired": {
+        "youtube": 24,
+        "facebook": 25
+      },
+      "bep-nha-fixture": {
+        "youtube": 21,
+        "facebook": 25
+      }
+    },
+    "violations": []
+  },
+  {
+    "seed": 23,
+    "jobs": 125,
+    "claims": 125,
+    "claimers": 30,
+    "staleRefused": 32,
+    "remoteObjects": {
+      "work-rewired": {
+        "youtube": 24,
+        "facebook": 25
+      },
+      "bep-nha-fixture": {
+        "youtube": 24,
+        "facebook": 25
+      }
+    },
+    "violations": []
+  },
+  {
+    "seed": 37,
+    "jobs": 125,
+    "claims": 125,
+    "claimers": 30,
+    "staleRefused": 32,
+    "remoteObjects": {
+      "work-rewired": {
+        "youtube": 20,
+        "facebook": 25
+      },
+      "bep-nha-fixture": {
+        "youtube": 23,
+        "facebook": 25
+      }
+    },
+    "violations": []
+  }
+]

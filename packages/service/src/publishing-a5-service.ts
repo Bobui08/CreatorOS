@@ -5,7 +5,7 @@ import { audit, correlationId, getAuthorization, isOwner, requireOwner, type Clo
 import { scope, type Db, type Scope } from '@wr/storage';
 import {
   a5DispatchProblems, approveRelease, buildTikTokManualPackage, FixtureTransport, metaScheduleUtc, scheduleProblems, CAPABILITY_RECORDS, CAPABILITY_VERSION, diffManifests, FacebookAdapter, getHumanPlayback, getReleaseApproval, listIntents,
-  listReleaseApprovals, projectA5, PublisherSpool, recordHumanPlayback, revokeReleaseApproval, setIntentState, getIntent, TikTokAdapter, validateManifest, YouTubeAdapter, type ChannelPolicy,
+  listReleaseApprovals, projectA5, PublisherSpool, recordHumanPlayback, revokeReleaseApproval, rightsAttestation, setIntentState, getIntent, TikTokAdapter, validateManifest, YouTubeAdapter, type A5RightsProvider, type A5RightsSnapshot, type ChannelPolicy,
 } from '@wr/publishing';
 
 /**
@@ -31,7 +31,10 @@ export class PublishingA5Service {
     return (this.spoolInst ??= new PublisherSpool(path.join(this.dataDir, 'publisher-spool')));
   }
   readonly adapters = { youtube: new YouTubeAdapter(), facebook: new FacebookAdapter(), tiktok: new TikTokAdapter() };
-  constructor(db: Db, clock: Clock, o: { authority: OwnerAuthority | null; keychain: Keychain; dataDir: string }) {
+  /** A5.R1 CR-A5-13: rights come from the A4 receipts (ProductionService), never from the caller. */
+  private readonly rightsSource: ((s: Scope, contentId: string) => A5RightsSnapshot | null) | null;
+  constructor(db: Db, clock: Clock, o: { authority: OwnerAuthority | null; keychain: Keychain; dataDir: string; rightsSource?: (s: Scope, contentId: string) => A5RightsSnapshot | null }) {
+    this.rightsSource = o.rightsSource ?? null;
     this.db = db;
     this.clock = clock;
     this.authority = o.authority;
@@ -175,10 +178,22 @@ export class PublishingA5Service {
     };
   }
 
+  /** Rights provider for loadA5DispatchInput / the A5 worker (scoped to one channel). */
+  rightsProvider(s: Scope): A5RightsProvider {
+    return (contentId) => this.rightsSource?.(s, contentId) ?? null;
+  }
+  /** Owner/agent read: the rights attestation (digest + status + problems) to bind into a release approval scope. */
+  rightsAttestation(_p: Principal, ws: string, ch: string, b: { contentId: string; masterSha256: string; humanPlaybackDigest: string }) {
+    const s = this.sc(ws, ch);
+    return rightsAttestation(this.rightsProvider(s)(b.contentId), b);
+  }
   /** Full pre-dispatch gate + exact prepared requests for one approval. Sends nothing; no credential value is read out. */
-  dryRun(p: Principal, ws: string, ch: string, approvalId: string, rights: { digest: string; status: 'CLEARED' | 'UNKNOWN' | 'REVOKED' } | null = null) {
+  /** A5.R1: rights are attested from the A4 store here, never taken from the caller. */
+  dryRun(p: Principal, ws: string, ch: string, approvalId: string) {
     const s = this.sc(ws, ch);
     const a = getReleaseApproval(this.db, s, approvalId);
+    const att = rightsAttestation(this.rightsProvider(s)(a.scope.contentId), { contentId: a.scope.contentId, masterSha256: a.scope.masterSha256, humanPlaybackDigest: a.scope.humanPlaybackDigest });
+    const rights = { digest: att.digest, status: att.status, binding: att.binding };
     const m = this.manifest(p, ws, ch, a.scope.manifestDigest);
     const intent = listIntents(this.db, s).find((i) => i.destination === a.scope.destination && i.accountId === a.scope.accountId && i.contentId === a.scope.contentId);
     const ref = `wr/${ws}/${ch}/${a.scope.destination}/${a.scope.accountId}`;
@@ -186,7 +201,7 @@ export class PublishingA5Service {
     const problems: string[] = ['LIVE_PUBLISHING_DISABLED_IN_A5'];
     if (!intent) problems.push('NO_INTENT_FOR_APPROVAL');
     if (!acct) problems.push('ACCOUNT_NOT_FOUND');
-    if (!rights) problems.push('RIGHTS_NOT_SUPPLIED');
+    problems.push(...att.problems.map((x) => `RIGHTS:${x}`));
     if (intent && acct) {
       let planAuth;
       try {
@@ -197,7 +212,7 @@ export class PublishingA5Service {
       if (planAuth) {
         problems.push(
           ...a5DispatchProblems({ db: this.db, clock: this.clock, authority: this.authority, spool: this.spool, keychain: this.keychain, transport: DRY_RUN_TRANSPORT, adapters: this.adapters }, s, {
-            intentId: intent.id, approval: a, manifest: m, rights: rights ?? { digest: '', status: 'UNKNOWN' }, account: { id: a.scope.accountId, platform: acct.platform as Platform, externalId: acct.external_id ?? '', credentialRef: ref }, planAuthorization: planAuth,
+            intentId: intent.id, approval: a, manifest: m, rights, account: { id: a.scope.accountId, platform: acct.platform as Platform, externalId: acct.external_id ?? '', credentialRef: ref }, planAuthorization: planAuth,
           }),
         );
       }

@@ -1,0 +1,36 @@
+[mutation 10:40:42] heavy-suite lease 5db3fa89-8d7e-476a-aff8-8e7147dfbeb4
+[mutation 10:40:43] baseline: 5 test files in an unmutated copy
+[mutation 10:42:02] baseline: PASS (71/71 passed, 53s)
+[mutation 10:42:50] M189 KILLED   (1/29, 47s) CR-A5-08 verified handle, hash-while-send openForSend refuses a same-size swap before any byte is streamed (pre-hash on the send descriptor)
+[mutation 10:43:30] M202 KILLED   (2/29, 39s) A5.R1 CR-A5-14 (M202): A1 publish job never dispatches an A5-owned intent a retried A1 publish job hits the A5_INTENT guard and leaves the intent untouched
+[mutation 10:43:37] M131 KILLED   (3/29, 95s) WR-01.A4 production workflow (FakeEngine) A4-P01 isolated pilot: 9 stage jobs on the existing queue, all receipts accepted, FIXTURE master, no publish run/intent; release waits for human playback
+[mutation 10:44:08] M207 KILLED   (4/29, 37s) CR-A5-07 trusted storage by id a manifest that is not in the store, or an account whose stored identity differs, blocks before any call
+[mutation 10:44:13] M208 KILLED   (5/29, 36s) CR-A5-07 trusted storage by id a manifest that is not in the store, or an account whose stored identity differs, blocks before any call
+[mutation 10:44:41] M209 KILLED   (6/29, 33s) CR-A5-08 verified handle, hash-while-send streams the verified spool bytes once; the transport sees a matching hash
+[mutation 10:44:47] M210 KILLED   (7/29, 34s) CR-A5-08 verified handle, hash-while-send bytes changed after verification are AMBIGUOUS (never retried), not a definite failure
+[mutation 10:45:14] M211 KILLED   (8/29, 33s) CR-A5-09 dedicated job kind and worker refuses a non-publish_a5 job and a payload with extra fields
+[mutation 10:45:19] M212 KILLED   (9/29, 32s) CR-A5-09 dedicated job kind and worker no environment variable or self-declared transport enables a live path
+[mutation 10:45:49] M213 KILLED   (10/29, 35s) CR-A5-09 dedicated job kind and worker dispatches a publish_a5 job once and never retries; the A1 worker never claims it
+[mutation 10:45:56] M214 KILLED   (11/29, 37s) CR-A5-10 atomic re-check at the send-intent tx and the final pre-network boundary rights revoked between the gate and the send-intent transaction: BLOCKED, intent stays LOCAL_QUEUED, nothing sent
+[mutation 10:46:29] M215 KILLED   (12/29, 39s) CR-A5-10 atomic re-check at the send-intent tx and the final pre-network boundary approval revoked or lease lost right before the network: definite BLOCKED, no initiate
+[mutation 10:46:35] M216 KILLED   (13/29, 39s) CR-A5-11 least-privilege installed-app OAuth (no consent, no network) requests exactly youtube.upload + youtube.readonly with PKCE S256, state and a 127.0.0.1 loopback
+[mutation 10:47:08] M217 KILLED   (14/29, 39s) CR-A5-12 owner-only HELD resolution agents cannot resolve; ABANDON blocks for good and never re-uploads
+[mutation 10:47:20] M218 KILLED   (15/29, 45s) CR-A5-12 owner-only HELD resolution ADOPT requires a readable object carrying this intent marker
+[mutation 10:48:04] M219 KILLED   (16/29, 56s) CR-A5-13 rights bound to the A4 receipts, master and playback pending code/GSAP receipt -> UNKNOWN; revoked -> REVOKED; other master -> problem
+[mutation 10:48:11] M220 KILLED   (17/29, 50s) CR-A5-13 rights bound to the A4 receipts, master and playback pending code/GSAP receipt -> UNKNOWN; revoked -> REVOKED; other master -> problem
+[mutation 10:48:54] M221 KILLED   (18/29, 50s) CR-A5-15 no retry from marker absence; durable send journal ambiguous before an id, marker not found after the window: HELD (owner), never SAFE_TO_RETRY
+[mutation 10:48:59] M222 KILLED   (19/29, 48s) CR-A5-15 no retry from marker absence; durable send journal ambiguous before an id, marker not found after the window: HELD (owner), never SAFE_TO_RETRY
+[mutation 11:10:53] M223 TIMEOUT  (20/29, 1315s) deadline 300s exceeded; process tree killed
+[mutation 11:11:18] M224 TIMEOUT  (21/29, 1337s) typecheck failed: 
+[mutation 11:12:38] M225 KILLED   (22/29, 104s) CR-A5-16 upload completion status only 201 Created is a verified create; 200 with an id is kept as an early id (AMBIGUOUS, reconciled by id)
+[mutation 11:12:42] M226 KILLED   (23/29, 83s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) executor: refused URLs are never fetched; redirects/oversize after a write are AMBIGUOUS; the token never leaks
+[mutation 11:13:37] M227 KILLED   (24/29, 58s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) allowlist: https, exact hosts/paths, default port, no userinfo or fragment
+[mutation 11:13:40] M228 KILLED   (25/29, 58s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) executor: refused URLs are never fetched; redirects/oversize after a write are AMBIGUOUS; the token never leaks
+[mutation 11:14:20] M229 KILLED   (26/29, 43s) CR-A5-12 owner-only HELD resolution only the approval this intent consumed can resolve it; KEEP/ABANDON do not need the dispatch loader
+[mutation 11:14:23] M230 INVALID  (27/29, 42s) tests failed only with non-assertion errors (not counted as a kill): Error: FIXTURE_NO_SCRIPT: youtube.videos.insert | at FixtureTransport.send (~/AppData/Local/Temp/wr-a1mut-M230-Ix2xRl/packages/publishing/src/a5/fixtur
+[mutation 11:14:59] M231 KILLED   (28/29, 39s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) executor: refused URLs are never fetched; redirects/oversize after a write are AMBIGUOUS; the token never leaks
+[mutation 11:15:00] M232 SURVIVED (29/29, 37s) all 26 targeted tests passed
+[mutation 11:15:01] A1: selected 29 executed 29 killed 25 survived 1 invalid 1 timeout 2 infra 0
+[mutation 11:15:01] integrity: OK
+[mutation 11:15:01] wrote docs\wr-01\a5-r1\evidence\mutation\mutation_r1_rerun.json and .md
+EXIT=0
