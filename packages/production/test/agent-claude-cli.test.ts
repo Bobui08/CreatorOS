@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { ClaudeCliCreativeAgent, claudeCliDigest, claudeCliGateProblems, parseClaudeCliEnvelope, type ClaudeCliConfig, type ClaudeAuthStatus } from '../src/agent-claude-cli.ts';
+import { ClaudeCliCreativeAgent, claudeCliArgvPreflight, claudeCliDigest, claudeCliGateProblems, parseClaudeCliEnvelope, type ClaudeCliConfig, type ClaudeAuthStatus } from '../src/agent-claude-cli.ts';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wr-claude-cli-test-'));
 const FAKE = path.join(tmp, 'fake-claude.mjs');
@@ -14,7 +14,9 @@ fs.writeFileSync(
 const args = process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(path.join(tmp, 'calls.log'))}, JSON.stringify({ args, cwd: process.cwd(), cwdEntries: fs.readdirSync(process.cwd()), envKeys: Object.keys(process.env) }) + '\\n');
 const input = args[1] ?? '';
-if (input.includes('MODE_SLEEP')) setTimeout(() => {}, 60000);
+if (input.includes('MODE_BADARG')) { process.stderr.write('Error: --json-schema is not a valid JSON Schema'); process.exit(1); }
+else if (input.includes('MODE_NOAUTH')) console.log(JSON.stringify({ type: 'result', is_error: true, total_cost_usd: 0, result: 'Not logged in' }));
+else if (input.includes('MODE_SLEEP')) setTimeout(() => {}, 60000);
 else if (input.includes('MODE_REFUSE')) console.log(JSON.stringify({ type: 'result', is_error: false, stop_reason: 'refusal', result: '' }));
 else if (input.includes('MODE_QUOTA')) console.log(JSON.stringify({ type: 'result', is_error: true, subtype: 'error_during_execution', errors: ['usage limit reached (429)'] }));
 else if (input.includes('MODE_BUDGET')) console.log(JSON.stringify({ type: 'result', is_error: true, subtype: 'error_max_budget_usd', errors: ['Reached maximum budget ($0.02)'], total_cost_usd: 0.21, modelUsage: { m: { inputTokens: 1202, outputTokens: 38, cacheCreationInputTokens: 213291, costBasis: 'list' } } }));
@@ -119,6 +121,19 @@ describe('R1-T08 Claude CLI LIVE adapter: approval, billing and tool scope fail 
     const r = await b.invoke(big, { maxOutputChars: 24_000 });
     expect(r.text).toBe('<invalid>');
     expect(b.receipts[0]!.outcome).toBe('INVALID_OUTPUT');
+  });
+
+  it('argv preflight (no credentials) accepts a valid argv and reports a CLI option error; a failed call keeps a redacted stderr tail', async () => {
+    expect(claudeCliArgvPreflight(cfg(), 'storyboard MODE_NOAUTH')).toMatchObject({ ok: true });
+    const bad = claudeCliArgvPreflight(cfg(), 'storyboard MODE_BADARG');
+    expect(bad.ok).toBe(false);
+    expect(bad.detail).toMatch(/not a valid JSON Schema/);
+    const c = cfg();
+    const input = 'storyboard MODE_BADARG live';
+    const a = new ClaudeCliCreativeAgent(c, approve(c, input), { authProbe: () => SUB, env: cleanEnv });
+    await a.invoke(input, { maxOutputChars: 24_000 });
+    expect(a.receipts[0]).toMatchObject({ outcome: 'INVALID_OUTPUT', exitCode: 1 });
+    expect(a.receipts[0]!.stderrTail).toMatch(/not a valid JSON Schema/);
   });
 
   it('envelope mapping: refusal sticky, quota fails over, post-hoc budget error is TRANSIENT with usage kept', () => {

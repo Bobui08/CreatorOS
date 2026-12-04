@@ -22,7 +22,7 @@
     "--output-format",
     "json",
     "--json-schema",
-    "<schema 3487 chars sha256 1a29ca1592913485…>",
+    "<schema 3482 chars sha256 9abfba4a291600cd…>",
     "--max-budget-usd",
     "0.5"
   ],
@@ -41,14 +41,17 @@
     "maxInputChars": 12000,
     "maxOutputBytes": 24000,
     "timeoutMs": 180000,
-    "maxTurns": 1,
+    "maxTurns": 2,
     "calls": 1,
     "repairs": 0
   },
   "inputSha256": "952e172780defb1e5827add4cfc8cb2dc874759e82cd8f69994e095b6ebc11fa",
-  "approvalDigest": "7733a3016f6af1ee4ee8269f90ffa0ba474d6d5d15bff5fd1194dc656e59202f",
+  "approvalDigest": "1db28dced5ddd7ff5fab85c35c4458e626ecc4b4ca4f63fba21351a07d3c769c",
   "gateProblemsWithoutApproval": [
-    "no owner approval for this exact command",
-    "environment has ANTHROPIC_BASE_URL (API-billed or third-party path)"
-  ]
+    "no owner approval for this exact command"
+  ],
+  "argvPreflight": {
+    "ok": true,
+    "detail": "argv accepted (no credentials: Not logged in · Please run /login)"
+  }
 }

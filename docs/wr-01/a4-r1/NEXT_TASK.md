@@ -119,3 +119,8 @@ Prompt: `E:\Downloads\WR-01.A4.R1_FULL_EXECUTION_PROMPT_FOCUSED.txt` (owner GO 2
 - Acceptance: verify 312/312 (re-run on final content), E2E 40/40, A0 45/45, stress 3/3, prod stress 3/3, content hash final 5658070d...9d9e; final mutation 64 run, 63 KILLED, M130 equivalent.
 - Waiting on owner: (1) human playback of the MP4; (2) optional canary approval of digest 7733a3016f6af1ee4ee8269f90ffa0ba474d6d5d15bff5fd1194dc656e59202f (owner runs it in a normal PowerShell). Do NOT start A5.
 - If resuming after an approved canary: run `node scripts/r1-claude-canary.ts` (dry run, check digest) then the --approve command from AGENT_CANARY_STATUS §3; record canary_receipt.json under evidence/canary/ (sanitize paths), update T09 and LIVE_* flags.
+
+## Post-commit 2026-12-04 ~12:20 (after 184927a)
+- Owner ran canary 1 (digest 7733a301..., note "ok đồng ý"): CLI exit 1 in 3 s, no envelope, no model call/cost. Cause: zod JSON Schema draft 2020-12 `$schema` rejected by the CLI validator (diagnosed by running the exact argv with an empty HOME = no credentials, cost 0). Marker consumed.
+- Fixed: schema target draft-7; receipt stderrTail; zero-cost argv preflight in dry run (and --approve refuses if it fails or --out already has a receipt). Canary 2 digest 1db28dced5ddd7ff5fab85c35c4458e626ecc4b4ca4f63fba21351a07d3c769c awaits a NEW owner approval, --out ...\r1\canary2.
+- Recorded ChatGPT R1 review: docs/wr-01/a4-r1-review/CHATGPT_A4_R1_REVIEW_RECORD.md (ENGINEERING ACCEPTED; ChatGPT reviewed the standalone MP4 f0385e12..., not the workflow master 59254f06...; HUMAN_PLAYBACK still PENDING_OWNER).

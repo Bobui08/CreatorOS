@@ -16,6 +16,7 @@
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { canonicalJson, sha256Hex } from '@wr/contracts';
@@ -68,6 +69,8 @@ export interface ClaudeCliReceipt {
   outputBytes: number;
   usage: { inputTokens: number | null; outputTokens: number | null; cacheCreationTokens: number | null; cacheReadTokens: number | null; listPriceUsd: number | null; costBasis: string | null };
   cliSubtype: string | null;
+  /** last part of the CLI's stderr when the call did not return a usable envelope (home path redacted, <= 400 chars) */
+  stderrTail?: string | null;
 }
 
 /**
@@ -139,6 +142,29 @@ export function claudeCliGateProblems(c: ClaudeCliConfig, input: string, approva
   }
   for (const k of Object.keys(env)) if (FORBIDDEN_ENV.test(k) && env[k]) out.push(`environment has ${k} (API-billed or third-party path)`);
   return out;
+}
+
+/**
+ * Zero-cost argv preflight: runs the exact argv with NO credentials (fresh empty HOME/USERPROFILE/APPDATA, no API-key
+ * env), so the CLI parses and validates every option (e.g. --json-schema) but cannot make a billed call. Accepted argv
+ * ends with a "Not logged in" JSON envelope; a rejected argv exits with an error on stderr.
+ */
+export function claudeCliArgvPreflight(c: ClaudeCliConfig, input: string): { ok: boolean; detail: string } {
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'wr-claude-preflight-'));
+  try {
+    const env: Record<string, string> = { HOME: empty, USERPROFILE: empty, APPDATA: empty, LOCALAPPDATA: empty, TEMP: empty, TMP: empty };
+    for (const k of ['PATH', 'Path', 'SystemRoot', 'SYSTEMROOT', 'WINDIR', 'COMSPEC', 'PATHEXT']) if (process.env[k]) env[k] = process.env[k]!;
+    const r = spawnSync(c.exe, [...(c.exeArgs ?? []), ...claudeCliArgv(c, input)], { cwd: empty, env, encoding: 'utf8', windowsHide: true, timeout: 60_000 });
+    let j: Record<string, unknown> | null = null;
+    try { j = JSON.parse(r.stdout || '') as Record<string, unknown>; } catch { /* not an envelope */ }
+    if (j && j.type === 'result' && (j.total_cost_usd === 0 || j.total_cost_usd === undefined)) return { ok: true, detail: `argv accepted (no credentials: ${String(j.result ?? j.subtype ?? '').slice(0, 80)})` };
+    return { ok: false, detail: `argv rejected by the CLI (exit ${r.status}): ${redactTail(r.stderr || r.stdout || r.error?.message || '')}` };
+  } finally {
+    try { fs.rmSync(empty, { recursive: true, force: true }); } catch { /* best effort */ }
+  }
+}
+function redactTail(t: string): string {
+  return t.split(os.homedir()).join('~').trim().slice(-400);
 }
 
 /** `claude auth status` (JSON). Only non-identifying fields are kept; the e-mail and org are discarded. */
@@ -269,6 +295,7 @@ export class ClaudeCliCreativeAgent implements CreativeAgent {
       ...base, cliVersion: claudeCliVersion(this.c.exe), durationMs: r.wallMs, exitCode: r.exitCode, timedOut: r.timedOut, outcome,
       reason: r.timedOut ? 'timeout (process tree killed)' : r.cancelled ? 'cancelled' : outcome === 'INVALID_OUTPUT' && env.outcome === 'OK' ? `output over ${cap} bytes` : env.reason,
       outputSha256: text ? sha256Hex(text) : null, outputBytes: Buffer.byteLength(text, 'utf8'), usage: env.usage, cliSubtype: env.subtype,
+      stderrTail: outcome === 'OK' ? null : redactTail(r.stderr) || null,
     });
     try {
       fs.rmSync(cwd!, { recursive: true, force: true });

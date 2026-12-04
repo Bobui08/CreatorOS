@@ -14,7 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { CreativeBundleSchema, canonicalJson, sha256Hex } from '@wr/contracts';
-import { CLAUDE_CLI_LIMITS, ClaudeCliCreativeAgent, claudeCliArgv, claudeCliDigest, claudeCliGateProblems, claudeCliVersion, probeClaudeAuth, type ClaudeCliConfig } from '@wr/production';
+import { CLAUDE_CLI_LIMITS, ClaudeCliCreativeAgent, claudeCliArgv, claudeCliArgvPreflight, claudeCliDigest, claudeCliGateProblems, claudeCliVersion, probeClaudeAuth, type ClaudeCliConfig } from '@wr/production';
 
 // zod is a dependency of @wr/contracts, not of the repo root
 const { z } = (await import(pathToFileURL(createRequire(path.join(import.meta.dirname, '../packages/contracts/package.json')).resolve('zod')).href)) as typeof import('zod');
@@ -35,7 +35,7 @@ const input = canonicalJson({
 });
 
 const exe = process.env.WR_CLAUDE_EXE ?? path.join(os.homedir(), '.local', 'bin', process.platform === 'win32' ? 'claude.exe' : 'claude');
-const jsonSchema = JSON.stringify(z.toJSONSchema(CreativeBundleSchema, { unrepresentable: 'any' }));
+const jsonSchema = JSON.stringify(z.toJSONSchema(CreativeBundleSchema, { unrepresentable: 'any', target: 'draft-7' }) /* the CLI validator rejects the 2020-12 $schema (canary 1 failed on it) */);
 const cfg: ClaudeCliConfig = {
   exe,
   model: arg('--model') ?? 'claude-sonnet-5-5',
@@ -59,10 +59,11 @@ const plan = {
   billing: 'existing claude.ai subscription quota (no API key, no extra usage); --max-budget-usd is a post-hoc cap only',
   tools: 'none (--tools "" --strict-mcp-config --disable-slash-commands)',
   cwd: 'fresh empty temp dir, deleted after the call; minimal env allowlist',
-  limits: { inputChars: input.length, maxInputChars: CLAUDE_CLI_LIMITS.maxInputChars, maxOutputBytes: CLAUDE_CLI_LIMITS.maxOutputBytes, timeoutMs: cfg.timeoutMs, maxTurns: 1, calls: 1, repairs: 0 },
+  limits: { inputChars: input.length, maxInputChars: CLAUDE_CLI_LIMITS.maxInputChars, maxOutputBytes: CLAUDE_CLI_LIMITS.maxOutputBytes, timeoutMs: cfg.timeoutMs, maxTurns: 2, calls: 1, repairs: 0 },
   inputSha256: sha256Hex(input),
   approvalDigest: digest,
   gateProblemsWithoutApproval: claudeCliGateProblems(cfg, input, null, 0, auth, process.env),
+  argvPreflight: fs.existsSync(exe) ? claudeCliArgvPreflight(cfg, input) : { ok: false, detail: 'claude executable not found' },
 };
 
 const approve = arg('--approve');
@@ -80,6 +81,8 @@ if (!approve) {
 const note = arg('--note');
 const outDir = arg('--out');
 if (!note || !outDir) { console.error('--note "<owner wording>" and --out <dir> are required'); process.exit(2); }
+if (fs.existsSync(path.join(outDir, 'canary_receipt.json'))) { console.error(`${outDir} already holds a canary receipt; evidence is never overwritten. Use a new --out dir.`); process.exit(5); }
+if (!plan.argvPreflight.ok) { console.error(`argv preflight failed, nothing dispatched and the approval is NOT consumed: ${plan.argvPreflight.detail}`); process.exit(4); }
 if (approve !== digest) { console.error(`approval digest ${approve} does not match the current command ${digest}; nothing dispatched`); process.exit(3); }
 const agent = new ClaudeCliCreativeAgent(cfg, { digest: approve, approvedBy: 'owner', approvedAt: new Date().toISOString(), note }, {});
 fs.mkdirSync(outDir, { recursive: true });

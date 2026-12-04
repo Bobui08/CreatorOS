@@ -7,7 +7,7 @@ Date: 2026-12-04. Budget: $0 extra. No paid API, no credits, no automatic extra 
 | Flag | Value | Why |
 |---|---|---|
 | LIVE_PROVIDER_VERIFIED | PARTIAL | The owner's manual A4 canary reached the provider (subscription auth, 38 output tokens) but ended `error_max_budget_usd`, so no usable output came back. |
-| LIVE_CREATIVE_WORKFLOW_VERIFIED | NOT_RUN (BLOCKED on owner approval) | The R1 command below is waiting for the owner's approval. GO R1 is not that approval. |
+| LIVE_CREATIVE_WORKFLOW_VERIFIED | NOT_VERIFIED | R1 canary 1 (owner-approved, digest `7733a301…`) was rejected by the CLI before any model call (see §1b). The corrected command (§3) needs a **new** owner approval. |
 | LIVE_FAILOVER_VERIFIED | NO | Failover LIVE → FIXTURE is proven only with a fake `claude` executable (R1-T10/T11), not with the live provider. |
 | A5_SECURITY_GATE | HOLD | unchanged |
 | LIVE_PUBLISHING_READY | NO | unchanged |
@@ -21,6 +21,18 @@ Date: 2026-12-04. Budget: $0 extra. No paid API, no credits, no automatic extra 
 - **Lesson 1:** `--max-budget-usd` is checked only after the call, so it cannot stop an oversized first request.
 - **Lesson 2:** the large context came from the default system prompt, the project's CLAUDE.md files, tools and MCP servers.
 - **Lesson 3:** `--bare` would avoid that, but it needs an API key, which the budget does not allow.
+
+## 1b. R1 canary 1 (owner-approved and owner-run, 2026-12-04 05:09Z)
+Evidence: `evidence/canary/r1_canary1_receipt_2026-12-04T0509Z.json`.
+
+- **Approval.** The owner ran the dry run, then `--approve 7733a301…202f --note "ok đồng ý"`. The single-use marker was written before the spawn, so that approval is now spent.
+- **Result.** The CLI exited with code 1 after 2.97 s and printed no JSON envelope. The adapter recorded INVALID_OUTPUT and the bundle was not valid. There was **no model call**: no usage was reported and nothing was billed.
+- **Cause (diagnosed with no cost).** The same argv was run with an empty HOME, so no credentials were available. The CLI printed `Error: --json-schema is not a valid JSON Schema: no schema with key or ref "https://json-schema.org/draft/2020-12/schema"`. zod emits a draft 2020-12 `$schema`, and the CLI's validator does not load that draft.
+- **Fixes.**
+  - The schema is now generated as `target: 'draft-7'`. With it, the no-credentials run passes validation and stops at "Not logged in", with cost 0.
+  - The receipt now keeps a redacted `stderrTail`.
+  - The dry run includes a zero-cost **argv preflight**: the exact argv is run with no credentials. `--approve` refuses to run, and does not consume the approval, if the preflight fails. This is tested with a fake CLI.
+- **Gap this exposed.** The R1 tests used a fake CLI that does not validate `--json-schema`, so the bad schema was not caught. The preflight now covers that class of error on the real CLI before any approval is spent.
 
 ## 2. What R1 built (REUSE > EXTEND)
 
@@ -56,7 +68,7 @@ Tests:
 - `tests/integration/production.test.ts` "R1-T10/T11": 4 scenarios through the real service and ledger, using a fake `claude` executable.
 - Mutants M167–M171: all KILLED.
 
-## 3. Command waiting for owner approval
+## 3. Corrected command waiting for a new owner approval (canary 2)
 
 Dry run (no call): `node scripts/r1-claude-canary.ts`. The plan is saved in `evidence/canary/canary_plan.json` and the exact brief in `evidence/canary/canary_brief.json`.
 
@@ -68,9 +80,9 @@ Dry run (no call): `node scripts/r1-claude-canary.ts`. The plan is saved in `evi
 | Tools | none (`--tools ""`, `--strict-mcp-config`, `--disable-slash-commands`) |
 | cwd | a fresh empty temp dir, deleted afterwards |
 | Input | 2,349 chars, sha256 `952e172780defb1e5827add4cfc8cb2dc874759e82cd8f69994e095b6ebc11fa`. Built only from the 7 V2 claims (with sourceIds), the 2 Microsoft Support source titles (no URLs), the allowed asset ids and the format. |
-| Output | JSON matching `wr.creative-bundle/1` (`--json-schema`, 3,487 chars), at most 24,000 bytes |
+| Output | JSON matching `wr.creative-bundle/1` (`--json-schema`, draft-7), at most 24,000 bytes |
 | Limits | 1 call, 0 repairs, at most 2 turns, 180 s, `--max-budget-usd 0.5` (post-hoc cap only) |
-| **Approval digest** | **`7733a3016f6af1ee4ee8269f90ffa0ba474d6d5d15bff5fd1194dc656e59202f`** |
+| **Approval digest** | **`1db28dced5ddd7ff5fab85c35c4458e626ecc4b4ca4f63fba21351a07d3c769c`** |
 
 How the owner dispatches it:
 
@@ -80,8 +92,10 @@ How the owner dispatches it:
 
 ```
 cd E:\Downloads\wr-studio
-node scripts/r1-claude-canary.ts --approve 7733a3016f6af1ee4ee8269f90ffa0ba474d6d5d15bff5fd1194dc656e59202f --note "<owner approval wording>" --out E:\Downloads\wr-studio-a4-media\r1\canary
+node scripts/r1-claude-canary.ts --approve 1db28dced5ddd7ff5fab85c35c4458e626ecc4b4ca4f63fba21351a07d3c769c --note "<owner approval wording>" --out E:\Downloads\wr-studio-a4-media\r1\canary2
 ```
+
+The dry run must show `"argvPreflight": { "ok": true, ... }`. `--approve` refuses to dispatch, and does not consume the approval, if the preflight fails or the `--out` dir already holds a receipt.
 
 If anything in the command changes (model, brief, schema, CLI path), the digest changes and the script refuses to dispatch. The output files are `canary_receipt.json`, and `canary_bundle.json` if the bundle is valid. The bundle is still checked by the normal VALIDATE stage; it is **not** published or rendered automatically.
 

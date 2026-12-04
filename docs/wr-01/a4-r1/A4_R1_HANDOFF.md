@@ -31,7 +31,7 @@ This handoff keeps four things separate:
 | HUMAN_PLAYBACK | **PENDING_OWNER** (bind to sha `59254f06…a68`) |
 | OFFLINE_TTS_GUARD | ENFORCED (Python scope) |
 | LIVE_PROVIDER_VERIFIED | PARTIAL (the owner's A4 run reached the provider; no usable output) |
-| LIVE_CREATIVE_WORKFLOW_VERIFIED | NOT_RUN: BLOCKED on the owner's exact-command approval |
+| LIVE_CREATIVE_WORKFLOW_VERIFIED | NOT_VERIFIED. Canary 1 was owner-approved and owner-run, but the CLI rejected the `--json-schema` draft before any model call (no cost). The corrected command needs a new approval (AGENT_CANARY_STATUS §1b and §3) |
 | LIVE_FAILOVER_VERIFIED | NO (proven with a fake CLI only) |
 | RELEASE_READY / REAL_PLAN_READY | NO |
 | A5_SECURITY_GATE | **HOLD** |
@@ -81,7 +81,7 @@ Nothing new was added: no dependency, framework, dashboard, render engine or DB 
 ## CR-A4 disposition
 | CR | Disposition |
 |---|---|
-| CR-A4-01 native agent / canary | **PARTIAL.** The adapter, gates, shared ledger, failover and sticky refusal are built and tested with a fake CLI. The live call is BLOCKED on owner approval (digest `7733a301…202f`). No live PASS is claimed |
+| CR-A4-01 native agent / canary | **PARTIAL.** The adapter, gates, shared ledger, failover and sticky refusal are built and tested with a fake CLI. Canary 1 (digest `7733a301…`) failed before dispatch on a schema-draft error. That is fixed, and a zero-cost argv preflight was added. The corrected canary 2 (digest `1db28dce…c769c`) is waiting for owner approval). No live PASS is claimed |
 | CR-A4-02 offline TTS | **FIXED.** Python audit-hook guard: network-TTS imports and non-loopback sockets are denied; a self-test runs before render; a denial gives RETRYABLE, a missing guard gives BLOCKED. Both native runs reported ENFORCED |
 | CR-A4-03 scene integrity | **FIXED.** Sealed snapshot plus manifest; tampering before render is blocked; the authored files are re-checked after render; TECH_QA runs on a hash-verified copy; REVIEW_READY re-binds the master sha |
 | CR-A4-04 rights lifecycle | **FIXED.** Owner-only, append-only REVOKE/SUPERSEDE/EXPIRE events (no migration), evaluated at ASSETS, RENDER, REVIEW_READY and release; stale approval also catches backdated events |
@@ -104,7 +104,7 @@ Nothing new was added: no dependency, framework, dashboard, render engine or DB 
 | T06 orphan recovery, fencing, no duplicate accepted stage | PASS | R1-A05 (including a live hard kill), M163–M165, production stress 3/3 |
 | T07 R-09 deterministic | PASS | review-fixes R-09 on a virtual clock, M166 |
 | T08 canary approval, billing and tool scope fail closed | PASS | agent-claude-cli tests, M169–M171, M175 |
-| T09 native Claude output schema (live) | **BLOCKED** (owner approval) | AGENT_CANARY_STATUS |
+| T09 native Claude output schema (live) | **NOT_VERIFIED**: canary 1 rejected by the CLI pre-dispatch (schema draft); canary 2 awaits approval | AGENT_CANARY_STATUS §1b, `evidence/canary/r1_canary1_receipt_*.json` |
 | T10 shared budget and fixture fallback | PASS (fake CLI) | R1-T10/T11, M167, M168, M174 |
 | T11 sticky refusal, no unauthorized fallback | PASS (fake CLI) | R1-T10/T11 step 4 |
 | T12 correct sourced claims incl. pinned items | PASS | PILOT_V2_REPORT Facts |
@@ -126,7 +126,7 @@ Nothing new was added: no dependency, framework, dashboard, render engine or DB 
 
 ## Owner actions
 1. **Watch and listen to the MP4** above. If it passes, record the human playback review against that exact sha. Any revision invalidates the review.
-2. **Canary (optional).** Approve or decline the exact command in AGENT_CANARY_STATUS §3, digest `7733a301…202f`. Run it yourself from a normal PowerShell, not from inside a Claude Code session, and check `/usage` before and after.
+2. **Canary (optional).** Approve or decline the exact command in AGENT_CANARY_STATUS §3, digest `1db28dce…c769c` (canary 2; the canary 1 approval is spent). Run it yourself from a normal PowerShell, not from inside a Claude Code session, and check `/usage` before and after.
 3. If the asset receipt wording should say so, confirm that the GSAP attestation can be recorded as "owner accepted" (the decision is already given).
 
 ## Next
