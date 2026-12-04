@@ -80,14 +80,24 @@ try {
 } finally { Pop-Location }
 
 # 1.6 materialize every remaining link (workspace packages) as a real copy; links to outside the release are refused.
-#     Links are listed with `dir /al`, which does not descend into them (PowerShell 5.1 -Recurse follows junctions).
+#     `dir /s /al` DOES descend into junctions (found on the first A0 run), so one link is also listed under alias paths
+#     that pass through other links. Only the real location is processed: an entry with a link among its ancestors
+#     (inside the release) is skipped, and so is an entry that is no longer a link. Every listed target is still checked.
 #     A link whose target still contains links is materialized in a later pass, after its nested links became copies,
 #     and copies use robocopy /XJ, so a nested link can never pull outside content into the release.
-function Get-Links([string]$dir) { @(cmd.exe /c "dir /s /b /al `"$dir`" 2>nul" | Where-Object { $_ }) }
+function Get-Links([string]$dir) { @(cmd.exe /d /c "dir /s /b /al `"$dir`" 2>nul" | Where-Object { $_ }) }
+function Test-IsLink([string]$p) { [bool]((Get-Item -LiteralPath $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) }
+function Test-UnderLink([string]$p) {
+  $d = Split-Path $p -Parent
+  while ($d.Length -gt $app.Length) { if (Test-IsLink $d) { return $true }; $d = Split-Path $d -Parent }
+  return $false
+}
 for ($pass = 0; $pass -lt 10; $pass++) {
   $links = @(Get-Links $app)
   if (@($links).Count -eq 0) { break }
   foreach ($lp in $links) {
+    if (-not (Test-Path -LiteralPath $lp)) { continue }
+    if (-not (Test-IsLink $lp)) { continue }  # already materialized via its real location
     $l = Get-Item -LiteralPath $lp -Force
     $target = [string]($l.Target | Select-Object -First 1)
     if (-not $target) { Fail "cannot resolve link $($l.FullName)" }
@@ -95,6 +105,7 @@ for ($pass = 0; $pass -lt 10; $pass++) {
     $full = [IO.Path]::GetFullPath($target)
     if (-not $full.StartsWith($app + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { Fail "link $($l.FullName) points outside the release: $full" }
     if (-not $l.PSIsContainer) { Fail "file symlink in the release: $($l.FullName)" }
+    if (Test-UnderLink $lp) { continue }  # alias path through another link
     if (@(Get-Links $full).Count -gt 0) { continue }  # nested links first
     $tmp = $l.FullName + '.materialize'
     robocopy.exe $full $tmp /E /XJ /COPY:DT /DCOPY:T /R:0 /W:0 /NP /NFL /NDL /NJH /NJS | Out-Null
