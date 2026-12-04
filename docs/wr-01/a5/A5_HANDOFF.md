@@ -108,7 +108,7 @@ Regression results: see QA_AND_REVIEW §5.
 
 ## 6. Owner decisions needed (each one separate; none of them is combined with another)
 
-1. **Native isolation test:** approve creating a local publisher OS user and its ACL on a dedicated test directory. The steps are in SECURITY_AND_CAPABILITY_MATRIX §2. This is required to move A5_SECURITY_GATE off HOLD.
+1. **Native isolation test** (owner agreed in principle on 2026-12-04; the exact commands, permissions, rollback and probe are in `NATIVE_BOUNDARY_PROPOSAL.md`, awaiting the owner's go before anything is run): approve creating a local publisher OS user and its ACL on a dedicated test directory. The steps are in SECURITY_AND_CAPABILITY_MATRIX §2. This is required to move A5_SECURITY_GATE off HOLD.
 2. **Human playback:** watch and listen to the workflow master `59254f06…ca68` end to end, then record it with `wr publish playback <ch> <sha> --statement "…"`.
 3. **Canary plan:** review PUBLISHING_CONTRACT_AND_CANARY_PLAN §4 (one YouTube **private** upload to a test channel, `youtube.upload` scope only, $0, no `publishAt`). This is approved separately, and only after decisions 1 and 2 plus a rights receipt. Not executed in A5.
 4. **Claude canary 2** (digest `1db28dce…`) is still pending its own approval. It is unrelated to publishing and is **not** combined with decision 3.
