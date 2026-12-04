@@ -16,9 +16,10 @@
 #>
 param(
   [Parameter(Mandatory = $true)][ValidatePattern('^[0-9a-f]{40}$')][string]$Commit,
-  [string]$Out = (Join-Path (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')) '.tmp\wr-release')
+  [string]$Out = ''
 )
 $ErrorActionPreference = 'Stop'
+if (-not $Out) { $Out = Join-Path (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path '.tmp\wr-release' }  # not a param default: $PSScriptRoot is empty there in PS 5.1 -File
 Set-StrictMode -Version 3
 if (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location).Path $Out }
 $Out = [IO.Path]::GetFullPath($Out)
@@ -84,8 +85,8 @@ try {
 #     and copies use robocopy /XJ, so a nested link can never pull outside content into the release.
 function Get-Links([string]$dir) { @(cmd.exe /c "dir /s /b /al `"$dir`" 2>nul" | Where-Object { $_ }) }
 for ($pass = 0; $pass -lt 10; $pass++) {
-  $links = Get-Links $app
-  if ($links.Count -eq 0) { break }
+  $links = @(Get-Links $app)
+  if (@($links).Count -eq 0) { break }
   foreach ($lp in $links) {
     $l = Get-Item -LiteralPath $lp -Force
     $target = [string]($l.Target | Select-Object -First 1)
@@ -94,7 +95,7 @@ for ($pass = 0; $pass -lt 10; $pass++) {
     $full = [IO.Path]::GetFullPath($target)
     if (-not $full.StartsWith($app + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { Fail "link $($l.FullName) points outside the release: $full" }
     if (-not $l.PSIsContainer) { Fail "file symlink in the release: $($l.FullName)" }
-    if ((Get-Links $full).Count -gt 0) { continue }  # nested links first
+    if (@(Get-Links $full).Count -gt 0) { continue }  # nested links first
     $tmp = $l.FullName + '.materialize'
     robocopy.exe $full $tmp /E /XJ /COPY:DT /DCOPY:T /R:0 /W:0 /NP /NFL /NDL /NJH /NJS | Out-Null
     if ($LASTEXITCODE -ge 8) { Fail "robocopy $full exited $LASTEXITCODE" }
@@ -102,7 +103,7 @@ for ($pass = 0; $pass -lt 10; $pass++) {
     Rename-Item -LiteralPath $tmp -NewName $l.Name
   }
 }
-if ((Get-Links $dst).Count -ne 0) { Fail 'reparse points remain in the release' }
+if (@(Get-Links $dst).Count -ne 0) { Fail 'reparse points remain in the release' }
 
 # 1.7 runtime: the verified node.exe
 $rt = Join-Path $dst 'runtime\node'
