@@ -1,13 +1,15 @@
 /**
  * Stress helper (A4): wait at a barrier, then run K claimer identities in this process (each with its OWN connection)
  * that claim production stage jobs round-robin (never execute) until none is claimable. Prints claimed ids.
- *   node tests/stress/production-claim-burst.ts <wr.db> <barrier> <prefix> <K>
+ *   node tests/stress/production-claim-burst.ts <wr.db> <barrier> <prefix> <K> [kinds=production]   (A5 reuses it with 'publish')
  */
 import fs from 'node:fs';
 import { openDb } from '@wr/storage';
 import { claimNext, systemClock } from '@wr/core';
+import { JobKind } from '@wr/contracts';
 
-const [dbFile, barrier, prefix, k] = process.argv.slice(2) as [string, string, string, string];
+const [dbFile, barrier, prefix, k, kindsArg] = process.argv.slice(2) as [string, string, string, string, string | undefined];
+const kinds = (kindsArg ?? 'production').split(',').map((x) => JobKind.parse(x));
 const claimers = Array.from({ length: Number(k) }, (_, i) => ({ worker: `${prefix}-${i}`, db: openDb(dbFile, { busyTimeoutMs: 20_000 }), done: false }));
 const sab = new Int32Array(new SharedArrayBuffer(4));
 while (!fs.existsSync(barrier)) Atomics.wait(sab, 0, 0, 1);
@@ -18,7 +20,7 @@ while (claimers.some((c) => !c.done)) {
     if (c.done) continue;
     let r;
     try {
-      r = claimNext(c.db, systemClock, { worker: c.worker, leaseMs: 600_000, kinds: ['production'] });
+      r = claimNext(c.db, systemClock, { worker: c.worker, leaseMs: 600_000, kinds });
     } catch (e) {
       if (++busy > 200) throw e;
       continue;

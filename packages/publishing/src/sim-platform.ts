@@ -15,8 +15,26 @@ export class TransientBeforeSend extends Error {
 }
 export class AmbiguousOutcome extends Error {
   readonly maybeCreated = true;
+  /** A5: remote id already known when the ambiguity happened (e.g. Facebook upload session video_id). */
+  readonly remoteId: string | null;
+  constructor(message: string, remoteId: string | null = null) {
+    super(message);
+    this.remoteId = remoteId;
+  }
 }
 export class SimAuthError extends Error {}
+/** A5: the platform definitely refused before creating anything (e.g. quota exceeded); never retried automatically. */
+export class DefiniteRefusal extends Error {}
+
+/** What the A1 publisher needs from a platform: the simulator and the A5 adapter bridge both implement it. */
+export interface PublishPlatform {
+  readonly visibilityDelayMs: number;
+  /** A5: false when the platform cannot prove absence by marker search (then reconcile never concludes "safe to retry"). */
+  readonly canSearchByMarker?: boolean;
+  upload(platform: Platform, s: Scope, accountId: string, marker: string, scheduledFor: string | null): { remoteId: string };
+  getById(platform: Platform, remoteId: string): RemoteObject | null;
+  searchByMarker(platform: Platform, s: Scope, accountId: string, marker: string): RemoteObject[];
+}
 
 export interface RemoteObject {
   remoteId: string;
@@ -25,13 +43,17 @@ export interface RemoteObject {
   scheduledFor: string | null;
   status: 'PROCESSING' | 'SCHEDULED' | 'PUBLISHED';
   visible: boolean;
+  /** A5: readback contradicts the approval (wrong privacy/account, remote failure). Held, never adopted as success. */
+  mismatch?: string | null;
 }
 
-export class SimPlatform {
+export class SimPlatform implements PublishPlatform {
   private readonly db: Db;
   private readonly clock: Clock;
   private readonly faults: Partial<Record<Platform, Fault[]>>;
   readonly visibilityDelayMs: number;
+  /** The simulator indexes markers, so absence is provable here (A5 review P1-2: must be explicit, never inferred). */
+  readonly canSearchByMarker = true;
   constructor(db: Db, clock: Clock, opts: { faults?: Partial<Record<Platform, Fault[]>>; visibilityDelayMs?: number } = {}) {
     this.db = db;
     this.clock = clock;

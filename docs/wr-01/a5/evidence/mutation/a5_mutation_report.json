@@ -1,0 +1,1257 @@
+{
+  "schema": "wr.a1.mutation-report/1",
+  "task": "A1-T22",
+  "command": "node tests/mutation/run-mutations.ts --only M178,M179,M180,M181,M182,M183,M184,M185,M186,M187,M188,M189,M190,M191,M192,M193,M194,M195,M196,M197,M198,M199,M200,M201,M202,M203,M204,M205,M206 --no-a0 --concurrency 2 --out docs/wr-01/a5/evidence/mutation --report a5_mutation_report",
+  "startedAt": "2026-12-04T08:13:21.272Z",
+  "finishedAt": "2026-12-04T08:21:27.501Z",
+  "durationMs": 486229,
+  "host": {
+    "platform": "win32 10.0.26340",
+    "arch": "x64",
+    "hostname": "DESKTOP-HCELT23",
+    "cpus": 12,
+    "totalMemGb": 23.8,
+    "freeMemGbAtStart": 8.6
+  },
+  "node": "v24.15.0",
+  "gitHead": "b57f1325c750bd16223768da4a1ba3166ef99823",
+  "gitHeadNote": "working tree differs from HEAD in 32 path(s) under packages/apps/tests (mutants ran against the working tree; the commit that adds this report contains it): apps/cli/src/main.ts, apps/dashboard/src/App.tsx, apps/mcp/src/index.ts, apps/mcp/src/server.ts, apps/server/src/http.ts, packages/contracts/src/index.ts, packages/contracts/src/states.ts, packages/publishing/src/index.ts, packages/publishing/src/publisher.ts, packages/publishing/src/sim-platform.ts, packages/service/src/index.ts, packages/service/src/service.ts, packages/service/src/workflow.ts, tests/integration/interfaces.test.ts, tests/mutation/run-mutations.ts, tests/stress/production-claim-burst.ts, apps/dashboard/src/views/Publishing.tsx, packages/contracts/src/publishing-a5.ts, packages/publishing/src/a5/, packages/publishing/src/dispatch.ts, packages/publishing/src/release-approval.ts, packages/publishing/src/spool.ts, packages/publishing/test/a5-adapters.test.ts, packages/publishing/test/a5-demo.test.ts, packages/publishing/test/a5-harness.ts, packages/publishing/test/a5-manual-export.test.ts, packages/publishing/test/a5-metadata.test.ts, packages/publishing/test/a5-security.test.ts, packages/service/src/publishing-a5-service.ts, tests/e2e/publishing.spec.ts, tests/integration/publishing-a5-interfaces.test.ts, tests/stress/publishing-a5-stress.ts",
+  "concurrency": 2,
+  "perMutantTimeoutMs": 240000,
+  "isolation": "per-mutant copy in os.tmpdir() excluding .git/.tmp/docs/spikes/node_modules; node_modules rebuilt with junctions to the original store, @wr/* re-pointed into the copy (verified by realpath before each run)",
+  "classificationRules": {
+    "KILLED": ">= 1 targeted test failed with an assertion failure (vitest JSON assertionResults)",
+    "SURVIVED": "all targeted tests passed",
+    "INVALID": "replacement did not apply exactly once, typecheck (tsc -p tsconfig.json) failed, test files failed to collect/load, or tests failed only with non-assertion errors",
+    "TIMEOUT": "per-mutant deadline 240s; process tree killed",
+    "INFRA": "harness/runner problem (no JSON report, copy failure)"
+  },
+  "baseline": {
+    "status": "PASS",
+    "files": [
+      "packages/publishing/test/a5-adapters.test.ts",
+      "packages/publishing/test/a5-demo.test.ts",
+      "packages/publishing/test/a5-security.test.ts",
+      "tests/integration/publishing-a5-interfaces.test.ts"
+    ],
+    "typecheck": {
+      "ok": true,
+      "ms": 14217,
+      "errors": ""
+    },
+    "tests": {
+      "total": 61,
+      "passed": 61,
+      "failed": 0,
+      "skipped": 0
+    },
+    "perFileMs": {
+      "tests/integration/publishing-a5-interfaces.test.ts": 1316,
+      "packages/publishing/test/a5-adapters.test.ts": 71,
+      "packages/publishing/test/a5-demo.test.ts": 471,
+      "packages/publishing/test/a5-security.test.ts": 3512
+    },
+    "failures": [],
+    "ms": 8513,
+    "cleanup": null
+  },
+  "a1": {
+    "summary": {
+      "selected": 29,
+      "executed": 29,
+      "killed": 25,
+      "survived": 1,
+      "invalid": 3,
+      "timeout": 0,
+      "infra": 0
+    },
+    "survivors": [
+      "M202"
+    ],
+    "mutants": [
+      {
+        "id": "M178",
+        "guard": "a5-approval",
+        "file": "packages/publishing/src/release-approval.ts",
+        "desc": "forged/unsealed release approval accepted (A5)",
+        "search": "if (!authority || !authority.verify(sealInput(a), a.seal)) out.push('RELEASE_APPROVAL_SEAL_INVALID');",
+        "replace": "if (false) out.push('RELEASE_APPROVAL_SEAL_INVALID');",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 22,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5-T04 only the owner can approve (API/CLI/MCP principals cannot mint approval) a row inserted straight into SQLite (no owner key) fails the seal check",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected [] to include 'RELEASE_APPROVAL_SEAL_INVALID' | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1792:15)"
+        },
+        "failingTests": [
+          "A5-T04 only the owner can approve (API/CLI/MCP principals cannot mint approval) a row inserted straight into SQLite (no owner key) fails the seal check"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 17808,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 8702
+        },
+        "durationMs": 27385,
+        "cleanup": null
+      },
+      {
+        "id": "M179",
+        "guard": "a5-approval",
+        "file": "packages/publishing/src/release-approval.ts",
+        "desc": "approval replayed onto a second intent (gate) (A5)",
+        "search": "if (u && u !== intentId) out.push('RELEASE_APPROVAL_ALREADY_USED');",
+        "replace": "if (false) out.push('RELEASE_APPROVAL_ALREADY_USED');",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 22,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5-T05 replay, expiry, revoke and edits invalidate the approval an approval bound to one intent cannot be replayed onto another",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected [] to include 'RELEASE_APPROVAL_ALREADY_USED' | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1792:15)"
+        },
+        "failingTests": [
+          "A5-T05 replay, expiry, revoke and edits invalidate the approval an approval bound to one intent cannot be replayed onto another"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 17780,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9780
+        },
+        "durationMs": 28424,
+        "cleanup": null
+      },
+      {
+        "id": "M180",
+        "guard": "a5-approval",
+        "file": "packages/publishing/src/release-approval.ts",
+        "desc": "revoked approval still dispatches (A5)",
+        "search": "if (isRevoked(db, s, a.id)) out.push('RELEASE_APPROVAL_REVOKED');",
+        "replace": "if (false) out.push('RELEASE_APPROVAL_REVOKED');",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts",
+          "tests/integration/publishing-a5-interfaces.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 28,
+          "passed": 27,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5-T05 replay, expiry, revoke and edits invalidate the approval expiry and revocation block dispatch",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected [] to include 'RELEASE_APPROVAL_REVOKED' | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1792:15)"
+        },
+        "failingTests": [
+          "A5-T05 replay, expiry, revoke and edits invalidate the approval expiry and revocation block dispatch"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 17210,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9524
+        },
+        "durationMs": 28310,
+        "cleanup": null
+      },
+      {
+        "id": "M181",
+        "guard": "a5-live",
+        "file": "packages/publishing/src/dispatch.ts",
+        "desc": "live transport passes the pre-dispatch gate (A5)",
+        "search": "if (t.kind !== 'fixture' || !isFixtureTransport(t)) out.push('LIVE_TRANSPORT_DISABLED');",
+        "replace": "if (false) out.push('LIVE_TRANSPORT_DISABLED');",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 22,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5 live gate (deny by default) live transport and the live flag can never pass",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected [] to include 'LIVE_TRANSPORT_DISABLED' | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1792:15)"
+        },
+        "failingTests": [
+          "A5 live gate (deny by default) live transport and the live flag can never pass"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 16940,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9775
+        },
+        "durationMs": 27664,
+        "cleanup": null
+      },
+      {
+        "id": "M182",
+        "guard": "a5-live",
+        "file": "packages/publishing/src/dispatch.ts",
+        "desc": "LIVE-mode approval passes the gate (A5)",
+        "search": "if (a.scope.mode !== 'FIXTURE') out.push('LIVE_APPROVAL_NOT_ALLOWED_IN_A5');",
+        "replace": "if (false) out.push('LIVE_APPROVAL_NOT_ALLOWED_IN_A5');",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 22,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5 live gate (deny by default) live transport and the live flag can never pass",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected [] to deeply equal [ 'LIVE_APPROVAL_NOT_ALLOWED_IN_A5' ] | at ~/AppData/Local/Temp/wr-a1mut-M182-lsfdkl/packages/publishing/test/a5-security.test.ts:198:97"
+        },
+        "failingTests": [
+          "A5 live gate (deny by default) live transport and the live flag can never pass"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 19205,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10692
+        },
+        "durationMs": 30803,
+        "cleanup": null
+      },
+      {
+        "id": "M183",
+        "guard": "a5-live",
+        "file": "packages/publishing/src/release-approval.ts",
+        "desc": "owner can approve LIVE publishing in A5 (A5)",
+        "search": "if (scope.mode !== 'FIXTURE') throw new AppError('LIVE_DISABLED'",
+        "replace": "if (false) throw new AppError('LIVE_DISABLED'",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts",
+          "tests/integration/publishing-a5-interfaces.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "2 assertion failure(s)",
+        "tests": {
+          "total": 28,
+          "passed": 26,
+          "failed": 2,
+          "assertionFailures": 2,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5-T04/T25 publishing interfaces CLI parity: policy, manifest, playback, approve, queue, dry-run (never dispatches), manual export, revoke",
+          "file": "tests/integration/publishing-a5-interfaces.test.ts",
+          "message": "Error: promise resolved \"+0\" instead of rejecting | at _Assertion.__VITEST_REJECTS__ (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2179:33)"
+        },
+        "failingTests": [
+          "A5-T04/T25 publishing interfaces CLI parity: policy, manifest, playback, approve, queue, dry-run (never dispatches), manual export, revoke",
+          "A5-T04 only the owner can approve (API/CLI/MCP principals cannot mint approval) LIVE approvals are refused in A5; approval without human playback of THIS master is refused"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 19127,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10827
+        },
+        "durationMs": 30896,
+        "cleanup": null
+      },
+      {
+        "id": "M184",
+        "guard": "a5-account",
+        "file": "packages/publishing/src/dispatch.ts",
+        "desc": "token for a different channel/page passes identity readback (A5)",
+        "search": "if (id.externalId !== x.approval.scope.destinationExternalId) return",
+        "replace": "if (false) return",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts",
+          "packages/publishing/test/a5-demo.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 24,
+          "passed": 23,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5-T08/T09/T10 credentials, account binding and channel isolation wrong external id (approved channel vs account) and wrong identity readback block before any write",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected { kind: 'VERIFIED', …(3) } to deeply equal { kind: 'GATE_BLOCKED', …(1) } | at ~/AppData/Local/Temp/wr-a1mut-M184-bNE7OP/packages/publishing/test/a5-security.test.ts:174:17"
+        },
+        "failingTests": [
+          "A5-T08/T09/T10 credentials, account binding and channel isolation wrong external id (approved channel vs account) and wrong identity readback block before any write"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23465,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10145
+        },
+        "durationMs": 34641,
+        "cleanup": null
+      },
+      {
+        "id": "M185",
+        "guard": "a5-account",
+        "file": "packages/publishing/src/dispatch.ts",
+        "desc": "account external id not bound to the approval (A5)",
+        "search": "if (x.account.externalId !== sc.destinationExternalId) out.push",
+        "replace": "if (false) out.push",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 22,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5-T08/T09/T10 credentials, account binding and channel isolation wrong external id (approved channel vs account) and wrong identity readback block before any write",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected [] to include 'WRONG_DESTINATION_EXTERNAL_ID' | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1792:15)"
+        },
+        "failingTests": [
+          "A5-T08/T09/T10 credentials, account binding and channel isolation wrong external id (approved channel vs account) and wrong identity readback block before any write"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23146,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10722
+        },
+        "durationMs": 34868,
+        "cleanup": null
+      },
+      {
+        "id": "M186",
+        "guard": "a5-account",
+        "file": "packages/publishing/src/dispatch.ts",
+        "desc": "credential ref of another channel/account accepted (A5)",
+        "search": "if (!ref || ref[1] !== s.ws || ref[2] !== s.ch || ref[3] !== intent.destination || ref[4] !== intent.accountId) out.push('CREDENTIAL_REF_NOT_BOUND');",
+        "replace": "if (!ref) out.push('CREDENTIAL_REF_NOT_BOUND');",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 22,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5-T08/T09/T10 credentials, account binding and channel isolation credential ref must be bound to this ws/channel/platform/account and connected",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected [ 'ACCOUNT_NOT_CONNECTED' ] to include 'CREDENTIAL_REF_NOT_BOUND' | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1792:15)"
+        },
+        "failingTests": [
+          "A5-T08/T09/T10 credentials, account binding and channel isolation credential ref must be bound to this ws/channel/platform/account and connected"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 20461,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10133
+        },
+        "durationMs": 31842,
+        "cleanup": null
+      },
+      {
+        "id": "M187",
+        "guard": "a5-spool",
+        "file": "packages/publishing/src/spool.ts",
+        "desc": "spool bytes swapped after approval not detected (A5)",
+        "search": "if (got.sha256 !== ref.sha256 || got.bytes !== ref.bytes) throw",
+        "replace": "if (false) throw",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "2 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 21,
+          "failed": 2,
+          "assertionFailures": 2,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5-T06 immutable spool: hash, traversal and junction defence rejects wrong bytes, wrong size, outside-root and symlink/junction sources; re-verifies the copy",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected 'NO_THROW' to be 'VALIDATION_FAILED' // Object.is equality | at ~/AppData/Local/Temp/wr-a1mut-M187-hYumta/packages/publishing/test/a5-security.test.ts:142:40"
+        },
+        "failingTests": [
+          "A5-T06 immutable spool: hash, traversal and junction defence rejects wrong bytes, wrong size, outside-root and symlink/junction sources; re-verifies the copy",
+          "A5 review fixes and mutation gaps (round 2) M189: spool swapped AFTER the gate but before the upload is caught by the re-hash at upload time"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 19910,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10257
+        },
+        "durationMs": 31506,
+        "cleanup": null
+      },
+      {
+        "id": "M188",
+        "guard": "a5-spool",
+        "file": "packages/publishing/src/spool.ts",
+        "desc": "source path through an ancestor junction/symlink accepted (A5)",
+        "search": "if (!samePath(real, abs)) throw new AppError('PATH_ESCAPE'",
+        "replace": "if (false) throw new AppError('PATH_ESCAPE'",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 22,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5-T06 immutable spool: hash, traversal and junction defence rejects wrong bytes, wrong size, outside-root and symlink/junction sources; re-verifies the copy",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected 'NO_THROW' to be 'PATH_ESCAPE' // Object.is equality | at ~/AppData/Local/Temp/wr-a1mut-M188-JRj9UH/packages/publishing/test/a5-security.test.ts:135:111"
+        },
+        "failingTests": [
+          "A5-T06 immutable spool: hash, traversal and junction defence rejects wrong bytes, wrong size, outside-root and symlink/junction sources; re-verifies the copy"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 18640,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 17159
+        },
+        "durationMs": 36768,
+        "cleanup": null
+      },
+      {
+        "id": "M189",
+        "guard": "a5-spool",
+        "file": "packages/publishing/src/dispatch.ts",
+        "desc": "no re-hash of the spool copy right before upload (TOCTOU) (A5)",
+        "search": "this.spool.verify(this.spoolRef);",
+        "replace": "void this.spoolRef;",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts",
+          "packages/publishing/test/a5-demo.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 24,
+          "passed": 23,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5 review fixes and mutation gaps (round 2) M189: spool swapped AFTER the gate but before the upload is caught by the re-hash at upload time",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected '{\"kind\":\"VERIFIED\",\"state\":\"REMOTE_SC…' to contain 'SPOOL_INVALID' | at ~/AppData/Local/Temp/wr-a1mut-M189-ezF78T/packages/publishing/test/a5-security.test.ts:267:33"
+        },
+        "failingTests": [
+          "A5 review fixes and mutation gaps (round 2) M189: spool swapped AFTER the gate but before the upload is caught by the re-hash at upload time"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 19547,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 18322
+        },
+        "durationMs": 38855,
+        "cleanup": null
+      },
+      {
+        "id": "M190",
+        "guard": "a5-ambiguity",
+        "file": "packages/publishing/src/publisher.ts",
+        "desc": "platform without marker search concludes SAFE_TO_RETRY (blind retry) (A5)",
+        "search": "if (platform.canSearchByMarker !== true) {",
+        "replace": "if (false) {",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts",
+          "packages/publishing/test/a5-demo.test.ts"
+        ],
+        "status": "INVALID",
+        "reason": "tests failed only with non-assertion errors (not counted as a kill): AppError: marker search unsupported: stub | at AdapterBridge.searchByMarker (~/AppData/Local/Temp/wr-a1mut-M190-e75vJZ/packages/publishing/src/dispatch.ts:216:34)",
+        "tests": {
+          "total": 24,
+          "passed": 23,
+          "failed": 1,
+          "assertionFailures": 0,
+          "errorFailures": 1,
+          "collectErrors": 0
+        },
+        "firstFailure": null,
+        "failingTests": [
+          "A5 review fixes and mutation gaps (round 2) M190: ambiguous without an id on a platform without marker search stays HELD forever (no blind retry)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23383,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9880
+        },
+        "durationMs": 35884,
+        "cleanup": null
+      },
+      {
+        "id": "M191",
+        "guard": "a5-ambiguity",
+        "file": "packages/publishing/src/publisher.ts",
+        "desc": "early remote id from an ambiguous upload dropped (A5)",
+        "search": "const early = e instanceof AmbiguousOutcome && e.remoteId ? { remoteId: e.remoteId } : {};",
+        "replace": "const early = {};",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts",
+          "packages/publishing/test/a5-demo.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "3 assertion failure(s)",
+        "tests": {
+          "total": 24,
+          "passed": 21,
+          "failed": 3,
+          "assertionFailures": 3,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5 fixture demo: 2 channels x (YouTube ok, Facebook ambiguous->reconciled, TikTok manual) + restart runs end to end with independent destination states and no duplicate remote objects",
+          "file": "publishing/test/a5-demo.test.ts",
+          "message": "AssertionError: expected null to be truthy | at ~/AppData/Local/Temp/wr-a1mut-M191-XxW2P3/packages/publishing/test/a5-demo.test.ts:128:33"
+        },
+        "failingTests": [
+          "A5 fixture demo: 2 channels x (YouTube ok, Facebook ambiguous->reconciled, TikTok manual) + restart runs end to end with independent destination states and no duplicate remote objects",
+          "A5 dispatch through the A1 state machine (stub adapter) ambiguous with early remote id -> UNKNOWN_REMOTE_STATE keeps the id; quota refusal -> BLOCKED (no retry)",
+          "A5 review fixes and mutation gaps (round 2) review P1-2: the A1 simulator reconcile and worker sweep never touch an A5-owned intent"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 21829,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10048
+        },
+        "durationMs": 33907,
+        "cleanup": null
+      },
+      {
+        "id": "M192",
+        "guard": "a5-privacy",
+        "file": "packages/publishing/src/dispatch.ts",
+        "desc": "public video before its scheduled instant adopted as verified (A5)",
+        "search": "const flipped = r.status === 'PUBLISHED' && !!expectSched && this.nowMs() >= Date.parse(expectSched);",
+        "replace": "const flipped = r.status === 'PUBLISHED' && !!expectSched;",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts",
+          "packages/publishing/test/a5-adapters.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 55,
+          "passed": 54,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5 dispatch through the A1 state machine (stub adapter) privacy mismatch on readback is held, never adopted as success",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected { kind: 'VERIFIED', …(3) } to match object { kind: 'RECONCILE_REQUIRED', …(1) } | (3 matching properties omitted from actual)"
+        },
+        "failingTests": [
+          "A5 dispatch through the A1 state machine (stub adapter) privacy mismatch on readback is held, never adopted as success"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 16960,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9901
+        },
+        "durationMs": 27814,
+        "cleanup": null
+      },
+      {
+        "id": "M193",
+        "guard": "a5-rights",
+        "file": "packages/publishing/src/dispatch.ts",
+        "desc": "uncleared/revoked rights dispatch (A5)",
+        "search": "if (x.rights.status !== 'CLEARED') out.push",
+        "replace": "if (false) out.push",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 22,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5-T05 replay, expiry, revoke and edits invalidate the approval metadata edit, schedule edit, master change, rights revoke and wrong channel all block",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected [] to include 'RIGHTS_REVOKED' | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1792:15)"
+        },
+        "failingTests": [
+          "A5-T05 replay, expiry, revoke and edits invalidate the approval metadata edit, schedule edit, master change, rights revoke and wrong channel all block"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 16888,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10376
+        },
+        "durationMs": 28267,
+        "cleanup": null
+      },
+      {
+        "id": "M194",
+        "guard": "a5-rights",
+        "file": "packages/publishing/src/dispatch.ts",
+        "desc": "rights changed since approval not detected (A5)",
+        "search": "if (x.rights.digest !== sc.rightsDigest) out.push",
+        "replace": "if (false) out.push",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 22,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5-T05 replay, expiry, revoke and edits invalidate the approval metadata edit, schedule edit, master change, rights revoke and wrong channel all block",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected [] to deeply equal [ 'RIGHTS_CHANGED_SINCE_APPROVAL' ] | at ~/AppData/Local/Temp/wr-a1mut-M194-pEbWC5/packages/publishing/test/a5-security.test.ts:93:121"
+        },
+        "failingTests": [
+          "A5-T05 replay, expiry, revoke and edits invalidate the approval metadata edit, schedule edit, master change, rights revoke and wrong channel all block"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 19120,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10118
+        },
+        "durationMs": 30364,
+        "cleanup": null
+      },
+      {
+        "id": "M195",
+        "guard": "a5-duplicate",
+        "file": "packages/publishing/src/release-approval.ts",
+        "desc": "concurrent consume binds one approval to two intents (A5)",
+        "search": "if (usedBy(db, s, a.id) !== intentId) throw new AppError('CONFLICT', 'RELEASE_APPROVAL_ALREADY_USED');",
+        "replace": "if (false) throw new AppError('CONFLICT', 'RELEASE_APPROVAL_ALREADY_USED');",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 22,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5-T05 replay, expiry, revoke and edits invalidate the approval an approval bound to one intent cannot be replayed onto another",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected 'NO_THROW' to be 'CONFLICT' // Object.is equality | at ~/AppData/Local/Temp/wr-a1mut-M195-LIYnOE/packages/publishing/test/a5-security.test.ts:80:83"
+        },
+        "failingTests": [
+          "A5-T05 replay, expiry, revoke and edits invalidate the approval an approval bound to one intent cannot be replayed onto another"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 18693,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10091
+        },
+        "durationMs": 29888,
+        "cleanup": null
+      },
+      {
+        "id": "M196",
+        "guard": "a5-approval",
+        "file": "packages/publishing/src/release-approval.ts",
+        "desc": "release approval without human playback of the exact master (A5)",
+        "search": "if (pbp.length) throw new AppError('APPROVAL_REQUIRED'",
+        "replace": "if (false) throw new AppError('APPROVAL_REQUIRED'",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts",
+          "tests/integration/publishing-a5-interfaces.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 28,
+          "passed": 27,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5-T04 only the owner can approve (API/CLI/MCP principals cannot mint approval) LIVE approvals are refused in A5; approval without human playback of THIS master is refused",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected 'VALIDATION_FAILED' to be 'APPROVAL_REQUIRED' // Object.is equality | at ~/AppData/Local/Temp/wr-a1mut-M196-6WfyGO/packages/publishing/test/a5-security.test.ts:55:80"
+        },
+        "failingTests": [
+          "A5-T04 only the owner can approve (API/CLI/MCP principals cannot mint approval) LIVE approvals are refused in A5; approval without human playback of THIS master is refused"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 20395,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 12890
+        },
+        "durationMs": 34272,
+        "cleanup": null
+      },
+      {
+        "id": "M197",
+        "guard": "a5-approval",
+        "file": "packages/publishing/src/release-approval.ts",
+        "desc": "non-owner principal approves a release (library level) (A5)",
+        "search": "  requireOwner(principal, 'release approval');\n",
+        "replace": "\n",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 22,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5-T04 only the owner can approve (API/CLI/MCP principals cannot mint approval) agent, MCP, worker and a forged {kind:owner} object are refused; nothing is stored",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected 'NO_THROW' to be 'FORBIDDEN' // Object.is equality | at ~/AppData/Local/Temp/wr-a1mut-M197-25AdCK/packages/publishing/test/a5-security.test.ts:38:92"
+        },
+        "failingTests": [
+          "A5-T04 only the owner can approve (API/CLI/MCP principals cannot mint approval) agent, MCP, worker and a forged {kind:owner} object are refused; nothing is stored"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 20844,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 13026
+        },
+        "durationMs": 34856,
+        "cleanup": null
+      },
+      {
+        "id": "M198",
+        "guard": "a5-schedule",
+        "file": "packages/publishing/src/dispatch.ts",
+        "desc": "missed slot dispatched without revalidation (A5)",
+        "search": "if (sc.scheduleUtc && Date.parse(sc.scheduleUtc) < clock.nowMs() + (x.minScheduleLeadMs ?? 0)) out.push",
+        "replace": "if (false) out.push",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 22,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5-T05 replay, expiry, revoke and edits invalidate the approval expiry and revocation block dispatch",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected [ 'RELEASE_APPROVAL_EXPIRED' ] to deeply equal ArrayContaining{…} | at ~/AppData/Local/Temp/wr-a1mut-M198-lDotzb/packages/publishing/test/a5-security.test.ts:72:59"
+        },
+        "failingTests": [
+          "A5-T05 replay, expiry, revoke and edits invalidate the approval expiry and revocation block dispatch"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 19118,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9503
+        },
+        "durationMs": 29925,
+        "cleanup": null
+      },
+      {
+        "id": "M199",
+        "guard": "a5-host",
+        "file": "packages/publishing/src/dispatch.ts",
+        "desc": "A5 dispatch ignores emergency stop (A5)",
+        "search": "if (host.emergencyStop) out.push('EMERGENCY_STOP');",
+        "replace": "if (false) out.push('EMERGENCY_STOP');",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 22,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5-T05 replay, expiry, revoke and edits invalidate the approval kill switch blocks new dispatch before any adapter call",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected [] to include 'EMERGENCY_STOP' | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1792:15)"
+        },
+        "failingTests": [
+          "A5-T05 replay, expiry, revoke and edits invalidate the approval kill switch blocks new dispatch before any adapter call"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 17983,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9503
+        },
+        "durationMs": 28633,
+        "cleanup": null
+      },
+      {
+        "id": "M200",
+        "guard": "a5-ambiguity",
+        "file": "packages/publishing/src/publisher.ts",
+        "desc": "known remote id that cannot be read back ends SAFE_TO_RETRY (review P1-1) (A5)",
+        "search": "    return { kind: 'HELD', reason: 'REMOTE_ID_KNOWN_BUT_NOT_READABLE",
+        "replace": "    if (Math.random() < 0) return { kind: 'HELD', reason: 'REMOTE_ID_KNOWN_BUT_NOT_READABLE",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 22,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5 review fixes and mutation gaps (round 2) review P1-1: a known remote id that cannot be read back is HELD, never SAFE_TO_RETRY (no duplicate upload)",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected 'MARKER_SEARCH_UNSUPPORTED: possible r…' to match /^REMOTE_ID_KNOWN_BUT_NOT_READABLE/ | at ~/AppData/Local/Temp/wr-a1mut-M200-uIpROE/packages/publishing/test/a5-security.test.ts:290:46"
+        },
+        "failingTests": [
+          "A5 review fixes and mutation gaps (round 2) review P1-1: a known remote id that cannot be read back is HELD, never SAFE_TO_RETRY (no duplicate upload)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 17196,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9187
+        },
+        "durationMs": 27341,
+        "cleanup": null
+      },
+      {
+        "id": "M201",
+        "guard": "a5-duplicate",
+        "file": "packages/service/src/service.ts",
+        "desc": "A1 simulator reconcile takes over an A5 intent (review P1-2) (A5)",
+        "search": "    if (isA5Intent(this.db, s, intentId)) {",
+        "replace": "    if (false) {",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 22,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5 review fixes and mutation gaps (round 2) review P1-2: the A1 simulator reconcile and worker sweep never touch an A5-owned intent",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected 'REMOTE_ID_KNOWN_BUT_NOT_READABLE: a r…' to match /^A5_INTENT/ | at ~/AppData/Local/Temp/wr-a1mut-M201-xPfkkp/packages/publishing/test/a5-security.test.ts:307:54"
+        },
+        "failingTests": [
+          "A5 review fixes and mutation gaps (round 2) review P1-2: the A1 simulator reconcile and worker sweep never touch an A5-owned intent"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 16956,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9440
+        },
+        "durationMs": 27389,
+        "cleanup": null
+      },
+      {
+        "id": "M202",
+        "guard": "a5-duplicate",
+        "file": "packages/service/src/workflow.ts",
+        "desc": "A1 publish job dispatches an A5-owned intent (review P1-2) (A5)",
+        "search": "  if (isA5Intent(db, s, intent.id)) return",
+        "replace": "  if (false) return",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "SURVIVED",
+        "reason": "all 23 targeted tests passed",
+        "tests": {
+          "total": 23,
+          "passed": 23,
+          "failed": 0,
+          "assertionFailures": 0,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": null,
+        "failingTests": [],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 17059,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 0,
+          "ms": 9495
+        },
+        "durationMs": 27522,
+        "cleanup": null
+      },
+      {
+        "id": "M203",
+        "guard": "a5-live",
+        "file": "packages/publishing/src/dispatch.ts",
+        "desc": "gate trusts a self-declared fixture kind (review P2-1) (A5)",
+        "search": "  if (t.kind !== 'fixture' || !isFixtureTransport(t)) out.push('LIVE_TRANSPORT_DISABLED');",
+        "replace": "  if (t.kind !== 'fixture') out.push('LIVE_TRANSPORT_DISABLED');",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 22,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5 live gate (deny by default) live transport and the live flag can never pass",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected [] to deeply equal [ 'LIVE_TRANSPORT_DISABLED' ] | at ~/AppData/Local/Temp/wr-a1mut-M203-oHPRiq/packages/publishing/test/a5-security.test.ts:201:43"
+        },
+        "failingTests": [
+          "A5 live gate (deny by default) live transport and the live flag can never pass"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 16916,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9487
+        },
+        "durationMs": 27462,
+        "cleanup": null
+      },
+      {
+        "id": "M204",
+        "guard": "a5-approval",
+        "file": "packages/service/src/publishing-a5-service.ts",
+        "desc": "owner approves a manifest with policy problems or a drifted scope (review P2-2) (A5)",
+        "search": "    this.assertApprovable(p, ws, ch, m, sc);\n",
+        "replace": "    void m;\n",
+        "targetTests": [
+          "tests/integration/publishing-a5-interfaces.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 5,
+          "passed": 4,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5-T04/T25 publishing interfaces review P2-2/P2-3/P2-8: approve and manual export need a manifest that passes the CURRENT policy and a scope that matches it; re-set policy wins",
+          "file": "tests/integration/publishing-a5-interfaces.test.ts",
+          "message": "AssertionError: expected 'HUMAN_PLAYBACK_PENDING_OWNER' to match /MANIFEST_HAS_PROBLEMS: CHANNEL_POLICY…/ | at ~/AppData/Local/Temp/wr-a1mut-M204-FUDi8P/tests/integration/publishing-a5-interfaces.test.ts:205:63"
+        },
+        "failingTests": [
+          "A5-T04/T25 publishing interfaces review P2-2/P2-3/P2-8: approve and manual export need a manifest that passes the CURRENT policy and a scope that matches it; re-set policy wins"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 17339,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 13438
+        },
+        "durationMs": 31691,
+        "cleanup": null
+      },
+      {
+        "id": "M205",
+        "guard": "a5-credential",
+        "file": "packages/publishing/src/a5/youtube.ts",
+        "desc": "bytes and credential sent to an untrusted session host (review P2-5) (A5)",
+        "search": "    if (!/^https:",
+        "replace": "    if (false && !/^https:",
+        "targetTests": [
+          "packages/publishing/test/a5-adapters.test.ts"
+        ],
+        "status": "INVALID",
+        "reason": "typecheck failed: packages/publishing/src/a5/youtube.ts(168,104): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'. | Type 'undefined' is not assignable to type 'string'.",
+        "tests": null,
+        "firstFailure": null,
+        "failingTests": [],
+        "applied": true,
+        "typecheck": {
+          "ok": false,
+          "ms": 17104,
+          "errors": "packages/publishing/src/a5/youtube.ts(168,104): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'. | Type 'undefined' is not assignable to type 'string'."
+        },
+        "vitest": null,
+        "durationMs": 18105,
+        "cleanup": null
+      },
+      {
+        "id": "M206",
+        "guard": "a5-approval",
+        "file": "packages/publishing/src/dispatch.ts",
+        "desc": "blocked prepare still consumes the approval (review P3) (A5)",
+        "search": "  if ('kind' in prep) return { kind: 'GATE_BLOCKED'",
+        "replace": "  if (false) return { kind: 'GATE_BLOCKED'",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "INVALID",
+        "reason": "typecheck failed: packages/publishing/src/dispatch.ts(246,71): error TS2339: Property 'kind' does not exist on type 'PreparedPublish | { kind: \"BLOCKED\" | \"MANUAL_REQUIRED\" | \"UNSUPPORTED\"; reason: string; }'. | Property 'kind' does not exist on type 'PreparedPublish'.",
+        "tests": null,
+        "firstFailure": null,
+        "failingTests": [],
+        "applied": true,
+        "typecheck": {
+          "ok": false,
+          "ms": 34987,
+          "errors": "packages/publishing/src/dispatch.ts(246,71): error TS2339: Property 'kind' does not exist on type 'PreparedPublish | { kind: \"BLOCKED\" | \"MANUAL_REQUIRED\" | \"UNSUPPORTED\"; reason: string; }'. | Property 'kind' does not exist on type 'PreparedPublish'."
+        },
+        "vitest": null,
+        "durationMs": 35883,
+        "cleanup": null
+      }
+    ]
+  },
+  "a0": null,
+  "summary": {
+    "selected": 29,
+    "executed": 29,
+    "killed": 25,
+    "survived": 1,
+    "invalid": 3,
+    "timeout": 0,
+    "infra": 0
+  },
+  "integrity": {
+    "ok": true,
+    "rule": "every production file targeted by a mutant has the same SHA-256 in the real repo before and after the run (all mutations are written only inside per-mutant temp copies; the harness asserts each write path is inside its copy)",
+    "targetFilesChecked": 40,
+    "targetFilesChanged": [],
+    "treeFilesHashed": 238,
+    "otherTreeChangesObserved": [],
+    "otherTreeChangesNote": "none",
+    "gitStatusBefore": " M apps/cli/src/main.ts\n M apps/dashboard/src/App.tsx\n M apps/mcp/src/index.ts\n M apps/mcp/src/server.ts\n M apps/server/src/http.ts\n M packages/contracts/src/index.ts\n M packages/contracts/src/states.ts\n M packages/publishing/src/index.ts\n M packages/publishing/src/publisher.ts\n M packages/publishing/src/sim-platform.ts\n M packages/service/src/index.ts\n M packages/service/src/service.ts\n M packages/service/src/workflow.ts\n?? apps/dashboard/src/views/Publishing.tsx\n?? packages/contracts/src/publishing-a5.ts\n?? packages/publishing/src/a5/\n?? packages/publishing/src/dispatch.ts\n?? packages/publishing/src/release-approval.ts\n?? packages/publishing/src/spool.ts\n?? packages/publishing/test/a5-adapters.test.ts\n?? packages/publishing/test/a5-demo.test.ts\n?? packages/publishing/test/a5-harness.ts\n?? packages/publishing/test/a5-manual-export.test.ts\n?? packages/publishing/test/a5-metadata.test.ts\n?? packages/publishing/test/a5-security.test.ts\n?? packages/service/src/publishing-a5-service.ts\n",
+    "gitStatusAfter": " M apps/cli/src/main.ts\n M apps/dashboard/src/App.tsx\n M apps/mcp/src/index.ts\n M apps/mcp/src/server.ts\n M apps/server/src/http.ts\n M packages/contracts/src/index.ts\n M packages/contracts/src/states.ts\n M packages/publishing/src/index.ts\n M packages/publishing/src/publisher.ts\n M packages/publishing/src/sim-platform.ts\n M packages/service/src/index.ts\n M packages/service/src/service.ts\n M packages/service/src/workflow.ts\n?? apps/dashboard/src/views/Publishing.tsx\n?? packages/contracts/src/publishing-a5.ts\n?? packages/publishing/src/a5/\n?? packages/publishing/src/dispatch.ts\n?? packages/publishing/src/release-approval.ts\n?? packages/publishing/src/spool.ts\n?? packages/publishing/test/a5-adapters.test.ts\n?? packages/publishing/test/a5-demo.test.ts\n?? packages/publishing/test/a5-harness.ts\n?? packages/publishing/test/a5-manual-export.test.ts\n?? packages/publishing/test/a5-metadata.test.ts\n?? packages/publishing/test/a5-security.test.ts\n?? packages/service/src/publishing-a5-service.ts\n",
+    "gitHeadBefore": "b57f1325c750bd16223768da4a1ba3166ef99823",
+    "gitHeadAfter": "b57f1325c750bd16223768da4a1ba3166ef99823",
+    "realNodeModulesIntact": true
+  }
+}

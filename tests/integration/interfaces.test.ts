@@ -4,7 +4,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { buildHttp } from '@wr/server';
 import { runCli } from '@wr/cli';
-import { buildMcp, MCP_TOOLS, FORBIDDEN_MCP_CAPABILITIES } from '@wr/mcp';
+import { buildMcp, MCP_TOOLS, MCP_PUBLISHING_READ_PROPOSE, FORBIDDEN_MCP_CAPABILITIES } from '@wr/mcp';
 import { AppService } from '@wr/service';
 import { fixturePlan } from '@wr/planner';
 import { WORK_REWIRED, tmpDir } from '@wr/testing';
@@ -167,7 +167,9 @@ describe('A1-T16 interfaces share one service; A1-T06 transport trust', () => {
     closers.push(() => client.close());
     const tools = (await client.listTools()).tools.map((t) => t.name).sort();
     expect(tools).toEqual([...MCP_TOOLS].sort());
-    for (const f of FORBIDDEN_MCP_CAPABILITIES) expect(tools.some((t) => t === f || t.startsWith(`${f}.`) || /approve|publish|secret|budget|revoke|emergency/.test(t))).toBe(false);
+    // A5: exactly the four read/propose publishing tools may contain "publish"; any other match is a violation.
+    const allowed = new Set<string>(MCP_PUBLISHING_READ_PROPOSE);
+    for (const f of FORBIDDEN_MCP_CAPABILITIES) expect(tools.some((t) => t === f || t.startsWith(`${f}.`) || (!allowed.has(t) && /approve|publish|secret|budget|revoke|emergency/.test(t)) || /approve|secret|budget|revoke|emergency|dispatch|credential|playback/.test(t))).toBe(false);
     const call = async (name: string, args: Record<string, unknown>) => {
       const r = await client.callTool({ name, arguments: args });
       return { isError: !!r.isError, v: JSON.parse((r.content as Array<{ text: string }>)[0]!.text) };

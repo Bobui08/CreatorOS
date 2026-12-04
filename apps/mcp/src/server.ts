@@ -19,8 +19,13 @@ export const MCP_TOOLS = [
   'planner.snapshots.list', 'planner.plan.propose', 'planner.plan.status', 'planner.plan.diff',
   // A4 (read-only: request/stage/release status and artifact metadata; no start, approve, cancel, retry or publish)
   'production.status', 'production.artifacts.list',
+  // A5 (read + propose only: capability evidence, queue/approval status, manifest proposals; no approve, playback,
+  // revoke, dispatch, manual record, policy or credential tool)
+  'publishing.capabilities', 'publishing.queue', 'publishing.manifests.list', 'publishing.manifest.propose',
 ] as const;
-export const FORBIDDEN_MCP_CAPABILITIES = ['plan.approve', 'plan.revoke', 'plan.reject', 'planner.snapshot.create', 'publish', 'publish.reconcile', 'jobs.retry', 'jobs.cancel', 'emergency', 'budget', 'secrets', 'channel.create', 'host.activate', 'production.start', 'production.approve', 'production.cancel', 'production.retry', 'production.publish', 'production.request.create', 'production.pilot.flag'] as const;
+/** The only MCP tools whose names may contain "publish": each is read or propose. */
+export const MCP_PUBLISHING_READ_PROPOSE = ['publishing.capabilities', 'publishing.queue', 'publishing.manifests.list', 'publishing.manifest.propose'] as const;
+export const FORBIDDEN_MCP_CAPABILITIES = ['plan.approve', 'plan.revoke', 'plan.reject', 'planner.snapshot.create', 'publish', 'publish.reconcile', 'jobs.retry', 'jobs.cancel', 'emergency', 'budget', 'secrets', 'channel.create', 'host.activate', 'production.start', 'production.approve', 'production.cancel', 'production.retry', 'production.publish', 'production.request.create', 'production.pilot.flag', 'publishing.approve', 'publishing.playback', 'publishing.revoke', 'publishing.dispatch', 'publishing.manual.record', 'publishing.policy.set', 'publishing.credentials'] as const;
 
 export function buildMcp(svc: AppService): McpServer {
   if (svc.hasOwnerAuthority) throw new AppError('FORBIDDEN', 'MCP must run without owner authority');
@@ -133,6 +138,21 @@ export function buildMcp(svc: AppService): McpServer {
     inputSchema: { channelId: Id, requestId: Id.optional() },
   }, (a) => wrap(() => PR.artifacts(p, ws, a.channelId, a.requestId).slice(0, 200)));
 
+  // ---- WR-01.A5 publishing core: read + propose only. No approve/playback/revoke/dispatch/manual-record tool exists here;
+  // the service refuses this principal for those anyway. No credential or seal values are returned.
+  const PA = svc.publishingA5;
+  server.registerTool('publishing.capabilities', { description: 'Platform capability evidence (DOC_VERIFIED/UNSUPPORTED/BLOCKED/UNKNOWN) and A5 flags (read-only; LIVE_PUBLISHING_READY = NO).', inputSchema: {} }, () =>
+    wrap(() => {
+      const c = PA.capabilities(p);
+      return { ...c, records: c.records.map((r) => ({ provider: r.provider, id: r.id, value: r.value, level: r.level })) };
+    }));
+  server.registerTool('publishing.manifest.propose', {
+    description: 'PROPOSE a wr.metadata-manifest/1 for a channel (validated against the owner policy; a proposal never approves or publishes anything).',
+    inputSchema: { channelId: Id, manifest: z.record(z.string(), z.unknown()) },
+  }, (a) => wrap(() => PA.proposeManifest(p, ws, a.channelId, a.manifest)));
+  server.registerTool('publishing.queue', { description: 'Per-destination publishing states (A5 projection, FIXTURE evidence) and approvals summary (read-only).', inputSchema: { channelId: Id } }, (a) =>
+    wrap(() => PA.queue(p, ws, a.channelId)));
+  server.registerTool('publishing.manifests.list', { description: 'Proposed metadata manifests with validation problems (read-only).', inputSchema: { channelId: Id } }, (a) => wrap(() => PA.listManifests(p, ws, a.channelId)));
   return server;
 }
 

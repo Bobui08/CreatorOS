@@ -1,0 +1,336 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "channelId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "creativeSource": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "FIXTURE",
+            "OWNER_EDIT",
+            "CACHED_BUNDLE"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "key"
+      ],
+      "type": "object"
+    },
+    "destinations": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "meta": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "categoryId": {
+                    "pattern": "^\\d{1,3}$",
+                    "type": "string"
+                  },
+                  "containsSyntheticMedia": {
+                    "type": "boolean"
+                  },
+                  "defaultLanguage": {
+                    "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 5000,
+                    "type": "string"
+                  },
+                  "platform": {
+                    "const": "youtube",
+                    "type": "string"
+                  },
+                  "privacyStatus": {
+                    "const": "private",
+                    "type": "string"
+                  },
+                  "publishAtUtc": {
+                    "anyOf": [
+                      {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "selfDeclaredMadeForKids": {
+                    "const": false,
+                    "type": "boolean"
+                  },
+                  "tags": {
+                    "items": {
+                      "maxLength": 100,
+                      "type": "string"
+                    },
+                    "maxItems": 30,
+                    "type": "array"
+                  },
+                  "title": {
+                    "maxLength": 100,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "platform",
+                  "title",
+                  "description",
+                  "tags",
+                  "categoryId",
+                  "defaultLanguage",
+                  "containsSyntheticMedia",
+                  "selfDeclaredMadeForKids",
+                  "privacyStatus",
+                  "publishAtUtc"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "description": {
+                    "maxLength": 2200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "pageId": {
+                    "pattern": "^\\d{5,25}$",
+                    "type": "string"
+                  },
+                  "platform": {
+                    "const": "facebook",
+                    "type": "string"
+                  },
+                  "scheduledPublishTimeUtc": {
+                    "anyOf": [
+                      {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "platform",
+                  "description",
+                  "pageId",
+                  "scheduledPublishTimeUtc"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "caption": {
+                    "maxLength": 2200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "coverTimestampMs": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "disclosure": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "aiGenerated": {
+                        "type": "boolean"
+                      },
+                      "brandedContent": {
+                        "type": "boolean"
+                      },
+                      "yourBrand": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "aiGenerated",
+                      "brandedContent",
+                      "yourBrand"
+                    ],
+                    "type": "object"
+                  },
+                  "hashtags": {
+                    "items": {
+                      "pattern": "^#[A-Za-z0-9_]{1,50}$",
+                      "type": "string"
+                    },
+                    "maxItems": 10,
+                    "type": "array"
+                  },
+                  "platform": {
+                    "const": "tiktok",
+                    "type": "string"
+                  },
+                  "privacyLevel": {
+                    "type": "null"
+                  },
+                  "suggestedPublishUtc": {
+                    "anyOf": [
+                      {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "platform",
+                  "caption",
+                  "hashtags",
+                  "coverTimestampMs",
+                  "privacyLevel",
+                  "disclosure",
+                  "suggestedPublishUtc"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "metaDigest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "meta",
+          "metaDigest"
+        ],
+        "type": "object"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "type": "array"
+    },
+    "disclosure": {
+      "additionalProperties": false,
+      "properties": {
+        "affiliate": {
+          "type": "boolean"
+        },
+        "paidPromotion": {
+          "type": "boolean"
+        },
+        "syntheticMedia": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "syntheticMedia",
+        "affiliate",
+        "paidPromotion"
+      ],
+      "type": "object"
+    },
+    "locale": {
+      "pattern": "^[a-z]{2}-[A-Z]{2}$",
+      "type": "string"
+    },
+    "master": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes": {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "type": "integer"
+        },
+        "contentId": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "type": "string"
+        },
+        "durationSec": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "type": "integer"
+        },
+        "label": {
+          "enum": [
+            "FIXTURE",
+            "REAL_RENDER"
+          ],
+          "type": "string"
+        },
+        "revision": {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "type": "integer"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "contentId",
+        "revision",
+        "sha256",
+        "bytes",
+        "durationSec",
+        "width",
+        "height",
+        "label"
+      ],
+      "type": "object"
+    },
+    "schemaVersion": {
+      "const": "wr.metadata-manifest/1",
+      "type": "string"
+    },
+    "timezone": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "workspaceId": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "workspaceId",
+    "channelId",
+    "locale",
+    "timezone",
+    "master",
+    "disclosure",
+    "destinations",
+    "creativeSource"
+  ],
+  "title": "MetadataManifest",
+  "type": "object"
+}

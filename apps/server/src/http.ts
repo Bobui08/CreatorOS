@@ -263,6 +263,17 @@ export async function buildHttp(svc: AppService, o: HttpOptions): Promise<Fastif
   });
   app.get('/api/channels/:ch/planner/strategy-usage', async (req, reply) => ok(reply, P.strategyUsage(reader(req), ws, chParam(req))));
 
+  // ---- WR-01.A5 publishing core (FIXTURE only; reads: session; the only mutation here is owner revoke; approve stays CLI) ----
+  const PA = svc.publishingA5;
+  app.get('/api/publishing/capabilities', async (req, reply) => ok(reply, PA.capabilities(reader(req))));
+  app.get('/api/channels/:ch/publishing/queue', async (req, reply) => ok(reply, PA.queue(reader(req), ws, chParam(req))));
+  app.get('/api/channels/:ch/publishing/manifests', async (req, reply) => ok(reply, PA.listManifests(reader(req), ws, chParam(req))));
+  app.post('/api/channels/:ch/publishing/approvals/:id/revoke', async (req, reply) => {
+    const p = mutation(req);
+    const b = z.object({ reason: z.string().min(1).max(300) }).strict().parse(req.body);
+    return ok(reply, PA.revoke(p, ws, chParam(req), idParam(req), b.reason));
+  });
+
   // ---- WR-01.A4 production (reads: session; mutations: session + CSRF + Origin; owner-only in the service; nothing publishes) ----
   const PR = svc.production;
   app.get('/api/channels/:ch/production/requests', async (req, reply) => ok(reply, PR.listRequests(reader(req), ws, chParam(req))));

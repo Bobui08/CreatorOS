@@ -1,0 +1,253 @@
+{
+  "mode": "FIXTURE",
+  "network": "none",
+  "credentials": "FakeKeychain (fixture refs only)",
+  "channels": [
+    {
+      "ch": "work-rewired",
+      "masterSha256": "cf64381d487eca376e91fb286c5356922d37d1ff5aa728e8bc2b927f1b2f4a5f",
+      "manifestDigest": "bb11fce70903bf836ae08ccde62e3f1eea186968d584397fc2ee7ee26f6806ec",
+      "destinations": [
+        {
+          "platform": "youtube",
+          "metaDigest": "3af8cc997534a14878f3a417684919a357dcbbbd1a9e5d2a0c4472ef46f87e8e",
+          "meta": {
+            "platform": "youtube",
+            "title": "Summarize a PDF offline with a free local AI",
+            "description": "Summarize a PDF offline with a free local AI\n\nStep one, shown on screen.\nStep two, shown on screen.\n\nFollow for the next one.",
+            "tags": [
+              "local ai"
+            ],
+            "categoryId": "28",
+            "defaultLanguage": "en-US",
+            "containsSyntheticMedia": true,
+            "selfDeclaredMadeForKids": false,
+            "privacyStatus": "private",
+            "publishAtUtc": "2026-12-08T23:00:00Z"
+          }
+        },
+        {
+          "platform": "facebook",
+          "metaDigest": "69a6a8cd1e310a50e5d27f488d07623a052942ccdbadd12148cafdcc5b40423f",
+          "meta": {
+            "platform": "facebook",
+            "description": "Summarize a PDF offline with a free local AI\n\nStep one, shown on screen.\nStep two, shown on screen.\n\nFollow for the next one.\n\nThis video contains AI-generated media.",
+            "pageId": "100000000000001",
+            "scheduledPublishTimeUtc": "2026-12-08T23:00:00Z"
+          }
+        },
+        {
+          "platform": "tiktok",
+          "metaDigest": "6dcd589718792e8d6fd78ccac38598a92c93874399cb04fecf7c827905d7fd4c",
+          "meta": {
+            "platform": "tiktok",
+            "caption": "Summarize a PDF offline with a free local AI Follow for the next one.\n\n#localai",
+            "hashtags": [
+              "#localai"
+            ],
+            "coverTimestampMs": 1000,
+            "privacyLevel": null,
+            "disclosure": {
+              "aiGenerated": true,
+              "brandedContent": false,
+              "yourBrand": false
+            },
+            "suggestedPublishUtc": "2026-12-08T23:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "ch": "bep-nha-fixture",
+      "masterSha256": "4af8593a52d27453240a683ab9c87ee04a906c2e6f6ae84d8aa4ffd82bd211f0",
+      "manifestDigest": "f1e0313917ac232023bcaceed6827e61bff727e8f3b78c0217d8f9a92c44fbf7",
+      "destinations": [
+        {
+          "platform": "youtube",
+          "metaDigest": "32a5b81e1fa6d617025b5dbd55e0de713a3a20c58672242720b62d07ea80bb2e",
+          "meta": {
+            "platform": "youtube",
+            "title": "Ten-minute garlic noodles for busy weeknights",
+            "description": "Ten-minute garlic noodles for busy weeknights\n\nStep one, shown on screen.\nStep two, shown on screen.\n\nFollow for the next one.",
+            "tags": [
+              "quick recipe"
+            ],
+            "categoryId": "26",
+            "defaultLanguage": "en-US",
+            "containsSyntheticMedia": true,
+            "selfDeclaredMadeForKids": false,
+            "privacyStatus": "private",
+            "publishAtUtc": "2026-12-08T12:30:00Z"
+          }
+        },
+        {
+          "platform": "facebook",
+          "metaDigest": "398099a4b44e0dfd2d829bcb525202643cb458a05fee5b395b42e5c0794c95f6",
+          "meta": {
+            "platform": "facebook",
+            "description": "Ten-minute garlic noodles for busy weeknights\n\nStep one, shown on screen.\nStep two, shown on screen.\n\nFollow for the next one.\n\nThis video contains AI-generated media.",
+            "pageId": "100000000000002",
+            "scheduledPublishTimeUtc": "2026-12-08T12:30:00Z"
+          }
+        }
+      ]
+    }
+  ],
+  "run1": {
+    "work-rewired/youtube": {
+      "kind": "VERIFIED",
+      "state": "REMOTE_SCHEDULED",
+      "remoteId": "9ca9b059a2e",
+      "replayed": false
+    },
+    "work-rewired/facebook": {
+      "kind": "RECONCILE_REQUIRED",
+      "reason": "AMBIGUOUS_TIMEOUT_AFTER_SEND"
+    },
+    "work-rewired/tiktok": {
+      "kind": "MANUAL_REQUIRED",
+      "reason": "TikTok Direct Post requires an audited app and a per-post creator consent UI (unaudited = SELF_ONLY); no compliant free automated path. Use the manual export package."
+    },
+    "bep-nha-fixture/youtube": {
+      "kind": "VERIFIED",
+      "state": "REMOTE_SCHEDULED",
+      "remoteId": "732679c7be2",
+      "replayed": false
+    },
+    "bep-nha-fixture/facebook": {
+      "kind": "VERIFIED",
+      "state": "REMOTE_SCHEDULED",
+      "remoteId": "1205788748453441",
+      "replayed": false
+    }
+  },
+  "facebookReconcile": {
+    "kind": "VERIFIED",
+    "state": "REMOTE_SCHEDULED",
+    "remoteId": "1022066169380537",
+    "replayed": false
+  },
+  "run2": {
+    "work-rewired/youtube": {
+      "kind": "ALREADY_VERIFIED",
+      "state": "REMOTE_SCHEDULED",
+      "remoteId": "9ca9b059a2e"
+    },
+    "work-rewired/facebook": {
+      "kind": "ALREADY_VERIFIED",
+      "state": "REMOTE_SCHEDULED",
+      "remoteId": "1022066169380537"
+    },
+    "work-rewired/tiktok": {
+      "kind": "MANUAL_REQUIRED",
+      "reason": "TikTok Direct Post requires an audited app and a per-post creator consent UI (unaudited = SELF_ONLY); no compliant free automated path. Use the manual export package."
+    },
+    "bep-nha-fixture/youtube": {
+      "kind": "ALREADY_VERIFIED",
+      "state": "REMOTE_SCHEDULED",
+      "remoteId": "732679c7be2"
+    },
+    "bep-nha-fixture/facebook": {
+      "kind": "ALREADY_VERIFIED",
+      "state": "REMOTE_SCHEDULED",
+      "remoteId": "1205788748453441"
+    }
+  },
+  "remoteObjectsBeforeRestart": {
+    "work-rewired": {
+      "youtube": 1,
+      "facebook": 1
+    },
+    "bep-nha-fixture": {
+      "youtube": 1,
+      "facebook": 1
+    }
+  },
+  "remoteObjectsAfterRestart": {
+    "work-rewired": {
+      "youtube": 1,
+      "facebook": 1
+    },
+    "bep-nha-fixture": {
+      "youtube": 1,
+      "facebook": 1
+    }
+  },
+  "uploadCalls": 4,
+  "tiktokManualPackage": {
+    "files": [
+      "caption.txt",
+      "metadata.json",
+      "INSTRUCTIONS.txt",
+      "package.sha256"
+    ],
+    "digest": "1793a840f9991783d65814f356a52d61d1b2f505e47416815161e0a954f53a80"
+  },
+  "finalStates": [
+    {
+      "ch": "work-rewired",
+      "intents": [
+        {
+          "destination": "facebook",
+          "account": "wr-fb",
+          "stored": "REMOTE_SCHEDULED",
+          "a5": {
+            "state": "SCHEDULED_CONFIRMED",
+            "evidence": "FIXTURE",
+            "from": "REMOTE_SCHEDULED"
+          },
+          "remoteId": "present"
+        },
+        {
+          "destination": "tiktok",
+          "account": "wr-tt",
+          "stored": "MANUAL_REQUIRED",
+          "a5": {
+            "state": "MANUAL_REQUIRED",
+            "evidence": "LOCAL_ONLY",
+            "from": "MANUAL_REQUIRED"
+          },
+          "remoteId": null
+        },
+        {
+          "destination": "youtube",
+          "account": "wr-yt",
+          "stored": "REMOTE_SCHEDULED",
+          "a5": {
+            "state": "SCHEDULED_CONFIRMED",
+            "evidence": "FIXTURE",
+            "from": "REMOTE_SCHEDULED"
+          },
+          "remoteId": "present"
+        }
+      ]
+    },
+    {
+      "ch": "bep-nha-fixture",
+      "intents": [
+        {
+          "destination": "facebook",
+          "account": "b-fb",
+          "stored": "REMOTE_SCHEDULED",
+          "a5": {
+            "state": "SCHEDULED_CONFIRMED",
+            "evidence": "FIXTURE",
+            "from": "REMOTE_SCHEDULED"
+          },
+          "remoteId": "present"
+        },
+        {
+          "destination": "youtube",
+          "account": "b-yt",
+          "stored": "REMOTE_SCHEDULED",
+          "a5": {
+            "state": "SCHEDULED_CONFIRMED",
+            "evidence": "FIXTURE",
+            "from": "REMOTE_SCHEDULED"
+          },
+          "remoteId": "present"
+        }
+      ]
+    }
+  ]
+}

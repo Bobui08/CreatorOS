@@ -1,0 +1,59 @@
+{
+  "seed": 37,
+  "publishJobs": 125,
+  "burst": {
+    "processes": 10,
+    "competingClaimers": 30,
+    "claims": 125,
+    "duplicateClaims": 0,
+    "exitCodes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "outcomes": {
+    "youtube:ambiguous-after-upload->RECONCILE_REQUIRED": 9,
+    "facebook:ok->VERIFIED": 31,
+    "tiktok:ok->MANUAL_REQUIRED": 25,
+    "youtube:not-sent->RETRYABLE": 7,
+    "facebook:not-sent->RETRYABLE": 5,
+    "youtube:ok->VERIFIED": 27,
+    "facebook:ambiguous-after-finish->RECONCILE_REQUIRED": 14,
+    "youtube:quota->BLOCKED": 7,
+    "reconcile:VERIFIED": 23,
+    "retry:VERIFIED": 12,
+    "final-redispatch:ALREADY_VERIFIED": 93,
+    "final-redispatch:MANUAL_REQUIRED": 25,
+    "final-redispatch:BLOCKED": 7
+  },
+  "staleFenceAttemptsRefused": 32,
+  "remoteObjects": {
+    "work-rewired": {
+      "youtube": 20,
+      "facebook": 25
+    },
+    "bep-nha-fixture": {
+      "youtube": 23,
+      "facebook": 25
+    }
+  },
+  "finalStates": {
+    "work-rewired/facebook/REMOTE_SCHEDULED": 25,
+    "work-rewired/tiktok/LOCAL_QUEUED": 25,
+    "work-rewired/youtube/REMOTE_SCHEDULED": 20,
+    "work-rewired/youtube/BLOCKED": 5,
+    "bep-nha-fixture/facebook/REMOTE_SCHEDULED": 25,
+    "bep-nha-fixture/youtube/REMOTE_SCHEDULED": 23,
+    "bep-nha-fixture/youtube/BLOCKED": 2
+  },
+  "consumedApprovals": 100,
+  "violations": []
+}

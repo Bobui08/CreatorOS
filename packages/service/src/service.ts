@@ -26,11 +26,12 @@ export function probeSchemaVersion(file: string): number {
   }
 }
 import { discoverProviders, providerCircuit, reconnectProvider, resolvePermission } from '@wr/agents';
-import { getIntent, listIntents, reconcileIntent, SimPlatform, regateIntent, setIntentState } from '@wr/publishing';
+import { getIntent, isA5Intent, listIntents, reconcileIntent, SimPlatform, regateIntent, setIntentState } from '@wr/publishing';
 import { listSnapshots } from '@wr/analytics';
 import { DEFAULT_SCENARIO, executeJob, planDag, runContext, slotUtc, latestRelease, type Scenario } from './workflow.ts';
 import { ResearchService } from './research-service.ts';
 import { PlannerService, type StrategyProvider } from './planner-service.ts';
+import { PublishingA5Service } from './publishing-a5-service.ts';
 import { ProductionService, type EngineFactory } from './production-service.ts';
 import type { CreativeAgent } from '@wr/production';
 
@@ -74,6 +75,8 @@ export class AppService {
   readonly planner: PlannerService;
   /** WR-01.A4 production core (existing runs/jobs queue; no publishing). */
   readonly production: ProductionService;
+  /** WR-01.A5 publishing core (FIXTURE only; read/propose for all, owner-only approvals; never sends anything). */
+  readonly publishingA5: PublishingA5Service;
 
   constructor(o: ServiceOptions) {
     this.dataDir = path.resolve(o.dataDir);
@@ -95,6 +98,7 @@ export class AppService {
     this.research = new ResearchService(this.db, this.clock, this.store);
     this.planner = new PlannerService(this.db, this.clock, this.store, this.research, o.strategyProviders ?? []);
     this.production = new ProductionService(this.db, this.clock, this.store, { mediaRoot: o.productionMediaRoot ?? this.store.root, engineFactory: o.productionEngine ?? null, agents: o.creativeAgents ?? [], authority: this.authority });
+    this.publishingA5 = new PublishingA5Service(this.db, this.clock, { authority: this.authority, keychain: this.keychain, dataDir: this.dataDir });
   }
   close() {
     this.db.close();
@@ -386,6 +390,12 @@ export class AppService {
     if (!isOwner(p) && p.kind !== 'system' && p.kind !== 'worker') throw new AppError('FORBIDDEN', 'reconcile requires owner or system');
     const s = this.sc(ws, ch);
     const i = getIntent(this.db, s, intentId);
+    if (isA5Intent(this.db, s, intentId)) {
+      // A5 review P1-2: an A5 intent is reconciled only through its real adapter, never against the simulator.
+      const held = { kind: 'HELD' as const, reason: 'A5_INTENT: reconcile through the A5 adapter (reconcileA5); the simulator cannot see it' };
+      this.log(p, { ws, ch }, 'publish.reconcile', intentId, { outcome: held.kind, reason: held.reason });
+      return { outcome: held, intent: i };
+    }
     // R-08: never reconcile underneath a live publish attempt: while a worker holds an unexpired lease on a publish job
     // for this destination/slot, its upload may still be in flight. Held until that attempt ends or its lease expires.
     const inFlight = this.db.get<{ id: string }>(`SELECT id FROM jobs WHERE workspace_id = ? AND channel_id = ? AND kind = 'publish' AND destination = ? AND state = 'RUNNING' AND lease_expires_at >= ? AND run_id IN (SELECT id FROM runs WHERE workspace_id = ? AND channel_id = ? AND slot_id = ?)`, [s.ws, s.ch, i.destination, this.clock.nowIso(), s.ws, s.ch, i.slotId]);
@@ -412,7 +422,9 @@ export class AppService {
   }
   /** Reconcile every held destination (worker startup: reconcile before processing the local due queue). */
   reconcilePending(p: Principal) {
-    const rows = this.db.all<{ workspace_id: string; channel_id: string; id: string }>(`SELECT workspace_id, channel_id, id FROM publish_intents WHERE state IN ('UPLOAD_STARTED','UPLOAD_ACCEPTED','PROCESSING','RECONCILE_REQUIRED')`);
+    // A5 intents are reconciled only through their adapter (reconcileA5); skipping them here also keeps the periodic
+    // sweep from writing a HELD audit row per A5 intent per tick (re-review R3).
+    const rows = this.db.all<{ workspace_id: string; channel_id: string; id: string }>(`SELECT i.workspace_id, i.channel_id, i.id FROM publish_intents i WHERE i.state IN ('UPLOAD_STARTED','UPLOAD_ACCEPTED','PROCESSING','RECONCILE_REQUIRED') AND NOT EXISTS (SELECT 1 FROM receipts r WHERE r.workspace_id = i.workspace_id AND r.channel_id = i.channel_id AND r.kind = 'RELEASE_APPROVAL_USED' AND r.intent_id = i.id)`);
     const stale = this.db.all<{ workspace_id: string; channel_id: string; id: string; run_id: string; destination: string }>(`SELECT workspace_id, channel_id, id, run_id, destination FROM jobs WHERE state = 'RECONCILE_REQUIRED' AND kind = 'publish'`);
     const results = rows.map((r) => ({ intent: r.id, ...this.reconcile(p, r.workspace_id, r.channel_id, r.id).outcome }));
     // Jobs held as RECONCILE_REQUIRED whose intent never left LOCAL_QUEUED (crash before the call): safe to retry.

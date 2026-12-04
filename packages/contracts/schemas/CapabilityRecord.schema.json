@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "accessedAt": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "type": "string"
+    },
+    "claim": {
+      "maxLength": 300,
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z0-9-]{2,64}$",
+      "type": "string"
+    },
+    "level": {
+      "enum": [
+        "DOC_VERIFIED",
+        "FIXTURE_VERIFIED",
+        "LIVE_READ_VERIFIED",
+        "LIVE_WRITE_VERIFIED",
+        "BLOCKED",
+        "UNSUPPORTED",
+        "UNKNOWN"
+      ],
+      "type": "string"
+    },
+    "provider": {
+      "enum": [
+        "youtube",
+        "facebook",
+        "tiktok",
+        "composio"
+      ],
+      "type": "string"
+    },
+    "url": {
+      "maxLength": 400,
+      "type": "string"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "maxLength": 300,
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "provider",
+    "id",
+    "claim",
+    "value",
+    "level",
+    "url",
+    "accessedAt"
+  ],
+  "title": "CapabilityRecord",
+  "type": "object"
+}

@@ -1,0 +1,255 @@
+{
+  "schema": "wr.a1.mutation-report/1",
+  "task": "A1-T22",
+  "command": "node tests/mutation/run-mutations.ts --only M190,M202,M205,M206 --no-a0 --concurrency 2 --out docs/wr-01/a5/evidence/mutation --report round2b_a5_mutation_report",
+  "startedAt": "2026-12-04T08:23:10.778Z",
+  "finishedAt": "2026-12-04T08:24:40.204Z",
+  "durationMs": 89426,
+  "host": {
+    "platform": "win32 10.0.26340",
+    "arch": "x64",
+    "hostname": "DESKTOP-HCELT23",
+    "cpus": 12,
+    "totalMemGb": 23.8,
+    "freeMemGbAtStart": 9
+  },
+  "node": "v24.15.0",
+  "gitHead": "b57f1325c750bd16223768da4a1ba3166ef99823",
+  "gitHeadNote": "working tree differs from HEAD in 32 path(s) under packages/apps/tests (mutants ran against the working tree; the commit that adds this report contains it): apps/cli/src/main.ts, apps/dashboard/src/App.tsx, apps/mcp/src/index.ts, apps/mcp/src/server.ts, apps/server/src/http.ts, packages/contracts/src/index.ts, packages/contracts/src/states.ts, packages/publishing/src/index.ts, packages/publishing/src/publisher.ts, packages/publishing/src/sim-platform.ts, packages/service/src/index.ts, packages/service/src/service.ts, packages/service/src/workflow.ts, tests/integration/interfaces.test.ts, tests/mutation/run-mutations.ts, tests/stress/production-claim-burst.ts, apps/dashboard/src/views/Publishing.tsx, packages/contracts/src/publishing-a5.ts, packages/publishing/src/a5/, packages/publishing/src/dispatch.ts, packages/publishing/src/release-approval.ts, packages/publishing/src/spool.ts, packages/publishing/test/a5-adapters.test.ts, packages/publishing/test/a5-demo.test.ts, packages/publishing/test/a5-harness.ts, packages/publishing/test/a5-manual-export.test.ts, packages/publishing/test/a5-metadata.test.ts, packages/publishing/test/a5-security.test.ts, packages/service/src/publishing-a5-service.ts, tests/e2e/publishing.spec.ts, tests/integration/publishing-a5-interfaces.test.ts, tests/stress/publishing-a5-stress.ts",
+  "concurrency": 2,
+  "perMutantTimeoutMs": 240000,
+  "isolation": "per-mutant copy in os.tmpdir() excluding .git/.tmp/docs/spikes/node_modules; node_modules rebuilt with junctions to the original store, @wr/* re-pointed into the copy (verified by realpath before each run)",
+  "classificationRules": {
+    "KILLED": ">= 1 targeted test failed with an assertion failure (vitest JSON assertionResults)",
+    "SURVIVED": "all targeted tests passed",
+    "INVALID": "replacement did not apply exactly once, typecheck (tsc -p tsconfig.json) failed, test files failed to collect/load, or tests failed only with non-assertion errors",
+    "TIMEOUT": "per-mutant deadline 240s; process tree killed",
+    "INFRA": "harness/runner problem (no JSON report, copy failure)"
+  },
+  "baseline": {
+    "status": "PASS",
+    "files": [
+      "packages/publishing/test/a5-adapters.test.ts",
+      "packages/publishing/test/a5-demo.test.ts",
+      "packages/publishing/test/a5-security.test.ts"
+    ],
+    "typecheck": {
+      "ok": true,
+      "ms": 15304,
+      "errors": ""
+    },
+    "tests": {
+      "total": 56,
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0
+    },
+    "perFileMs": {
+      "packages/publishing/test/a5-adapters.test.ts": 61,
+      "packages/publishing/test/a5-demo.test.ts": 512,
+      "packages/publishing/test/a5-security.test.ts": 3350
+    },
+    "failures": [],
+    "ms": 8480,
+    "cleanup": null
+  },
+  "a1": {
+    "summary": {
+      "selected": 4,
+      "executed": 4,
+      "killed": 3,
+      "survived": 1,
+      "invalid": 0,
+      "timeout": 0,
+      "infra": 0
+    },
+    "survivors": [
+      "M202"
+    ],
+    "mutants": [
+      {
+        "id": "M190",
+        "guard": "a5-ambiguity",
+        "file": "packages/publishing/src/publisher.ts",
+        "desc": "platform without marker search concludes SAFE_TO_RETRY (blind retry) (A5)",
+        "search": "if (platform.canSearchByMarker !== true) {",
+        "replace": "if (false) {",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts",
+          "packages/publishing/test/a5-demo.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 24,
+          "passed": 23,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5 review fixes and mutation gaps (round 2) M190: ambiguous without an id on a platform without marker search stays HELD forever (no blind retry)",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected { kind: 'THREW', …(1) } to match object { kind: 'HELD' } | (1 matching property omitted from actual)"
+        },
+        "failingTests": [
+          "A5 review fixes and mutation gaps (round 2) M190: ambiguous without an id on a platform without marker search stays HELD forever (no blind retry)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 22570,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10787
+        },
+        "durationMs": 34325,
+        "cleanup": null
+      },
+      {
+        "id": "M202",
+        "guard": "a5-duplicate",
+        "file": "packages/service/src/workflow.ts",
+        "desc": "A1 publish job dispatches an A5-owned intent (review P1-2) (A5)",
+        "search": "  if (isA5Intent(db, s, intent.id)) return",
+        "replace": "  if (false) return",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "SURVIVED",
+        "reason": "all 23 targeted tests passed",
+        "tests": {
+          "total": 23,
+          "passed": 23,
+          "failed": 0,
+          "assertionFailures": 0,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": null,
+        "failingTests": [],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23585,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 0,
+          "ms": 10217
+        },
+        "durationMs": 34729,
+        "cleanup": null
+      },
+      {
+        "id": "M205",
+        "guard": "a5-credential",
+        "file": "packages/publishing/src/a5/youtube.ts",
+        "desc": "bytes and credential sent to an untrusted session host (review P2-5) (A5)",
+        "search": "    if (!/^https:",
+        "replace": "    if (session.length < 0 && !/^https:",
+        "targetTests": [
+          "packages/publishing/test/a5-adapters.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 32,
+          "passed": 31,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5 YouTube adapter review P2-5: a session URI on any other host never receives the bytes or the credential",
+          "file": "publishing/test/a5-adapters.test.ts",
+          "message": "AssertionError: expected { kind: 'ACCEPTED', remoteId: 'x' } to match object { kind: 'AMBIGUOUS', …(1) } | (1 matching property omitted from actual)"
+        },
+        "failingTests": [
+          "A5 YouTube adapter review P2-5: a session URI on any other host never receives the bytes or the credential"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 17558,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3008
+        },
+        "durationMs": 21537,
+        "cleanup": null
+      },
+      {
+        "id": "M206",
+        "guard": "a5-approval",
+        "file": "packages/publishing/src/dispatch.ts",
+        "desc": "blocked prepare still consumes the approval (review P3) (A5)",
+        "search": "  if ('kind' in prep) return { kind: 'GATE_BLOCKED'",
+        "replace": "  if ('kind' in prep && Math.random() < 0) return { kind: 'GATE_BLOCKED'",
+        "targetTests": [
+          "packages/publishing/test/a5-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 23,
+          "passed": 22,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A5 review fixes and mutation gaps (round 2) review P3: a BLOCKED prepare never consumes the approval",
+          "file": "publishing/test/a5-security.test.ts",
+          "message": "AssertionError: expected { kind: 'BLOCKED', …(1) } to match object { kind: 'GATE_BLOCKED' } | (1 matching property omitted from actual)"
+        },
+        "failingTests": [
+          "A5 review fixes and mutation gaps (round 2) review P3: a BLOCKED prepare never consumes the approval"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 17375,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9380
+        },
+        "durationMs": 27756,
+        "cleanup": null
+      }
+    ]
+  },
+  "a0": null,
+  "summary": {
+    "selected": 4,
+    "executed": 4,
+    "killed": 3,
+    "survived": 1,
+    "invalid": 0,
+    "timeout": 0,
+    "infra": 0
+  },
+  "integrity": {
+    "ok": true,
+    "rule": "every production file targeted by a mutant has the same SHA-256 in the real repo before and after the run (all mutations are written only inside per-mutant temp copies; the harness asserts each write path is inside its copy)",
+    "targetFilesChecked": 40,
+    "targetFilesChanged": [],
+    "treeFilesHashed": 238,
+    "otherTreeChangesObserved": [],
+    "otherTreeChangesNote": "none",
+    "gitStatusBefore": " M apps/cli/src/main.ts\n M apps/dashboard/src/App.tsx\n M apps/mcp/src/index.ts\n M apps/mcp/src/server.ts\n M apps/server/src/http.ts\n M packages/contracts/src/index.ts\n M packages/contracts/src/states.ts\n M packages/publishing/src/index.ts\n M packages/publishing/src/publisher.ts\n M packages/publishing/src/sim-platform.ts\n M packages/service/src/index.ts\n M packages/service/src/service.ts\n M packages/service/src/workflow.ts\n?? apps/dashboard/src/views/Publishing.tsx\n?? packages/contracts/src/publishing-a5.ts\n?? packages/publishing/src/a5/\n?? packages/publishing/src/dispatch.ts\n?? packages/publishing/src/release-approval.ts\n?? packages/publishing/src/spool.ts\n?? packages/publishing/test/a5-adapters.test.ts\n?? packages/publishing/test/a5-demo.test.ts\n?? packages/publishing/test/a5-harness.ts\n?? packages/publishing/test/a5-manual-export.test.ts\n?? packages/publishing/test/a5-metadata.test.ts\n?? packages/publishing/test/a5-security.test.ts\n?? packages/service/src/publishing-a5-service.ts\n",
+    "gitStatusAfter": " M apps/cli/src/main.ts\n M apps/dashboard/src/App.tsx\n M apps/mcp/src/index.ts\n M apps/mcp/src/server.ts\n M apps/server/src/http.ts\n M packages/contracts/src/index.ts\n M packages/contracts/src/states.ts\n M packages/publishing/src/index.ts\n M packages/publishing/src/publisher.ts\n M packages/publishing/src/sim-platform.ts\n M packages/service/src/index.ts\n M packages/service/src/service.ts\n M packages/service/src/workflow.ts\n?? apps/dashboard/src/views/Publishing.tsx\n?? packages/contracts/src/publishing-a5.ts\n?? packages/publishing/src/a5/\n?? packages/publishing/src/dispatch.ts\n?? packages/publishing/src/release-approval.ts\n?? packages/publishing/src/spool.ts\n?? packages/publishing/test/a5-adapters.test.ts\n?? packages/publishing/test/a5-demo.test.ts\n?? packages/publishing/test/a5-harness.ts\n?? packages/publishing/test/a5-manual-export.test.ts\n?? packages/publishing/test/a5-metadata.test.ts\n?? packages/publishing/test/a5-security.test.ts\n?? packages/service/src/publishing-a5-service.ts\n",
+    "gitHeadBefore": "b57f1325c750bd16223768da4a1ba3166ef99823",
+    "gitHeadAfter": "b57f1325c750bd16223768da4a1ba3166ef99823",
+    "realNodeModulesIntact": true
+  }
+}

@@ -2,13 +2,14 @@ import { VERIFIED_INTENT_STATES, type Platform, type PublishIntent } from '@wr/c
 import { assertOwnership, getHostState, type Clock } from '@wr/core';
 import type { Db, Scope } from '@wr/storage';
 import { getIntent, setIntentState } from './intents.ts';
-import { AmbiguousOutcome, SimAuthError, TransientBeforeSend, type SimPlatform, type RemoteObject } from './sim-platform.ts';
+import { AmbiguousOutcome, DefiniteRefusal, SimAuthError, TransientBeforeSend, type PublishPlatform, type RemoteObject } from './sim-platform.ts';
 
 export type PublishOutcome =
   | { kind: 'VERIFIED'; state: 'REMOTE_SCHEDULED' | 'PUBLISHED'; remoteId: string; replayed: false }
   | { kind: 'ALREADY_VERIFIED'; state: string; remoteId: string | null }
   | { kind: 'RETRYABLE'; reason: string }
   | { kind: 'RECONCILE_REQUIRED'; reason: string }
+  | { kind: 'PROCESSING'; remoteId: string }
   | { kind: 'BLOCKED'; reason: string };
 
 export interface JobOwner {
@@ -27,7 +28,16 @@ function writeReceipt(db: Db, clock: Clock, s: Scope, i: PublishIntent, kind: 'P
 
 /** Verify a readback against the intent: schedule must match exactly; otherwise hold (N-04). */
 function verifyReadback(db: Db, clock: Clock, s: Scope, i: PublishIntent, obj: RemoteObject, expectedSchedule: string | null, from: 'UPLOAD_ACCEPTED' | 'RECONCILE_REQUIRED'): PublishOutcome {
-  if (expectedSchedule && obj.scheduledFor !== expectedSchedule) {
+  if (obj.mismatch) {
+    setIntentState(db, clock, s, i.id, from, from === 'UPLOAD_ACCEPTED' ? 'RECONCILE_REQUIRED' : 'BLOCKED', { remoteId: obj.remoteId, reason: `READBACK_MISMATCH: ${obj.mismatch}` });
+    return from === 'UPLOAD_ACCEPTED' ? { kind: 'RECONCILE_REQUIRED', reason: 'READBACK_MISMATCH' } : { kind: 'BLOCKED', reason: 'READBACK_MISMATCH' };
+  }
+  if (obj.status === 'PROCESSING') {
+    // A5: a remote object exists but is still processing: not verified yet (never reported as published).
+    setIntentState(db, clock, s, i.id, from, 'PROCESSING', { remoteId: obj.remoteId, reason: 'remote processing; readback later' });
+    return { kind: 'PROCESSING', remoteId: obj.remoteId };
+  }
+  if (expectedSchedule && (obj.scheduledFor === null || Date.parse(obj.scheduledFor) !== Date.parse(expectedSchedule))) {
     setIntentState(db, clock, s, i.id, from, from === 'UPLOAD_ACCEPTED' ? 'RECONCILE_REQUIRED' : 'BLOCKED', { remoteId: obj.remoteId, reason: 'SCHEDULE_MISMATCH: remote time differs from approved slot' });
     return from === 'UPLOAD_ACCEPTED' ? { kind: 'RECONCILE_REQUIRED', reason: 'SCHEDULE_MISMATCH' } : { kind: 'BLOCKED', reason: 'SCHEDULE_MISMATCH' };
   }
@@ -44,7 +54,7 @@ function verifyReadback(db: Db, clock: Clock, s: Scope, i: PublishIntent, obj: R
  *  3. the remote id is persisted as soon as it is returned; 4. readback verifies schedule/visibility.
  * Local receipts are unique; that is NOT exactly-once delivery to a real API.
  */
-export function executePublish(db: Db, clock: Clock, platform: SimPlatform, s: Scope, intentId: string, job: JobOwner, scheduledFor: string | null, hooks: { afterIntent?: () => void; afterCall?: () => void } = {}): PublishOutcome {
+export function executePublish(db: Db, clock: Clock, platform: PublishPlatform, s: Scope, intentId: string, job: JobOwner, scheduledFor: string | null, hooks: { afterIntent?: () => void; afterCall?: () => void } = {}): PublishOutcome {
   let i = getIntent(db, s, intentId);
   if (VERIFIED_INTENT_STATES.has(i.state)) return { kind: 'ALREADY_VERIFIED', state: i.state, remoteId: i.remoteId };
   if (['UPLOAD_STARTED', 'UPLOAD_ACCEPTED', 'PROCESSING', 'RECONCILE_REQUIRED'].includes(i.state)) return { kind: 'RECONCILE_REQUIRED', reason: `intent in ${i.state}: possible remote effect, reconcile first` };
@@ -70,8 +80,14 @@ export function executePublish(db: Db, clock: Clock, platform: SimPlatform, s: S
       setIntentState(db, clock, s, i.id, 'UPLOAD_STARTED', 'BLOCKED', { reason: 'AUTH_REQUIRED' });
       return { kind: 'BLOCKED', reason: 'AUTH_REQUIRED' };
     }
+    if (e instanceof DefiniteRefusal) {
+      setIntentState(db, clock, s, i.id, 'UPLOAD_STARTED', 'BLOCKED', { reason: `REFUSED: ${e.message}`.slice(0, 300) });
+      return { kind: 'BLOCKED', reason: e.message };
+    }
     const why = e instanceof AmbiguousOutcome ? 'AMBIGUOUS_TIMEOUT_AFTER_SEND' : 'UNKNOWN_CALL_FAILURE';
-    setIntentState(db, clock, s, i.id, 'UPLOAD_STARTED', 'RECONCILE_REQUIRED', { reason: why });
+    // A5: persist an early remote id (if the platform gave one before the ambiguity) so reconcile reads it back by id.
+    const early = e instanceof AmbiguousOutcome && e.remoteId ? { remoteId: e.remoteId } : {};
+    setIntentState(db, clock, s, i.id, 'UPLOAD_STARTED', 'RECONCILE_REQUIRED', { ...early, reason: why });
     return { kind: 'RECONCILE_REQUIRED', reason: why };
   }
   // Persist the remote id immediately, even if this worker has meanwhile lost its lease: the effect exists.
@@ -92,7 +108,7 @@ export type ReconcileOutcome = PublishOutcome | { kind: 'HELD'; reason: string }
  * (owner decides); 0 -> HELD until the visibility window has passed, then LOCAL_QUEUED (safe retry).
  * Marker search is a SIMULATION of a hypothesis that must be proven per real platform in A5.
  */
-export function reconcileIntent(db: Db, clock: Clock, platform: SimPlatform, s: Scope, intentId: string, expectedSchedule: string | null, opts: { visibilityWindowMs?: number } = {}): ReconcileOutcome {
+export function reconcileIntent(db: Db, clock: Clock, platform: PublishPlatform, s: Scope, intentId: string, expectedSchedule: string | null, opts: { visibilityWindowMs?: number } = {}): ReconcileOutcome {
   const i = getIntent(db, s, intentId);
   if (VERIFIED_INTENT_STATES.has(i.state)) return { kind: 'ALREADY_VERIFIED', state: i.state, remoteId: i.remoteId };
   if (i.state === 'UPLOAD_STARTED' || i.state === 'UPLOAD_ACCEPTED' || i.state === 'PROCESSING') setIntentState(db, clock, s, i.id, i.state, 'RECONCILE_REQUIRED', { reason: 'reconcile started' });
@@ -101,11 +117,18 @@ export function reconcileIntent(db: Db, clock: Clock, platform: SimPlatform, s: 
   if (cur.remoteId) {
     const obj = platform.getById(cur.destination, cur.remoteId);
     if (obj) return db.tx(() => verifyReadback(db, clock, s, cur, obj, expectedSchedule, 'RECONCILE_REQUIRED'));
+    // A5 review P1-1: a remote id is proof that a remote object was created. Not being able to read it back (eventual
+    // consistency, deleted, wrong token) never proves absence: hold for the owner, never SAFE_TO_RETRY (no duplicate).
+    return { kind: 'HELD', reason: 'REMOTE_ID_KNOWN_BUT_NOT_READABLE: a remote object was created; owner must check the account (no re-upload)' };
   }
   if (!cur.marker) {
     // No call was ever attempted with a marker: the crash happened before the intent was persisted as started.
     setIntentState(db, clock, s, cur.id, 'RECONCILE_REQUIRED', 'LOCAL_QUEUED', { reason: 'no call was made (no marker)' });
     return { kind: 'SAFE_TO_RETRY', reason: 'NO_CALL_MADE' };
+  }
+  if (platform.canSearchByMarker !== true) {
+    // A5: absence cannot be proven on this platform; never conclude SAFE_TO_RETRY (no blind retry). Owner checks the account.
+    return { kind: 'HELD', reason: 'MARKER_SEARCH_UNSUPPORTED: possible remote object without an id; owner must check the account (UNKNOWN_REMOTE_STATE)' };
   }
   const found = platform.searchByMarker(cur.destination as Platform, s, cur.accountId, cur.marker);
   if (found.length > 1) {

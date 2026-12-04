@@ -56,6 +56,12 @@ const USAGE = `wr — WR Studio (SIMULATION MODE; live publishing and live agent
   wr jobs list <ch> [--state S] | show <ch> <jobId> | pause|resume|retry|cancel|resolve-permission|mark-manual-done <ch> <jobId>
   wr agent status [--discover] | reconnect <provider>
   wr publish preview <ch> <runId> | reconcile <ch> <intentId> | intents <ch>
+  A5 publishing core (FIXTURE only; LIVE_PUBLISHING_READY = NO; nothing is ever uploaded or scheduled):
+  wr publish capabilities | policy <ch> [set --file <json>] | manifest <ch> --file <wr.metadata-manifest/1>
+  wr publish manifests <ch> | diff <ch> <fromDigest> <toDigest> | queue <ch> | dry-run <ch> <approvalId> [--rights-digest <sha>]
+  wr publish playback <ch> <masterSha256> --statement "..." | playback-status <ch> <masterSha256>   (owner, exact master)
+  wr publish approve <ch> --file <release-approval-scope.json> [--ttl-hours N] | revoke <ch> <approvalId> --reason "..."
+  wr publish manual-export <ch> <manifestDigest> --out <dir> | record-manual <ch> <intentId> --url <post url> (OWNER_REPORTED)
   wr pause | resume | emergency-stop [--reason "..."] | emergency-clear
   wr export <outDir> [--deactivate-source] | import <bundleDir> <newDataDir> | activate [--evidence <text>] [--reclaim]
   wr audit [--limit N] | budget
@@ -222,7 +228,22 @@ export async function runCli(argv: string[], io: CliIo = { out: (s) => process.s
         break;
       }
       case 'publish': {
+        // WR-01.A5 publishing core (FIXTURE only; nothing is ever sent). Read/propose + owner-only gates.
+        const PA = svc.publishingA5;
+        if (sub === 'capabilities') return show(PA.capabilities(owner)), 0;
         const ch = need(rest[0], 'ch');
+        if (sub === 'policy') return show(rest[1] === 'set' ? PA.setPolicy(owner, ws, ch, readJson(flags.file)) : PA.policy(owner, ws, ch)), 0;
+        if (sub === 'manifest') return show(PA.proposeManifest(owner, ws, ch, readJson(flags.file))), 0;
+        if (sub === 'manifests') return show(PA.listManifests(owner, ws, ch)), 0;
+        if (sub === 'diff') return show(PA.diff(owner, ws, ch, need(rest[1], 'fromDigest'), need(rest[2], 'toDigest'))), 0;
+        if (sub === 'playback') return show(PA.recordPlayback(owner, ws, ch, need(rest[1], 'masterSha256'), String(need(flags.statement as string | undefined, '--statement')))), 0;
+        if (sub === 'playback-status') return show(PA.playbackStatus(owner, ws, ch, need(rest[1], 'masterSha256'))), 0;
+        if (sub === 'approve') return show(PA.approve(owner, ws, ch, readJson(flags.file), flags['ttl-hours'] ? Number(flags['ttl-hours']) : undefined)), 0;
+        if (sub === 'revoke') return show(PA.revoke(owner, ws, ch, need(rest[1], 'approvalId'), String(flags.reason ?? 'owner revoke'))), 0;
+        if (sub === 'queue') return show(PA.queue(owner, ws, ch)), 0;
+        if (sub === 'dry-run') return show(PA.dryRun(owner, ws, ch, need(rest[1], 'approvalId'), flags['rights-digest'] ? { digest: String(flags['rights-digest']), status: 'CLEARED' } : null)), 0;
+        if (sub === 'manual-export') return show(PA.manualExport(owner, ws, ch, need(rest[1], 'manifestDigest'), String(need(flags.out as string | undefined, '--out')))), 0;
+        if (sub === 'record-manual') return show(PA.recordManual(owner, ws, ch, need(rest[1], 'intentId'), { postUrl: flags.url ? String(flags.url) : undefined, remotePostId: flags['post-id'] ? String(flags['post-id']) : undefined, note: flags.note ? String(flags.note) : undefined })), 0;
         if (sub === 'preview') return show(svc.publishPreview(owner, ws, ch, need(rest[1], 'runId'))), 0;
         if (sub === 'reconcile') return show(svc.reconcile(owner, ws, ch, need(rest[1], 'intentId'))), 0;
         if (sub === 'intents') return show(svc.listIntents(owner, ws, ch)), 0;

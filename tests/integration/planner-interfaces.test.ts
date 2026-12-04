@@ -9,7 +9,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { buildHttp } from '@wr/server';
 import { runCli } from '@wr/cli';
-import { buildMcp, MCP_TOOLS } from '@wr/mcp';
+import { buildMcp, MCP_PUBLISHING_READ_PROPOSE, MCP_TOOLS } from '@wr/mcp';
 import { AppService } from '@wr/service';
 import { mcpPrincipal } from '@wr/core';
 import { FX_EVIDENCE_CSV, FX_PROFILE_A, fxCandidate, tmpDir } from '@wr/testing';
@@ -118,7 +118,9 @@ describe('A3-T23 planner interfaces (CLI, MCP, HTTP)', () => {
     closers.push(() => client.close());
     const tools = (await client.listTools()).tools.map((t) => t.name);
     expect(tools.filter((t) => t.startsWith('planner.')).sort()).toEqual(MCP_TOOLS.filter((t) => t.startsWith('planner.')).sort());
-    for (const t of tools) expect(t).not.toMatch(/approve|reject|revoke|snapshot\.create|publish/);
+    for (const t of tools) expect(t).not.toMatch(/approve|reject|revoke|snapshot\.create/);
+    // A5: the only tools that mention publishing are the explicit read/propose allowlist (approve/dispatch never exist).
+    for (const t of tools.filter((x) => /publish/.test(x))) expect(MCP_PUBLISHING_READ_PROPOSE as readonly string[]).toContain(t);
     const call = async (name: string, args: Record<string, unknown>) => {
       const r = await client.callTool({ name, arguments: args });
       return { isError: !!r.isError, v: JSON.parse((r.content as Array<{ text: string }>)[0]!.text) };

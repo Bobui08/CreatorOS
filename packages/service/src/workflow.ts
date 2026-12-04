@@ -5,7 +5,7 @@ import {
 import type { Db, Scope } from '@wr/storage';
 import { AgentRouter, FixtureProvider, DisabledLiveAdapter, type ProviderAdapter } from '@wr/agents';
 import { MockLumReels, fixtureQa, type QaScenario } from '@wr/production';
-import { buildVariants, executePublish, getIntent, intentVersionHash, listIntents, setIntentState, SimPlatform, upsertIntent, type Fault } from '@wr/publishing';
+import { buildVariants, executePublish, getIntent, intentVersionHash, isA5Intent, listIntents, setIntentState, SimPlatform, upsertIntent, type Fault } from '@wr/publishing';
 import { importSnapshot, mockSnapshots } from '@wr/analytics';
 
 /** Persisted per-run fixture scenario. Everything here is SIMULATION. */
@@ -230,6 +230,7 @@ async function publishJob(deps: WorkflowDeps, c: Claimed, rc: ReturnType<typeof 
     if (e instanceof AppError && e.code === 'VERSION_MISMATCH') return { to: 'BLOCKED', reason: 'VERSION_MISMATCH: re-gate required' };
     throw e;
   }
+  if (isA5Intent(db, s, intent.id)) return { to: 'BLOCKED', reason: 'A5_INTENT: owned by the A5 publisher (release approval consumed); the A1 simulator never dispatches it' };
   if (['PUBLISHED', 'REMOTE_SCHEDULED', 'MANUAL_DONE', 'MANUAL_REQUIRED'].includes(intent.state)) return { to: 'SUCCEEDED', reason: `destination already ${intent.state} (never replayed)` };
   const utcMs = slotUtc(rc.slot, rc.plan.body.timezone);
   const graceMs = 30 * 60_000;
@@ -280,6 +281,9 @@ async function publishJob(deps: WorkflowDeps, c: Claimed, rc: ReturnType<typeof 
       return { to: 'RETRYABLE', reason: out.reason, retryDelayMs: 1000 };
     case 'RECONCILE_REQUIRED':
       return { to: 'RECONCILE_REQUIRED', reason: out.reason };
+    case 'PROCESSING':
+      // A5: a remote object exists but is not verified yet; reconcile/readback later, never a re-upload.
+      return { to: 'RECONCILE_REQUIRED', reason: `REMOTE_PROCESSING ${out.remoteId}` };
     case 'BLOCKED':
       return { to: 'BLOCKED', reason: out.reason };
   }

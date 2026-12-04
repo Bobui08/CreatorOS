@@ -1,0 +1,38 @@
+## repo
+b57f1325c750bd16223768da4a1ba3166ef99823
+917f4b1df1023727ed82c356c587a854e0aab0a6
+?? docs/wr-01/a5/
+## content hash
+{"totalFiles":284,"totalSha256":"3666d2f7277b08155aca3087d94b62b18bc077a56ac98559ce3b22c19214fbd4","engine":"355da7331bab"}
+
+## R1 commits
+b57f1325c750bd16223768da4a1ba3166ef99823 WR-01.A4.R1: canary 1 diagnosis and fix (JSON Schema draft-7, zero-cost argv preflight)
+184927ab1628382a4f8eba07b82b9d87b5faec1d WR-01.A4.R1: production hardening, gated Claude CLI adapter, Pilot V2 on the native 9-stage workflow
+4b122fab3b09ce94770f575dfad649ca171586f6 docs(wr-01): A4 handoff, evidence index and SHA256SUMS
+## LumReels
+355da7331bab9d9f02ae70cec415de9a3de0766d
+ M package-lock.json
+## owner .wr-data (stat only)
+.wr-data/wr.db 831488 bytes mtime=2026-12-03 20:13:28.111895300 +0700
+.wr-data/wr.db-wal 0 bytes mtime=2026-12-03 23:20:00.458667600 +0700
+.wr-data/wr.db-shm 32768 bytes mtime=2026-12-04 00:23:54.138704000 +0700
+## locks
+ls: cannot access '.tmp/*.lock': No such file or directory
+## toolchain
+v24.15.0
+10.17.1
+ffmpeg version 8.0-essentials_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers
+MINGW64_NT-10.0-26340 DESKTOP-HCELT23 3.4.7-25de8b84.x86_64 2023-08-28 21:32 UTC
+## disk
+E:              477G  194G  284G  41% /e
+## canary markers
+7733a3016f6af1ee4ee8269f90ffa0ba474d6d5d15bff5fd1194dc656e59202f.consumed
+canary
+pilot-v2
+pipeline-v2
+pipeline-v2b
+## gitignore secrets
+11:.wr-data/
+22:# deps / secrets / os
+24:.env
+25:.env.*

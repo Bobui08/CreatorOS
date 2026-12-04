@@ -1,0 +1,103 @@
+{
+  "accessedAt": "2026-12-04",
+  "providers": {
+    "youtube": {
+      "apiVersion": "YouTube Data API v3 (revision history through 2026-11-16)",
+      "claims": [
+        { "id": "title-max-chars", "claim": "snippet.title maximum length (no < or >)", "value": 100, "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/docs/videos" },
+        { "id": "description-max-bytes", "claim": "snippet.description maximum; current doc states 5000 characters (not bytes); no < or >", "value": 5000, "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/docs/videos" },
+        { "id": "tags-max-chars", "claim": "snippet.tags total length incl. separators; tags with spaces count +2; invalid tags silently dropped", "value": 500, "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/docs/videos" },
+        { "id": "privacy-default-public", "claim": "privacyStatus defaults to public on insert if omitted", "value": "public", "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/docs/videos" },
+        { "id": "publishat-requires-private", "claim": "status.publishAt (ISO 8601) settable only when privacyStatus=private and never published; past time publishes immediately", "value": true, "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/docs/videos" },
+        { "id": "unverified-project-private-lock", "claim": "Unverified API projects (post-2020-07-28) locked to private; lifted 2026-11-02", "value": false, "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/revision_history" },
+        { "id": "insert-quota-units", "claim": "videos.insert cost in its own bucket (since 2026-06-01)", "value": 1, "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/docs/videos/insert" },
+        { "id": "insert-daily-limit", "claim": "default videos.insert calls per day per project (also 100/min)", "value": 100, "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/determine_quota_cost" },
+        { "id": "list-quota-units", "claim": "videos.list cost", "value": 1, "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/determine_quota_cost" },
+        { "id": "delete-quota-units", "claim": "videos.delete cost (videos.update also 50)", "value": 50, "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/determine_quota_cost" },
+        { "id": "default-daily-quota", "claim": "default general bucket units/day (excludes insert and search.list buckets)", "value": 10000, "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/determine_quota_cost" },
+        { "id": "synthetic-media-field", "claim": "status.containsSyntheticMedia boolean on insert/update; not returned by videos.list", "value": "status.containsSyntheticMedia", "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/docs/videos" },
+        { "id": "made-for-kids-field", "claim": "status.selfDeclaredMadeForKids boolean", "value": "status.selfDeclaredMadeForKids", "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/docs/videos" },
+        { "id": "paid-placement-explicit", "claim": "paidProductPlacementDetails.hasPaidProductPlacement no longer defaults to false (2026-11-16); set explicitly", "value": true, "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/revision_history" },
+        { "id": "upload-scope", "claim": "minimal scope for insert; delete requires youtube or youtube.force-ssl (youtube.upload not accepted)", "value": "https://www.googleapis.com/auth/youtube.upload", "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/docs/videos/insert" },
+        { "id": "resumable-upload", "claim": "Resumable protocol: uploadType=resumable, session URI in Location, 308 + Range for status, chunks multiple of 256 KB, 404 = session expired", "value": true, "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol" },
+        { "id": "max-file-size", "claim": "Maximum upload file size", "value": "256GiB", "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/docs/videos/insert" },
+        { "id": "accepted-mime", "claim": "Accepted media MIME types", "value": "video/*, application/octet-stream", "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/docs/videos/insert" },
+        { "id": "insert-idempotency-key", "claim": "videos.insert offers an idempotency/request-id key", "value": false, "level": "UNSUPPORTED", "url": "https://developers.google.com/youtube/v3/docs/videos/insert" },
+        { "id": "readback-fields", "claim": "status.uploadStatus (uploaded|processed|failed|rejected|deleted), status.failureReason, processingDetails.processingStatus (processing|succeeded|failed|terminated)", "value": "status,processingDetails", "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/docs/videos" },
+        { "id": "delete-semantics", "claim": "videos.delete removes the video, returns 204; recoverability not stated; destructive", "value": "204 No Content", "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/v3/docs/videos/delete" },
+        { "id": "delete-recoverable", "claim": "Whether a deleted video can be recovered", "value": null, "level": "UNKNOWN", "url": "https://developers.google.com/youtube/v3/docs/videos/delete" },
+        { "id": "resumable-session-lifetime", "claim": "Resumable session URI lifetime", "value": null, "level": "UNKNOWN", "url": "https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol" },
+        { "id": "policy-express-consent", "claim": "User must expressly consent before write actions; no automated uploads without prior specific consent (III.E.3.d, III.I.2)", "value": true, "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/terms/developer-policies" },
+        { "id": "policy-data-30-days", "claim": "Stored authorized API data max 30 days then delete/refresh (III.E.4.c); deletion requests within 7 days", "value": 30, "level": "DOC_VERIFIED", "url": "https://developers.google.com/youtube/terms/developer-policies" },
+        { "id": "quota-extension-audit", "claim": "Quota extension requires API Compliance Audit", "value": true, "level": "BLOCKED", "url": "https://developers.google.com/youtube/terms/developer-policies" }
+      ]
+    },
+    "facebook": {
+      "apiVersion": "Graph API v27.0 (2026-11-04)",
+      "claims": [
+        { "id": "graph-version", "claim": "Latest Graph API version", "value": "v27.0", "level": "DOC_VERIFIED", "url": "https://developers.facebook.com/docs/graph-api/changelog" },
+        { "id": "reels-upload-phases", "claim": "POST /{page-id}/video_reels upload_phase=start -> POST rupload.facebook.com/video-upload/{video-id} (offset/file_size or file_url headers) -> POST /{page-id}/video_reels upload_phase=finish + video_state", "value": "start,upload,finish", "level": "DOC_VERIFIED", "url": "https://developers.facebook.com/docs/video-api/guides/reels-publishing" },
+        { "id": "reels-scheduling", "claim": "video_state values; SCHEDULED requires scheduled_publish_time (Unix)", "value": "DRAFT|SCHEDULED|PUBLISHED", "level": "DOC_VERIFIED", "url": "https://developers.facebook.com/docs/video-api/guides/reels-publishing" },
+        { "id": "reels-schedule-window", "claim": "scheduled_publish_time must be >10 minutes and <=29 days ahead", "value": "10m..29d", "level": "DOC_VERIFIED", "url": "https://developers.facebook.com/docs/video-api/guides/reels-publishing" },
+        { "id": "reels-status-fields", "claim": "GET /{video-id}?fields=status -> video_status, uploading_phase, processing_phase, publishing_phase(publish_status, publish_time)", "value": "status.video_status,uploading_phase,processing_phase,publishing_phase", "level": "DOC_VERIFIED", "url": "https://developers.facebook.com/docs/video-api/guides/reels-publishing" },
+        { "id": "required-permissions", "claim": "Page access token (CREATE_CONTENT task) with these permissions", "value": "pages_show_list,pages_read_engagement,pages_manage_posts", "level": "DOC_VERIFIED", "url": "https://developers.facebook.com/docs/video-api/guides/reels-publishing" },
+        { "id": "personal-profile-supported", "claim": "Publishing reels/videos to personal profiles", "value": false, "level": "UNSUPPORTED", "url": "https://developers.facebook.com/docs/video-api/guides/reels-publishing" },
+        { "id": "app-review-required", "claim": "Advanced Access (non-role users) needs App Review + Business Verification; Standard Access limited to app-role users", "value": true, "level": "BLOCKED", "url": "https://developers.facebook.com/docs/graph-api/overview/access-levels" },
+        { "id": "ai-label-field", "claim": "is_ai_generated boolean (default false) on reel publish", "value": "is_ai_generated", "level": "DOC_VERIFIED", "url": "https://developers.facebook.com/docs/video-api/guides/reels-publishing" },
+        { "id": "reels-specs", "claim": "9:16; >=540x960 (1080x1920 rec.); 24-60 fps; 3-90 s; mp4 H.264/H.265; AAC 48kHz", "value": "9:16,3-90s", "level": "DOC_VERIFIED", "url": "https://developers.facebook.com/docs/video-api/guides/reels-publishing" },
+        { "id": "reels-rate-limit", "claim": "API-published reels per Page per rolling 24h", "value": 30, "level": "DOC_VERIFIED", "url": "https://developers.facebook.com/docs/video-api/guides/reels-publishing" },
+        { "id": "reels-privacy", "claim": "Page reels are implicitly public", "value": "public", "level": "DOC_VERIFIED", "url": "https://developers.facebook.com/docs/video-api/guides/reels-publishing" },
+        { "id": "caption-max-length", "claim": "Reel description/title length limit", "value": null, "level": "UNKNOWN", "url": "https://developers.facebook.com/docs/video-api/guides/reels-publishing" },
+        { "id": "delete-semantics", "claim": "DELETE /{video-id} for reels (pages_manage_posts allows deleting Page videos, endpoint semantics undocumented)", "value": null, "level": "UNKNOWN", "url": "https://developers.facebook.com/docs/graph-api/reference/video/" },
+        { "id": "scheduled-cancel", "claim": "Dedicated cancel for scheduled reel", "value": null, "level": "UNKNOWN", "url": "https://developers.facebook.com/docs/video-api/guides/reels-publishing" },
+        { "id": "idempotency", "claim": "Idempotency key for reel start/finish", "value": false, "level": "UNSUPPORTED", "url": "https://developers.facebook.com/docs/video-api/guides/reels-publishing" }
+      ]
+    },
+    "tiktok": {
+      "apiVersion": "Content Posting API v2 (open.tiktokapis.com/v2); Content Sharing Guidelines updated 2026-11-30",
+      "claims": [
+        { "id": "direct-post-unaudited-private-only", "claim": "Unaudited clients: SELF_ONLY only, posting account must be private, max 5 users/24h", "value": true, "level": "DOC_VERIFIED", "url": "https://developers.tiktok.com/docs/en/content-sharing-guidelines" },
+        { "id": "creator-info-required", "claim": "Must query latest creator_info when rendering post page; show nickname; honor privacy_level_options and max_video_post_duration_sec", "value": true, "level": "DOC_VERIFIED", "url": "https://developers.tiktok.com/docs/en/content-sharing-guidelines" },
+        { "id": "privacy-no-default", "claim": "User must select privacy manually; no default value", "value": true, "level": "DOC_VERIFIED", "url": "https://developers.tiktok.com/docs/en/content-sharing-guidelines" },
+        { "id": "interaction-toggles-off-by-default", "claim": "Comment/Duet/Stitch unchecked by default; greyed if creator disabled", "value": true, "level": "DOC_VERIFIED", "url": "https://developers.tiktok.com/docs/en/content-sharing-guidelines" },
+        { "id": "commercial-disclosure-required", "claim": "Commercial content toggle (off by default) with Your brand / Branded content; branded content cannot be private; API brand_organic_toggle / brand_content_toggle", "value": true, "level": "DOC_VERIFIED", "url": "https://developers.tiktok.com/docs/en/content-sharing-guidelines" },
+        { "id": "consent-declaration", "claim": "Show Music Usage Confirmation declaration before publish; upload only after express consent", "value": "By posting, you agree to TikTok's Music Usage Confirmation", "level": "DOC_VERIFIED", "url": "https://developers.tiktok.com/docs/en/content-sharing-guidelines" },
+        { "id": "aigc-field", "claim": "post_info.is_aigc boolean labels content as AI-generated", "value": "is_aigc", "level": "DOC_VERIFIED", "url": "https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post" },
+        { "id": "caption-max", "claim": "post_info.title max UTF-16 runes", "value": 2200, "level": "DOC_VERIFIED", "url": "https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post" },
+        { "id": "native-scheduling", "claim": "Native scheduling field in Direct Post", "value": false, "level": "UNSUPPORTED", "url": "https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post" },
+        { "id": "audit-required", "claim": "Audit required to lift private-only restriction (we have no audited app)", "value": true, "level": "BLOCKED", "url": "https://developers.tiktok.com/docs/en/content-posting-api-get-started" },
+        { "id": "direct-post-scope", "claim": "Direct Post scope", "value": "video.publish", "level": "DOC_VERIFIED", "url": "https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post" },
+        { "id": "upload-scope", "claim": "Inbox upload scope video.upload (only seen in Composio docs)", "value": "video.upload", "level": "UNKNOWN", "url": "https://developers.tiktok.com/docs/en/content-posting-api-reference-upload-video" },
+        { "id": "init-rate-limit", "claim": "Init requests per minute per user token", "value": 6, "level": "DOC_VERIFIED", "url": "https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post" },
+        { "id": "creator-daily-post-cap", "claim": "Typical posts/day per creator", "value": 15, "level": "DOC_VERIFIED", "url": "https://developers.tiktok.com/docs/en/content-sharing-guidelines" },
+        { "id": "video-specs", "claim": "MP4/WebM/MOV; 23-60fps; 360-4096px; <=4GB; <=10min (creator max governs)", "value": "4GB,10min", "level": "DOC_VERIFIED", "url": "https://developers.tiktok.com/docs/en/content-posting-api-media-transfer-guide" },
+        { "id": "chunk-rules", "claim": "Chunks 5-64MB (last <=128MB), 1-1000 sequential; <5MB single; >64MB must chunk", "value": "5MB-64MB", "level": "DOC_VERIFIED", "url": "https://developers.tiktok.com/docs/en/content-posting-api-media-transfer-guide" },
+        { "id": "status-fields", "claim": "Get Post Status response field list", "value": null, "level": "UNKNOWN", "url": "https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post" },
+        { "id": "delete-or-cancel", "claim": "API to delete/cancel a post", "value": null, "level": "UNKNOWN", "url": "https://developers.tiktok.com/docs/en/content-posting-api-get-started" },
+        { "id": "idempotency", "claim": "Idempotency key on init", "value": false, "level": "UNSUPPORTED", "url": "https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post" },
+        { "id": "automated-path-verdict", "claim": "Compliant free automated public posting path available to us now", "value": "MANUAL_REQUIRED", "level": "BLOCKED", "url": "https://developers.tiktok.com/docs/en/content-sharing-guidelines" }
+      ]
+    },
+    "composio": {
+      "apiVersion": "backend v3.1 (toolkit versions not shown)",
+      "claims": [
+        { "id": "free-tier-calls", "claim": "Hobby tool calls per month (usage pauses at cap)", "value": 100000, "level": "DOC_VERIFIED", "url": "https://composio.dev/pricing/platform" },
+        { "id": "free-tier-cost", "claim": "Hobby price USD/month; hard-capped, no card", "value": 0, "level": "DOC_VERIFIED", "url": "https://composio.dev/pricing/platform" },
+        { "id": "youtube-upload-action", "claim": "YouTube upload tool slugs", "value": "YOUTUBE_UPLOAD_VIDEO|YOUTUBE_MULTIPART_UPLOAD_VIDEO", "level": "DOC_VERIFIED", "url": "https://docs.composio.dev/toolkits/youtube" },
+        { "id": "youtube-upload-input", "claim": "Video given as staged file object {name,mimetype,s3key} (videoFilePath / videoFile), not URL; SDK auto-stages local paths only with dangerous flag + allowlisted dir", "value": "staged-file-object", "level": "DOC_VERIFIED", "url": "https://docs.composio.dev/docs/tools-direct/executing-tools" },
+        { "id": "youtube-publishat-supported", "claim": "publishAt in Composio YouTube upload schema", "value": false, "level": "UNSUPPORTED", "url": "https://docs.composio.dev/toolkits/youtube" },
+        { "id": "youtube-synthetic-media-supported", "claim": "containsSyntheticMedia / selfDeclaredMadeForKids in upload schema", "value": false, "level": "UNSUPPORTED", "url": "https://docs.composio.dev/toolkits/youtube" },
+        { "id": "facebook-reels-action", "claim": "Facebook Page reel tool (video file or file_url, video_state, scheduled_publish_time, is_ai_generated)", "value": "FACEBOOK_PUBLISH_PAGE_REEL", "level": "DOC_VERIFIED", "url": "https://docs.composio.dev/toolkits/facebook" },
+        { "id": "tiktok-post-action", "claim": "TikTok post tools (file upload / URL pull / status / creator info)", "value": "TIKTOK_UPLOAD_VIDEO|TIKTOK_PUBLISH_VIDEO|TIKTOK_FETCH_PUBLISH_STATUS|TIKTOK_QUERY_CREATOR_INFO", "level": "DOC_VERIFIED", "url": "https://docs.composio.dev/toolkits/tiktok" },
+        { "id": "account-binding", "claim": "Execution scoped to user_id's connected account; connected_account_id for proxy execute", "value": "user_id/connected_account_id", "level": "DOC_VERIFIED", "url": "https://docs.composio.dev/docs/tools-direct/executing-tools" },
+        { "id": "file-staging-storage", "claim": "Bytes staged to Composio object storage via presigned S3 URL (POST /files/upload/request); region unnamed", "value": "composio-s3", "level": "DOC_VERIFIED", "url": "https://docs.composio.dev/reference/api-reference/files" },
+        { "id": "file-staging-size-limit", "claim": "Max staged upload size", "value": null, "level": "UNKNOWN", "url": "https://docs.composio.dev/docs/tools-direct/executing-tools" },
+        { "id": "data-retention", "claim": "Retention/TTL of staged upload files and request payloads (ZDR not on free tier; no delete endpoint documented)", "value": null, "level": "UNKNOWN", "url": "https://docs.composio.dev/reference/api-reference/files" },
+        { "id": "zero-data-retention-free", "claim": "Zero data retention available on Hobby", "value": false, "level": "UNSUPPORTED", "url": "https://composio.dev/pricing/platform" },
+        { "id": "audit-log-retention-free", "claim": "Audit log retention days on Hobby", "value": 30, "level": "DOC_VERIFIED", "url": "https://composio.dev/pricing/platform" },
+        { "id": "idempotency", "claim": "Idempotency key / dedup on tool execute", "value": false, "level": "UNSUPPORTED", "url": "https://docs.composio.dev/docs/tools-direct/executing-tools" },
+        { "id": "execute-cancellation", "claim": "Cancel an in-flight tool execution", "value": null, "level": "UNKNOWN", "url": "https://docs.composio.dev/docs/tools-direct/executing-tools" }
+      ]
+    }
+  }
+}

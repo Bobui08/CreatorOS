@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "categoryId": {
+      "pattern": "^\\d{1,3}$",
+      "type": "string"
+    },
+    "containsSyntheticMedia": {
+      "type": "boolean"
+    },
+    "defaultLanguage": {
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+      "type": "string"
+    },
+    "description": {
+      "maxLength": 5000,
+      "type": "string"
+    },
+    "platform": {
+      "const": "youtube",
+      "type": "string"
+    },
+    "privacyStatus": {
+      "const": "private",
+      "type": "string"
+    },
+    "publishAtUtc": {
+      "anyOf": [
+        {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "selfDeclaredMadeForKids": {
+      "const": false,
+      "type": "boolean"
+    },
+    "tags": {
+      "items": {
+        "maxLength": 100,
+        "type": "string"
+      },
+      "maxItems": 30,
+      "type": "array"
+    },
+    "title": {
+      "maxLength": 100,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "platform",
+    "title",
+    "description",
+    "tags",
+    "categoryId",
+    "defaultLanguage",
+    "containsSyntheticMedia",
+    "selfDeclaredMadeForKids",
+    "privacyStatus",
+    "publishAtUtc"
+  ],
+  "title": "A5YouTubeMeta",
+  "type": "object"
+}
