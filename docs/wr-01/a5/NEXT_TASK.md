@@ -124,3 +124,8 @@ Read this file, then step 1. Start Track R in the background as soon as the cont
   4. Claude canary 2, kept separate;
   5. Facebook App Review and the TikTok audit.
 - **To resume:** read `A5_HANDOFF.md` §5–§7. Do not start A6 without an explicit owner GO.
+
+## External review received (2026-12-04)
+- **ChatGPT verdict:** A5_CORE_READY_WITH_LIMITATIONS, ENGINEERING ACCEPTED. Master TECHNICAL_QA = PASS.
+- **Decisions and findings:** the owner decisions and CR-A5-01…16 are in `E:\Downloads\wr-studio\docs\wr-01\a5\EXTERNAL_REVIEW_DISPOSITION.md`.
+- **NEXT:** WR-01.A5.R1 (MINIMAL EDITION). **Wait for the owner's full execution prompt**; no implementation before it.
