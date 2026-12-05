@@ -29,6 +29,12 @@
 - N8 (placeholder `E:\node_modules`): proposal kèm test tấn công native. **Phải xong trước checkpoint D.**
 - T12 / `wr-admin`: proposal kèm quyền và rollback. **Phải xong trước checkpoint D.**
 - Bộ đọc inbox có giới hạn, DPAPI, kiểm tra danh tính publisher, gắn live executor.
+- Cập nhật bản publisher an toàn.
+- Từ review CP-B:
+  - CR-CPB-01: không tự ký biên nhận chưa ký từ nơi agent ghi được; phải qua đường duyệt tin cậy của owner.
+  - CR-CPB-02: khi niêm phong, kiểm lại đủ SHA video, digest bản quyền, phạm vi và khai báo.
+  - CR-CPB-03: kiểm bản quyền và thu hồi ngay trước khi gửi đi.
+  - CR-CPB-04: thêm test chống sửa phạm vi, khai báo, gắn video và dùng lại approval.
 
 ## 4. Tiếp theo
 
@@ -39,3 +45,5 @@ Vẫn giữ: `A5_SECURITY_GATE = HOLD` · `LIVE_PUBLISHING_READY = NO` · `OAUTH
 ## 5. Checkpoint B: XONG (2026-12-05)
 
 Bạn đã **APPROVE** video master `59254f06…ca68`, chấp nhận GSAP, và chọn ba giá trị khai báo đều `false`. Biên nhận ở `../cp-b/OWNER_PLAYBACK_RECEIPT.json`, phạm vi `YOUTUBE_PRIVATE_CANARY_ONLY`, trạng thái `PENDING_TRUSTED_BINDING`. Không render lại video Win+V. Bước tiếp: ChatGPT review CP-B. CP-C cần GO riêng.
+
+**Review CP-B (2026-12-05): ACCEPTED.** Chờ Execution Prompt CP-C. Không tự bắt đầu CP-C hay CP-D.

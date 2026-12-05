@@ -1,6 +1,6 @@
 # WR-01.A5.R1.CP-B: handoff (Video & Rights Approval)
 
-**CP-B = COMPLETE (2026-12-05).** The owner sent an explicit **APPROVE** bound to SHA `59254f06…ca68`, accepted the GSAP scope and set the 3 disclosure values. The receipt is `OWNER_PLAYBACK_RECEIPT.json` (approvalId `wr01-a5r1-cpb-430e23316039e3b0`, `PENDING_TRUSTED_BINDING`). Nothing was rendered, uploaded or authorized for live publishing. Next: hand off to ChatGPT for review. CP-C does not start automatically.
+**CP-B = COMPLETE, ACCEPTED by independent review (2026-12-05).** The owner sent an explicit **APPROVE** bound to SHA `59254f06…ca68`, accepted the GSAP scope and set the 3 disclosure values. The receipt is `OWNER_PLAYBACK_RECEIPT.json` (approvalId `wr01-a5r1-cpb-430e23316039e3b0`, `PENDING_TRUSTED_BINDING`). Nothing was rendered, uploaded or authorized for live publishing. Next: hand off to ChatGPT for review. CP-C does not start automatically.
 
 ## Subject
 
@@ -62,3 +62,13 @@ It does **not** replace the checkpoint E approval of the upload itself.
 SECURITY_BOUNDARY_NATIVE = PASS (CP-A scope) · A5_SECURITY_GATE = HOLD · LIVE_PUBLISHING_READY = NO · OAUTH_LIVE = NOT_RUN · LIVE_UPLOAD = NOT_RUN · NATIVE_SCHEDULING_LIVE = NOT_RUN · FACEBOOK_LIVE = BLOCKED · TIKTOK = MANUAL_REQUIRED · MACOS = NOT_RUN · EXTRA_COST = $0 · A6 = NOT_STARTED · **HUMAN_PLAYBACK = PASS (owner-attested, PENDING_TRUSTED_BINDING)** · **RIGHTS = CLEARED (canary master)** · **CP_B = COMPLETE**
 
 No Windows user, ACL or key was changed. There was no OAuth, upload, render, DB migration or external AI call. The only network use was reading two pages (the GSAP license and YouTube's disclosure help).
+
+## Independent review (2026-12-05)
+
+**Verdict: CP-B ACCEPTED** (ChatGPT document review). 10/10 criteria accepted. MASTER_VIDEO_SHA256 = MATCH · TECHNICAL_QA = PASS · HUMAN_PLAYBACK = PASS (owner-attested) · RIGHTS = CLEARED (canary master) · APPROVAL_SCOPE = YOUTUBE_PRIVATE_CANARY_ONLY · TRUSTED_BINDING = PENDING_TRUSTED_BINDING · EXTRA_COST = $0. No Win+V re-render and no CP-B.R1. All CP-B evidence and the receipt are kept as they are.
+
+Requirements carried to checkpoint C:
+- **CR-CPB-01:** never auto-sign the unsigned owner attestation from agent-writable storage. Trusted binding must go through the trusted owner approval path.
+- **CR-CPB-02:** at trusted binding, re-verify in full the artifact SHA-256, the asset rights digest, the scope and the disclosure values.
+- **CR-CPB-03:** check asset rights and revocation immediately before remote dispatch.
+- **CR-CPB-04:** add targeted tests against tampering with scope, disclosure and artifact binding, and against approval replay.
