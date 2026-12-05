@@ -1,4 +1,6 @@
-# WR-01.A5.R1: Native Security Boundary, deployment proposal R1.2
+# WR-01.A5.R1: Native Security Boundary, deployment proposal R1.3
+
+- R1.3 = R1.2 plus the one-paste variant of Stage 2 (end of §4.2). No block changed. R1.2 digest `9f53fef6…55fb` is superseded.
 
 **Status: PROPOSED, NOT EXECUTED.**
 - R1.2 replaces R1.1 (digest `9bddb8e6…45fc`, approved at A0 for Stage 1 only) and R1 (`d4fa748f…c672`). **Both old digests are withdrawn for Stage 2: do not reuse them.** The owner approves R1.2 by its SHA-256 in `E:\Downloads\wr-studio\docs\wr-01\a5-r1\SHA256SUMS`.
@@ -289,6 +291,15 @@ icacls.exe $recFile /grant "*${PubSid}:(R)" | Out-Null; if ($LASTEXITCODE) { thr
 ```
 
 After 2.7 the owner closes the Administrator window.
+
+**One-paste variant (R1.3, owner request).** `E:\Downloads\wr-studio\docs\wr-01\a5-r1\cp-a\A3_ONE_PASTE.ps1.txt`, SHA-256 `a95cd4d9737aa6254cd36f29770eeadeea8c915699f6141d52f2a98e4cdf7fdb`.
+- It is generated mechanically from the H.0 and 2.0–2.7 blocks above. They are wrapped in one outer `. { $ErrorActionPreference = 'Stop' … }`, so the first error stops everything after it.
+- Only the three 2.0 values differ:
+  - `$Rel` = the A2-accepted `.tmp\wr-release-2\e4fb23a…` folder;
+  - `$Digest` = `6cc3bee2…8de7`;
+  - `$AgentSid` = the SID of the current (elevated) user. That is the agent's own user (T12), so it equals the Stage 1 "agent user SID".
+- The file is copied to the clipboard only after its hash is checked, from the owner's non-elevated window while no agent runs (`cp-a/A3_HUONG_DAN.md`). The owner then pastes it once into the H.0 shell and types the wr-publisher password once.
+- Tested non-elevated: it parses, and it stops at H.0 `not elevated` with no root and no user created.
 
 ### 4.3 Native probes (A4; separate approval; dummy secrets only)
 

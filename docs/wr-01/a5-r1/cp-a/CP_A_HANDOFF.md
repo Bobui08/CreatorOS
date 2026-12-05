@@ -76,3 +76,12 @@ EXTRA_COST = $0. No external AI, OAuth or canary calls. One reviewer subagent (S
 
 - Owner approved proposal **R1.2** (`9f53fef693f483f5aa8204368c5a8e4885e5fc63eb6ad4f6a20405e8e53855fb`) in chat on 2026-12-05 ("Duyệt R1.2"), for the owner to run Stage 2 per `A3_HUONG_DAN.md`.
 - The agent runs nothing elevated. Native probes (A4) need a separate approval.
+
+## R1.3: one-paste A3 (owner request, 2026-12-05)
+
+- Proposal **R1.3 `e039cb397913a4c309dc4a1a3c590b3c8b8b9547e94041a320beea26383bc9ff`** = R1.2 plus the one-paste variant. No Stage 2 block changed. **It supersedes R1.2 `9f53fef6…`, so a new approval is needed.**
+- `cp-a/A3_ONE_PASTE.ps1.txt`, SHA-256 `a95cd4d9737aa6254cd36f29770eeadeea8c915699f6141d52f2a98e4cdf7fdb`:
+  - generated from H.0 and 2.0–2.7, and regenerating it gives the same hash;
+  - it parses;
+  - under a non-elevated test it stops at H.0 with no root and no user created.
+- Guide: `A3_HUONG_DAN.md`, section "CÁCH NHANH". The file is hash-checked, then copied to the clipboard, then pasted once.

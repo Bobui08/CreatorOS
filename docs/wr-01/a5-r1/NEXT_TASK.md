@@ -23,3 +23,4 @@
 - **Waiting on A2:** the owner picks the release (owner build `6cc3bee2…8de7` recommended), then A3 (Stage 2, owner-run), then A4 (probes). See `cp-a/CP_A_HANDOFF.md`.
 - 2026-12-05: A2 closed (owner build `6cc3bee2…8de7` accepted). Proposal **R1.2** `9f53fef6…55fb` (review fixes; 1 P0 and 4 P1 fixed). **Waiting on A3:** owner approves R1.2 and runs Stage 2 per `cp-a/A3_HUONG_DAN.md`. Backlog A7: deterministic build.
 - 2026-12-05: owner approved R1.2 for A3 (owner-run Stage 2). Waiting for the owner's A3 result.
+- 2026-12-05: proposal R1.3 `e039cb39…c9ff` (one-paste A3). Waiting for the owner's approval of R1.3, then A3.
