@@ -28,3 +28,7 @@ Repository: `E:\Downloads\wr-studio`, local commits only. Read these files in or
 ## Flags
 
 SECURITY_BOUNDARY_NATIVE = PASS (CP-A scope, 2026-12-05) · A5_SECURITY_GATE = HOLD · LIVE_PUBLISHING_READY = NO · OAUTH_LIVE = NOT_RUN · LIVE_UPLOAD = NOT_RUN · NATIVE_SCHEDULING_LIVE = NOT_RUN · HUMAN_PLAYBACK = PENDING_OWNER · MACOS = NOT_RUN · FACEBOOK_LIVE = BLOCKED · TIKTOK = MANUAL_REQUIRED · EXTRA_COST = $0 · A6 = NOT_STARTED
+
+## Review outcome (2026-12-05)
+
+CP-A ACCEPTED WITH LIMITATIONS. Answers and owner decisions C4–C6 are recorded in `cp-a/CP_A_HANDOFF.md` under "Independent review and owner decisions". Next: checkpoint B (`checkpoint-b/HUONG_DAN_B.md`), not started.

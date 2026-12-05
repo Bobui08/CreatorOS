@@ -56,6 +56,6 @@ Release `6cc3bee2233d50277a7f63c954c932f50da9292d32cd3e045eb2e5ebd6508de7`, depl
 The publisher JSON was written by the elevated shell into `outbox\` (admin-owned, agent read-only) and read back by the agent: writeData, readInbox, writeOutbox, readVault, readDeployRecord, keyDiffers, envClean ALLOWED; writeApp, writeRuntime, writeRoot, writeInbox DENIED; user `wr-publisher`.
 
 **Limits of this PASS:**
-- `keyDiffers` compares a dummy random `data\owner.key` (A4.0) with the agent's key. Checkpoint C must replace it with a real key.
+- `keyDiffers` compares a dummy random `data\owner.key` (A4.0) with the agent's key. That key is **TEST_ONLY** and must never authorize a live publication. Checkpoint C must rotate it and invalidate every dummy approval.
 - `data-acl-has-no-agent-or-broad-ace` passes from the agent side because the agent cannot read the ACL. The ACE content check itself is step 2.7 (elevated), which printed `2.7 OK`.
 - Still open: N8 (blocker before checkpoint D), T12 (separate admin account), the R.3 inbox freeze (DOC_VERIFIED only), the bounded inbox reader and DPAPI (checkpoint C).

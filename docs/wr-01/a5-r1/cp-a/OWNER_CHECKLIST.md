@@ -1,34 +1,37 @@
-# CP-A: việc owner cần chốt và cần chạy
+# CP-A: việc owner đã chốt và đã chạy
 
-Agent đã chuẩn bị xong mọi phần không cần quyền Administrator. Trạng thái A0–A5 ở `CP_A_HANDOFF.md`.
+**Trạng thái (2026-12-05): CP-A ENGINEERING ACCEPTED WITH LIMITATIONS.** ChatGPT đã review độc lập và owner đã chốt. Chi tiết ở `CP_A_HANDOFF.md`, mục "Independent review and owner decisions".
 
-## 1. Cần bạn CHỐT (trả lời trong chat)
+## 1. ĐÃ CHẠY XONG. KHÔNG CHẠY LẠI
 
-| # | Chốt | Ghi chú |
+| Bước | Kết quả | Ngày |
 |---|---|---|
-| C1 | **Duyệt proposal R1.4**: SHA-256 `3ffa7dc87ffbd5dac16ff7f0f01a5d76563084bdd769f0a22e38e3520f324373` | Bản này bao gồm khối dán A3 (`a95cd4d9…`) và khối dán A4 (`3fa42086…`). Thay thế R1.3. |
-| C2 | **Duyệt A4 (probe native)** chạy cùng lúc với A3 | A4 chỉ dùng secret giả: một `data\owner.key` ngẫu nhiên (phải đổi ở checkpoint C) và `vault\dummy-sentinel.txt`. Không OAuth, không upload. |
-| C3 | ✅ **Đã ghi PASS (2026-12-05)**: agent 25/25, P.1 12/12. **Ghi nhận SECURITY_BOUNDARY_NATIVE** | Chỉ ghi PASS nếu mọi probe bắt buộc đều PASS. `A5_SECURITY_GATE` vẫn giữ HOLD. |
-| C4 | **Lịch sử git:** commit cục bộ `e75cfd9` còn tên user Windows | Có hai lựa chọn: (a) giữ nguyên, vì chưa push, và **không bao giờ push** commit đó; (b) viết lại lịch sử. Agent đề xuất (a) cho đến khi cần push. |
-| C5 | **T12:** tài khoản admin riêng | Không bắt buộc cho CP-A, vì H.0 đã chặn các vector đã biết. Nên làm trước checkpoint D. |
-| C6 | **N8 (blocker trước checkpoint D/OAuth)** | Chọn (a): một thư mục `E:\node_modules` giữ chỗ, chỉ admin truy cập được (cần duyệt riêng). Hoặc (b): Node permission model ở checkpoint C. |
+| A3: Stage 2, tạo `wr-publisher`, triển khai vào `E:\wr-publisher` | ✅ `A3 ALL OK`, digest `6cc3bee2…8de7` | 2026-12-05 |
+| A4: probe native (phần Administrator + phía agent) | ✅ `P.1 PASS` 12/12, agent 25/25 | 2026-12-05 |
 
-## 2. Cần bạn CHẠY (một lần ngồi, khoảng 5 phút thao tác, máy chạy 45–60 phút)
+**Không** dán lại các khối A3/A4. **Không** tạo lại `wr-publisher`. Deployment hiện tại được giữ nguyên. Các file `A3_ONE_PASTE.ps1.txt`, `A4_ONE_PASTE.ps1.txt` và `A3_HUONG_DAN.md` chỉ còn làm hồ sơ lịch sử.
 
-Làm theo mục **"CÁCH NHANH"** trong `E:\Downloads\wr-studio\docs\wr-01\a5-r1\cp-a\A3_HUONG_DAN.md`:
-1. Thoát Claude.
-2. Mở cmd bằng quyền Administrator **qua Task Manager**. Thanh tiêu đề phải có `Administrator:`.
-3. Dán 4 dòng vào cmd.
-4. Dán lệnh kiểm hash A3, rồi dán khối A3, rồi gõ mật khẩu `wr-publisher` một lần. Chờ đến `A3 ALL OK`.
-5. Dán lệnh kiểm hash A4, rồi dán khối A4. Chờ đến `A4 ADMIN PART DONE`.
-6. Chụp màn hình, mở lại Claude và gửi ảnh.
+## 2. Đã chốt
 
-## 3. Agent tự làm sau khi bạn gửi ảnh (không cần Administrator)
+| # | Quyết định |
+|---|---|
+| C1 | ✅ Duyệt proposal R1.4 `3ffa7dc8…4373` |
+| C2 | ✅ Duyệt A4 và đã chạy |
+| C3 | ✅ `SECURITY_BOUNDARY_NATIVE = PASS`, chỉ trong phạm vi CP-A |
+| C4 | ✅ Chọn (a): giữ nguyên lịch sử git cục bộ, không viết lại. **Không push** nhánh hay lịch sử nào chứa `e75cfd9` cho đến khi owner duyệt cách xử lý thông tin cá nhân |
+| C5 | ✅ Đồng ý về nguyên tắc: tạo tài khoản admin riêng `wr-admin` trước checkpoint D. Cần trình proposal chính xác (quyền, rollback) trước khi làm. Không hạ quyền tài khoản Windows hiện tại |
+| C6 | ✅ Ưu tiên (a): bảo vệ bằng ACL của hệ điều hành (placeholder có bảo vệ). Node permission model chỉ là lớp phòng thủ bổ sung. Kết quả kiểm tra ban đầu ở `CP_A_HANDOFF.md`. Chưa tạo thư mục, chưa đổi ACL |
 
-- Chạy probe phía agent (§4.3), đọc `E:\wr-publisher\outbox\probe-publisher.json`, rồi đưa cả hai JSON vào evidence (đã che thông tin cá nhân).
-- Viết báo cáo native và cập nhật cờ trạng thái, `CP_A_HANDOFF.md`, `SHA256SUMS`, rồi commit cục bộ.
-- Báo cho bạn kết quả cuối để chuyển ChatGPT (`CHATGPT_HANDOFF.md`).
+## 3. Chuyển sang checkpoint C (mỗi việc cần duyệt riêng)
 
-## 4. Ngoài phạm vi CP-A (mỗi mục cần GO riêng)
+- Thay `data\owner.key` giả (TEST_ONLY), và vô hiệu mọi approval giả.
+- Diễn tập rollback native trên fixture dùng-một-lần. Không đụng publisher đang chạy.
+- N8 (placeholder `E:\node_modules`): proposal kèm test tấn công native. **Phải xong trước checkpoint D.**
+- T12 / `wr-admin`: proposal kèm quyền và rollback. **Phải xong trước checkpoint D.**
+- Bộ đọc inbox có giới hạn, DPAPI, kiểm tra danh tính publisher, gắn live executor.
 
-Checkpoint B–F, OAuth, upload thật, scheduler, migration DB owner v3, A6, A7 (build xác định). `LIVE_PUBLISHING_READY = NO`.
+## 4. Tiếp theo
+
+Checkpoint B (xem video master và ghi nhận bản quyền). Hướng dẫn ngắn: `E:\Downloads\wr-studio\docs\wr-01\a5-r1\checkpoint-b\HUONG_DAN_B.md`. **Chưa bắt đầu**: cần GO riêng.
+
+Vẫn giữ: `A5_SECURITY_GATE = HOLD` · `LIVE_PUBLISHING_READY = NO` · `OAUTH_LIVE = NOT_RUN` · `LIVE_UPLOAD = NOT_RUN` · `HUMAN_PLAYBACK = PENDING_OWNER` · `MACOS = NOT_RUN` · `EXTRA_COST = $0` · `A6 = NOT_STARTED`

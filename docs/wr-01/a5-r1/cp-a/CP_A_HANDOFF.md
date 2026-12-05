@@ -1,5 +1,7 @@
 # WR-01.A5.R1.CP-A: handoff
 
+**CP-A ENGINEERING ACCEPTED WITH LIMITATIONS (independent review + owner, 2026-12-05).** See "Independent review and owner decisions" at the end.
+
 **Verdict (2026-12-05): CP-A A0–A4 done. All required native probes PASS (agent 25/25, publisher P.1 12/12).** The owner ran every elevated step. No registry change, no OAuth, no upload, no scheduler. `A5_SECURITY_GATE` stays HOLD. The sections below are kept as the history of the earlier gates.
 
 ## Digests (use only these)
@@ -113,3 +115,51 @@ EXTRA_COST = $0. No external AI, OAuth or canary calls. One reviewer subagent (S
 - Receipts: `../evidence/cp-a/a4-owner-run.txt`, `a4-probe-agent.json`, `a4-probe-publisher.json`. Host, user and machine SID are redacted.
 - **Decision C3** (record `SECURITY_BOUNDARY_NATIVE`): recorded as PASS for the CP-A scope, because every required probe passed. The limits are in `../NATIVE_BOUNDARY_PROBE_REPORT.md`.
 - The dummy `E:\wr-publisher\data\owner.key` must be rotated at checkpoint C.
+
+## Independent review and owner decisions (2026-12-05)
+
+**Verdict (ChatGPT document review, accepted by the owner): CP-A ACCEPTED WITH LIMITATIONS.** Accepted as reported:
+- agent 25/25 and P.1 12/12;
+- `SECURITY_BOUNDARY_NATIVE = PASS` (CP-A scope);
+- proposal R1.4;
+- owner-built release `6cc3bee2…8de7`;
+- `EXTRA_COST = $0`.
+
+A3/A4 are not to be re-run, and `wr-publisher` is not to be re-created. The deployment is kept as is. No CP-A.R1/R2 phase will be created.
+
+**Reviewer questions answered:**
+
+| Q | Answer |
+|---|---|
+| 1. `cmd /d` + preset `PSModulePath` + environment sanitization | Accepted for CP-A, with dummy credentials. **Not** full protection against same-user HKCU influence. T12 must be closed before checkpoint D/OAuth |
+| 2. Dummy `data\owner.key` | Kept until checkpoint C and marked **TEST_ONLY**: it must never authorize a live publication. Checkpoint C must rotate it and invalidate every dummy approval |
+| 3. R.3 inbox freeze / rollback | A targeted native rollback rehearsal on a disposable fixture, before or at the start of checkpoint C. Never roll back or destroy the live publisher |
+
+**Owner decisions:**
+
+| # | Decision |
+|---|---|
+| C4 | (a): keep the local git history and do not rewrite it now. Push no branch or history that contains `e75cfd9` until the owner approves a plan for the personal data |
+| C5 | Agreed in principle: a separate Administrator account `wr-admin` before checkpoint D, separating administration from the agent's environment. An exact proposal (rights, rollback) comes before any action. The current Windows account is not to be demoted |
+| C6 | (a) preferred: OS-level ACL protection, with a protected placeholder plus native adversarial tests, proposed first. Nothing is created and no ACL is changed until it is approved. The Node permission model is defense-in-depth only and never the sole N8 fix |
+
+**C6 first check (read-only, 2026-12-05):**
+- `E:\node_modules` and `E:\package.json` do not exist, `NODE_PATH` is empty, and no project lives at the `E:\` root.
+- `E:\.pnpm-store` exists; it is a pnpm content store, not a Node resolution path, so a placeholder would not affect it.
+- **Design finding:** the `E:\` root grants `Authenticated Users` Modify on itself and, inherited, on new children. So:
+  - the placeholder must have inheritance disabled, explicit SYSTEM/Administrators ACEs only, and an Administrators owner; otherwise the agent could delete or rename it;
+  - `E:\` gives no FILE_DELETE_CHILD to users, so a non-inherited placeholder cannot be removed by the agent;
+  - the agent can still create *new* files at `E:\`, so `E:\package.json` needs its own placeholder (or proof that Node ignores it here).
+- The adversarial tests must cover:
+  - delete, rename, write and ACL/owner change of both placeholders by the agent;
+  - a junction or symlink swap;
+  - a resolution probe as `wr-publisher` showing that the release resolves only inside `app\`.
+
+**Moved to checkpoint C** (each needs its own approval):
+- the TEST_ONLY key rotation and invalidation of dummy approvals;
+- the native rollback rehearsal;
+- the N8 placeholder proposal and its tests (blocker before D);
+- the `wr-admin` proposal (blocker before D);
+- the bounded inbox reader, DPAPI, the publisher identity check and the live executor wiring.
+
+**Next:** checkpoint B, a short guide in `../checkpoint-b/HUONG_DAN_B.md`. It is not started and needs its own GO.

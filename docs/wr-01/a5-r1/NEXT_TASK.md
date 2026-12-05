@@ -27,3 +27,5 @@
 - 2026-12-05: R1.4 `3ffa7dc8…4373` (A4 prepared). Owner: approve R1.4 and A4, then run A3+A4 in one elevated window (cp-a/OWNER_CHECKLIST.md).
 
 - 2026-12-05: **A3 + A4 done by the owner. All native probes PASS** (agent 25/25, P.1 12/12); `SECURITY_BOUNDARY_NATIVE = PASS (CP-A scope)`, `A5_SECURITY_GATE = HOLD`. Next: hand off to ChatGPT (`cp-a/CHATGPT_HANDOFF.md`). The owner still decides C4–C6. Checkpoints B–F, A6 and A7 each need their own GO.
+
+- 2026-12-05: **CP-A ENGINEERING ACCEPTED WITH LIMITATIONS** (ChatGPT review + owner). C4 (a), C5 `wr-admin` in principle, C6 (a). The remaining work moves to checkpoint C. N8 and T12 are blockers before D. Next: checkpoint B (`checkpoint-b/HUONG_DAN_B.md`), which waits for a GO. B–F, A6 and A7 do not start automatically.
