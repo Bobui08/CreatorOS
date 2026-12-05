@@ -71,3 +71,8 @@ EXTRA_COST = $0. No external AI, OAuth or canary calls. One reviewer subagent (S
 - **New proposal R1.2: `9f53fef693f483f5aa8204368c5a8e4885e5fc63eb6ad4f6a20405e8e53855fb`.** It replaces R1.1 for Stage 2. **No P0/P1 open.**
 - N8 stays a mandatory blocker before checkpoint D/OAuth.
 - **Next: A3**, owner-run, following `A3_HUONG_DAN.md`. It needs the owner's approval of R1.2 by the digest above. Stage 2 has not run.
+
+## A3 approval
+
+- Owner approved proposal **R1.2** (`9f53fef693f483f5aa8204368c5a8e4885e5fc63eb6ad4f6a20405e8e53855fb`) in chat on 2026-12-05 ("Duyệt R1.2"), for the owner to run Stage 2 per `A3_HUONG_DAN.md`.
+- The agent runs nothing elevated. Native probes (A4) need a separate approval.
