@@ -98,3 +98,8 @@ EXTRA_COST = $0. No external AI, OAuth or canary calls. One reviewer subagent (S
 - The agent probe checks admin membership through ADSI.
 - First owner attempt at A3: the window was not elevated, and H.0 stopped it (`not elevated`). Nothing was created (verified: no root, no user). The guide now opens the elevated `cmd /d` through Task Manager.
 - **Owner to-do:** `cp-a/OWNER_CHECKLIST.md`. **ChatGPT handoff:** `cp-a/CHATGPT_HANDOFF.md`.
+
+## A3 + A4 approval
+
+- Owner approved **R1.4 (`3ffa7dc87ffbd5dac16ff7f0f01a5d76563084bdd769f0a22e38e3520f324373`) and A4** (C1, C2) in chat on 2026-12-05 ("Duyệt R1.4 + A4").
+- Scope: the owner runs the A3 and A4 one-pastes in an elevated window. The agent then runs the agent-side probe (non-elevated). Dummy secrets only.
