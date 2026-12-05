@@ -1,0 +1,61 @@
+# WR-01.A5.R1.CP-A: handoff
+
+**Verdict: CP-A S0, S1 and Stage 1 done; STOPPED at the A2/A3 approval gate.** No Windows user, ACL, registry or elevated action has been taken. There are no native probe receipts yet.
+
+## Digests (use only these)
+
+| Item | Value | Status |
+|---|---|---|
+| Proposal R1.1 (`../NATIVE_BOUNDARY_PROPOSAL_R1.md`) | `9bddb8e62971eb2088d0174109c0b75544b4e7b865f7f78417a21ead585745fc` | **A0 approved by owner, 2026-12-04** |
+| Proposal R1 | `d4fa748fa332c12a87c99b3751412505414aed412548923c4f921bbae7c5c672` | **WITHDRAWN.** Do not reuse it, even though the GO text quotes it |
+| Release built by the agent (A1) | `e99f459fb0843a0e7d7affa0d50685e51eae9fa41c886081107f94277362ebb9`, `.tmp\wr-release\e4fb23a…` | built at commit `e4fb23a` |
+| Release built by the owner (no agent running) | `6cc3bee2233d50277a7f63c954c932f50da9292d32cd3e045eb2e5ebd6508de7`, `.tmp\wr-release-2\e4fb23a…` | **A2 decision pending** |
+
+The two builds share 37,438 of 37,440 files. The 2 that differ are pnpm state files, and they differ only in install time and build path. The digest is therefore not byte-reproducible (`build-release.ps1` defect; see `../evidence/cp-a/a2-reproducibility.txt`).
+
+## Status by GO item
+
+| GO item | Status | Evidence |
+|---|---|---|
+| S0 re-review N1–N9 | DOC_VERIFIED + FIXTURE_VERIFIED. N3, N4, N6, N7 fixed. N1, N2/N5, N9 closed in R1.1. **N8 open (P2).** 3 new P1s fixed. **No P0/P1 open.** | `../QA_AND_REVIEW.md` §3 |
+| CR-01 release trust | Node SHA256 and Authenticode NATIVE_VERIFIED (Stage 1). Lockfile = commit; offline frozen install, `verify-store-integrity`. Second owner build: content-identical, digest not | `../evidence/cp-a/a1-stage1.txt`, `a2-reproducibility.txt` |
+| CR-02 safe update | DOC_VERIFIED (proposal §6.1). NOT_RUN natively | proposal §6.1 |
+| CR-03 partial recovery | FIXTURE_VERIFIED (7/7; rollback uses `rmdir /s` only, because robocopy purge follows junctions) | `../evidence/cp-a/rollback-fixture.txt` |
+| CR-04 approval sequence | DOC_VERIFIED (A0–A5 table; new digest per change) | proposal §0 |
+| CR-05 effective permissions | Probes ready (agent side + P.1 publisher side). **NOT_RUN** | `../NATIVE_BOUNDARY_PROBE_REPORT.md` |
+| CR-06 evidence integrity | DOC_VERIFIED (T01 old/new hash table; old evidence kept) | `../QA_AND_REVIEW.md` T01 |
+| CR-07 mutation | FIXTURE_VERIFIED: per-run table; M178–M206 rerun on final code 29/29 killed; M178–M232 all killed on final code | `../QA_AND_REVIEW.md` §2 |
+| S2 Stage 1 release | NATIVE_VERIFIED (non-elevated build, after A0) | `../evidence/cp-a/a1-stage1.txt` |
+| S3 Stage 2 deployment | **BLOCKED: awaiting A2 (release choice) and A3 (owner runs it)** | proposal §4.2 |
+| S4 native probes | **NOT_RUN: needs A4 approval after A3** | proposal §4.3 |
+| DPAPI native binding, bounded inbox, live executor | DEFERRED_TO_CHECKPOINT_C | |
+
+## Stage 1 script defects found by the real runs (all fail-safe)
+
+- `b7eaea5`: `$PSScriptRoot` was empty in a `param()` default; `.Count` on an empty result.
+- `e4fb23a`: `dir /s /al` descends into junctions, so links were listed again under alias paths.
+- Open: 2 pnpm state files make the digest depend on time and build path.
+
+## Still open
+
+- **N8 (P2):** Node can resolve modules from agent-writable `E:\node_modules` while the publisher runs. Checkpoint D is blocked until it is fixed (proposal §5).
+- **T12:** the elevated shell is the agent's own user. H.0 closes the known vectors; a separate admin account would be stronger (owner choice).
+- Admin-locked leftovers in rollback were not fixture-tested. R.3 stops and lists them.
+- The R1.1 delta has not had a second independent re-review.
+- Local commit `e75cfd9` (not pushed) still contains the Windows username. Rewriting history needs an owner decision.
+
+## Flags
+
+SECURITY_BOUNDARY_NATIVE = NOT_RUN · A5_SECURITY_GATE = HOLD · LIVE_PUBLISHING_READY = NO · OAUTH_LIVE = NOT_RUN · LIVE_UPLOAD = NOT_RUN · NATIVE_SCHEDULING_LIVE = NOT_RUN · HUMAN_PLAYBACK = PENDING_OWNER · MACOS = NOT_RUN · FACEBOOK_LIVE = BLOCKED · TIKTOK = MANUAL_REQUIRED · EXTRA_COST = $0 · A6 = NOT_STARTED
+
+## Token / cost
+
+EXTRA_COST = $0. No external AI, OAuth or canary calls. One reviewer subagent (S0 re-review). One heavy suite at a time (mutation rerun). Stage 1 build about 12 min; owner build about 12 min.
+
+## Next (owner)
+
+1. **A2:** choose the release:
+   - (a) the owner build `6cc3bee2…8de7`, with `$Rel = 'E:\Downloads\wr-studio\.tmp\wr-release-2\e4fb23a15bb4cbdd80c0821b75777963c66957e7'` (recommended);
+   - (b) fix the script and rebuild both, for a byte-identical digest.
+2. **A3:** run proposal §4.2 (H.0, 2.0–2.7) yourself in an elevated shell, typing your own `$Rel` and `$Digest`.
+3. **A4:** approve the native probes (dummy secrets only).

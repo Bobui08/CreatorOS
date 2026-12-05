@@ -14,5 +14,10 @@
 ## CP-A update (supersedes the checkpoint A line above)
 
 - Proposal **R1.1**: SHA-256 `9bddb8e62971eb2088d0174109c0b75544b4e7b865f7f78417a21ead585745fc`. The R1 digest `d4fa748f…c672` is withdrawn.
-- Report: `CP-A_HANDOFF.md`. The CP-A work is in the commit that adds it (docs and PowerShell only; no TypeScript change).
+- Report: `cp-a/CP_A_HANDOFF.md` (moved from `CP-A_HANDOFF.md`). The CP-A work is in the commit that adds it (docs and PowerShell only; no TypeScript change).
 - Waiting on A0: approval of the R1.1 digest and the Stage 1 scope. Nothing native was run.
+
+## CP-A status (2026-12-05)
+
+- A0 approved; A1 done (Stage 1 at `e4fb23a`). The owner's second build differs only in 2 pnpm state files.
+- **Waiting on A2:** the owner picks the release (owner build `6cc3bee2…8de7` recommended), then A3 (Stage 2, owner-run), then A4 (probes). See `cp-a/CP_A_HANDOFF.md`.
