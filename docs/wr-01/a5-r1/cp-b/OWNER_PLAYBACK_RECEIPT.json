@@ -1,0 +1,61 @@
+{
+  "schema": "wr.cp-b.owner-playback-receipt/1",
+  "approvalId": "wr01-a5r1-cpb-430e23316039e3b0",
+  "approvedAt": "2026-12-05T15:57:09Z",
+  "recordedBy": "agent (transcribed from the owner's chat message; the agent did not attest anything itself)",
+  "artifact": {
+    "kind": "workflow master",
+    "file": "master.mp4",
+    "path": "E:\\Downloads\\wr-studio-a4-media\\r1\\pipeline-v2b\\media\\ws-main\\r1-pilot\\_production\\pilot-clipboard-history-v2\\render\\attempt-1-prun-piwo20dr7r1t\\out\\master.mp4",
+    "artifactSha256": "59254f0681c16ac465e116c9ffa89f71f83f5ac9fe48160b61064f3c1ce8ca68",
+    "sizeBytes": 9293438,
+    "durationSec": 36.0,
+    "hashRecheckedAtApproval": true
+  },
+  "assetRightsDigest": "12a91c74e84897ce6fd751517b7aef13ba1584b2c210e95b47bbd9107d9e7251",
+  "technicalQa": "PASS",
+  "contentQa": "PASS",
+  "humanPlayback": "PASS",
+  "humanPlaybackBasis": "Owner statement: watched and listened to the whole video (see ownerDecision.video). ChatGPT's independent check is recorded as supporting context only; it does not replace the owner's playback.",
+  "rights": {
+    "status": "CLEARED",
+    "gsapAttestation": "OWNER_ACCEPTED",
+    "gsapScope": "Internal video-production tool, including commercial and monetized YouTube videos, within the license's limits (owner's words in ownerDecision.gsap)"
+  },
+  "disclosure": {
+    "containsSyntheticMedia": false,
+    "selfDeclaredMadeForKids": false,
+    "hasPaidProductPlacement": false,
+    "privacyStatus": "private",
+    "publishAt": null
+  },
+  "creativeQuality": "Sufficient for the technical pilot; NOT selected as the mass-production standard (owner)",
+  "rerender": "FORBIDDEN for Win+V (owner)",
+  "scope": "YOUTUBE_PRIVATE_CANARY_ONLY",
+  "scopeExcludes": [
+    "public",
+    "unlisted",
+    "publishAt / scheduling",
+    "Facebook",
+    "TikTok",
+    "any other artifact"
+  ],
+  "binding": "PENDING_TRUSTED_BINDING",
+  "bindingNote": "Unsigned owner attestation. Not sealed with the CP-A dummy owner.key (TEST_ONLY). Checkpoint C seals it via recordHumanPlayback with the real owner key, after the key rotation.",
+  "liveAuthorization": "NONE. This receipt does not authorize an upload; checkpoint E approval is still required.",
+  "revocation": "ACTIVE",
+  "voidIf": [
+    "the master SHA-256 changes",
+    "any asset's rights are revoked or change (including GSAP)",
+    "the owner revokes this approval",
+    "the scope changes",
+    "checkpoint C trusted binding or any related authorization condition fails"
+  ],
+  "ownerDecision": {
+    "verdict": "APPROVE — WR-01.A5.R1.CP-B.",
+    "video": "Tôi chấp nhận workflow master cho mục đích YouTube Private Canary. SHA-256: 59254f0681c16ac465e116c9ffa89f71f83f5ac9fe48160b61064f3c1ce8ca68 ChatGPT đã kiểm tra độc lập SHA-256, thông số MP4 và 18 khung hình xuyên suốt video. Technical QA đạt yêu cầu. Creative quality đủ cho technical pilot, nhưng chưa được chọn làm tiêu chuẩn sản xuất hàng loạt. Tôi xác nhận đã xem và nghe toàn bộ video và chấp nhận cho mục đích thử nghiệm private. Không render lại video Win+V.",
+    "gsap": "Tôi chấp nhận GSAP Standard No Charge License trong phạm vi sử dụng cho công cụ nội bộ sản xuất video, bao gồm video thương mại và video YouTube có kiếm tiền, tuân thủ các giới hạn của giấy phép.",
+    "disclosure": "containsSyntheticMedia = false; selfDeclaredMadeForKids = false; hasPaidProductPlacement = false",
+    "receipt": "Scope = YOUTUBE_PRIVATE_CANARY_ONLY; Trusted binding = PENDING_TRUSTED_BINDING; HUMAN_PLAYBACK = PASS; Không sử dụng dummy owner.key để ký live authorization."
+  }
+}

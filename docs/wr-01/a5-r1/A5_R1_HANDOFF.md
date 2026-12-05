@@ -13,8 +13,8 @@
 | YOUTUBE_TRANSPORT_IMPLEMENTED | PARTIAL_FIXTURE_ONLY |
 | OAUTH_LIVE / LIVE_UPLOAD / NATIVE_SCHEDULING_LIVE | NOT_RUN |
 | LIVE_PUBLISHING_READY | NO |
-| HUMAN_PLAYBACK | PENDING_OWNER |
-| RIGHTS_STATUS | Attested from A4 receipts (FIXTURE). The canary master's live attestation is not recorded; it is owner checkpoint B |
+| HUMAN_PLAYBACK | PASS for the canary master (CP-B, owner-attested, `PENDING_TRUSTED_BINDING`; `cp-b/OWNER_PLAYBACK_RECEIPT.json`) |
+| RIGHTS_STATUS | CLEARED for the canary master (CP-B, digest `12a91c74…7251`). Sealing in the publisher store waits for checkpoint C |
 | LIVE_CREATIVE_WORKFLOW_VERIFIED | unchanged (not re-tested in R1) |
 | LIVE_FAILOVER_VERIFIED | NO |
 | REAL_PLAN_READY | NO |

@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|---|
 | LumReels 355da733 | MIT | Yes | None on video | — | Not revocable | CLEARED |
 | HyperFrames 0.9.102 | Apache-2.0 | Yes | None on video | — | Not revocable (patent clause only) | CLEARED |
-| **GSAP 3.15.1** | GSAP Standard No Charge (Webflow, effective 2025-04-30, modified 2025-05-30) | Yes (license FAQ) | Keep the notices; none on video | Forbids tools for building visual animations without code that compete with Webflow. WR is an internal, code-driven MP4 renderer, so its wording puts WR outside that restriction. Video rendering is not named explicitly. Not legal advice | **Revocable** on non-compliance; the terms can be amended (earlier versions stay usable). Not revoked as of 2026-12-05 | **CLEARED_PENDING_OWNER_ATTESTATION** |
+| **GSAP 3.15.1** | GSAP Standard No Charge (Webflow, effective 2025-04-30, modified 2025-05-30) | Yes (license FAQ) | Keep the notices; none on video | Forbids tools for building visual animations without code that compete with Webflow. WR is an internal, code-driven MP4 renderer, so its wording puts WR outside that restriction. Video rendering is not named explicitly. Not legal advice | **Revocable** on non-compliance; the terms can be amended (earlier versions stay usable). Not revoked as of 2026-12-05 | **CLEARED** (owner attestation 2026-12-05) |
 | Kokoro-82M, voice `am_michael` (offline) | Apache-2.0 | Yes | None | Synthetic stock voice, not a clone of a real person. Training-data provenance is the publisher's own statement | Not revocable | CLEARED |
 | Procedural music `upbeat` seed 7303 | MIT (code-generated, no samples) | Yes | None | Not assumed risk-free: no samples, but no fingerprint similarity check either | Not revocable | CLEARED |
 | Procedural SFX (44 cues) | MIT (code-generated) | Yes | None | — | Not revocable | CLEARED |
@@ -18,3 +18,5 @@
 | Sample data (`QX7-2M9P`, "123 Market St", `example.com/q3-report`) | n/a | Yes | None | Invented. No personal data or credentials | n/a | CLEARED |
 
 **Rights status: `CLEARED_PENDING_OWNER_GSAP_ATTESTATION`.** Every asset has evidence. The only open item is the owner's confirmation of the GSAP scope: internal video production only, not an unlimited grant. The owner accepted that scope in principle at A4.R1, decision 3. It becomes CLEARED only when the owner confirms it in the CP-B decision. The agent does not attest on the owner's behalf.
+
+**Update 2026-12-05:** the owner accepted the GSAP Standard No Charge License for the internal video-production tool, including commercial and monetized YouTube videos, within the license's limits (verbatim in `OWNER_PLAYBACK_RECEIPT.json`). **Rights status: `CLEARED`** for the canary master. The digest is unchanged. If Webflow revokes or changes the license, this status and the receipt are void.

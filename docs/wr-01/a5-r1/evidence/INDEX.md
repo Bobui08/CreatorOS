@@ -38,4 +38,4 @@ There is no NATIVE or LIVE evidence (S2 BLOCKED, no OAuth, no upload).
 | `../cp-b/MASTER_VIDEO_VERIFICATION.json` | REAL (sha256 + ffprobe on the workflow master) | B01 MATCH; technical QA reused |
 | `../cp-b/asset-rights.json` | REAL (local license files hashed) + DOC (GSAP page re-read) | Rights matrix; canonical digest `12a91c74…7251` |
 | `../cp-b/ASSET_RIGHTS_MATRIX.md`, `../cp-b/CONTENT_AND_DISCLOSURE_STATUS.md` | DOC | B03–B05 |
-| `../cp-b/OWNER_PLAYBACK_RECEIPT.json` | (not yet) | Written only after the owner's explicit APPROVE |
+| `../cp-b/OWNER_PLAYBACK_RECEIPT.json` | OWNER (verbatim chat decision, 2026-12-05) | B06–B08; APPROVE bound to `59254f06…ca68` + `12a91c74…7251`; `PENDING_TRUSTED_BINDING` |

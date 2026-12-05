@@ -36,3 +36,5 @@ Not claimed: recovering copies made before history was turned on, device sync, s
 | Privacy | Fixed by the canary scope | `private`, no `publishAt` | Locked |
 
 **Content QA: PASS (reused, SHA-256 unchanged). Disclosure: REVIEWED; the 3 owner values are pending.**
+
+**Owner values (2026-12-05):** `containsSyntheticMedia=false`, `selfDeclaredMadeForKids=false`, `hasPaidProductPlacement=false`. Disclosure: **PASS**.

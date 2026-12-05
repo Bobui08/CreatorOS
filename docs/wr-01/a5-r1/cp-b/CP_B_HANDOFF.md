@@ -1,6 +1,6 @@
 # WR-01.A5.R1.CP-B: handoff (Video & Rights Approval)
 
-**CP-B = PENDING_OWNER.** S0–S2 are done by the agent. S3 is waiting for the owner to watch the video and send an explicit APPROVE or REJECT. S4 (the receipt) is not written until then. Nothing was rendered, uploaded or authorized.
+**CP-B = COMPLETE (2026-12-05).** The owner sent an explicit **APPROVE** bound to SHA `59254f06…ca68`, accepted the GSAP scope and set the 3 disclosure values. The receipt is `OWNER_PLAYBACK_RECEIPT.json` (approvalId `wr01-a5r1-cpb-430e23316039e3b0`, `PENDING_TRUSTED_BINDING`). Nothing was rendered, uploaded or authorized for live publishing. Next: hand off to ChatGPT for review. CP-C does not start automatically.
 
 ## Subject
 
@@ -17,16 +17,16 @@
 |---|---|---|---|
 | B01 | Master SHA-256 MATCH | **PASS**: recomputed; 36.000 s, 1080×1920, 30/1 fps, 1080 frames, H.264 High, AAC-LC stereo 48 kHz | `MASTER_VIDEO_VERIFICATION.json` |
 | B02 | Technical QA PASS | **PASS (reused, hash unchanged)**: 0 findings, -14.1 LUFS, -1.2 dBTP, clean decode, 0/0/0 black/freeze/silence | A4.R1 `PILOT_V2_REPORT.md`, `pipeline-result-v2b-final.json` |
-| B03 | Rights evidence complete for the canary | **PASS for the evidence. Status `CLEARED_PENDING_OWNER_GSAP_ATTESTATION`**. Rights digest `12a91c74…7251` | `ASSET_RIGHTS_MATRIX.md`, `asset-rights.json` |
+| B03 | Rights evidence complete for the canary | **PASS. Status `CLEARED`** after the owner's GSAP attestation (2026-12-05). Rights digest `12a91c74…7251` (unchanged, rechecked) | `ASSET_RIGHTS_MATRIX.md`, `asset-rights.json` |
 | B04 | Content claims verified | **PASS (reused)**; the Clear-all fix is confirmed | `CONTENT_AND_DISCLOSURE_STATUS.md` |
-| B05 | Platform disclosure reviewed | **REVIEWED**; 3 owner values pending (synthetic media, made for kids, paid placement) | same |
-| B06 | Human playback by the owner | **PENDING_OWNER** | — |
-| B07 | Approval bound to the artifact and rights digest | PENDING (receipt template below) | — |
-| B08 | Scope `YOUTUBE_PRIVATE_CANARY_ONLY` | PENDING (fixed in the template) | — |
+| B05 | Platform disclosure reviewed | **PASS**. Owner values: `containsSyntheticMedia=false`, `selfDeclaredMadeForKids=false`, `hasPaidProductPlacement=false` | same + receipt |
+| B06 | Human playback by the owner | **PASS**: the owner states they watched and listened to the whole video and accepts it for the private test | `OWNER_PLAYBACK_RECEIPT.json` (`ownerDecision`, verbatim) |
+| B07 | Approval bound to the artifact and rights digest | **PASS**: `artifactSha256` and `assetRightsDigest` both rechecked at approval time | receipt |
+| B08 | Scope `YOUTUBE_PRIVATE_CANARY_ONLY` | **PASS**: private, no `publishAt`, no other platform | receipt |
 | B09 | The dummy key is not used to authorize live publishing | **PASS by design.** The receipt is an unsigned owner attestation, `PENDING_TRUSTED_BINDING`. Sealing with `recordHumanPlayback` needs the real owner key from checkpoint C | — |
-| B10 | Evidence and handoff complete | PASS for S0–S2; S4 is added after the owner decides | this folder |
+| B10 | Evidence and handoff complete | **PASS** | this folder, `SHA256SUMS` |
 
-## S4 receipt (written only after an explicit owner APPROVE)
+## S4 receipt (written 2026-12-05 after the owner's explicit APPROVE)
 
 `OWNER_PLAYBACK_RECEIPT.json` fields:
 - `approvalId`;
@@ -50,10 +50,15 @@ It is void if:
 
 It does **not** replace the checkpoint E approval of the upload itself.
 
-If the owner REJECTs: the reason is recorded, CP-B stops, and no new render is made.
+## Owner notes recorded with the approval
+
+- Creative quality is enough for the technical pilot but is **not** selected as the mass-production standard.
+- Do **not** re-render the Win+V video.
+- The GSAP attestation covers the internal video-production tool, including commercial and monetized YouTube videos, within the license's limits. This receipt itself still only covers the private canary.
+- ChatGPT's independent check (SHA-256, MP4 specs, 18 frames) is recorded as context. The owner's own playback statement is the basis for B06.
 
 ## Flags (unchanged)
 
-SECURITY_BOUNDARY_NATIVE = PASS (CP-A scope) · A5_SECURITY_GATE = HOLD · LIVE_PUBLISHING_READY = NO · OAUTH_LIVE = NOT_RUN · LIVE_UPLOAD = NOT_RUN · NATIVE_SCHEDULING_LIVE = NOT_RUN · FACEBOOK_LIVE = BLOCKED · TIKTOK = MANUAL_REQUIRED · MACOS = NOT_RUN · EXTRA_COST = $0 · A6 = NOT_STARTED · **HUMAN_PLAYBACK = PENDING_OWNER** · **RIGHTS = CLEARED_PENDING_OWNER_GSAP_ATTESTATION**
+SECURITY_BOUNDARY_NATIVE = PASS (CP-A scope) · A5_SECURITY_GATE = HOLD · LIVE_PUBLISHING_READY = NO · OAUTH_LIVE = NOT_RUN · LIVE_UPLOAD = NOT_RUN · NATIVE_SCHEDULING_LIVE = NOT_RUN · FACEBOOK_LIVE = BLOCKED · TIKTOK = MANUAL_REQUIRED · MACOS = NOT_RUN · EXTRA_COST = $0 · A6 = NOT_STARTED · **HUMAN_PLAYBACK = PASS (owner-attested, PENDING_TRUSTED_BINDING)** · **RIGHTS = CLEARED (canary master)** · **CP_B = COMPLETE**
 
 No Windows user, ACL or key was changed. There was no OAuth, upload, render, DB migration or external AI call. The only network use was reading two pages (the GSAP license and YouTube's disclosure help).

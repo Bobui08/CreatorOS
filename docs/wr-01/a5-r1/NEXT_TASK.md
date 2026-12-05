@@ -31,3 +31,5 @@
 - 2026-12-05: **CP-A ENGINEERING ACCEPTED WITH LIMITATIONS** (ChatGPT review + owner). C4 (a), C5 `wr-admin` in principle, C6 (a). The remaining work moves to checkpoint C. N8 and T12 are blockers before D. Next: checkpoint B (`checkpoint-b/HUONG_DAN_B.md`), which waits for a GO. B–F, A6 and A7 do not start automatically.
 
 - 2026-12-05: **CP-B started; status PENDING_OWNER.** S0–S2 done (master MATCH, rights evidence complete pending the owner GSAP attestation, content PASS, disclosure reviewed). Waiting for the owner to watch the 36 s workflow master and reply APPROVE or REJECT with SHA `59254f06…ca68`. See `cp-b/CP_B_HANDOFF.md`.
+
+- 2026-12-05: **CP-B COMPLETE.** Owner APPROVE bound to `59254f06…ca68`; GSAP accepted, rights `CLEARED` (digest `12a91c74…7251`); disclosure false/false/false; `HUMAN_PLAYBACK = PASS` (owner-attested). Receipt `cp-b/OWNER_PLAYBACK_RECEIPT.json`, scope `YOUTUBE_PRIVATE_CANARY_ONLY`, `PENDING_TRUSTED_BINDING`. Next: ChatGPT review of CP-B. **CP-C waits for its own GO** (it must rotate the dummy key and seal this receipt). Flags unchanged: `A5_SECURITY_GATE = HOLD`, `LIVE_PUBLISHING_READY = NO`, `EXTRA_COST = $0`.
