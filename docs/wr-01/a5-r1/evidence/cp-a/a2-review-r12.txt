@@ -1,0 +1,23 @@
+WR-01.A5.R1.CP-A A2 condition 3: focused independent re-review of the elevated deployment blocks (R1.1 -> R1.2)
+Reviewer: 1 subagent, focused on proposal §0, §2, §4.2, §4.3 P.1, §5, §6, §6.1. No execution. 2026-12-05.
+Findings and dispositions:
+ P0 H.0: console host loads PSReadLine from the user's Documents\WindowsPowerShell\Modules before H.0 -> agent code
+    elevated. FIXED: shell started from elevated `cmd.exe /d` with COR_*/COMPLUS_* cleared and PSModulePath preset;
+    H.0 refuses any non-admin module path and any COR_/COMPLUS_ variable.
+ P1 H.0 always failed on stock Windows (PSReadLine from Program Files). FIXED: Program Files\WindowsPowerShell\Modules allowed.
+ P1 P.1 elevated Set-Content into agent-writable .tmp\a5r1. FIXED: writes $Root\outbox\probe-publisher.json.
+ P1 R.3 junction swap race in inbox during rmdir. FIXED: R.3 removes the agent ACE, sets OWNER RIGHTS to RC, and stops on
+    items with their own DACL; R.P carries agentSid. (DOC_VERIFIED only: changing ACLs needs the real deployment.)
+ P1 2.7 rejected publisher-owned files under data/vault/logs/outbox (redeploy). FIXED.
+ P2 variables from earlier blocks: Assert-Vars guard in 2.2-2.7. FIXED.
+ P2 Get-LocalGroupMember breaks on orphaned members: Test-AdminMember via WinNT ADSI. FIXED.
+ P2 empty folders not in digest: 2.4 refuses empty folders (accepted release has 0). FIXED.
+ P2 2.0' missing digest-format and link checks. FIXED. Revert: $Digest = $rec.previousDigest. DOCUMENTED.
+ Owner typing: R.0/R.P dry-run edit documented; R.2 backup must be admin-only, outside Downloads/profile. DOCUMENTED.
+ Confirmed by the reviewer: $Rel = .tmp\wr-release-2\<commit> works (nothing hard-codes wr-release); no TOCTOU between 2.4 and 2.6.
+Tests (non-elevated, no ACL change, scratchpad only):
+ preset PSModulePath -> PS 5.1 adds only "C:\Program Files\WindowsPowerShell\Modules"; Documents path absent.
+ cmd `for /f ... set COR_ / COMPLUS_` lines clear the variables (incl. lower case).
+ H.0 (elevation line removed) under the new launch: "H.0 OK"; negative: COR var set -> throws; default module path -> throws.
+ Test-AdminMember: agent user True, bogus SID False. Assert-Vars throws on a missing variable.
+ All 20 PowerShell blocks parse (bad=0).

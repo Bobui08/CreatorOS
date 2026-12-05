@@ -1,0 +1,20 @@
+WR-01.A5.R1.CP-A step A2: owner release trust acceptance
+Owner GO "WR-01.A5.R1.CP-A.A2" in chat, 2026-12-05: option (a), the owner-built release.
+ release commit  e4fb23a15bb4cbdd80c0821b75777963c66957e7
+ release digest  6cc3bee2233d50277a7f63c954c932f50da9292d32cd3e045eb2e5ebd6508de7
+ release dir     E:\Downloads\wr-studio\.tmp\wr-release-2\e4fb23a15bb4cbdd80c0821b75777963c66957e7
+ proposal R1.1   9bddb8e62971eb2088d0174109c0b75544b4e7b865f7f78417a21ead585745fc
+Condition 1 (verify the exact diff of the 2 pnpm state files), checked 2026-12-05:
+ app/node_modules/.modules.yaml: full diff = 2 lines: prunedAt (install time) and virtualStoreDir (absolute build path).
+   After replacing prunedAt and the build-folder prefix: identical.
+ app/node_modules/.pnpm-workspace-state-v1.json: top-level keys lastValidatedTimestamp, projects, settings, filteredInstall.
+   After removing lastValidatedTimestamp and replacing the build-folder prefix (17 occurrences, keys only): identical
+   (settings and filteredInstall equal; dependency data equal).
+ No .js/.cjs/.mjs/.ts file in the release references ".modules.yaml" or "pnpm-workspace-state" (grep, 0 hits).
+ Node module resolution reads package.json and the node_modules folders, not these pnpm state files. pnpm is not part
+ of the deployed runtime (the publisher runs node.exe directly). => no effect on dependencies, module resolution or
+ executable behavior.
+ RESULT: PASS. The owner-built release is accepted. The scripts were not changed and nothing was rebuilt.
+Backlog A7: deterministic Stage 1 build (drop or normalize pnpm state files before the manifest, so two builds give a
+ byte-identical digest).
+N8 stays a mandatory blocker before checkpoint D / OAuth: no real credentials until (a) or (b) of proposal §5 is in place.

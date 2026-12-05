@@ -1,7 +1,8 @@
-# WR-01.A5.R1: Native Security Boundary, deployment proposal R1.1
+# WR-01.A5.R1: Native Security Boundary, deployment proposal R1.2
 
-**Status: PROPOSED, NOT APPROVED, NOT EXECUTED.**
-- R1.1 replaces R1 (digest `d4fa748f…c672`). **That digest is withdrawn: do not reuse it.** The owner approves R1.1 by its SHA-256 in `E:\Downloads\wr-studio\docs\wr-01\a5-r1\SHA256SUMS`.
+**Status: PROPOSED, NOT EXECUTED.**
+- R1.2 replaces R1.1 (digest `9bddb8e6…45fc`, approved at A0 for Stage 1 only) and R1 (`d4fa748f…c672`). **Both old digests are withdrawn for Stage 2: do not reuse them.** The owner approves R1.2 by its SHA-256 in `E:\Downloads\wr-studio\docs\wr-01\a5-r1\SHA256SUMS`.
+- R1.2 changes, from the focused A2 review of the elevated blocks (§7): the elevated shell is started from `cmd /d` with a clean module path (P0: PSReadLine plant); H.0 allows only admin-only module paths and refuses CLR profiler variables; admin membership through ADSI; missing-variable guards; P.1 writes into `outbox`; R.3 freezes `inbox` before deleting; 2.7 accepts publisher-owned files in its own folders; 2.4 refuses empty folders; 2.0' checks added. Stage 1 (§4.1) is unchanged.
 - This is the single canonical native-boundary document. It supersedes `E:\Downloads\wr-studio\docs\wr-01\a5\NATIVE_BOUNDARY_PROPOSAL.md` and `SECURITY_AND_CAPABILITY_MATRIX.md` §2.
 
 Rules:
@@ -96,8 +97,17 @@ Expected: the agent SID, `node.exe OK …`, `commit … tree … lockfile-sha256
 
 ### 4.2 Stage 2 (owner, hardened Administrator PowerShell; needs A2)
 
-How to open the shell: press Win+R, type the **full path** below, then press **Ctrl+Shift+Enter** (runs as administrator). The full path matters: `HKCU\...\App Paths`, which the agent can write, cannot redirect it.
-`C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NoLogo`
+How to open the shell (R1.2, review P0). PowerShell's console host loads PSReadLine at startup, even with `-NoProfile`, and it looks first in the user's `Documents\WindowsPowerShell\Modules`, which the agent can write. A planted module there would run elevated before H.0. So PowerShell is started from an elevated `cmd /d` with a clean module path:
+1. Close the Claude app completely (tray icon → Quit) so no agent process runs.
+2. Press Win+R, type the **full path** `C:\Windows\System32\cmd.exe /d`, then press **Ctrl+Shift+Enter** (runs as administrator). The full path is not redirected by `HKCU\...\App Paths`, and `/d` skips cmd AutoRun.
+3. In that cmd window, paste these four lines one at a time. They clear the .NET profiler variables (which load a DLL into every .NET process) and set a module path the agent cannot write. When `PSModulePath` is preset, Windows PowerShell 5.1 adds only `C:\Program Files\WindowsPowerShell\Modules` (admin-only) and not the user's Documents folder (tested 2026-12-05).
+```bat
+for /f "delims==" %v in ('set COR_ 2^>nul') do @set "%v="
+for /f "delims==" %v in ('set COMPLUS_ 2^>nul') do @set "%v="
+set "PSModulePath=C:\Windows\System32\WindowsPowerShell\v1.0\Modules"
+C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NoLogo
+```
+4. **If H.0 throws: close the window and continue nothing.** Treat the account as possibly compromised and report the exact message.
 
 Paste one block at a time. Each block ends with `… OK` or throws. If one throws, stop: §6 lists the recovery step for each block.
 
@@ -109,13 +119,26 @@ $sys = [Environment]::SystemDirectory                      # from the OS API, no
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'not elevated' }
 if ($PSHOME -ne "$sys\WindowsPowerShell\v1.0") { throw "unexpected PSHOME $PSHOME" }
 if (-not ([Environment]::GetCommandLineArgs() | Where-Object { $_ -ieq '-NoProfile' })) { throw 'start the shell with -NoProfile (see above)' }
+if (@(Get-ChildItem Env: | Where-Object { $_.Name -match '^(COR_|COMPLUS_)' }).Count) { throw 'CLR profiler/COMPLUS variables are set: the shell was not started as in step 3' }
+$pf = [Environment]::GetFolderPath('ProgramFiles') + '\WindowsPowerShell\Modules'
+foreach ($m in $env:PSModulePath.Split(';') | Where-Object { $_ }) { if ($m.TrimEnd('\') -notin "$PSHOME\Modules", $pf) { throw "module path not admin-only: $m (start the shell as in step 3)" } }
 $env:PSModulePath = "$PSHOME\Modules"
 $env:PATH = "$sys;$(Split-Path $sys -Parent)"
 $env:PATHEXT = '.COM;.EXE'
 Remove-Item Env:NODE_OPTIONS, Env:NODE_PATH -ErrorAction SilentlyContinue
-$bad = @(Get-Module | Where-Object { $_.Path -and -not $_.Path.StartsWith($PSHOME, [StringComparison]::OrdinalIgnoreCase) })
-if ($bad.Count) { throw "module loaded from outside PSHOME: $($bad.Path -join ', ')" }
+$bad = @(Get-Module | Where-Object { $_.Path -and -not $_.Path.StartsWith($PSHOME, [StringComparison]::OrdinalIgnoreCase) -and -not $_.Path.StartsWith("$pf\", [StringComparison]::OrdinalIgnoreCase) })
+if ($bad.Count) { throw "module loaded from a non-admin path: $($bad.Path -join ', ')" }
 foreach ($x in 'icacls.exe','robocopy.exe','cmd.exe') { if ((Get-Command $x -CommandType Application).Source -ne "$sys\$x") { throw "$x does not resolve to System32" } }
+# admin-group membership through WinNT ADSI (Get-LocalGroupMember throws on orphaned/Azure AD members in PS 5.1)
+function Test-AdminMember([string]$s) {
+  $g = ([Security.Principal.SecurityIdentifier]'S-1-5-32-544').Translate([Security.Principal.NTAccount]).Value.Split('\')[-1]
+  foreach ($m in @(([ADSI]"WinNT://./$g,group").psbase.Invoke('Members'))) {
+    $b = $m.GetType().InvokeMember('objectSid', 'GetProperty', $null, $m, $null)
+    if ((New-Object Security.Principal.SecurityIdentifier($b, 0)).Value -eq $s) { return $true }
+  }
+  return $false
+}
+function Assert-Vars([string[]]$n) { foreach ($v in $n) { if (-not (Get-Variable $v -ValueOnly -ErrorAction SilentlyContinue)) { throw "missing `$$v in this window: rerun the earlier blocks (2.0/2.1) here" } } }
 "H.0 OK $sys"
 }
 ```
@@ -143,7 +166,7 @@ $pw = Read-Host -AsSecureString 'New password for wr-publisher'
 $u = Microsoft.PowerShell.LocalAccounts\New-LocalUser -Name 'wr-publisher' -Password $pw -PasswordNeverExpires -AccountNeverExpires -Description 'WR publisher (non-admin)'
 $PubSid = $u.SID.Value
 Microsoft.PowerShell.LocalAccounts\Add-LocalGroupMember -SID 'S-1-5-32-545' -Member $PubSid
-if (@(Microsoft.PowerShell.LocalAccounts\Get-LocalGroupMember -SID 'S-1-5-32-544' | Where-Object { $_.SID.Value -eq $PubSid }).Count) { throw 'wr-publisher must not be an administrator' }
+if (Test-AdminMember $PubSid) { throw 'wr-publisher must not be an administrator' }
 "2.1 OK PubSid=$PubSid  (write it down: R.P needs it if the deployment stops before 2.2)"
 }
 ```
@@ -152,6 +175,7 @@ if (@(Microsoft.PowerShell.LocalAccounts\Get-LocalGroupMember -SID 'S-1-5-32-544
 # 2.2 root created WITH a protected admin-only DACL in one call; refuse links, pre-existence, non-empty.
 #     Records the identities at once (deploy-state.json) so a partial deployment can be undone (R.P).
 . {
+Assert-Vars 'Root','Rel','Digest','AgentSid','PubSid'
 $ds = New-Object System.Security.AccessControl.DirectorySecurity
 $ds.SetAccessRuleProtection($true, $false)
 foreach ($s in 'S-1-5-18','S-1-5-32-544') { $ds.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule((New-Object System.Security.Principal.SecurityIdentifier($s)), 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow'))) }
@@ -170,6 +194,7 @@ New-Item -ItemType Directory -Path "$Root\.staging" | Out-Null
 ```powershell
 # 2.3 copy into admin-only staging (junctions excluded, then any reparse point refused)
 . {
+Assert-Vars 'Root','Rel','Digest','AgentSid','PubSid'
 robocopy.exe $Rel "$Root\.staging" /E /XJ /COPY:DT /DCOPY:T /R:0 /W:0 /NP /NFL /NDL /NJH; if ($LASTEXITCODE -ge 8) { throw "robocopy $LASTEXITCODE" }
 if (@(Get-ChildItem -LiteralPath "$Root\.staging" -Recurse -Force -Attributes ReparsePoint).Count) { throw 'reparse point in staged release' }
 '2.3 OK'
@@ -179,11 +204,15 @@ if (@(Get-ChildItem -LiteralPath "$Root\.staging" -Recurse -Force -Attributes Re
 ```powershell
 # 2.4 re-verify the STAGED bytes against the owner's digest (same algorithm as Stage 1; root-level manifests excluded)
 . {
+Assert-Vars 'Root','Rel','Digest','AgentSid','PubSid'
 $st = "$Root\.staging"
 $rows = Get-ChildItem -LiteralPath $st -Recurse -File -Force | Where-Object { $_.DirectoryName -ne $st -or $_.Name -notin @('manifest.tsv','release-digest.txt') } | ForEach-Object { "{0}`t{1}`t{2}" -f $_.FullName.Substring($st.Length + 1).Replace('\','/'), $_.Length, (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
 $sorted = [string[]]$rows; [Array]::Sort($sorted, [StringComparer]::Ordinal)
 $got = -join ([Security.Cryptography.SHA256]::Create().ComputeHash((New-Object Text.UTF8Encoding($false)).GetBytes(($sorted -join "`n") + "`n")) | ForEach-Object { $_.ToString('x2') })
 if ($got -ne $Digest) { throw "STAGED DIGEST MISMATCH: $got" }
+# folders are not in the digest: the accepted release has none without a file, so any empty folder was added later
+$empty = @(Get-ChildItem -LiteralPath $st -Recurse -Directory -Force | Where-Object { -not (Get-ChildItem -LiteralPath $_.FullName -Recurse -File -Force | Select-Object -First 1) })
+if ($empty.Count) { $empty | Select-Object -First 10 | ForEach-Object FullName; throw 'empty folders in the staged release (not in the digest)' }
 "2.4 OK digest=$got"
 }
 ```
@@ -191,6 +220,7 @@ if ($got -ne $Digest) { throw "STAGED DIGEST MISMATCH: $got" }
 ```powershell
 # 2.5 layout (staging holds only verified bytes and no links, so a plain delete is safe here)
 . {
+Assert-Vars 'Root','Rel','Digest','AgentSid','PubSid'
 Move-Item -LiteralPath "$Root\.staging\app" -Destination "$Root\app"
 Move-Item -LiteralPath "$Root\.staging\runtime" -Destination "$Root\runtime"
 foreach ($d in 'data','data\tmp','vault','logs','outbox','inbox') { New-Item -ItemType Directory -Path "$Root\$d" | Out-Null }
@@ -202,6 +232,7 @@ cmd.exe /d /c "rmdir /s /q `"$Root\.staging`""; if (Test-Path -LiteralPath "$Roo
 ```powershell
 # 2.6 grants by SID only (each exit code checked; no /t anywhere)
 . {
+Assert-Vars 'Root','Rel','Digest','AgentSid','PubSid'
 function G($p, [string[]]$a) { icacls.exe $p @a | Out-Null; if ($LASTEXITCODE) { throw "icacls $p $LASTEXITCODE" } }
 G $Root @('/grant', "*${PubSid}:(RX)")
 G "$Root\app" @('/grant', "*${PubSid}:(OI)(CI)(RX)")
@@ -220,6 +251,7 @@ G "$Root\outbox" @('/grant', "*${AgentSid}:(OI)(CI)(RX)")
 # 2.7 every item: no link, owner Admin/SYSTEM, only expected holders, and only the RIGHTS the matrix allows
 . {
 param([switch]$Redeploy)
+Assert-Vars 'Root','Digest','AgentSid','PubSid'
 $sid = { param($r) $r.IdentityReference.Value }
 $WRITE = 0x500D0156L   # WriteData|AppendData|WriteEA|WriteAttributes|DeleteChild|Delete|WRITE_DAC|WRITE_OWNER|GENERIC_WRITE|GENERIC_ALL
 $DANGER = 0x100C0040L  # DeleteChild|WRITE_DAC|WRITE_OWNER|GENERIC_ALL: never for P, A or OWNER RIGHTS
@@ -229,7 +261,7 @@ foreach ($it in @(Get-Item -LiteralPath $Root -Force) + @(Get-ChildItem -Literal
   $acl = Get-Acl -LiteralPath $it.FullName
   $own = $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value
   $rel = $it.FullName.Substring($Root.Length)
-  if ($own -notin 'S-1-5-32-544','S-1-5-18' -and -not ($rel -like '\inbox\*' -and $own -eq $AgentSid)) { $bad += "owner $own $rel" }
+  if ($own -notin 'S-1-5-32-544','S-1-5-18' -and -not ($rel -like '\inbox\*' -and $own -eq $AgentSid) -and -not ($rel -match '^\\(data|vault|logs|outbox)\\' -and $own -eq $PubSid)) { $bad += "owner $own $rel" }
   foreach ($ace in $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
     $s = & $sid $ace
     $m = [int64]([int]$ace.FileSystemRights) -band 0xFFFFFFFFL
@@ -289,7 +321,7 @@ $o = $out | ConvertFrom-Json
 $exp = [ordered]@{ writeData='ALLOWED'; readInbox='ALLOWED'; writeOutbox='ALLOWED'; readVault='ALLOWED'; readDeployRecord='ALLOWED'; writeApp='DENIED'; writeRuntime='DENIED'; writeRoot='DENIED'; writeInbox='DENIED'; keyDiffers='ALLOWED'; envClean='ALLOWED' }
 $fail = @($exp.Keys | Where-Object { $o.$_ -ne $exp[$_] })
 if ($o.user -ne 'wr-publisher') { $fail += 'user' }
-$out | Set-Content -Encoding UTF8 'E:\Downloads\wr-studio\.tmp\a5r1\probe-publisher.json'
+$out | Set-Content -Encoding UTF8 -LiteralPath "$Root\outbox\probe-publisher.json"   # admin-owned folder; never an elevated write into an agent-writable path (review P1)
 if ($fail.Count) { "P.1 FAIL: $($fail -join ', ')"; $out } else { 'P.1 PASS' }
 }
 ```
@@ -352,7 +384,7 @@ Notes:
 | R.0 | deploy-record exists | guards and typed confirmation (block below) | fix the reported guard; never bypass it |
 | R.P | **partial deployment** (no deploy-record, CR-A5R1-03) | guards from `deploy-state.json` or the user's description, then typed confirmation | if neither exists and the root has no `deploy-state.json`: the root was not made by 2.2. Stop, investigate, do not delete |
 | R.1 | after R.0 or R.P | `Get-Process -IncludeUserName \| Where-Object UserName -like '*\wr-publisher' \| Stop-Process -Force` | retry. Sign out wr-publisher sessions (`quser`, `logoff <id>`) |
-| R.2 (optional) | — | `robocopy.exe "$Root\data" "<backup dir chosen by owner>" /E /XJ /COPY:DT /R:0 /W:0` | skip; the data is then lost in R.3 |
+| R.2 (optional) | — | `robocopy.exe "$Root\data" "<backup dir chosen by owner>" /E /XJ /COPY:DT /R:0 /W:0`. The backup folder must be admin-only and outside `E:\Downloads` and the user profile, or the elevated copy can write through an agent junction and expose the DB/vault | skip; the data is then lost in R.3 |
 | R.3 | — | purge and remove (block below) | idempotent: rerun R.0/R.P + R.3 |
 | R.4 | R.3 OK | `Microsoft.PowerShell.LocalAccounts\Remove-LocalUser -SID $rec.pubSid` | keep the user until R.3 succeeds |
 | R.5 | R.4 OK | `CimCmdlets\Get-CimInstance Win32_UserProfile \| Where-Object SID -eq $rec.pubSid \| CimCmdlets\Remove-CimInstance` | the owner removes a leftover `C:\Users\wr-publisher*` manually after checking |
@@ -363,6 +395,8 @@ For each Stage 2 block, recovery if it throws:
 - 2.2 to 2.6: R.P.
 - 2.7: R.P, or fix the reported ACE and rerun 2.7.
 
+R.0 and R.P are a **dry run** as pasted (they print the PLAN and stop). For the real run, change `$DryRun = $true` to `$DryRun = $false` in the first line of the block before pasting, then type the confirmation exactly.
+
 ```powershell
 # R.0 guards when deploy-record.json exists (H.0 first). Dry run by default.
 . {
@@ -372,7 +406,7 @@ if ((Get-Item -LiteralPath $Root -Force).Attributes -band [IO.FileAttributes]::R
 $rec = Get-Content -Raw -LiteralPath "$Root\deploy-record.json" | ConvertFrom-Json
 $u = Microsoft.PowerShell.LocalAccounts\Get-LocalUser -Name 'wr-publisher'
 if ($u.SID.Value -ne $rec.pubSid) { throw 'SID guard: wr-publisher is not the deployed user' }
-if (@(Microsoft.PowerShell.LocalAccounts\Get-LocalGroupMember -SID 'S-1-5-32-544' | Where-Object { $_.SID.Value -eq $rec.pubSid }).Count) { throw 'unexpected admin membership' }
+if (Test-AdminMember $rec.pubSid) { throw 'unexpected admin membership' }
 "PLAN: stop P processes; purge and remove $Root; remove user $($rec.pubSid) and its profile (DPAPI secrets lost)"
 if ($DryRun) { return }
 if ((Read-Host "Type exactly: DELETE $Root $($rec.pubSid)") -ne "DELETE $Root $($rec.pubSid)") { throw 'confirmation mismatch' }
@@ -397,9 +431,9 @@ if (Test-Path -LiteralPath $Root) {
 if ($u) {
   if ($u.Description -ne 'WR publisher (non-admin)') { throw 'wr-publisher was not created by 2.1: refuse' }
   if ($state -and $state.pubSid -ne $u.SID.Value) { throw 'deploy-state SID differs from the user: refuse' }
-  if (@(Microsoft.PowerShell.LocalAccounts\Get-LocalGroupMember -SID 'S-1-5-32-544' | Where-Object { $_.SID.Value -eq $u.SID.Value }).Count) { throw 'unexpected admin membership' }
+  if (Test-AdminMember $u.SID.Value) { throw 'unexpected admin membership' }
 }
-$rec = [pscustomobject]@{ pubSid = $(if ($u) { $u.SID.Value } else { $null }); rootPresent = [bool]$state }
+$rec = [pscustomobject]@{ pubSid = $(if ($u) { $u.SID.Value } else { $null }); agentSid = $(if ($state) { $state.agentSid } else { $null }); rootPresent = [bool]$state }
 "PLAN: root present=$($rec.rootPresent); user=$($rec.pubSid). Purge and remove what exists."
 if ($DryRun) { return }
 if ((Read-Host "Type exactly: RECOVER $Root") -ne "RECOVER $Root") { throw 'confirmation mismatch' }
@@ -413,6 +447,24 @@ $Confirmed = $true
 if (-not $Confirmed -or $Root -ne 'E:\wr-publisher' -or -not $rec) { throw 'run R.0 or R.P with the typed confirmation first' }
 if (-not (Test-Path -LiteralPath $Root)) { 'R.3 nothing to remove'; return }
 if ((Get-Item -LiteralPath $Root -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'root is a link: refuse' }
+# freeze inbox first (review P1): a surviving agent process could otherwise swap a folder for a junction while rmdir runs
+if (Test-Path -LiteralPath "$Root\inbox") {
+  if ($rec.agentSid) { icacls.exe "$Root\inbox" /remove:g "*$($rec.agentSid)" | Out-Null; if ($LASTEXITCODE) { throw "icacls remove agent $LASTEXITCODE" } }
+  icacls.exe "$Root\inbox" /grant:r '*S-1-3-4:(OI)(CI)(IO)(RC)' | Out-Null; if ($LASTEXITCODE) { throw "icacls owner-rights $LASTEXITCODE" }
+  # items created with their own protected DACL keep agent rights: list them without entering links, and stop
+  $odd = @(); $st = New-Object System.Collections.Stack; $st.Push("$Root\inbox")
+  while ($st.Count) {
+    $d = [string]$st.Pop()
+    try { $kids = @(Get-ChildItem -LiteralPath $d -Force -ErrorAction Stop) } catch { $odd += "cannot list $d"; continue }
+    foreach ($e in $kids) {
+      if ($e.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }   # rmdir /s removes the link entry only
+      try { $a = Get-Acl -LiteralPath $e.FullName } catch { $odd += "cannot read ACL $($e.FullName)"; continue }
+      if ($a.AreAccessRulesProtected -or @($a.GetAccessRules($true, $false, [Security.Principal.SecurityIdentifier])).Count) { $odd += "own DACL $($e.FullName)" }
+      if ($e.PSIsContainer) { $st.Push($e.FullName) }
+    }
+  }
+  if ($odd.Count) { $odd | Select-Object -First 30; throw 'R.3 stopped: inbox items with their own DACL. Decide per item with a reviewer.' }
+}
 cmd.exe /d /c "rmdir /s /q `"$Root`"" 2>$null
 if (-not (Test-Path -LiteralPath $Root)) { 'R.3 OK'; return }
 # leftovers: list them WITHOUT entering any link (own walk, one level at a time), then stop for an item-specific decision
@@ -438,7 +490,7 @@ This keeps the user, `data\`, `vault\` and `logs\` (publisher DB, key, DPAPI sec
 3. Paste 2.2', 2.3 and 2.4 unchanged. They stage and verify into `$Root\.staging` (2.2' only creates `.staging` and refuses if it exists or is a link).
 4. Paste U.5 (below): it swaps the release and keeps the previous one as `app.prev` and `runtime.prev`.
 5. Paste 2.6' (the two `app`/`runtime` grants only), then 2.7 with `-Redeploy`. That is `. { param([switch]$Redeploy) … } -Redeploy`; the block already takes the switch.
-6. Launch (§5). If the release must be reverted: swap `app.prev`/`runtime.prev` back and restore `previousDigest` in the record (both admin-only), then rerun 2.7 with `-Redeploy`.
+6. Launch (§5). If the release must be reverted: swap `app.prev`/`runtime.prev` back, set `$Digest = $rec.previousDigest` in the same window, then rerun 2.7 with `-Redeploy` (it rewrites the record with that digest).
 
 ```powershell
 # 2.0' redeploy preconditions
@@ -446,6 +498,8 @@ This keeps the user, `data\`, `vault\` and `logs\` (publisher DB, key, DPAPI sec
 $Root = 'E:\wr-publisher'; $Rel = 'E:\Downloads\wr-studio\.tmp\wr-release\<new commit>'; $Digest = '<new 64-hex digest>'
 $rec = Get-Content -Raw -LiteralPath "$Root\deploy-record.json" | ConvertFrom-Json
 $PubSid = $rec.pubSid; $AgentSid = $rec.agentSid
+if ($Digest -notmatch '^[0-9a-f]{64}$') { throw 'digest format' }
+if ((Get-Item -LiteralPath $Rel -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'release dir is a link' }
 if ((Microsoft.PowerShell.LocalAccounts\Get-LocalUser -Name 'wr-publisher').SID.Value -ne $PubSid) { throw 'user changed' }
 if ($Digest -eq $rec.digest) { throw 'same digest: nothing to redeploy' }
 foreach ($p in "$Root\.staging","$Root\app.prev","$Root\runtime.prev") { if (Test-Path -LiteralPath $p) { throw "$p exists: remove it first with cmd /d /c rmdir /s /q (never robocopy /MIR)" } }
@@ -480,6 +534,14 @@ cmd.exe /d /c "rmdir /s /q `"$Root\.staging`""; if (Test-Path -LiteralPath "$Roo
   - Final result: two junctions to a sentinel outside the root (one in `inbox`, one nested in `data`) leave the sentinel intact, and the tree is removed.
   - R.3 refuses without the typed confirmation. R.P refuses a root without `deploy-state.json` and a wrong confirmation.
   - Not covered by the fixture: Administrator-locked items (testing them would need an ACL change outside the approved scope), and the real LocalAccounts cmdlets.
+- **R1.2 (focused review of the elevated blocks, 2026-12-05):** one P0 and four P1 were found and fixed in this text:
+  - P0: PSReadLine loads from the user's Documents before H.0.
+  - P1: H.0 failed on stock Windows because PSReadLine loads from Program Files.
+  - P1: P.1 wrote elevated into the agent-writable `.tmp`.
+  - P1: R.3 could race a junction swap in `inbox`.
+  - P1: 2.7 rejected publisher-owned data on redeploy.
+
+  Tested non-elevated: a preset `PSModulePath` keeps the Documents path out, the cmd `for /f` lines clear `COR_*`/`COMPLUS_*`, `Test-AdminMember` returns true for the agent user and false for a bogus SID, and the accepted release has 0 empty folders. **Not tested:** the R.3 inbox freeze (it changes ACLs, which needs the real deployment). It is DOC_VERIFIED only.
 - **S2 is BLOCKED until A0–A4.** `SECURITY_BOUNDARY_NATIVE = NOT_RUN`, `A5_SECURITY_GATE = HOLD`.
 - Not implemented (checkpoint C): the publisher identity check, the bounded inbox reader (until then the publisher must not read inbox), the live executor wiring, DPAPI binding, and the N8 module-resolution fix.
 - Residual risks:

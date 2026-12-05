@@ -25,3 +25,5 @@ There is no NATIVE or LIVE evidence (S2 BLOCKED, no OAuth, no upload).
 | `mutation/mutation_cpa_m178_m206.{json,md}`, `regression/mutation-cpa.tail.txt` | FIXTURE | M178–M206 on final code `e75cfd9`: 29/29 killed |
 | `cp-a/a1-stage1.txt` | REAL (non-elevated build, approved A0) | Stage 1 at `e4fb23a`: digest `e99f459f…ebb9`, 37,440 files, 0 links, lockfile match; 3 failed attempts and their fixes |
 | `cp-a/a2-reproducibility.txt` | REAL (owner-started second build) | Owner build `6cc3bee2…8de7` vs agent build `e99f459f…ebb9`: 37,438/37,440 files identical; the 2 pnpm state files differ only in time and build path |
+| `cp-a/a2-acceptance.txt` | REAL (diff of the two builds) | A2 condition 1: pnpm state files differ only in time and build path; owner build accepted |
+| `cp-a/a2-review-r12.txt` | DOC + non-elevated tests | Focused review of the elevated blocks: 1 P0 and 4 P1 fixed in R1.2; H.0 launch tests |

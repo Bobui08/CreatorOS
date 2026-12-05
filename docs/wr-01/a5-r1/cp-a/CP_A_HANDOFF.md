@@ -59,3 +59,15 @@ EXTRA_COST = $0. No external AI, OAuth or canary calls. One reviewer subagent (S
    - (b) fix the script and rebuild both, for a byte-identical digest.
 2. **A3:** run proposal §4.2 (H.0, 2.0–2.7) yourself in an elevated shell, typing your own `$Rel` and `$Digest`.
 3. **A4:** approve the native probes (dummy secrets only).
+
+## A2 closed (owner GO "CP-A.A2", 2026-12-05)
+
+- **Accepted release:** owner build `6cc3bee2233d50277a7f63c954c932f50da9292d32cd3e045eb2e5ebd6508de7` (commit `e4fb23a`, `.tmp\wr-release-2\…`).
+  - Condition 1 PASS: the 2 pnpm state files are identical after normalizing install time and build path; no code references them.
+  - The scripts were not changed and nothing was rebuilt. **Backlog A7:** deterministic Stage 1 build. See `../evidence/cp-a/a2-acceptance.txt`.
+- **Focused re-review of the elevated blocks:** 1 P0 and 4 P1, all fixed. See `../evidence/cp-a/a2-review-r12.txt`.
+  - P0: PSReadLine was planted in the user's Documents before H.0. The shell is now started from `cmd /d` with a clean module path.
+  - The fixes are tested non-elevated, except the R.3 inbox freeze, which is DOC_VERIFIED only.
+- **New proposal R1.2: `9f53fef693f483f5aa8204368c5a8e4885e5fc63eb6ad4f6a20405e8e53855fb`.** It replaces R1.1 for Stage 2. **No P0/P1 open.**
+- N8 stays a mandatory blocker before checkpoint D/OAuth.
+- **Next: A3**, owner-run, following `A3_HUONG_DAN.md`. It needs the owner's approval of R1.2 by the digest above. Stage 2 has not run.
