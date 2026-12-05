@@ -1,6 +1,6 @@
 # WR-01.A5.R1.CP-A: handoff
 
-**Verdict: CP-A S0, S1 and Stage 1 done; STOPPED at the A2/A3 approval gate.** No Windows user, ACL, registry or elevated action has been taken. There are no native probe receipts yet.
+**Verdict (2026-12-05): CP-A A0–A4 done. All required native probes PASS (agent 25/25, publisher P.1 12/12).** The owner ran every elevated step. No registry change, no OAuth, no upload, no scheduler. `A5_SECURITY_GATE` stays HOLD. The sections below are kept as the history of the earlier gates.
 
 ## Digests (use only these)
 
@@ -22,12 +22,12 @@ The two builds share 37,438 of 37,440 files. The 2 that differ are pnpm state fi
 | CR-02 safe update | DOC_VERIFIED (proposal §6.1). NOT_RUN natively | proposal §6.1 |
 | CR-03 partial recovery | FIXTURE_VERIFIED (7/7; rollback uses `rmdir /s` only, because robocopy purge follows junctions) | `../evidence/cp-a/rollback-fixture.txt` |
 | CR-04 approval sequence | DOC_VERIFIED (A0–A5 table; new digest per change) | proposal §0 |
-| CR-05 effective permissions | Probes ready (agent side + P.1 publisher side). **NOT_RUN** | `../NATIVE_BOUNDARY_PROBE_REPORT.md` |
+| CR-05 effective permissions | **NATIVE_VERIFIED** (agent side + P.1 publisher side, A4) | `../NATIVE_BOUNDARY_PROBE_REPORT.md` |
 | CR-06 evidence integrity | DOC_VERIFIED (T01 old/new hash table; old evidence kept) | `../QA_AND_REVIEW.md` T01 |
 | CR-07 mutation | FIXTURE_VERIFIED: per-run table; M178–M206 rerun on final code 29/29 killed; M178–M232 all killed on final code | `../QA_AND_REVIEW.md` §2 |
 | S2 Stage 1 release | NATIVE_VERIFIED (non-elevated build, after A0) | `../evidence/cp-a/a1-stage1.txt` |
-| S3 Stage 2 deployment | **BLOCKED: awaiting A2 (release choice) and A3 (owner runs it)** | proposal §4.2 |
-| S4 native probes | **NOT_RUN: needs A4 approval after A3** | proposal §4.3 |
+| S3 Stage 2 deployment | **NATIVE_VERIFIED** (owner ran A3, 2026-12-05: `A3 ALL OK`, digest `6cc3bee2…8de7`) | `../evidence/cp-a/a4-owner-run.txt` |
+| S4 native probes | **NATIVE_VERIFIED: PASS** (agent 25/25, P.1 12/12) | `../NATIVE_BOUNDARY_PROBE_REPORT.md`, `../evidence/cp-a/a4-probe-*.json` |
 | DPAPI native binding, bounded inbox, live executor | DEFERRED_TO_CHECKPOINT_C | |
 
 ## Stage 1 script defects found by the real runs (all fail-safe)
@@ -46,7 +46,7 @@ The two builds share 37,438 of 37,440 files. The 2 that differ are pnpm state fi
 
 ## Flags
 
-SECURITY_BOUNDARY_NATIVE = NOT_RUN · A5_SECURITY_GATE = HOLD · LIVE_PUBLISHING_READY = NO · OAUTH_LIVE = NOT_RUN · LIVE_UPLOAD = NOT_RUN · NATIVE_SCHEDULING_LIVE = NOT_RUN · HUMAN_PLAYBACK = PENDING_OWNER · MACOS = NOT_RUN · FACEBOOK_LIVE = BLOCKED · TIKTOK = MANUAL_REQUIRED · EXTRA_COST = $0 · A6 = NOT_STARTED
+SECURITY_BOUNDARY_NATIVE = PASS (CP-A scope, 2026-12-05) · A5_SECURITY_GATE = HOLD · LIVE_PUBLISHING_READY = NO · OAUTH_LIVE = NOT_RUN · LIVE_UPLOAD = NOT_RUN · NATIVE_SCHEDULING_LIVE = NOT_RUN · HUMAN_PLAYBACK = PENDING_OWNER · MACOS = NOT_RUN · FACEBOOK_LIVE = BLOCKED · TIKTOK = MANUAL_REQUIRED · EXTRA_COST = $0 · A6 = NOT_STARTED
 
 ## Token / cost
 
@@ -103,3 +103,13 @@ EXTRA_COST = $0. No external AI, OAuth or canary calls. One reviewer subagent (S
 
 - Owner approved **R1.4 (`3ffa7dc87ffbd5dac16ff7f0f01a5d76563084bdd769f0a22e38e3520f324373`) and A4** (C1, C2) in chat on 2026-12-05 ("Duyệt R1.4 + A4").
 - Scope: the owner runs the A3 and A4 one-pastes in an elevated window. The agent then runs the agent-side probe (non-elevated). Dummy secrets only.
+
+## A3 + A4 result (2026-12-05)
+
+- The owner opened the elevated `cmd /d` from Task Manager and ran the 4 hardening lines. Each one-paste was then run through a single-line verifier that checks the R1.4 hash and the one-paste hash before running it.
+- **A3:** H.0 and 2.0–2.7 all OK; `A3 ALL OK`; deployed digest `6cc3bee2…8de7`.
+- **A4:** A4.0 (dummy key and sentinel), A4.1 (re-hash matches), `P.1 PASS`, `A4 ADMIN PART DONE`.
+- **Agent side:** 25/25 PASS.
+- Receipts: `../evidence/cp-a/a4-owner-run.txt`, `a4-probe-agent.json`, `a4-probe-publisher.json`. Host, user and machine SID are redacted.
+- **Decision C3** (record `SECURITY_BOUNDARY_NATIVE`): recorded as PASS for the CP-A scope, because every required probe passed. The limits are in `../NATIVE_BOUNDARY_PROBE_REPORT.md`.
+- The dummy `E:\wr-publisher\data\owner.key` must be rotated at checkpoint C.

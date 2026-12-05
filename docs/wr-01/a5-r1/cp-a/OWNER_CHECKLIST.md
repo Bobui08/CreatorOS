@@ -8,7 +8,7 @@ Agent đã chuẩn bị xong mọi phần không cần quyền Administrator. Tr
 |---|---|---|
 | C1 | **Duyệt proposal R1.4**: SHA-256 `3ffa7dc87ffbd5dac16ff7f0f01a5d76563084bdd769f0a22e38e3520f324373` | Bản này bao gồm khối dán A3 (`a95cd4d9…`) và khối dán A4 (`3fa42086…`). Thay thế R1.3. |
 | C2 | **Duyệt A4 (probe native)** chạy cùng lúc với A3 | A4 chỉ dùng secret giả: một `data\owner.key` ngẫu nhiên (phải đổi ở checkpoint C) và `vault\dummy-sentinel.txt`. Không OAuth, không upload. |
-| C3 | (sau A4) **Ghi nhận SECURITY_BOUNDARY_NATIVE** | Chỉ ghi PASS nếu mọi probe bắt buộc đều PASS. `A5_SECURITY_GATE` vẫn giữ HOLD. |
+| C3 | ✅ **Đã ghi PASS (2026-12-05)**: agent 25/25, P.1 12/12. **Ghi nhận SECURITY_BOUNDARY_NATIVE** | Chỉ ghi PASS nếu mọi probe bắt buộc đều PASS. `A5_SECURITY_GATE` vẫn giữ HOLD. |
 | C4 | **Lịch sử git:** commit cục bộ `e75cfd9` còn tên user Windows | Có hai lựa chọn: (a) giữ nguyên, vì chưa push, và **không bao giờ push** commit đó; (b) viết lại lịch sử. Agent đề xuất (a) cho đến khi cần push. |
 | C5 | **T12:** tài khoản admin riêng | Không bắt buộc cho CP-A, vì H.0 đã chặn các vector đã biết. Nên làm trước checkpoint D. |
 | C6 | **N8 (blocker trước checkpoint D/OAuth)** | Chọn (a): một thư mục `E:\node_modules` giữ chỗ, chỉ admin truy cập được (cần duyệt riêng). Hoặc (b): Node permission model ở checkpoint C. |

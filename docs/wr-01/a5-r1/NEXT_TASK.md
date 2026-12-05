@@ -25,3 +25,5 @@
 - 2026-12-05: owner approved R1.2 for A3 (owner-run Stage 2). Waiting for the owner's A3 result.
 - 2026-12-05: proposal R1.3 `e039cb39…c9ff` (one-paste A3). Waiting for the owner's approval of R1.3, then A3.
 - 2026-12-05: R1.4 `3ffa7dc8…4373` (A4 prepared). Owner: approve R1.4 and A4, then run A3+A4 in one elevated window (cp-a/OWNER_CHECKLIST.md).
+
+- 2026-12-05: **A3 + A4 done by the owner. All native probes PASS** (agent 25/25, P.1 12/12); `SECURITY_BOUNDARY_NATIVE = PASS (CP-A scope)`, `A5_SECURITY_GATE = HOLD`. Next: hand off to ChatGPT (`cp-a/CHATGPT_HANDOFF.md`). The owner still decides C4–C6. Checkpoints B–F, A6 and A7 each need their own GO.

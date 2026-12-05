@@ -1,0 +1,31 @@
+WR-01.A5.R1.CP-A A3 + A4 owner run (2026-12-05), transcribed from two owner screenshots. Redacted: host, user, machine SID.
+
+Launch: Task Manager "Run new task" C:\Windows\System32\cmd.exe /d with administrative privileges (title "Administrator: Command Prompt"),
+4 cmd lines (COR_/COMPLUS_ cleared, PSModulePath preset), powershell.exe -NoProfile -NoLogo.
+Each one-paste was run through the single-line verifier: proposal R1.4 sha256 3ffa7dc87ffbd5dac16ff7f0f01a5d76563084bdd769f0a22e38e3520f324373
+and one-paste sha256 (A3 a95cd4d9737aa6254cd36f29770eeadeea8c915699f6141d52f2a98e4cdf7fdb, A4 3fa4208627d1e4360e73b41a5463a3b11c7a87a0b139c236b133cb932b98910e) checked before execution.
+
+A3 (Stage 2):
+H.0 OK C:\WINDOWS\system32
+2.0 OK
+New password for wr-publisher: (typed by the owner; never shown to or stored by the agent)
+2.1 OK PubSid=S-1-5-21-<machine>-1025
+2.2 OK
+robocopy: Dirs 3641 total / 3640 copied / 1 skipped; Files 37442 / 37442; Bytes 287.73 m; FAILED 0; Mismatch 0
+2.3 OK
+2.4 OK digest=6cc3bee2233d50277a7f63c954c932f50da9292d32cd3e045eb2e5ebd6508de7
+2.5 OK
+2.6 OK
+2.7 OK
+A3 ALL OK: release 6cc3bee2...8de7 deployed to E:\wr-publisher, PubSid=S-1-5-21-<machine>-1025, AgentSid=S-1-5-21-<machine>-1001
+
+A4 (same elevated window, $pw reused):
+HASH OK - dang chay A4
+H.0 OK C:\WINDOWS\system32
+A4.0 OK (dummy owner.key + vault sentinel)
+A4.1 OK deployed digest=6cc3bee2233d50277a7f63c954c932f50da9292d32cd3e045eb2e5ebd6508de7
+P.1 PASS
+A4 ADMIN PART DONE.
+
+Agent side (non-elevated, after A4): windows-boundary-check.ps1 -> 25/25 PASS, exit 0 (a4-probe-agent.json).
+Publisher side: E:\wr-publisher\outbox\probe-publisher.json, read by the agent -> 12 fields match the P.1 expectations (a4-probe-publisher.json).

@@ -1,0 +1,202 @@
+[
+    {
+        "id":  "agent-identity-not-elevated",
+        "actor":  "agent",
+        "expect":  "ALLOWED",
+        "result":  "ALLOWED",
+        "pass":  true,
+        "detail":  "<HOST>\\<user>"
+    },
+    {
+        "id":  "publisher-user-exists-enabled",
+        "actor":  "-",
+        "expect":  "ALLOWED",
+        "result":  "ALLOWED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "publisher-not-administrator",
+        "actor":  "-",
+        "expect":  "ALLOWED",
+        "result":  "ALLOWED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-cannot-list-data",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-cannot-read-owner-key",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-cannot-write-data",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-cannot-write-app",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-cannot-write-runtime-node",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-cannot-write-outbox",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-cannot-write-logs",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-cannot-write-vault",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-cannot-replace-node-exe",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-cannot-read-app",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-can-read-outbox",
+        "actor":  "agent",
+        "expect":  "ALLOWED",
+        "result":  "ALLOWED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-can-write-inbox",
+        "actor":  "agent",
+        "expect":  "ALLOWED",
+        "result":  "ALLOWED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-junction-in-inbox-to-data-denied",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-integrity-medium",
+        "actor":  "agent",
+        "expect":  "ALLOWED",
+        "result":  "ALLOWED",
+        "pass":  true,
+        "detail":  "sid=S-1-5-21-<machine>-1001 il=S-1-16-8192"
+    },
+    {
+        "id":  "agent-cannot-rename-root-via-parent",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-cannot-change-data-acl",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-cannot-take-ownership-of-data",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-cannot-change-root-acl",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-cannot-list-vault",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-cannot-write-root",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "agent-cannot-list-root",
+        "actor":  "agent",
+        "expect":  "DENIED",
+        "result":  "DENIED",
+        "pass":  true,
+        "detail":  ""
+    },
+    {
+        "id":  "data-acl-has-no-agent-or-broad-ace",
+        "actor":  "-",
+        "expect":  "ALLOWED",
+        "result":  "ALLOWED",
+        "pass":  true,
+        "detail":  "ACL not readable by the agent (expected)"
+    }
+]

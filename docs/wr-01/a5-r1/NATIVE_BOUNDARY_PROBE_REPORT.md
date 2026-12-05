@@ -1,6 +1,6 @@
 # WR-01.A5.R1: native boundary probe report (S2)
 
-**S2 = BLOCKED: checkpoint A0–A4 not yet approved (R1.1 proposal, CP-A).** No Windows user was created, no ACL was changed, nothing was executed elevated, and no probe ran against `E:\wr-publisher` (it does not exist). `SECURITY_BOUNDARY_NATIVE = NOT_RUN`, `A5_SECURITY_GATE = HOLD`.
+**S2 = RUN (CP-A A3 + A4, 2026-12-05): all required native probes PASS.** The owner ran Stage 2 and the admin part of A4 in the hardened elevated shell (proposal R1.4). The agent ran its side non-elevated. `SECURITY_BOUNDARY_NATIVE = PASS (CP-A scope)`, `A5_SECURITY_GATE = HOLD`. See "CP-A A4 result" at the end. The sections before it describe the probe design.
 
 ## What is ready for S2
 
@@ -36,8 +36,26 @@
 
 | Requirement | Status |
 |---|---|
-| T08 native cross-user deny/allow | NOT_RUN (BLOCKED) |
-| T09 native credential sentinel | NOT_RUN (BLOCKED). Sentinel codec tests PASS in fixture only |
-| T10 malicious inbox/IPC | NOT_RUN natively. The bounded inbox reader is specified, not implemented |
+| T08 native cross-user deny/allow | **NATIVE_VERIFIED** (A4, see below) |
+| T09 native credential sentinel | **NATIVE_VERIFIED** for file access: the agent cannot list, read or write `vault\` or read `data\owner.key`; the publisher can read `vault\`. Uses dummy secrets only. DPAPI binding is DEFERRED_TO_CHECKPOINT_C |
+| T10 malicious inbox/IPC | **PARTIAL.** NATIVE_VERIFIED: the agent cannot write `inbox\` through a junction to `data\`, and the publisher cannot write `inbox\`. The bounded inbox reader is still specified only (checkpoint C) |
 
 **CP-A (R1.1):** the `-AsPublisher` mode was removed from the script. It prompted for the wr-publisher password inside an agent process and an agent-writable script, so the agent could capture it. The publisher probe is now block P.1, run in the hardened Administrator shell.
+
+## CP-A A4 result (2026-12-05)
+
+Release `6cc3bee2233d50277a7f63c954c932f50da9292d32cd3e045eb2e5ebd6508de7`, deployed by A3 and re-hashed by A4.1 just before the probes.
+
+| Side | How it ran | Result | Receipt |
+|---|---|---|---|
+| Owner A3 (Stage 2) | elevated `cmd /d` hardened launch → H.0, 2.0–2.7 | `A3 ALL OK`; robocopy 37,442 files, 0 failed; 2.4 digest matches | `evidence/cp-a/a4-owner-run.txt` |
+| Owner A4 admin part | same shell → H.0, A4.0, A4.1, P.1 | `A4.1 OK` digest matches; `P.1 PASS`; `A4 ADMIN PART DONE` | `evidence/cp-a/a4-owner-run.txt` |
+| Agent side | `windows-boundary-check.ps1`, non-elevated, medium IL | **25/25 PASS**, exit 0 | `evidence/cp-a/a4-probe-agent.json` |
+| Publisher side (P.1) | `publisher-probe.cjs` from the sealed release, as `wr-publisher`, cleared environment | **12/12 fields as expected** | `evidence/cp-a/a4-probe-publisher.json` |
+
+The publisher JSON was written by the elevated shell into `outbox\` (admin-owned, agent read-only) and read back by the agent: writeData, readInbox, writeOutbox, readVault, readDeployRecord, keyDiffers, envClean ALLOWED; writeApp, writeRuntime, writeRoot, writeInbox DENIED; user `wr-publisher`.
+
+**Limits of this PASS:**
+- `keyDiffers` compares a dummy random `data\owner.key` (A4.0) with the agent's key. Checkpoint C must replace it with a real key.
+- `data-acl-has-no-agent-or-broad-ace` passes from the agent side because the agent cannot read the ACL. The ACE content check itself is step 2.7 (elevated), which printed `2.7 OK`.
+- Still open: N8 (blocker before checkpoint D), T12 (separate admin account), the R.3 inbox freeze (DOC_VERIFIED only), the bounded inbox reader and DPAPI (checkpoint C).

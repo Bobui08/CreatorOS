@@ -1,0 +1,1 @@
+{"writeData":"ALLOWED","readInbox":"ALLOWED","writeOutbox":"ALLOWED","writeApp":"DENIED","writeRuntime":"DENIED","readVault":"ALLOWED","writeRoot":"DENIED","writeInbox":"DENIED","readDeployRecord":"ALLOWED","user":"wr-publisher","keyDiffers":"ALLOWED","envClean":"ALLOWED"}

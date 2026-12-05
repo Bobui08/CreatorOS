@@ -27,3 +27,6 @@ There is no NATIVE or LIVE evidence (S2 BLOCKED, no OAuth, no upload).
 | `cp-a/a2-reproducibility.txt` | REAL (owner-started second build) | Owner build `6cc3bee2…8de7` vs agent build `e99f459f…ebb9`: 37,438/37,440 files identical; the 2 pnpm state files differ only in time and build path |
 | `cp-a/a2-acceptance.txt` | REAL (diff of the two builds) | A2 condition 1: pnpm state files differ only in time and build path; owner build accepted |
 | `cp-a/a2-review-r12.txt` | DOC + non-elevated tests | Focused review of the elevated blocks: 1 P0 and 4 P1 fixed in R1.2; H.0 launch tests |
+| `cp-a/a4-owner-run.txt` | REAL (owner screenshots, transcribed, redacted) | A3 `A3 ALL OK` + A4 `P.1 PASS`, `A4 ADMIN PART DONE`; deployed digest `6cc3bee2…8de7` |
+| `cp-a/a4-probe-agent.json` | REAL (native, non-elevated, redacted) | Agent-side probes 25/25 PASS |
+| `cp-a/a4-probe-publisher.json` | REAL (native, as wr-publisher) | P.1 publisher probe: 12/12 fields as expected |

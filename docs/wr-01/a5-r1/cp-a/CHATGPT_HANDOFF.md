@@ -6,7 +6,7 @@ Repository: `E:\Downloads\wr-studio`, local commits only. Read these files in or
 3. `evidence/cp-a/a2-review-r12.txt`: the focused review (1 P0 and 4 P1, all fixed).
 4. `evidence/cp-a/a1-stage1.txt`, `a2-reproducibility.txt`, `a2-acceptance.txt`: release build and trust.
 5. `cp-a/A3_ONE_PASTE.ps1.txt` (`a95cd4d9…`) and `cp-a/A4_ONE_PASTE.ps1.txt` (`3fa42086…`). Both are generated mechanically from the proposal blocks.
-6. After A3/A4 run: `NATIVE_BOUNDARY_PROBE_REPORT.md` and `evidence/cp-a/a4-*`.
+6. **A3/A4 done (2026-12-05), all PASS:** `NATIVE_BOUNDARY_PROBE_REPORT.md` ("CP-A A4 result") and `evidence/cp-a/a4-owner-run.txt`, `a4-probe-agent.json`, `a4-probe-publisher.json`.
 
 ## What changed since the CONDITIONAL GO A2
 
@@ -27,4 +27,4 @@ Repository: `E:\Downloads\wr-studio`, local commits only. Read these files in or
 
 ## Flags
 
-SECURITY_BOUNDARY_NATIVE = NOT_RUN (pending A3/A4) · A5_SECURITY_GATE = HOLD · LIVE_PUBLISHING_READY = NO · OAUTH_LIVE = NOT_RUN · LIVE_UPLOAD = NOT_RUN · NATIVE_SCHEDULING_LIVE = NOT_RUN · HUMAN_PLAYBACK = PENDING_OWNER · MACOS = NOT_RUN · FACEBOOK_LIVE = BLOCKED · TIKTOK = MANUAL_REQUIRED · EXTRA_COST = $0 · A6 = NOT_STARTED
+SECURITY_BOUNDARY_NATIVE = PASS (CP-A scope, 2026-12-05) · A5_SECURITY_GATE = HOLD · LIVE_PUBLISHING_READY = NO · OAUTH_LIVE = NOT_RUN · LIVE_UPLOAD = NOT_RUN · NATIVE_SCHEDULING_LIVE = NOT_RUN · HUMAN_PLAYBACK = PENDING_OWNER · MACOS = NOT_RUN · FACEBOOK_LIVE = BLOCKED · TIKTOK = MANUAL_REQUIRED · EXTRA_COST = $0 · A6 = NOT_STARTED
