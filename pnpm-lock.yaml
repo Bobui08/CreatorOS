@@ -93,12 +93,18 @@ importers:
       '@wr/planner':
         specifier: workspace:*
         version: link:../../packages/planner
+      '@wr/publishing':
+        specifier: workspace:*
+        version: link:../../packages/publishing
       '@wr/server':
         specifier: workspace:*
         version: link:../server
       '@wr/service':
         specifier: workspace:*
         version: link:../../packages/service
+      '@wr/storage':
+        specifier: workspace:*
+        version: link:../../packages/storage
       '@wr/testing':
         specifier: workspace:*
         version: link:../../packages/testing
@@ -240,6 +246,9 @@ importers:
       '@wr/storage':
         specifier: workspace:*
         version: link:../storage
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/research:
     dependencies:

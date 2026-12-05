@@ -1,0 +1,216 @@
+// WR-01.A5.R1.CP-C owner-facing publisher commands (run as wr-publisher from the sealed release; see publisher-entry.ts).
+// Output is one JSON line per step on stdout (the owner's elevated window reads it). No secret, key or token is ever
+// printed. Commands that change state re-check the startup invariants first and refuse on any hard problem.
+import { randomBytes } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import readline from 'node:readline';
+import { AtomicSealedFs, DpapiCodec, initPublisherKey, loadPublisherAuthority, publisherKeyState, rotatePublisherKey, SealedFileKeychain, systemClock, type OwnerAuthority, type Principal } from '@wr/core';
+import { getCanaryBinding, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
+import { migrate, openDb, scope, type Db, type Scope } from '@wr/storage';
+
+const out = (o: unknown) => process.stdout.write(JSON.stringify(o) + '\n');
+const ID = /^[a-z0-9_-]{1,64}$/;
+
+function readRecord(root: string): { pubSid: string; agentSid: string; digest: string } {
+  const f = path.join(root, 'deploy-record.json');
+  if (fs.lstatSync(f).isSymbolicLink()) throw new Error('DEPLOY_RECORD_LINK');
+  const r = JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, '')) as Record<string, unknown>;
+  if (typeof r['pubSid'] !== 'string' || typeof r['agentSid'] !== 'string' || typeof r['digest'] !== 'string') throw new Error('DEPLOY_RECORD_INVALID');
+  return { pubSid: r['pubSid'], agentSid: r['agentSid'], digest: r['digest'] };
+}
+function check(root: string): StartupReport {
+  return startupProblems(
+    { root, record: readRecord(root), env: { ...process.env }, execPath: process.execPath, cwd: process.cwd(), globalPaths: nodeGlobalPaths(), keyState: publisherKeyState(path.join(root, 'data')) },
+    windowsProbes(process.env['SystemRoot'] ?? 'C:\\Windows'),
+  );
+}
+function writeOutbox(root: string, name: string, body: unknown) {
+  const f = path.join(root, 'outbox', name);
+  const tmp = `${f}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(body, null, 2), { flag: 'wx' });
+  fs.renameSync(tmp, f);
+}
+// one shared reader: a second readline on the same stdin could lose lines the first one already buffered
+let lines: AsyncIterator<string> | null = null;
+async function readLine(): Promise<string> {
+  lines ??= readline.createInterface({ input: process.stdin, terminal: false })[Symbol.asyncIterator]();
+  const n = await lines.next();
+  return n.done ? '' : String(n.value).slice(0, 200);
+}
+
+/** Human playback is a SEPARATE explicit owner statement (review P2-3), never implied by the binding phrase. */
+async function confirmPlayback(db: Db, authority: OwnerAuthority, owner: Principal, s: Scope, approvalId: string, sha: string): Promise<string> {
+  const pPhrase = `PLAYBACK ${approvalId} ${sha.slice(0, 16)} ${randomBytes(4).toString('hex')}`;
+  out({ step: 'playback', statement: `I watched and listened to the whole master ${sha} (CP-B ${approvalId}).`, typeExactly: pPhrase, skip: 'type anything else to skip; run record-playback later' });
+  if ((await readLine()).trim() !== pPhrase) return 'NOT_RECORDED';
+  const rec = recordHumanPlayback(db, systemClock, authority, owner, s, sha, `CP-B ${approvalId}: owner typed the playback confirmation in the elevated window at ${systemClock.nowIso()}`);
+  // a record already present for this key is returned unchanged: report it only if it verifies under the current key
+  return humanPlaybackProblems(authority, s, rec, sha).length ? 'EXISTING_RECORD_INVALID' : 'RECORDED';
+}
+
+export async function runPublisherCli(root: string, argv: string[]): Promise<number> {
+  const [cmd, ...a] = argv;
+  const data = path.join(root, 'data');
+  let rep: StartupReport;
+  try {
+    rep = check(root);
+  } catch (e) {
+    out({ ok: false, step: 'startup', problems: [`STARTUP_CHECK_FAILED:${(e as Error).message}`.slice(0, 120)] });
+    return 2;
+  }
+  out({ step: 'startup', publishing: rep.publishing, problems: rep.problems });
+  if (cmd === 'status') return rep.problems.length ? 1 : 0;
+  if (hardProblems(rep).length) {
+    out({ ok: false, refused: cmd ?? null, reason: 'HARD_STARTUP_PROBLEMS' });
+    return 2;
+  }
+  const keyCodec = new DpapiCodec('owner-key/2');
+  switch (cmd) {
+    case 'key-init': {
+      const r = initPublisherKey(data, keyCodec, systemClock.nowIso());
+      out({ ok: true, step: 'key-init', keyId: r.keyId, retiredLegacyTestOnlyKey: r.retiredLegacy });
+      return 0;
+    }
+    case 'key-rotate': {
+      const r = rotatePublisherKey(data, keyCodec, systemClock.nowIso(), a[0] ?? '');
+      out({ ok: true, step: 'key-rotate', keyId: r.keyId, revokedKeyId: r.revoked });
+      return 0;
+    }
+    case 'dpapi-probe': {
+      // C06/C07 dummy round trip as wr-publisher, then a copy of the sealed blob for the agent-side cross-user test.
+      const kc = new SealedFileKeychain(path.join(root, 'vault', 'probe'), new DpapiCodec('vault/1'), new AtomicSealedFs());
+      const ref = 'wr/probe/probe/youtube/dummy';
+      const dummy = `DUMMY-NOT-A-SECRET-${Date.now().toString(36)}`;
+      kc.set(ref, dummy);
+      const back = kc.get(ref) === dummy;
+      kc.set(ref, dummy + '-2');
+      const updated = kc.get(ref) === dummy + '-2';
+      const blob = fs.readdirSync(path.join(root, 'vault', 'probe')).find((n) => n.endsWith('.sealed'))!;
+      fs.copyFileSync(path.join(root, 'vault', 'probe', blob), path.join(root, 'outbox', 'dpapi-probe.sealed'));
+      kc.delete(ref);
+      out({ ok: back && updated && kc.get(ref) === null, step: 'dpapi-probe', roundTrip: back, update: updated, deleted: kc.get(ref) === null, blobForAgent: 'outbox\\dpapi-probe.sealed' });
+      return back && updated ? 0 : 1;
+    }
+    case 'bind-canary': {
+      // a = [ws, ch, approvalId, artifactSha256, assetRightsDigest]: the owner types the ids from the GO; the receipt in
+      // inbox is untrusted. Only the BINDING_SUBMISSION for exactly these ids is read (junk stays untouched; review P2-2).
+      const [ws = '', ch = '', approvalId = '', sha = '', rightsDigest = ''] = a;
+      if (!ID.test(ws) || !ID.test(ch) || !/^wr01-a5r1-cpb-[a-f0-9]{16}$/.test(approvalId) || !/^[a-f0-9]{64}$/.test(sha) || !/^[a-f0-9]{64}$/.test(rightsDigest)) {
+        out({ ok: false, step: 'bind-canary', reason: 'ARGS_INVALID', usage: 'bind-canary <ws> <ch> <approvalId> <artifactSha256> <assetRightsDigest>' });
+        return 2;
+      }
+      if (rep.problems.length) {
+        out({ ok: false, step: 'bind-canary', reason: 'PUBLISHER_NOT_ENABLED', problems: rep.problems });
+        return 2;
+      }
+      const authority = loadPublisherAuthority(data, keyCodec);
+      const db = openDb(path.join(data, 'publisher.db'));
+      try {
+        migrate(db);
+        const s = scope(ws, ch);
+        const spool = new PublisherSpool(path.join(data, 'spool'));
+        const ledger = new InboxLedger(path.join(data, 'inbox-state'));
+        const wanted = (pl: unknown) => {
+          // the owner-typed rights digest is part of the selection (re-review P2): a decoy with another rights document,
+          // or the real one after an owner typo, is never accepted and never takes a pending slot
+          const r = (pl as { receipt?: { approvalId?: unknown; assetRightsDigest?: unknown; artifact?: { artifactSha256?: unknown } } }).receipt;
+          return r?.approvalId === approvalId && r?.artifact?.artifactSha256 === sha && r?.assetRightsDigest === rightsDigest;
+        };
+        const scan = scanInbox({
+          inboxDir: path.join(root, 'inbox'), ledger, spool, nowIso: systemClock.nowIso(), offerUnfinished: true,
+          select: (r) => r.kind === 'BINDING_SUBMISSION' && r.workspaceId === ws && r.channelId === ch && wanted(r.payload),
+        });
+        out({ step: 'inbox', offered: scan.accepted.map((r) => r.requestId), rejected: scan.rejected, flooded: scan.flooded });
+        let prep: ReturnType<typeof prepareCanaryBinding> | null = null;
+        let reqId = '';
+        for (const sub of scan.accepted) {
+          if (sub.kind !== 'BINDING_SUBMISSION') continue;
+          const r = sub.payload.receipt as { artifact?: { sizeBytes?: number } };
+          let master: { sha256: string; bytes: number } | null = null;
+          try {
+            master = spool.refFor(sha, Number(r.artifact?.sizeBytes ?? 0));
+          } catch {
+            master = null;
+          }
+          try {
+            prep = prepareCanaryBinding(s, sub.payload.receipt, { spoolMaster: master, assetRights: sub.payload.assetRights, expectedApprovalId: approvalId, expectedArtifactSha256: sha, expectedAssetRightsDigest: rightsDigest });
+            reqId = sub.requestId;
+            break;
+          } catch (e) {
+            const msg = (e as Error).message.slice(0, 200);
+            // a decoy or tampered submission is finished as REJECTED, so it cannot block or shadow the real one
+            ledger.markDone(sub.requestId, 'REJECTED', { reason: msg, nowIso: systemClock.nowIso() });
+            out({ step: 'inbox', rejectedRequest: sub.requestId, reason: msg });
+          }
+        }
+        if (!prep) {
+          out({ ok: false, step: 'bind-canary', reason: 'NO_VALID_BINDING_SUBMISSION' });
+          return 1;
+        }
+        out({ step: 'subject', subject: prep.subject, typeExactly: prep.phrase });
+        const typed = await readLine();
+        if (typed.trim() !== prep.phrase) {
+          // the request stays ACCEPTED and is offered again on the next run (a typo never burns it)
+          out({ ok: false, step: 'bind-canary', reason: 'OWNER_CONFIRMATION_MISMATCH', requestKeptForRetry: reqId });
+          return 1;
+        }
+        const owner = authority.mintOwner('owner-console');
+        const b = sealCanaryBinding(db, systemClock, authority, owner, s, prep, typed);
+        ledger.markDone(reqId, 'DONE', { nowIso: systemClock.nowIso() });
+        const playback = await confirmPlayback(db, authority, owner, s, approvalId, sha);
+        const res = { ok: playback === 'RECORDED', step: 'bind-canary', approvalId, artifactSha256: sha, assetRightsDigest: b.assetRightsDigest, keyId: b.keyId, boundAt: b.boundAt, validUntil: b.validUntil, authorizesUpload: false, binding: 'TRUSTED_BOUND', humanPlayback: playback };
+        writeOutbox(root, `canary-binding-${approvalId}.json`, res);
+        out(res);
+        return res.ok ? 0 : 1;
+      } finally {
+        db.close();
+        process.stdin.pause();
+      }
+    }
+    case 'record-playback': {
+      // separate owner command (re-review P2-a): records human playback for a master that already has a valid trusted
+      // binding under the CURRENT key (e.g. after a skipped/mistyped playback phrase, or after an approved rotation)
+      const [ws = '', ch = '', approvalId = '', sha = ''] = a;
+      if (!ID.test(ws) || !ID.test(ch) || !/^wr01-a5r1-cpb-[a-f0-9]{16}$/.test(approvalId) || !/^[a-f0-9]{64}$/.test(sha)) {
+        out({ ok: false, step: 'record-playback', reason: 'ARGS_INVALID', usage: 'record-playback <ws> <ch> <approvalId> <artifactSha256>' });
+        return 2;
+      }
+      if (rep.problems.length) {
+        out({ ok: false, step: 'record-playback', reason: 'PUBLISHER_NOT_ENABLED', problems: rep.problems });
+        return 2;
+      }
+      const authority = loadPublisherAuthority(data, keyCodec);
+      const db = openDb(path.join(data, 'publisher.db'));
+      try {
+        migrate(db);
+        const s = scope(ws, ch);
+        const b = getCanaryBinding(db, s, approvalId, authority.keyId!);
+        if (!b || b.artifactSha256 !== sha) {
+          out({ ok: false, step: 'record-playback', reason: 'NO_TRUSTED_BINDING_FOR_THIS_MASTER_UNDER_CURRENT_KEY' });
+          return 1;
+        }
+        const playback = await confirmPlayback(db, authority, authority.mintOwner('owner-console'), s, approvalId, sha);
+        out({ ok: playback === 'RECORDED', step: 'record-playback', approvalId, artifactSha256: sha, keyId: authority.keyId, humanPlayback: playback });
+        return playback === 'RECORDED' ? 0 : 1;
+      } finally {
+        db.close();
+        process.stdin.pause();
+      }
+    }
+    case 'inbox-reject': {
+      // owner purge: finish one ACCEPTED-but-unfinished request as REJECTED (frees its pending slot)
+      const id = a[0] ?? '';
+      if (!/^[A-Za-z0-9._-]{1,128}$/.test(id)) {
+        out({ ok: false, step: 'inbox-reject', reason: 'ARGS_INVALID' });
+        return 2;
+      }
+      const rec = new InboxLedger(path.join(data, 'inbox-state')).markDone(id, 'REJECTED', { reason: 'OWNER_PURGED', nowIso: systemClock.nowIso() });
+      out({ ok: true, step: 'inbox-reject', requestId: id, state: rec.state });
+      return 0;
+    }
+    default:
+      out({ ok: false, reason: 'UNKNOWN_COMMAND', commands: ['status', 'key-init', 'key-rotate <currentKeyId>', 'dpapi-probe', 'bind-canary <ws> <ch> <approvalId> <sha256> <assetRightsDigest>', 'record-playback <ws> <ch> <approvalId> <sha256>', 'inbox-reject <requestId>'] });
+      return 2;
+  }
+}

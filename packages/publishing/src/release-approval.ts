@@ -25,6 +25,12 @@ function insertReceipt(db: Db, clock: Clock, s: Scope, kind: string, effectKey: 
 }
 const isUnique = (e: unknown) => /UNIQUE constraint failed/i.test(String((e as Error)?.message ?? e));
 
+/**
+ * Effect key of the playback record. Records sealed by a TRUSTED publisher key (CP-C) are kept per key id, so after an
+ * owner-approved key rotation a fresh record can be made under the new key (CP-C re-review P2-a); legacy keyless
+ * authorities keep the A4 key unchanged.
+ */
+const playbackKey = (s: Scope, masterSha256: string, keyId: string | null) => `playback:${s.ws}:${s.ch}:${masterSha256}${keyId ? `:${keyId}` : ''}`;
 /** Owner records that they reviewed THIS exact master (sha256). Never transferable to another file. */
 export function recordHumanPlayback(db: Db, clock: Clock, authority: OwnerAuthority, principal: Principal, s: Scope, masterSha256: string, statement: string): HumanPlayback {
   requireOwner(principal, 'recording human playback approval');
@@ -32,15 +38,15 @@ export function recordHumanPlayback(db: Db, clock: Clock, authority: OwnerAuthor
   const base = { masterSha256, statement, recordedAt };
   const rec = HumanPlaybackSchema.parse({ ...base, seal: authority.seal(playbackSealInput(base, s)) });
   try {
-    insertReceipt(db, clock, s, 'HUMAN_PLAYBACK', `playback:${s.ws}:${s.ch}:${masterSha256}`, rec);
+    insertReceipt(db, clock, s, 'HUMAN_PLAYBACK', playbackKey(s, masterSha256, authority.keyId), rec);
   } catch (e) {
-    if (isUnique(e)) return getHumanPlayback(db, s, masterSha256)!;
+    if (isUnique(e)) return getHumanPlayback(db, s, masterSha256, authority.keyId)!;
     throw e;
   }
   return rec;
 }
-export function getHumanPlayback(db: Db, s: Scope, masterSha256: string): HumanPlayback | null {
-  const r = db.get<Row>(`SELECT body_json, created_at, intent_id FROM receipts WHERE workspace_id = ? AND channel_id = ? AND effect_key = ?`, [s.ws, s.ch, `playback:${s.ws}:${s.ch}:${masterSha256}`]);
+export function getHumanPlayback(db: Db, s: Scope, masterSha256: string, keyId: string | null = null): HumanPlayback | null {
+  const r = db.get<Row>(`SELECT body_json, created_at, intent_id FROM receipts WHERE workspace_id = ? AND channel_id = ? AND effect_key = ?`, [s.ws, s.ch, playbackKey(s, masterSha256, keyId)]);
   return r ? HumanPlaybackSchema.parse(JSON.parse(r.body_json)) : null;
 }
 export function humanPlaybackProblems(authority: OwnerAuthority | null, s: Scope, p: HumanPlayback | null, masterSha256: string): string[] {
@@ -57,7 +63,7 @@ export function approveRelease(db: Db, clock: Clock, authority: OwnerAuthority, 
   const scope = ReleaseApprovalScopeSchema.parse(rawScope);
   if (scope.workspaceId !== s.ws || scope.channelId !== s.ch) throw new AppError('SCOPE_VIOLATION', 'approval scope is for another channel');
   if (scope.mode !== 'FIXTURE') throw new AppError('LIVE_DISABLED', 'A5 cannot approve LIVE publishing (LIVE_PUBLISHING_READY = NO)');
-  const pb = getHumanPlayback(db, s, scope.masterSha256);
+  const pb = getHumanPlayback(db, s, scope.masterSha256, authority.keyId);
   const pbp = humanPlaybackProblems(authority, s, pb, scope.masterSha256);
   if (pbp.length) throw new AppError('APPROVAL_REQUIRED', pbp.join(','));
   if (humanPlaybackDigest(pb!) !== scope.humanPlaybackDigest) throw new AppError('VALIDATION_FAILED', 'HUMAN_PLAYBACK_DIGEST_MISMATCH');

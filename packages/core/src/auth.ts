@@ -33,8 +33,19 @@ const KEY_FILE = 'owner.key';
 
 export class OwnerAuthority {
   private readonly key: Buffer;
-  private constructor(key: Buffer) {
+  /** CP-C: id of the trusted publisher key (null for legacy/ephemeral/test authorities). Never the key itself. */
+  readonly keyId: string | null;
+  private constructor(key: Buffer, keyId: string | null = null) {
     this.key = key;
+    this.keyId = keyId;
+  }
+  /**
+   * CP-C S4: authority over the trusted publisher key (loaded and unsealed by publisher-key.ts only). The legacy
+   * plain-hex `owner.key` (CP-A dummy, TEST_ONLY) never goes through here.
+   */
+  static fromTrustedKey(key: Buffer, keyId: string): OwnerAuthority {
+    if (key.length !== 32 || !/^pk-[a-f0-9]{16}$/.test(keyId)) throw new AppError('INTERNAL', 'trusted key shape');
+    return new OwnerAuthority(Buffer.from(key), keyId);
   }
   /** Create the key on first use (mode 0600 where supported). Only trusted owner entrypoints call this. */
   static loadOrCreate(dataDir: string): OwnerAuthority {
@@ -64,10 +75,16 @@ export class OwnerAuthority {
   static forTest(seed = 'test'): OwnerAuthority {
     return new OwnerAuthority(createHmac('sha256', 'wr-test').update(seed).digest());
   }
+  private readonly minted = new WeakSet<object>();
   mintOwner(sessionId = 'owner'): Principal {
     const p = Object.freeze({ kind: 'owner' as const, id: sessionId });
     OWNER_PRINCIPALS.add(p);
+    this.minted.add(p);
     return p;
+  }
+  /** CP-C: true only for an owner principal minted by THIS authority (a dummy-key session cannot act for the trusted key). */
+  owns(p: Principal | null | undefined): boolean {
+    return !!p && isOwner(p) && this.minted.has(p);
   }
   seal(input: unknown): string {
     return createHmac('sha256', this.key).update(canonicalJson(input)).digest('hex');

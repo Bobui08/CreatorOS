@@ -9,3 +9,5 @@ export * from './budget.ts';
 export * from './artifacts.ts';
 export * from './keychain.ts';
 export * from './transfer.ts';
+export * from './dpapi.ts';
+export * from './publisher-key.ts';

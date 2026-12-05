@@ -1,4 +1,5 @@
 import { sha256Hex, type PublishTransport, type TransportCtx, type TransportRequest, type TransportResult } from '@wr/contracts';
+import { SyncLiveTransport } from './live/sync-transport.ts';
 import { ENDPOINTS, isObj, normalizeInstant } from './capabilities.ts';
 
 /**
@@ -356,4 +357,38 @@ export class FixtureRemote {
 /** Convenience: an IsoInstant (no ms) n seconds after the remote clock. */
 export function fixtureInstant(remote: FixtureRemote, plusSec: number): string {
   return normalizeInstant(new Date(remote.now() + plusSec * 1000).toISOString()) as string;
+}
+
+// ---------- CP-C S6: the real live executor over a fixture (no network) ----------
+/**
+ * A pinned FIXTURE transport whose requests go through the real live executor (`executeLive` in a worker: URL allowlist,
+ * bearer header, streamed verified upload, bounded response parsing, AMBIGUOUS classification) and are answered by
+ * `inner` (scripts and/or FixtureRemote). The live gate accepts it only because it is constructed here and pinned like
+ * FixtureTransport; a SyncLiveTransport in live mode stays refused.
+ */
+export interface LiveExecutorFixture extends PublishTransport {
+  readonly exchanges: { op: string; method: string; url: string; tokenMatches: boolean; contentType: string | null }[];
+}
+export function fixtureViaLiveExecutor(inner: FixtureTransport, tokenFor: (credentialRef: string) => string | null): LiveExecutorFixture {
+  const exchanges: LiveExecutorFixture['exchanges'] = [];
+  let currentRef = '';
+  const t = new SyncLiveTransport({
+    mode: 'fixture',
+    tokenFor: (ref) => {
+      currentRef = ref;
+      return tokenFor(ref);
+    },
+    fixture: (req, h) => {
+      const expected = tokenFor(currentRef);
+      const tokenMatches = !!expected && sha256Hex(expected) === h.tokenSha256;
+      exchanges.push({ op: req.op, method: h.method, url: h.url.replace(/upload_id=[^&]+/, 'upload_id=REDACTED'), tokenMatches, contentType: h.contentType });
+      if (!tokenMatches) return { status: 401, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ error: { code: 401, errors: [{ reason: 'authError' }] } }) };
+      const r = inner.send(req, { credentialRef: currentRef });
+      if (r.kind === 'NOT_SENT') return { fail: 'NOT_SENT', reason: r.reason };
+      if (r.kind === 'AMBIGUOUS') return { fail: 'AMBIGUOUS', reason: r.reason };
+      return { status: r.status, headers: r.headers, body: r.body === undefined || r.body === null ? '' : JSON.stringify(r.body) };
+    },
+  });
+  FIXTURE_TRANSPORTS.add(t);
+  return Object.assign(t, { exchanges }) as unknown as LiveExecutorFixture;
 }

@@ -50,6 +50,11 @@ export interface A5DispatchDeps {
   keychain: Keychain;
   transport: PublishTransport;
   adapters: Partial<Record<Platform, PublisherAdapter>>;
+  /**
+   * CP-C (CR-CPB-03): extra gate supplied by the native publisher runtime (trusted canary binding, rights and revocation).
+   * Evaluated with every other check here, so it also runs at the final pre-network boundary. It can only add refusals.
+   */
+  extraGate?: (s: Scope, x: A5DispatchInput) => string[];
 }
 export interface A5DispatchInput {
   intentId: string;
@@ -132,9 +137,18 @@ export function a5DispatchProblems(d: A5DispatchDeps, s: Scope, x: A5DispatchInp
   if (x.planAuthorization.id !== sc.planAuthorizationId) out.push('PLAN_AUTHORIZATION_MISMATCH');
   out.push(...authorizationProblems(db, authority, clock, s, x.planAuthorization));
   if (x.planAuthorization.scope.accountIds[intent.destination] !== intent.accountId) out.push('ACCOUNT_NOT_IN_PLAN_AUTHORIZATION');
-  const pb = getHumanPlayback(db, s, sc.masterSha256);
+  const pb = getHumanPlayback(db, s, sc.masterSha256, authority?.keyId ?? null);
   out.push(...humanPlaybackProblems(authority, s, pb, sc.masterSha256));
   if (pb && humanPlaybackDigest(pb) !== sc.humanPlaybackDigest) out.push('HUMAN_PLAYBACK_DIGEST_MISMATCH');
+  // a trusted (CP-C) authority means the native publisher runtime: it must supply the binding gate (review P2-4)
+  if (authority?.keyId && !d.extraGate) out.push('CANARY_BINDING_GATE_MISSING');
+  if (d.extraGate) {
+    try {
+      out.push(...d.extraGate(s, x));
+    } catch (e) {
+      out.push(`EXTRA_GATE_FAILED:${(e as Error).message}`.slice(0, 120));
+    }
+  }
   // the actual bytes: verified spool copy, not a mutable path
   try {
     d.spool.refFor(sc.masterSha256, sc.masterBytes);

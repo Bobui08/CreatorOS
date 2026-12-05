@@ -4,5 +4,5 @@
   "version": "0.1.0",
   "type": "module",
   "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@wr/contracts": "workspace:*","@wr/service": "workspace:*","@wr/core": "workspace:*","@wr/server": "workspace:*","@wr/planner": "workspace:*","@wr/testing": "workspace:*" }
+  "dependencies": { "@wr/contracts": "workspace:*","@wr/service": "workspace:*","@wr/core": "workspace:*","@wr/server": "workspace:*","@wr/planner": "workspace:*","@wr/testing": "workspace:*","@wr/publishing": "workspace:*","@wr/storage": "workspace:*" }
 }
