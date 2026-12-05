@@ -40,7 +40,13 @@ function Get-Snapshot {   # names/sizes/times of the publisher's own state: must
   ($ds | Sort-Object) -join "`n"
 }
 function Save-Journal($o) { $t = "$JournalPath.tmp"; ($o | ConvertTo-Json -Compress) | Set-Content -LiteralPath $t -Encoding UTF8; Move-Item -LiteralPath $t -Destination $JournalPath -Force }
-function Save-Record($rec) { $f = Join-Path $Root 'deploy-record.json'; $t = "$f.tmp"; ($rec | ConvertTo-Json -Compress) | Set-Content -LiteralPath $t -Encoding UTF8; Move-Item -LiteralPath $t -Destination $f -Force }
+# the replaced file is a NEW file: re-grant wr-publisher read (A3 2.7 granted it on the original), or every publisher
+# start fails reading the record. No publisher process runs during an update (checked above).
+function Save-Record($rec) {
+  $f = Join-Path $Root 'deploy-record.json'; $t = "$f.tmp"
+  ($rec | ConvertTo-Json -Compress) | Set-Content -LiteralPath $t -Encoding UTF8; Move-Item -LiteralPath $t -Destination $f -Force
+  if (-not $Fixture) { icacls.exe $f /grant "*$($rec.pubSid):(R)" | Out-Null; if ($LASTEXITCODE) { Fail "icacls deploy-record $LASTEXITCODE" } }
+}
 function Remove-Tree([string]$p) { if (Test-Path -LiteralPath $p) { cmd.exe /d /c "rmdir /s /q `"$p`"" 2>$null; if (Test-Path -LiteralPath $p) { Fail "could not remove $p (locked or admin-locked item); stop and inspect" } } }
 function Move-Checked([string]$a, [string]$b) { if (Test-Link $a) { Fail "link at $a" }; [IO.Directory]::Move($a, $b) }
 # Idempotent restore (review P2-5/P2-6): for each part whose <part>.prev exists, the part in place (if any) is set aside
