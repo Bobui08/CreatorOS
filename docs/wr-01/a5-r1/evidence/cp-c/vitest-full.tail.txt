@@ -1,0 +1,4 @@
+ Test Files  42 passed (42)
+      Tests  501 passed (501)
+   Duration  108.81s (tests 92%, import 7%)
+EXIT 0

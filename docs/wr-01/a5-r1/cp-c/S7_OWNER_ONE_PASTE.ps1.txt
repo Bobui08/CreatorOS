@@ -1,0 +1,71 @@
+# WR-01.A5.R1.CP-C S7 OWNER ONE-PASTE: H.0, U.1 release update, then the publisher launcher (no command is run).
+# Paste ONLY after the exact owner approval of S7 (digest of this file in CP_C_HANDOFF.md). Same elevated window as CP-A:
+# Win+X > Terminal (Admin) is NOT used; start `powershell.exe -NoProfile` elevated as in cp-a/A3_HUONG_DAN.md step 3.
+# It stops at the first error. It never asks for a password except the Windows credential dialog for wr-publisher.
+. {
+$ErrorActionPreference = 'Stop'
+# H.0 harden THIS elevated shell (unchanged from CP-A A4)
+. {
+$sys = [Environment]::SystemDirectory
+if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'not elevated' }
+if ($PSHOME -ne "$sys\WindowsPowerShell\v1.0") { throw "unexpected PSHOME $PSHOME" }
+if (-not ([Environment]::GetCommandLineArgs() | Where-Object { $_ -ieq '-NoProfile' })) { throw 'start the shell with -NoProfile' }
+if (@(Get-ChildItem Env: | Where-Object { $_.Name -match '^(COR_|COMPLUS_)' }).Count) { throw 'CLR profiler/COMPLUS variables are set' }
+$pf = [Environment]::GetFolderPath('ProgramFiles') + '\WindowsPowerShell\Modules'
+foreach ($m in $env:PSModulePath.Split(';') | Where-Object { $_ }) { if ($m.TrimEnd('\') -notin "$PSHOME\Modules", $pf) { throw "module path not admin-only: $m" } }
+$env:PSModulePath = "$PSHOME\Modules"
+$env:PATH = "$sys;$(Split-Path $sys -Parent)"
+$env:PATHEXT = '.COM;.EXE'
+Remove-Item Env:NODE_OPTIONS, Env:NODE_PATH -ErrorAction SilentlyContinue
+$bad = @(Get-Module | Where-Object { $_.Path -and -not $_.Path.StartsWith($PSHOME, [StringComparison]::OrdinalIgnoreCase) -and -not $_.Path.StartsWith("$pf\", [StringComparison]::OrdinalIgnoreCase) })
+if ($bad.Count) { throw "module loaded from a non-admin path: $($bad.Path -join ', ')" }
+foreach ($x in 'icacls.exe','robocopy.exe','cmd.exe') { if ((Get-Command $x -CommandType Application).Source -ne "$sys\$x") { throw "$x does not resolve to System32" } }
+"H.0 OK $sys"
+}
+
+# U.1 release update (journaled; the previous release stays as app.prev/runtime.prev for rollback)
+. {
+$Root = 'E:\wr-publisher'
+$Rel = 'E:\Downloads\wr-studio\.tmp\wr-release\baf06d26177ce89db53b2ecc5dbf92d9fe2bd3a1'
+$Digest = '42915b4376ebd431e05fb50c3d1651c965233567d32b420f130275babcc24c3e'
+$ScriptSha = '331c0351a3af8ad2a3424445ff615b243afd85501c9a622c90b5ac8dd3656b48'
+# the update script is read ONCE from the build, hash-checked in memory, and written into the admin-only root:
+# the agent-writable build folder can not swap it after the check
+$bytes = [IO.File]::ReadAllBytes("$Rel\app\scripts\native-boundary\cpc\update-release.ps1")
+$h = -join ([Security.Cryptography.SHA256]::Create().ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') })
+if ($h -ne $ScriptSha) { throw "update-release.ps1 hash mismatch: $h" }
+$tools = "$Root\.tools"
+if (Test-Path -LiteralPath $tools) { if ((Get-Item -LiteralPath $tools -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'link: .tools' } } else { New-Item -ItemType Directory -Path $tools | Out-Null }
+if ((Get-Acl -LiteralPath $tools).GetOwner([Security.Principal.SecurityIdentifier]).Value -ne 'S-1-5-32-544') { throw '.tools not admin-owned' }
+$u = "$tools\update-release.ps1"; [IO.File]::WriteAllBytes($u, $bytes)
+$ps = "$([Environment]::SystemDirectory)\WindowsPowerShell\v1.0\powershell.exe"
+& $ps -NoProfile -ExecutionPolicy Bypass -File $u -Root $Root -Mode Update -Rel $Rel -Digest $Digest -DryRun
+if ($LASTEXITCODE) { throw "dry run failed ($LASTEXITCODE)" }
+& $ps -NoProfile -ExecutionPolicy Bypass -File $u -Root $Root -Mode Update -Rel $Rel -Digest $Digest
+if ($LASTEXITCODE) { throw "update failed ($LASTEXITCODE): run  & $ps -NoProfile -ExecutionPolicy Bypass -File $u -Root $Root -Mode Resume" }
+'U.1 OK'
+}
+
+# U.2 publisher launcher: defines Invoke-Pub only. Run the commands of RELEASE_UPDATE_AND_ROLLBACK.md section 4 by hand.
+function global:Invoke-Pub([Parameter(ValueFromRemainingArguments = $true)][string[]]$cmdArgs) {
+  $Root = 'E:\wr-publisher'; $sys = [Environment]::SystemDirectory
+  if (-not ($global:pubSec -is [Security.SecureString])) { $global:pubSec = (Get-Credential -UserName 'wr-publisher' -Message 'wr-publisher').Password }
+  foreach ($a in $cmdArgs) { if ($a -notmatch '^[A-Za-z0-9_.-]{1,80}$') { throw "argument not allowed: $a" } }
+  $psi = New-Object System.Diagnostics.ProcessStartInfo
+  $psi.FileName = "$Root\runtime\node\node.exe"
+  $psi.Arguments = (@("`"$Root\app\apps\cli\src\publisher-entry.ts`"", "`"$Root`"") + $cmdArgs) -join ' '
+  $psi.UserName = 'wr-publisher'; $psi.Domain = '.'; $psi.Password = $global:pubSec
+  $psi.LoadUserProfile = $true; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true; $psi.WorkingDirectory = "$Root\app"
+  $psi.RedirectStandardOutput = $true; $psi.RedirectStandardInput = $true
+  $psi.EnvironmentVariables.Clear()
+  $psi.EnvironmentVariables['SystemRoot'] = (Split-Path $sys -Parent); $psi.EnvironmentVariables['PATH'] = $sys
+  $psi.EnvironmentVariables['TEMP'] = "$Root\data\tmp"; $psi.EnvironmentVariables['TMP'] = "$Root\data\tmp"
+  $p = [Diagnostics.Process]::Start($psi)
+  while ($null -ne ($l = $p.StandardOutput.ReadLine())) {
+    Write-Host $l
+    if ($l -match '"typeExactly"') { $p.StandardInput.WriteLine((Read-Host 'Type the phrase EXACTLY as shown (anything else = cancel)')) }
+  }
+  $p.WaitForExit(); Write-Host "exit=$($p.ExitCode)"
+}
+"S7 ADMIN PART DONE. Next: Invoke-Pub status  (see RELEASE_UPDATE_AND_ROLLBACK.md section 4)"
+}

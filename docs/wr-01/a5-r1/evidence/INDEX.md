@@ -39,3 +39,15 @@ There is no NATIVE or LIVE evidence (S2 BLOCKED, no OAuth, no upload).
 | `../cp-b/asset-rights.json` | REAL (local license files hashed) + DOC (GSAP page re-read) | Rights matrix; canonical digest `12a91c74…7251` |
 | `../cp-b/ASSET_RIGHTS_MATRIX.md`, `../cp-b/CONTENT_AND_DISCLOSURE_STATUS.md` | DOC | B03–B05 |
 | `../cp-b/OWNER_PLAYBACK_RECEIPT.json` | OWNER (verbatim chat decision, 2026-12-05) | B06–B08; APPROVE bound to `59254f06…ca68` + `12a91c74…7251`; `PENDING_TRUSTED_BINDING` |
+
+## CP-C
+
+| File | Kind | What it shows |
+|---|---|---|
+| `cp-c/vitest-full.tail.txt` | FIXTURE + NATIVE (agent: DPAPI, subprocess, NTFS junctions) | `npx vitest run`: 42 files, all pass, on the final code |
+| `cp-c/mutation_cpc_r1.{json,md}`, `cp-c/mutation_cpc_r2.{json,md}`, `cp-c/mutation.tail.txt` | FIXTURE | Affected guards M04/M05/M181–M215 and new M233–M246: 34 killed, 0 survived (r1: 2 invalid mutants, rewritten and killed in r2) |
+| `cp-c/rehearsal-fixture.txt` | FIXTURE (non-elevated, disposable folder, real moves/locks/junctions) | `update-release.ps1` rehearsal 20/20 |
+| `cp-c/stage1.txt` | REAL (non-elevated build) | Stage 1 on the S7 commit: release digest, file count, 0 links |
+| `cp-c/smoke-status.txt` | NATIVE (agent) | The built release loads the publisher entry from the sealed tree and refuses (no deploy record) |
+
+There is no evidence under the wr-publisher identity yet (PENDING_OWNER). Nothing was deployed.

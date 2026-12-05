@@ -1,0 +1,8 @@
+[mutation 17:22:13] A1: selected 33 executed 33 killed 31 survived 0 invalid 2 timeout 0 infra 0
+[mutation 17:22:13] integrity: OK
+[mutation 17:22:13] wrote .tmp\runs\mutation-20261205T170928Z-27808\mutation_report.json and .md
+EXIT 0
+[mutation 17:27:18] A1: selected 3 executed 3 killed 3 survived 0 invalid 0 timeout 0 infra 0
+[mutation 17:27:18] integrity: OK
+[mutation 17:27:18] wrote .tmp\runs\mutation-20261205T172507Z-48352\mutation_report.json and .md
+EXIT 0

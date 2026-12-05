@@ -1,0 +1,21 @@
+PASS update: UPDATE OK digest=fc4bd86b924ef83de5cc9b51d3abb34708a1c9dc505fe5cb6427162ea653acbd (previous kept as app.prev/runtime.prev)
+PASS rollback: ROLLBACK OK digest=cf28c95f9fc5aedfce287ee967395e6a6a4b84e2e24685c730e7bed545c9f173
+PASS interrupt-stage+resume: ends on previous
+PASS interrupt-swap1+resume: ends on previous
+PASS interrupt-swap2+resume: ends on previous
+PASS interrupt-swap3+resume: ends on previous
+PASS interrupt-swap4+resume: ends on previous
+PASS interrupt-swapped+resume: ends on new
+PASS journal-lags-fs+resume: RESUME journal state=SWAPPING step=1 / RESUME OK digest=cf28c95f9fc5aedfce287ee967395e6a6a4b84e2e24685c730e7bed545c9f173
+PASS undo-crash+resume-twice: RESUME journal state=SWAPPING step=3 / RESUME OK digest=cf28c95f9fc5aedfce287ee967395e6a6a4b84e2e24685c730e7bed545c9f173
+PASS rollback-crash+resume: powershell.exe : INJECTED FAILURE AFTER restore-app / + CategoryInfo : NotSpecified: (INJECTED FAILURE AFTER restore-app:String) [], RemoteException  | RESUME journal state=ROLLBACK step=0 / RESUME OK digest=cf28c95f9fc5aedfce287ee967395e6a6a4b84e2e24685c730e7bed545c9f173
+PASS rollback-mismatch-keeps-current: RESUME journal state=ROLLBACK step=0 / RESUME rollback reverted: the previous release did not verify; the current release is unchanged 
+PASS locked-file: swap step 1 failed: Exception calling "Move" with "2" argument(s): "Access to the path 'E:\Downloads\wr-studio\.tmp\cpc\rh\root\app' is denied." / RESUME journal state=SWAPPING step=0 
+PASS release-junction: powershell.exe : UPDATE FAIL: link inside the release: refuse / + CategoryInfo : NotSpecified: (UPDATE FAIL: li...release: refuse:String) [], RemoteException 
+PASS staging-junction
+PASS unexpected-owner
+PASS journal-exists
+PASS wrong-digest
+PASS inbox-freeze: stops on: own.txt
+PASS freeze-cleanup-kept-sentinel
+REHEARSAL 20/20 PASS

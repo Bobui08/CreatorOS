@@ -1,0 +1,215 @@
+{
+  "schema": "wr.a1.mutation-report/1",
+  "task": "A1-T22",
+  "command": "node tests/mutation/run-mutations.ts --no-a0 --concurrency 2 --only M243,M244,M246",
+  "startedAt": "2026-12-05T17:25:07.913Z",
+  "finishedAt": "2026-12-05T17:27:18.114Z",
+  "durationMs": 130201,
+  "host": {
+    "platform": "win32 10.0.26340",
+    "arch": "x64",
+    "hostname": "<host>",
+    "cpus": 12,
+    "totalMemGb": 23.8,
+    "freeMemGbAtStart": 9.7
+  },
+  "node": "v24.15.0",
+  "gitHead": "54c85b128a3c38a6e0c3c6ace733e2ef37658e36",
+  "gitHeadNote": "working tree differs from HEAD in 18 path(s) under packages/apps/tests (mutants ran against the working tree; the commit that adds this report contains it): apps/cli/package.json, packages/core/src/auth.ts, packages/core/src/index.ts, packages/publishing/package.json, packages/publishing/src/a5/fixture-transport.ts, packages/publishing/src/a5/index.ts, packages/publishing/src/dispatch.ts, packages/publishing/src/release-approval.ts, tests/mutation/run-mutations.ts, apps/cli/src/publisher-cli.ts, apps/cli/src/publisher-entry.ts, packages/core/src/dpapi.ts, packages/core/src/publisher-key.ts, packages/publishing/src/a5/live/sync-transport.ts, packages/publishing/src/a5/live/transport-worker.ts, packages/publishing/src/a5/native/, packages/publishing/test/cpc-inbox.test.ts, packages/publishing/test/cpc-security.test.ts",
+  "concurrency": 2,
+  "perMutantTimeoutMs": 240000,
+  "isolation": "per-mutant copy in os.tmpdir() excluding .git/.tmp/docs/spikes/node_modules; node_modules rebuilt with junctions to the original store, @wr/* re-pointed into the copy (verified by realpath before each run)",
+  "classificationRules": {
+    "KILLED": ">= 1 targeted test failed with an assertion failure (vitest JSON assertionResults)",
+    "SURVIVED": "all targeted tests passed",
+    "INVALID": "replacement did not apply exactly once, typecheck (tsc -p tsconfig.json) failed, test files failed to collect/load, or tests failed only with non-assertion errors",
+    "TIMEOUT": "per-mutant deadline 240s; process tree killed",
+    "INFRA": "harness/runner problem (no JSON report, copy failure)"
+  },
+  "baseline": {
+    "status": "PASS",
+    "files": [
+      "packages/publishing/test/cpc-inbox.test.ts",
+      "packages/publishing/test/cpc-security.test.ts"
+    ],
+    "typecheck": {
+      "ok": true,
+      "ms": 16549,
+      "errors": ""
+    },
+    "tests": {
+      "total": 70,
+      "passed": 70,
+      "failed": 0,
+      "skipped": 0
+    },
+    "perFileMs": {
+      "packages/publishing/test/cpc-inbox.test.ts": 1773,
+      "packages/publishing/test/cpc-security.test.ts": 25101
+    },
+    "failures": [],
+    "ms": 31239,
+    "cleanup": null
+  },
+  "a1": {
+    "summary": {
+      "selected": 3,
+      "executed": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "timeout": 0,
+      "infra": 0
+    },
+    "survivors": [],
+    "mutants": [
+      {
+        "id": "M243",
+        "guard": "cpc-inbox",
+        "file": "packages/publishing/src/a5/native/inbox.ts",
+        "desc": "owner command accepts agent junk into the pending quota (CP-C review P2-2)",
+        "search": "    if (opts.select && !opts.select(",
+        "replace": "    if (opts.select && Math.random() < 0 && !opts.select(",
+        "targetTests": [
+          "packages/publishing/test/cpc-inbox.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 24,
+          "passed": 23,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "CP-C inbox: bounds, dedup and ledger select leaves junk untouched (no pending quota) and offerUnfinished re-offers an unfinished selected request (review P2-2)",
+          "file": "publishing/test/cpc-inbox.test.ts",
+          "message": "AssertionError: expected [ …(20) ] to deeply equal [] | at C:/Users/<user>/AppData/Local/Temp/wr-a1mut-M243-XU4hUS/packages/publishing/test/cpc-inbox.test.ts:304:25"
+        },
+        "failingTests": [
+          "CP-C inbox: bounds, dedup and ledger select leaves junk untouched (no pending quota) and offerUnfinished re-offers an unfinished selected request (review P2-2)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 22300,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 8217
+        },
+        "durationMs": 31450,
+        "cleanup": null
+      },
+      {
+        "id": "M244",
+        "guard": "cpc-inbox",
+        "file": "packages/publishing/src/a5/native/inbox.ts",
+        "desc": "an owner typo burns the binding request (CP-C review P2-2)",
+        "search": "const resume = !!opts.offerUnfinished && ",
+        "replace": "const resume = Math.random() < 0 && !!opts.offerUnfinished && ",
+        "targetTests": [
+          "packages/publishing/test/cpc-inbox.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 24,
+          "passed": 23,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "CP-C inbox: bounds, dedup and ledger select leaves junk untouched (no pending quota) and offerUnfinished re-offers an unfinished selected request (review P2-2)",
+          "file": "publishing/test/cpc-inbox.test.ts",
+          "message": "AssertionError: expected [] to deeply equal [ 'req-000073' ] | at C:/Users/<user>/AppData/Local/Temp/wr-a1mut-M244-Z7v1Mo/packages/publishing/test/cpc-inbox.test.ts:308:49"
+        },
+        "failingTests": [
+          "CP-C inbox: bounds, dedup and ledger select leaves junk untouched (no pending quota) and offerUnfinished re-offers an unfinished selected request (review P2-2)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 21611,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 6061
+        },
+        "durationMs": 28817,
+        "cleanup": null
+      },
+      {
+        "id": "M246",
+        "guard": "cpc-binding",
+        "file": "packages/publishing/src/release-approval.ts",
+        "desc": "playback record sealed under a rotated key blocks a new one for good (CP-C re-review P2-a)",
+        "search": "${keyId ? `:${keyId}` : ''}",
+        "replace": "",
+        "targetTests": [
+          "packages/publishing/test/cpc-security.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 46,
+          "passed": 45,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "C11-C14 trusted CP-B binding C09/C11: after an approved key rotation the old binding no longer counts and the approval can be bound again (review P2-7)",
+          "file": "publishing/test/cpc-security.test.ts",
+          "message": "AssertionError: expected 'Owner watched and listened to the ful…' to be 'new key' // Object.is equality | at C:/Users/<user>/AppData/Local/Temp/wr-a1mut-M246-jHWMVi/packages/publishing/test/cpc-security.test.ts:241:26"
+        },
+        "failingTests": [
+          "C11-C14 trusted CP-B binding C09/C11: after an approved key rotation the old binding no longer counts and the approval can be bound again (review P2-7)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 18114,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 30938
+        },
+        "durationMs": 50385,
+        "cleanup": null
+      }
+    ]
+  },
+  "a0": null,
+  "summary": {
+    "selected": 3,
+    "executed": 3,
+    "killed": 3,
+    "survived": 0,
+    "invalid": 0,
+    "timeout": 0,
+    "infra": 0
+  },
+  "integrity": {
+    "ok": true,
+    "rule": "every production file targeted by a mutant has the same SHA-256 in the real repo before and after the run (all mutations are written only inside per-mutant temp copies; the harness asserts each write path is inside its copy)",
+    "targetFilesChecked": 48,
+    "targetFilesChanged": [],
+    "treeFilesHashed": 264,
+    "otherTreeChangesObserved": [],
+    "otherTreeChangesNote": "none",
+    "gitStatusBefore": " M apps/cli/package.json\n M packages/core/src/auth.ts\n M packages/core/src/index.ts\n M packages/publishing/package.json\n M packages/publishing/src/a5/fixture-transport.ts\n M packages/publishing/src/a5/index.ts\n M packages/publishing/src/dispatch.ts\n M packages/publishing/src/release-approval.ts\n?? apps/cli/src/publisher-cli.ts\n?? apps/cli/src/publisher-entry.ts\n?? packages/core/src/dpapi.ts\n?? packages/core/src/publisher-key.ts\n?? packages/publishing/src/a5/live/sync-transport.ts\n?? packages/publishing/src/a5/live/transport-worker.ts\n?? packages/publishing/src/a5/native/\n?? packages/publishing/test/cpc-inbox.test.ts\n?? packages/publishing/test/cpc-security.test.ts\n",
+    "gitStatusAfter": " M apps/cli/package.json\n M packages/core/src/auth.ts\n M packages/core/src/index.ts\n M packages/publishing/package.json\n M packages/publishing/src/a5/fixture-transport.ts\n M packages/publishing/src/a5/index.ts\n M packages/publishing/src/dispatch.ts\n M packages/publishing/src/release-approval.ts\n?? apps/cli/src/publisher-cli.ts\n?? apps/cli/src/publisher-entry.ts\n?? packages/core/src/dpapi.ts\n?? packages/core/src/publisher-key.ts\n?? packages/publishing/src/a5/live/sync-transport.ts\n?? packages/publishing/src/a5/live/transport-worker.ts\n?? packages/publishing/src/a5/native/\n?? packages/publishing/test/cpc-inbox.test.ts\n?? packages/publishing/test/cpc-security.test.ts\n",
+    "gitHeadBefore": "54c85b128a3c38a6e0c3c6ace733e2ef37658e36",
+    "gitHeadAfter": "54c85b128a3c38a6e0c3c6ace733e2ef37658e36",
+    "realNodeModulesIntact": true
+  }
+}

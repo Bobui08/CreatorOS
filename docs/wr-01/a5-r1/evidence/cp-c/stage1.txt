@@ -1,0 +1,37 @@
+agent user SID (type this into Stage 2): S-1-5-21-<machine>-1001
+node.exe OK: 3331e1ffe19874215472217c5e94f5a0c6d8e18c4ac7111d3937aa0ad5e9b4a5 (Authenticode Valid, OpenJS Foundation)
+Scope: all 17 workspace projects
+Lockfile is up to date, resolution step is skipped
+Packages: +139
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 0, reused 1, downloaded 0, added 0
+Progress: resolved 0, reused 139, downloaded 0, added 77
+Progress: resolved 0, reused 139, downloaded 0, added 132
+Progress: resolved 0, reused 139, downloaded 0, added 139
+Progress: resolved 0, reused 139, downloaded 0, added 139, done
+
+dependencies:
++ @wr/agents 0.1.0 <- packages\agents
++ @wr/analytics 0.1.0 <- packages\analytics
++ @wr/cli 0.1.0 <- apps\cli
++ @wr/contracts 0.1.0 <- packages\contracts
++ @wr/core 0.1.0 <- packages\core
++ @wr/mcp 0.1.0 <- apps\mcp
++ @wr/planner 0.1.0 <- packages\planner
++ @wr/production 0.1.0 <- packages\production
++ @wr/publishing 0.1.0 <- packages\publishing
++ @wr/research 0.1.0 <- packages\research
++ @wr/server 0.1.0 <- apps\server
++ @wr/service 0.1.0 <- packages\service
++ @wr/storage 0.1.0 <- packages\storage
++ @wr/testing 0.1.0 <- packages\testing
++ @wr/worker 0.1.0 <- apps\worker
+
+devDependencies: skipped
+
+Done in 4.6s using pnpm v10.17.1
+commit baf06d26177ce89db53b2ecc5dbf92d9fe2bd3a1 tree 004cc41938558e2bce1fe89d3d684abb25dcebea lockfile-sha256 58c9cea0605b3078ae61e37a6b0a98e157c0e790e6aa27c5f927f0c5ea31d468
+files: 38834
+RELEASE DIGEST (owner reviews, then types it into Stage 2): 42915b4376ebd431e05fb50c3d1651c965233567d32b420f130275babcc24c3e
+release dir: E:\Downloads\wr-studio\.tmp\wr-release\baf06d26177ce89db53b2ecc5dbf92d9fe2bd3a1
+EXIT 0
