@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
-import { AtomicSealedFs, DpapiCodec, initPublisherKey, loadPublisherAuthority, publisherKeyState, rotatePublisherKey, SealedFileKeychain, systemClock, type OwnerAuthority, type Principal } from '@wr/core';
+import { AtomicSealedFs, DpapiCodec, initPublisherKey, loadPublisherAuthority, publisherKeyState, rotatePublisherKey, SealedFileKeychain, systemClock, renameRetry, type OwnerAuthority, type Principal } from '@wr/core';
 import { getCanaryBinding, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
 import { migrate, openDb, scope, type Db, type Scope } from '@wr/storage';
 
@@ -29,7 +29,7 @@ function writeOutbox(root: string, name: string, body: unknown) {
   const f = path.join(root, 'outbox', name);
   const tmp = `${f}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(body, null, 2), { flag: 'wx' });
-  fs.renameSync(tmp, f);
+  renameRetry(tmp, f);
 }
 // one shared reader: a second readline on the same stdin could lose lines the first one already buffered
 let lines: AsyncIterator<string> | null = null;

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { AppError, canonicalJson, Id, IsoInstant, Sha256, sha256Hex } from '@wr/contracts';
 // zod is the same pinned version @wr/contracts uses (declared in this package's package.json).
+import { renameRetry } from '@wr/core';
 import { z } from 'zod';
 import type { PublisherSpool, SpoolRef } from '../../spool.ts';
 
@@ -168,7 +169,7 @@ export class InboxLedger {
     if (cur.state !== 'ACCEPTED') throw new AppError('ILLEGAL_TRANSITION', `inbox request is ${cur.state}`);
     const next: LedgerRecord = { ...cur, state: outcome, reason: opts.reason?.slice(0, 64) ?? null, updatedAt: opts.nowIso ?? new Date().toISOString() };
     this.assertUsable();
-    fs.renameSync(this.writeTmp(next), file);
+    renameRetry(this.writeTmp(next), file);
     fs.rmSync(path.join(this.dir, `p-${h}`), { force: true });
     return next;
   }

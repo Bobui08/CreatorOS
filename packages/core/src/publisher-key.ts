@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { AppError, canonicalJson } from '@wr/contracts';
 import { OwnerAuthority } from './auth.ts';
+import { renameRetry } from './fs-atomic.ts';
 import type { SecretCodec } from './keychain.ts';
 
 /**
@@ -114,7 +115,7 @@ export function initPublisherKey(dataDir: string, codec: SecretCodec, nowIso: st
   const legacy = path.join(dataDir, LEGACY_KEY_FILE);
   if (fs.existsSync(legacy)) {
     noLink(legacy);
-    fs.renameSync(legacy, path.join(dataDir, `owner.key.TEST_ONLY.retired-${nowIso.replace(/[:.]/g, '')}`));
+    renameRetry(legacy, path.join(dataDir, `owner.key.TEST_ONLY.retired-${nowIso.replace(/[:.]/g, '')}`));
     retiredLegacy = true;
   }
   event(dataDir, { at: nowIso, event: 'KEY_INITIALIZED', keyId: file.keyId, retiredLegacyTestOnlyKey: retiredLegacy });
@@ -129,7 +130,7 @@ export function rotatePublisherKey(dataDir: string, codec: SecretCodec, nowIso: 
   const key = randomBytes(32);
   const file = seal(codec, key, nowIso, [...cur.revokedKeyIds, cur.keyId].slice(-32));
   const tmp = writeTmp(dataDir, JSON.stringify(file));
-  fs.renameSync(tmp, path.join(dataDir, KEY_FILE_V2)); // atomic replace: old or new, never torn
+  renameRetry(tmp, path.join(dataDir, KEY_FILE_V2)); // atomic replace: old or new, never torn
   event(dataDir, { at: nowIso, event: 'KEY_ROTATED', keyId: file.keyId, revokedKeyId: cur.keyId });
   return { keyId: file.keyId, revoked: cur.keyId };
 }

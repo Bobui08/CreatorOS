@@ -3,11 +3,11 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { canonicalJson, digest, sha256Hex, type MetadataManifest } from '@wr/contracts';
-import { AtomicSealedFs, DpapiCodec, initPublisherKey, KEY_FILE_V2, loadPublisherAuthority, OwnerAuthority, publisherKeyState, rotatePublisherKey, SealedFileKeychain } from '@wr/core';
+import { AtomicSealedFs, DpapiCodec, initPublisherKey, renameRetry, KEY_FILE_V2, loadPublisherAuthority, OwnerAuthority, publisherKeyState, rotatePublisherKey, SealedFileKeychain } from '@wr/core';
 import {
   aceGrantsWrite, approveRelease, BA, canaryBindingProblems, consumeReleaseApproval, dispatchA5, envProblems, FixtureRemote, FixtureTransport, fixtureViaLiveExecutor, getHumanPlayback, getIntent, hardProblems, humanPlaybackDigest, humanPlaybackProblems,
   listSendJournal, n8Problems, parseSddl, parseWhoami, prepareCanaryBinding, receiptProblems, recordHumanPlayback, releaseApprovalProblems, revokeCanaryBinding, runA5PublishJob, sealCanaryBinding, startupProblems,
@@ -31,6 +31,22 @@ const vaultCodec = () => new DpapiCodec('vault/1');
 const keyCodec = () => new DpapiCodec('owner-key/2');
 
 // ---------- C06: DPAPI codec and sealed vault (native, current user) ----------
+describe('C06 atomic replace under a transient Windows lock (native)', () => {
+  it('renameRetry waits out a short exclusive lock on the target and fails closed when it lasts', async () => {
+    const d = mk();
+    const target = path.join(d, 'state.json');
+    fs.writeFileSync(target, 'old');
+    const ps = path.join(process.env['SystemRoot'] ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+    const script = `$f=[IO.File]::Open('${target}','Open','Read','None'); [Console]::Out.WriteLine('locked'); [Console]::Out.Flush(); Start-Sleep -Milliseconds 500; $f.Close()`;
+    const child = spawn(ps, ['-NoProfile', '-NonInteractive', '-Command', script], { stdio: ['ignore', 'pipe', 'ignore'] });
+    await new Promise<void>((res) => child.stdout!.on('data', (b: Buffer) => b.toString().includes('locked') && res()));
+    fs.writeFileSync(path.join(d, 'a.tmp'), 'new-a');
+    expect(() => renameRetry(path.join(d, 'a.tmp'), target, 1)).toThrow(/EPERM|EBUSY|EACCES/);
+    renameRetry(path.join(d, 'a.tmp'), target);
+    expect(fs.readFileSync(target, 'utf8')).toBe('new-a');
+    await new Promise((res) => child.on('exit', res));
+  }, 20_000);
+});
 describe('C06 DPAPI vault (native)', () => {
   it('round-trips, binds the purpose, detects tampering and never leaks the secret in errors', () => {
     const SECRET = 'DUMMY-REFRESH-not-a-real-token-77aa';

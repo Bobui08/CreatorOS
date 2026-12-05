@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AppError } from '@wr/contracts';
+import { renameRetry } from './fs-atomic.ts';
 import type { SealedFs, SecretCodec } from './keychain.ts';
 
 /**
@@ -112,7 +113,7 @@ export class AtomicSealedFs implements SealedFs {
       fs.closeSync(fd);
     }
     try {
-      fs.renameSync(tmp, p);
+      renameRetry(tmp, p);
     } catch (e) {
       fs.rmSync(tmp, { force: true });
       throw e;
