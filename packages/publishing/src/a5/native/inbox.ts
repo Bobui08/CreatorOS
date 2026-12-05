@@ -39,13 +39,14 @@ export function isSafeInboxName(name: string, re: RegExp): boolean {
   return re.test(name);
 }
 
+const MediaSchema = z.strictObject({
+  file: z.string().max(140).refine((s) => isSafeInboxName(s, MEDIA_NAME_RE)),
+  sha256: Sha256,
+  bytes: z.number().int().positive().max(INBOX_LIMITS.maxMediaBytes),
+});
 const CanaryPayloadSchema = z.strictObject({
   contentId: Id,
-  media: z.strictObject({
-    file: z.string().max(140).refine((s) => isSafeInboxName(s, MEDIA_NAME_RE)),
-    sha256: Sha256,
-    bytes: z.number().int().positive().max(INBOX_LIMITS.maxMediaBytes),
-  }),
+  media: MediaSchema,
   approvalId: z.string().regex(/^[a-z0-9-]{8,80}$/),
 });
 const BindingPayloadSchema = z.strictObject({
@@ -53,6 +54,9 @@ const BindingPayloadSchema = z.strictObject({
   receiptSha256: Sha256,
   assetRights: z.record(z.string(), z.unknown()),
   assetRightsDigest: Sha256,
+  /** The approved master, copied into the publisher spool and hash-verified like canary media, so the binding can
+   *  check the artifact against the publisher's OWN copy (never the receipt's word). */
+  media: MediaSchema.optional(),
 });
 /** kind -> payload schema. Frozen: request content can never add or swap a handler. */
 export const INBOX_KIND_SCHEMAS = Object.freeze({ PUBLISH_CANARY: CanaryPayloadSchema, BINDING_SUBMISSION: BindingPayloadSchema });
@@ -70,7 +74,7 @@ export type BindingPayload = z.infer<typeof BindingPayloadSchema>;
 type Envelope = Omit<z.infer<typeof EnvelopeSchema>, 'kind' | 'payload'> & { fileName: string; requestDigest: string };
 export type AcceptedRequest =
   | (Envelope & { kind: 'PUBLISH_CANARY'; payload: CanaryPayload; media: SpoolRef })
-  | (Envelope & { kind: 'BINDING_SUBMISSION'; payload: BindingPayload; media: null });
+  | (Envelope & { kind: 'BINDING_SUBMISSION'; payload: BindingPayload; media: SpoolRef | null });
 export interface ScanReport {
   accepted: AcceptedRequest[];
   rejected: { name: string; reason: string }[];
@@ -398,7 +402,13 @@ export function scanInbox(opts: { inboxDir: string; ledger: InboxLedger; spool: 
       const b = pay.data as BindingPayload;
       if (!digestOk(b.receipt, b.receiptSha256)) return reject('RECEIPT_DIGEST_MISMATCH', id);
       if (!digestOk(b.assetRights, b.assetRightsDigest)) return reject('ASSET_RIGHTS_DIGEST_MISMATCH', id);
-      acc = { ...base, kind, payload: b, media: null };
+      let media: SpoolRef | null = null;
+      if (b.media) {
+        const m = ingestMedia(inbox, b.media, spool, lim);
+        if (typeof m === 'string') return reject(m, id);
+        media = m;
+      }
+      acc = { ...base, kind, payload: b, media };
     } else {
       const c = pay.data as CanaryPayload;
       const media = ingestMedia(inbox, c.media, spool, lim);

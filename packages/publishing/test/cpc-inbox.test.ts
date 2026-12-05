@@ -123,6 +123,21 @@ describe('CP-C inbox: happy paths', () => {
     expect(a.payload.receiptSha256).toBe(req.payload.receiptSha256);
     expect(a.media).toBeNull();
   });
+  it('BINDING_SUBMISSION can carry the approved master: copied into the spool and hash-verified', () => {
+    const t = setup();
+    put(t.inbox, 'master.mp4', MEDIA);
+    const req = binding();
+    (req.payload as Record<string, unknown>).media = { file: 'master.mp4', sha256: MEDIA_SHA, bytes: MEDIA.length };
+    put(t.inbox, 'b.request.json', req);
+    const r = t.scan();
+    expect(r.rejected).toEqual([]);
+    expect(r.accepted[0]!.media).toMatchObject({ sha256: MEDIA_SHA, bytes: MEDIA.length });
+    expect(t.spool.refFor(MEDIA_SHA, MEDIA.length).sha256).toBe(MEDIA_SHA);
+    const bad = binding();
+    (bad.payload as Record<string, unknown>).media = { file: 'master.mp4', sha256: 'e'.repeat(64), bytes: MEDIA.length };
+    put(t.inbox, 'c.request.json', bad);
+    expect(reasons(t.scan()).length).toBe(1);
+  });
   it('BINDING_SUBMISSION with a wrong receipt or asset-rights digest is rejected', () => {
     const t = setup();
     const b1 = binding();
