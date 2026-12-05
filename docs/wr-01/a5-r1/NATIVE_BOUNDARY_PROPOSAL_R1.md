@@ -1,5 +1,6 @@
-# WR-01.A5.R1: Native Security Boundary, deployment proposal R1.3
+# WR-01.A5.R1: Native Security Boundary, deployment proposal R1.4
 
+- R1.4 = R1.3 plus A4.0 (dummy secrets), A4.1 (deployed-digest check), P.1 password reuse, and the A4 one-paste (§4.3). The Stage 2 blocks and the A3 one-paste are unchanged. R1.3 digest `e039cb39…c9ff` is superseded.
 - R1.3 = R1.2 plus the one-paste variant of Stage 2 (end of §4.2). No block changed. R1.2 digest `9f53fef6…55fb` is superseded.
 
 **Status: PROPOSED, NOT EXECUTED.**
@@ -313,12 +314,50 @@ powershell -NoProfile -ExecutionPolicy Bypass -File E:\Downloads\wr-studio\scrip
 - The code it runs is the **sealed** `app\scripts\native-boundary\publisher-probe.cjs`, inside the digest-checked release.
 - Node runs as wr-publisher (non-admin) with an explicit environment. Nothing from the repository runs elevated.
 
+**Dummy secrets and deployed-digest check (A4.0, A4.1, R1.4).** These run in the same hardened shell, before P.1. Until checkpoint C the publisher has no `data\owner.key` and no vault content, so the key and credential probes would only report "file not found". A4.0 therefore creates **dummy** items, owned by Administrators and inheriting the folder ACL:
+- `data\owner.key`: 32 random bytes as hex. It is never shown, and it **must be rotated at checkpoint C** before any real use.
+- `vault\dummy-sentinel.txt`: no real secret.
+
+A4.1 re-hashes the **deployed** `app` and `runtime` against `deploy-record.json`, the same check as launch (§5), and refuses `E:\node_modules` and `E:\package.json` (N8).
+
+```powershell
+# A4.0 dummy secrets for the probes (after H.0; identities from the admin-owned deploy record)
+. {
+$Root = 'E:\wr-publisher'
+foreach ($p in $Root, "$Root\deploy-record.json") { if ((Get-Item -LiteralPath $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "link: $p" } }
+$rec = Get-Content -Raw -LiteralPath "$Root\deploy-record.json" | ConvertFrom-Json
+$PubSid = $rec.pubSid; $AgentSid = $rec.agentSid; $Digest = $rec.digest
+if ((Microsoft.PowerShell.LocalAccounts\Get-LocalUser -Name 'wr-publisher').SID.Value -ne $PubSid) { throw 'user changed' }
+$k = "$Root\data\owner.key"; $v = "$Root\vault\dummy-sentinel.txt"
+foreach ($f in $k, $v) { if (Test-Path -LiteralPath $f) { throw "$f exists: refuse (not created by A4.0)" } }
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
+[IO.File]::WriteAllText($k, (-join ($b | ForEach-Object { $_.ToString('x2') })))
+[IO.File]::WriteAllText($v, 'DUMMY-SENTINEL-NOT-A-SECRET ' + [guid]::NewGuid().ToString('N'))
+'A4.0 OK (dummy owner.key + vault sentinel)'
+}
+```
+
+```powershell
+# A4.1 deployed release digest + N8 resolution-path check (same as launch, no process started)
+. {
+Assert-Vars 'Root','Digest'
+if (@(Get-ChildItem -LiteralPath "$Root\app","$Root\runtime" -Recurse -Force -Attributes ReparsePoint).Count) { throw 'link inside app/runtime' }
+$rows = Get-ChildItem -LiteralPath "$Root\app","$Root\runtime" -Recurse -File -Force | ForEach-Object { "{0}`t{1}`t{2}" -f $_.FullName.Substring($Root.Length + 1).Replace('\','/'), $_.Length, (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
+$sorted = [string[]]$rows; [Array]::Sort($sorted, [StringComparer]::Ordinal)
+$got = -join ([Security.Cryptography.SHA256]::Create().ComputeHash((New-Object Text.UTF8Encoding($false)).GetBytes(($sorted -join "`n") + "`n")) | ForEach-Object { $_.ToString('x2') })
+if ($got -ne $Digest) { throw "DEPLOYED RELEASE CHANGED: $got" }
+foreach ($p in 'E:\node_modules','E:\package.json') { if (Test-Path -LiteralPath $p) { throw "N8: agent-writable resolution path exists: $p" } }
+"A4.1 OK deployed digest=$got"
+}
+```
+
 ```powershell
 # P.1 publisher-side effective-rights probe (after H.0 in a new Administrator shell)
 . {
 $Root = 'E:\wr-publisher'; $sys = [Environment]::SystemDirectory
 $agentKeySha = '<sha256 of E:\Downloads\wr-studio\.wr-data\owner.key, printed by the agent-side probe as agentKeySha>'
-$cred = Get-Credential -UserName 'wr-publisher' -Message 'wr-publisher (probe)'
+$sec = if ((Get-Variable pw -ValueOnly -ErrorAction SilentlyContinue) -is [Security.SecureString]) { $pw } else { (Get-Credential -UserName 'wr-publisher' -Message 'wr-publisher (probe)').Password }   # reuse the 2.1 prompt when pasted right after A3
+$cred = [pscustomobject]@{ Password = $sec }
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = "$Root\runtime\node\node.exe"
 $psi.Arguments = "`"$Root\app\scripts\native-boundary\publisher-probe.cjs`" `"$Root`" $agentKeySha"
@@ -333,9 +372,12 @@ $exp = [ordered]@{ writeData='ALLOWED'; readInbox='ALLOWED'; writeOutbox='ALLOWE
 $fail = @($exp.Keys | Where-Object { $o.$_ -ne $exp[$_] })
 if ($o.user -ne 'wr-publisher') { $fail += 'user' }
 $out | Set-Content -Encoding UTF8 -LiteralPath "$Root\outbox\probe-publisher.json"   # admin-owned folder; never an elevated write into an agent-writable path (review P1)
+Remove-Variable pw, sec, cred -ErrorAction SilentlyContinue
 if ($fail.Count) { "P.1 FAIL: $($fail -join ', ')"; $out } else { 'P.1 PASS' }
 }
 ```
+
+**A4 one-paste (R1.4).** `E:\Downloads\wr-studio\docs\wr-01\a5-r1\cp-a\A4_ONE_PASTE.ps1.txt` is generated mechanically from H.0, A4.0, A4.1 and P.1. The only change is `$agentKeySha`, filled with the hash of the agent's `.wr-data\owner.key`. The file's SHA-256 is recorded in `SHA256SUMS` and in `cp-a/A3_HUONG_DAN.md`. Pasted right after A3 in the same window, it reuses the 2.1 password and asks for nothing. The agent-side probe (above) runs afterwards, non-elevated, by the agent.
 
 The agent then copies both JSON files, redacted, into the evidence folder. Together the probes are the **effective-permission** check (CR-A5R1-05): every expectation is tested by really attempting the operation as that identity, not by reading ACEs.
 

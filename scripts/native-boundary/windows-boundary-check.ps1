@@ -54,7 +54,15 @@ if (-not (Test-Path -LiteralPath $Root)) {
 
 $u = Get-LocalUser -Name $Publisher -ErrorAction SilentlyContinue
 Add-Probe 'publisher-user-exists-enabled' '-' 'ALLOWED' $(if ($u -and $u.Enabled) { 'ALLOWED' } else { 'DENIED' })
-$isAdmin = @(Get-LocalGroupMember -SID 'S-1-5-32-544' | Where-Object { $_.Name -like "*\$Publisher" }).Count -gt 0
+# WinNT ADSI, not Get-LocalGroupMember (it throws on orphaned/Azure AD members in PS 5.1; A2 review)
+$isAdmin = $false
+if ($u) {
+  $g = ([Security.Principal.SecurityIdentifier]'S-1-5-32-544').Translate([Security.Principal.NTAccount]).Value.Split('\')[-1]
+  foreach ($m in @(([ADSI]"WinNT://./$g,group").psbase.Invoke('Members'))) {
+    $b = $m.GetType().InvokeMember('objectSid', 'GetProperty', $null, $m, $null)
+    if ((New-Object Security.Principal.SecurityIdentifier($b, 0)).Value -eq $u.SID.Value) { $isAdmin = $true }
+  }
+}
 Add-Probe 'publisher-not-administrator' '-' 'ALLOWED' $(if ($isAdmin) { 'DENIED' } else { 'ALLOWED' })
 
 # --- agent side (this identity) ----------------------------------------------------------------------------------

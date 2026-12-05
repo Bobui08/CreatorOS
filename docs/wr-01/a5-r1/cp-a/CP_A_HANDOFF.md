@@ -85,3 +85,16 @@ EXTRA_COST = $0. No external AI, OAuth or canary calls. One reviewer subagent (S
   - it parses;
   - under a non-elevated test it stops at H.0 with no root and no user created.
 - Guide: `A3_HUONG_DAN.md`, section "CÁCH NHANH". The file is hash-checked, then copied to the clipboard, then pasted once.
+
+## R1.4: A4 prepared (2026-12-05)
+
+- **Proposal R1.4 `3ffa7dc87ffbd5dac16ff7f0f01a5d76563084bdd769f0a22e38e3520f324373`** supersedes R1.3. Changes:
+  - A4.0 creates dummy secrets: a random `data\owner.key`, which checkpoint C must rotate, and a vault sentinel;
+  - A4.1 re-hashes the deployed release and runs the N8 path check;
+  - P.1 reuses the 2.1 password;
+  - A4 one-paste `cp-a/A4_ONE_PASTE.ps1.txt` (`3fa42086…910e`).
+
+  The A3 one-paste is unchanged (`a95cd4d9…`, verified by regenerating it).
+- The agent probe checks admin membership through ADSI.
+- First owner attempt at A3: the window was not elevated, and H.0 stopped it (`not elevated`). Nothing was created (verified: no root, no user). The guide now opens the elevated `cmd /d` through Task Manager.
+- **Owner to-do:** `cp-a/OWNER_CHECKLIST.md`. **ChatGPT handoff:** `cp-a/CHATGPT_HANDOFF.md`.

@@ -1,12 +1,17 @@
-# A3: Hướng dẫn Stage 2 cho owner (tiếng Việt)
+# A3 + A4: Hướng dẫn cho owner (tiếng Việt)
 
-## CÁCH NHANH: dán một lần (proposal R1.3)
+## CÁCH NHANH: một cửa sổ Administrator, hai lần dán (proposal R1.4)
 
-Bạn thao tác tay khoảng 5 phút, rồi để máy chạy khoảng 30–40 phút. Mở sẵn file này (bằng Notepad) để chép lệnh.
+Bạn thao tác tay khoảng 5 phút, rồi để máy chạy khoảng 45–60 phút. Mở sẵn file này bằng Notepad để chép lệnh.
 
 1. **Thoát hẳn app Claude:** chuột phải icon ở khay hệ thống → Quit.
-2. Nhấn Win+R, gõ `C:\Windows\System32\cmd.exe /d`, rồi nhấn **Ctrl+Shift+Enter** và chấp nhận UAC.
-3. Trong cửa sổ cmd đen, dán **cả 4 dòng này một lần** (chuột phải để dán):
+2. **Mở cmd bằng quyền Administrator qua Task Manager:**
+   - nhấn Ctrl+Shift+Esc → bấm **Run new task**;
+   - gõ `C:\Windows\System32\cmd.exe /d`;
+   - **đánh dấu "Create this task with administrative privileges"** → OK.
+
+   Thanh tiêu đề phải bắt đầu bằng `Administrator:`. Nếu không có chữ đó, dừng lại.
+3. Dán **cả 4 dòng** dưới đây vào cửa sổ cmd (chuột phải để dán):
 
 ```bat
 for /f "delims==" %v in ('set COR_ 2^>nul') do @set "%v="
@@ -15,29 +20,32 @@ set "PSModulePath=C:\Windows\System32\WindowsPowerShell\v1.0\Modules"
 C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NoLogo
 ```
 
-   **Mong đợi:** dấu nhắc đổi thành `PS C:\WINDOWS\system32>`. Để cửa sổ này mở.
-4. Mở thêm một **Windows PowerShell thường** từ Start menu (không chạy bằng Administrator) và dán lệnh dưới. Lệnh này:
-   - kiểm tra digest proposal;
-   - kiểm tra hash của file khối gộp;
-   - chỉ khi cả hai khớp mới chép khối gộp vào clipboard.
+   **Mong đợi:** dấu nhắc đổi thành `PS C:\Windows\System32>`.
+4. **A3.** Chép lệnh dưới đây, chuột phải để dán vào cửa sổ đó, rồi Enter. Lệnh kiểm tra hash, rồi chép khối A3 vào clipboard.
 
 ```powershell
-$p=(Get-FileHash E:\Downloads\wr-studio\docs\wr-01\a5-r1\NATIVE_BOUNDARY_PROPOSAL_R1.md -Algorithm SHA256).Hash.ToLower(); $b=[IO.File]::ReadAllBytes('E:\Downloads\wr-studio\docs\wr-01\a5-r1\cp-a\A3_ONE_PASTE.ps1.txt'); $h=-join([Security.Cryptography.SHA256]::Create().ComputeHash($b)|ForEach-Object{$_.ToString('x2')}); "proposal=$p"; "onepaste=$h"; if ($p -eq 'e039cb397913a4c309dc4a1a3c590b3c8b8b9547e94041a320beea26383bc9ff' -and $h -eq 'a95cd4d9737aa6254cd36f29770eeadeea8c915699f6141d52f2a98e4cdf7fdb') { Set-Clipboard -Value ([Text.Encoding]::UTF8.GetString($b)); 'COPIED - sang buoc 5' } else { 'HASH MISMATCH - DUNG LAI' }
+$p=(Get-FileHash E:\Downloads\wr-studio\docs\wr-01\a5-r1\NATIVE_BOUNDARY_PROPOSAL_R1.md -Algorithm SHA256).Hash.ToLower(); $b=[IO.File]::ReadAllBytes('E:\Downloads\wr-studio\docs\wr-01\a5-r1\cp-a\A3_ONE_PASTE.ps1.txt'); $h=-join([Security.Cryptography.SHA256]::Create().ComputeHash($b)|ForEach-Object{$_.ToString('x2')}); "proposal=$p"; "a3=$h"; if ($p -eq '3ffa7dc87ffbd5dac16ff7f0f01a5d76563084bdd769f0a22e38e3520f324373' -and $h -eq 'a95cd4d9737aa6254cd36f29770eeadeea8c915699f6141d52f2a98e4cdf7fdb') { Set-Clipboard -Value ([Text.Encoding]::UTF8.GetString($b)); 'COPIED A3 - chuot phai de dan' } else { 'HASH MISMATCH - DUNG LAI' }
 ```
 
-   - **Mong đợi:** dòng cuối in `COPIED - sang buoc 5`.
-   - **Dừng nếu** in ra `HASH MISMATCH`.
-   - Sau bước này **không chép thêm gì khác**, để clipboard vẫn giữ khối gộp.
-5. Quay lại cửa sổ Administrator ở bước 3, chuột phải để **dán khối gộp**, rồi nhấn Enter nếu cần.
-   - Khi máy hỏi `New password for wr-publisher`, bạn tự gõ một mật khẩu mới (gõ không hiện chữ) và tự lưu lại.
-   - Sau đó để máy chạy. Các dòng `H.0 OK`, `2.0 OK`, …, `2.7 OK` sẽ lần lượt hiện ra. Hai khối 2.4 và 2.7 đứng yên lâu là bình thường.
-6. **Thành công** khi dòng cuối là `A3 ALL OK: …`. Đóng cửa sổ, mở lại app Claude và gửi tôi các dòng `… OK` (đừng gửi mật khẩu).
-7. **Nếu có chữ đỏ:** khối gộp đã tự dừng ở lỗi đầu tiên. Đừng dán lại. Mở lại Claude và gửi tôi dòng lỗi cùng dòng `… OK` cuối cùng. Tôi sẽ hướng dẫn khôi phục bằng R.P theo bảng bên dưới.
+   - Thấy `COPIED A3` thì **chuột phải thêm lần nữa** để dán khối A3, rồi bấm Enter đến khi hiện `H.0 OK`.
+   - Khi máy hỏi `New password for wr-publisher`, tự gõ mật khẩu mới và tự lưu lại.
+   - Chờ đến khi hiện `A3 ALL OK: …`, khoảng 30–40 phút.
+5. **A4. Vẫn trong cửa sổ đó, đừng đóng.** Chép lệnh dưới, dán, rồi Enter. Thấy `COPIED A4` thì chuột phải để dán khối A4, rồi Enter.
+   - Lần này máy không hỏi lại mật khẩu, vì dùng lại mật khẩu đã gõ ở 2.1.
+   - Chờ đến khi hiện `A4 ADMIN PART DONE`, khoảng 10–20 phút.
+
+```powershell
+$p=(Get-FileHash E:\Downloads\wr-studio\docs\wr-01\a5-r1\NATIVE_BOUNDARY_PROPOSAL_R1.md -Algorithm SHA256).Hash.ToLower(); $b=[IO.File]::ReadAllBytes('E:\Downloads\wr-studio\docs\wr-01\a5-r1\cp-a\A4_ONE_PASTE.ps1.txt'); $h=-join([Security.Cryptography.SHA256]::Create().ComputeHash($b)|ForEach-Object{$_.ToString('x2')}); "proposal=$p"; "a4=$h"; if ($p -eq '3ffa7dc87ffbd5dac16ff7f0f01a5d76563084bdd769f0a22e38e3520f324373' -and $h -eq '3fa4208627d1e4360e73b41a5463a3b11c7a87a0b139c236b133cb932b98910e') { Set-Clipboard -Value ([Text.Encoding]::UTF8.GetString($b)); 'COPIED A4 - chuot phai de dan' } else { 'HASH MISMATCH - DUNG LAI' }
+```
+
+6. Mong đợi các dòng sau, theo thứ tự: `H.0 OK`, `A4.0 OK`, `A4.1 OK deployed digest=6cc3bee2…`, `P.1 PASS`, `A4 ADMIN PART DONE`. **Chụp màn hình**, đóng cửa sổ, mở lại app Claude và gửi ảnh. Phần probe phía agent tôi tự chạy, không cần quyền Administrator.
+7. **Có chữ đỏ:** khối đã tự dừng ở lỗi đầu tiên. Đừng dán lại. Chụp màn hình gửi tôi.
+   - Riêng `P.1 FAIL: …` thì không phải lỗi hệ thống: đó là kết quả probe. Cứ gửi tôi nguyên dòng đó, tôi sẽ phân tích.
 
 Phần dưới đây là cách dán từng khối, để tham khảo và khôi phục.
 
-Nguồn lệnh duy nhất là proposal **R1.3**: `E:\Downloads\wr-studio\docs\wr-01\a5-r1\NATIVE_BOUNDARY_PROPOSAL_R1.md`.
-- SHA-256: `e039cb397913a4c309dc4a1a3c590b3c8b8b9547e94041a320beea26383bc9ff`.
+Nguồn lệnh duy nhất là proposal **R1.4**: `E:\Downloads\wr-studio\docs\wr-01\a5-r1\NATIVE_BOUNDARY_PROPOSAL_R1.md`.
+- SHA-256: `3ffa7dc87ffbd5dac16ff7f0f01a5d76563084bdd769f0a22e38e3520f324373`.
 - Bạn chép từng khối từ §4.2 của file đó. Tài liệu này chỉ giải thích và cho biết giá trị cần điền.
 
 Release đã chấp nhận ở A2:
@@ -61,7 +69,7 @@ Tổng thời gian khoảng 30–45 phút, phần lớn là để 2.4 và 2.7 qu
 ```
 
 - **Mong đợi:**
-  - dòng 1 là `e039cb397913a4c309dc4a1a3c590b3c8b8b9547e94041a320beea26383bc9ff`;
+  - dòng 1 là `3ffa7dc87ffbd5dac16ff7f0f01a5d76563084bdd769f0a22e38e3520f324373`;
   - dòng 2 là `6cc3bee2233d50277a7f63c954c932f50da9292d32cd3e045eb2e5ebd6508de7`.
 - **Dừng nếu** một trong hai dòng khác.
 - Dòng 2 chỉ để đối chiếu nhanh. Bước 2.4 mới là bước hash lại từng file của bản đã chép vào vùng chỉ admin truy cập được.
