@@ -1,0 +1,17 @@
+WR-01.A5.R1.CP-A step A2 input: second, owner-started Stage 1 build (reproducibility check, CR-A5R1-01 item 3)
+Owner ran it 2026-12-05 in a separate Windows PowerShell 5.1 window (not elevated), Claude app quit, at commit
+e4fb23a15bb4cbdd80c0821b75777963c66957e7, -Out E:\Downloads\wr-studio\.tmp\wr-release-2.
+
+                 agent build (A1, 2026-12-04)                                       owner build (2026-12-05)
+ lockfile-sha256 8332571c…7561                                                      8332571c…7561        SAME
+ files           37440                                                              37440                SAME
+ DIGEST          e99f459fb0843a0e7d7affa0d50685e51eae9fa41c886081107f94277362ebb9   6cc3bee2233d50277a7f63c954c932f50da9292d32cd3e045eb2e5ebd6508de7  DIFFERENT
+
+Manifest diff (path, size, sha256): identical paths; 37,438 rows identical; 2 rows differ:
+ app/node_modules/.modules.yaml                    differs only in: prunedAt (install time), virtualStoreDir (absolute build path)
+ app/node_modules/.pnpm-workspace-state-v1.json    differs only in: lastValidatedTimestamp, absolute build paths as keys
+Both are pnpm install-state metadata. Node module resolution does not read them at run time.
+
+Conclusion: the two builds agree on every code and dependency file. The digest is NOT byte-reproducible across
+build folders and times, because of these 2 pnpm state files. Defect in build-release.ps1 (they should be removed or
+excluded before the manifest). Not fixed in this step.
