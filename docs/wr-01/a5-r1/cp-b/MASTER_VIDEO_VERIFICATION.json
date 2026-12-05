@@ -1,0 +1,65 @@
+{
+  "schema": "wr.cp-b.master-verification/1",
+  "checkedAt": "2026-12-05",
+  "role": "WORKFLOW_MASTER (WR 9-stage workflow, pipeline-v2b, final A4.R1 code)",
+  "path": "E:\\Downloads\\wr-studio-a4-media\\r1\\pipeline-v2b\\media\\ws-main\\r1-pilot\\_production\\pilot-clipboard-history-v2\\render\\attempt-1-prun-piwo20dr7r1t\\out\\master.mp4",
+  "expectedSha256": "59254f0681c16ac465e116c9ffa89f71f83f5ac9fe48160b61064f3c1ce8ca68",
+  "actualSha256": "59254f0681c16ac465e116c9ffa89f71f83f5ac9fe48160b61064f3c1ce8ca68",
+  "bytes": 9293438,
+  "probe": {
+    "durationS": 36.0,
+    "video": {
+      "codec_name": "h264",
+      "profile": "High",
+      "codec_type": "video",
+      "width": 1080,
+      "height": 1920,
+      "pix_fmt": "yuv420p",
+      "r_frame_rate": "30/1",
+      "nb_frames": "1080"
+    },
+    "audio": {
+      "codec_name": "aac",
+      "profile": "LC",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "channel_layout": "stereo",
+      "r_frame_rate": "0/0",
+      "nb_frames": "1689"
+    }
+  },
+  "checks": {
+    "sha256": true,
+    "renderReceiptSha256": true,
+    "bytes": true,
+    "duration36s": true,
+    "resolution1080x1920": true,
+    "fps30": true,
+    "frames1080": true,
+    "videoH264": true,
+    "audioAacStereo48k": true
+  },
+  "result": "MATCH",
+  "renderReceipt": {
+    "file": "E:\\Downloads\\wr-studio-a4-media\\r1\\pipeline-v2b\\media\\ws-main\\r1-pilot\\_production\\pilot-clipboard-history-v2\\render\\attempt-1-prun-piwo20dr7r1t\\render.json",
+    "ok": true,
+    "voiceEngine": "kokoro",
+    "offlineGuard": "ENFORCED",
+    "audioRemaster": "NOT_NEEDED"
+  },
+  "technicalQa": {
+    "status": "PASS (reused: SHA-256 unchanged)",
+    "evidence": [
+      "docs/wr-01/a4-r1/PILOT_V2_REPORT.md (Deliverable section)",
+      "docs/wr-01/a4-r1/evidence/pipeline-v2/pipeline-result-v2b-final.json"
+    ],
+    "summary": "TECH_QA PASS 0 findings; -14.1 LUFS; -1.2 dBTP; full decode clean; black/freeze/silence 0/0/0"
+  },
+  "notTheStandaloneRender": {
+    "path": "E:\\Downloads\\wr-studio-a4-media\\r1\\pilot-v2\\final-r2a\\clipboard-history-v2-looks.mp4",
+    "sha256": "f0385e12daf4bf5c2870a6c50e0fd247e800b6a43c0a842d47c1bb37dd955f95",
+    "note": "Track B standalone reference (f0385e12...). This is the file the A4.R1 ChatGPT review watched by mistake. It is NOT the CP-B subject."
+  },
+  "sceneSourceSha256": "d5cd3a0351237df7359537aa9a6daee763d4e1492277af54a02121ee73c2ab94"
+}

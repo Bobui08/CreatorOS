@@ -29,3 +29,5 @@
 - 2026-12-05: **A3 + A4 done by the owner. All native probes PASS** (agent 25/25, P.1 12/12); `SECURITY_BOUNDARY_NATIVE = PASS (CP-A scope)`, `A5_SECURITY_GATE = HOLD`. Next: hand off to ChatGPT (`cp-a/CHATGPT_HANDOFF.md`). The owner still decides C4–C6. Checkpoints B–F, A6 and A7 each need their own GO.
 
 - 2026-12-05: **CP-A ENGINEERING ACCEPTED WITH LIMITATIONS** (ChatGPT review + owner). C4 (a), C5 `wr-admin` in principle, C6 (a). The remaining work moves to checkpoint C. N8 and T12 are blockers before D. Next: checkpoint B (`checkpoint-b/HUONG_DAN_B.md`), which waits for a GO. B–F, A6 and A7 do not start automatically.
+
+- 2026-12-05: **CP-B started; status PENDING_OWNER.** S0–S2 done (master MATCH, rights evidence complete pending the owner GSAP attestation, content PASS, disclosure reviewed). Waiting for the owner to watch the 36 s workflow master and reply APPROVE or REJECT with SHA `59254f06…ca68`. See `cp-b/CP_B_HANDOFF.md`.

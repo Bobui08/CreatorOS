@@ -41,3 +41,5 @@ Khi xem, kiểm tra:
 3. Kênh (`<ch>`) dùng cho canary trong kho WR.
 
 Sau checkpoint B: `HUMAN_PLAYBACK = RECORDED_BY_OWNER`. Mọi cờ live khác giữ nguyên.
+
+**Cập nhật theo GO CP-B (2026-12-05):** Bước 2 không ghi vào kho publisher trong CP-B. Lý do: kho đó chỉ có `owner.key` giả (TEST_ONLY) và không được dùng khóa này để niêm phong. Quyết định của owner được lưu thành `cp-b/OWNER_PLAYBACK_RECEIPT.json` với trạng thái `PENDING_TRUSTED_BINDING`. Checkpoint C sẽ niêm phong nó bằng khóa thật.

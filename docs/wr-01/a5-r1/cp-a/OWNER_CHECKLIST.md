@@ -32,6 +32,10 @@
 
 ## 4. Tiếp theo
 
-Checkpoint B (xem video master và ghi nhận bản quyền). Hướng dẫn ngắn: `E:\Downloads\wr-studio\docs\wr-01\a5-r1\checkpoint-b\HUONG_DAN_B.md`. **Chưa bắt đầu**: cần GO riêng.
+Checkpoint B (xem video master và ghi nhận bản quyền). Hướng dẫn ngắn: `E:\Downloads\wr-studio\docs\wr-01\a5-r1\checkpoint-b\HUONG_DAN_B.md`. **Đã có GO, đang chờ owner** (xem mục 5).
 
 Vẫn giữ: `A5_SECURITY_GATE = HOLD` · `LIVE_PUBLISHING_READY = NO` · `OAUTH_LIVE = NOT_RUN` · `LIVE_UPLOAD = NOT_RUN` · `HUMAN_PLAYBACK = PENDING_OWNER` · `MACOS = NOT_RUN` · `EXTRA_COST = $0` · `A6 = NOT_STARTED`
+
+## 5. Checkpoint B (đang chờ owner, 2026-12-05)
+
+Agent đã xong S0–S2. Bạn cần xem hết video 36 giây, rồi trả lời **APPROVE** hoặc **REJECT** kèm SHA `59254f06…ca68`. Chi tiết ở `../cp-b/CP_B_HANDOFF.md`.

@@ -30,3 +30,12 @@ There is no NATIVE or LIVE evidence (S2 BLOCKED, no OAuth, no upload).
 | `cp-a/a4-owner-run.txt` | REAL (owner screenshots, transcribed, redacted) | A3 `A3 ALL OK` + A4 `P.1 PASS`, `A4 ADMIN PART DONE`; deployed digest `6cc3bee2…8de7` |
 | `cp-a/a4-probe-agent.json` | REAL (native, non-elevated, redacted) | Agent-side probes 25/25 PASS |
 | `cp-a/a4-probe-publisher.json` | REAL (native, as wr-publisher) | P.1 publisher probe: 12/12 fields as expected |
+
+## CP-B (2026-12-05)
+
+| File | Kind | What it shows |
+|---|---|---|
+| `../cp-b/MASTER_VIDEO_VERIFICATION.json` | REAL (sha256 + ffprobe on the workflow master) | B01 MATCH; technical QA reused |
+| `../cp-b/asset-rights.json` | REAL (local license files hashed) + DOC (GSAP page re-read) | Rights matrix; canonical digest `12a91c74…7251` |
+| `../cp-b/ASSET_RIGHTS_MATRIX.md`, `../cp-b/CONTENT_AND_DISCLOSURE_STATUS.md` | DOC | B03–B05 |
+| `../cp-b/OWNER_PLAYBACK_RECEIPT.json` | (not yet) | Written only after the owner's explicit APPROVE |
