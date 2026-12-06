@@ -313,7 +313,7 @@ describe('A5 TikTok adapter and shared rules', () => {
     t.send({ method: 'POST', op: 'x.z', url: 'u', body }, { credentialRef: 'cred:a' });
     body.a.b = 2;
     expect(t.calls('x.z')[0]).toMatchObject({ body: { a: { b: 1 } }, credentialRef: 'cred:a' });
-    expect(ENDPOINTS.youtube.insert.query).toEqual({ uploadType: 'resumable', part: 'snippet,status' });
+    expect(ENDPOINTS.youtube.insert.query).toEqual({ uploadType: 'resumable', part: 'snippet,status,paidProductPlacementDetails' }); // every body part must be in part (videos.insert docs, 2026-12-06)
   });
 
   it('fixture remote ids are deterministic for the same seed', () => {

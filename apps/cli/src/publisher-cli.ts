@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import { AtomicSealedFs, DpapiCodec, initPublisherKey, loadPublisherAuthority, publisherKeyState, rotatePublisherKey, SealedFileKeychain, systemClock, renameRetry, type OwnerAuthority, type Principal } from '@wr/core';
-import { anchorPublisherScope, connectionRef, connectionSummary, getCanaryBinding, nodeFetch, parseConnection, ytConnect, ytDisconnect, ytVerify, type OauthIo, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
+import { anchorPublisherScope, refreshAccess, runCanaryStatus, runCanaryUpload, SyncLiveTransport, connectionRef, connectionSummary, getCanaryBinding, nodeFetch, parseConnection, ytConnect, ytDisconnect, ytVerify, type OauthIo, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
 import { migrate, openDb, scope, type Db, type Scope } from '@wr/storage';
 
 const out = (o: unknown) => process.stdout.write(JSON.stringify(o) + '\n');
@@ -282,6 +282,59 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
         process.stdin.pause();
       }
     }
+    case 'yt-canary-upload':
+    case 'yt-canary-status': {
+      // CP-E: the ONE private canary upload (narrow path, see private-canary.ts); status is read-only reconcile
+      const [ws = '', ch = '', approvalId = ''] = a;
+      if (!ID.test(ws) || !ID.test(ch) || !/^wr01-a5r1-cpb-[a-f0-9]{16}$/.test(approvalId)) {
+        out({ ok: false, step: cmd, reason: 'ARGS_INVALID', usage: `${cmd} <ws> <ch> <approvalId>` });
+        return 2;
+      }
+      if (rep.problems.length) {
+        out({ ok: false, step: cmd, reason: 'PUBLISHER_NOT_ENABLED', problems: rep.problems });
+        return 2;
+      }
+      const s = scope(ws, ch);
+      const vault = new SealedFileKeychain(path.join(root, 'vault', 'youtube'), new DpapiCodec('vault/1'), new AtomicSealedFs());
+      const credRef = connectionRef(ws, ch);
+      const raw = vault.get(credRef);
+      if (!raw) {
+        out({ ok: false, step: cmd, reason: 'YOUTUBE_NOT_CONNECTED', fix: `yt-connect ${ws} ${ch}` });
+        return 2;
+      }
+      const conn = parseConnection(raw);
+      let accessToken: string;
+      try {
+        accessToken = (await refreshAccess(nodeFetch, conn)).accessToken;
+      } catch (e) {
+        out({ ok: false, step: cmd, reason: (e as Error).message, fix: `yt-verify ${ws} ${ch}` });
+        return 1;
+      }
+      const authority = loadPublisherAuthority(data, keyCodec);
+      const db = openDb(path.join(data, 'publisher.db'));
+      try {
+        migrate(db);
+        if (!publisherScopeExists(db, s)) {
+          out({ ok: false, step: cmd, reason: 'SCOPE_NOT_INITIALIZED', fix: `scope-init ${ws} ${ch}` });
+          return 2;
+        }
+        const transport = new SyncLiveTransport({ mode: 'live', tokenFor: (ref) => (ref === credRef ? accessToken : null), appRoot: path.join(root, 'app') });
+        // review P2-a: a fresh access token right before the upload (the owner may have paused at the phrase)
+        const freshenToken = async (): Promise<string | null> => {
+          try {
+            accessToken = (await refreshAccess(nodeFetch, conn)).accessToken;
+            return null;
+          } catch (e) {
+            return (e as Error).message.slice(0, 120);
+          }
+        };
+        const deps = { db, clock: systemClock, authority, spool: new PublisherSpool(path.join(data, 'spool')), transport, connectedChannelId: conn.channelId, credentialRef: credRef, out, readLine, freshenToken };
+        return cmd === 'yt-canary-upload' ? await runCanaryUpload(deps, s, approvalId) : runCanaryStatus(deps, s, approvalId);
+      } finally {
+        db.close();
+        process.stdin.pause();
+      }
+    }
     case 'inbox-reject': {
       // owner purge: finish one ACCEPTED-but-unfinished request as REJECTED (frees its pending slot)
       const id = a[0] ?? '';
@@ -294,7 +347,7 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
       return 0;
     }
     default:
-      out({ ok: false, reason: 'UNKNOWN_COMMAND', commands: ['status', 'key-init', 'key-rotate <currentKeyId>', 'dpapi-probe', 'scope-init <ws> <ch>', 'bind-canary <ws> <ch> <approvalId> <sha256> <assetRightsDigest>', 'record-playback <ws> <ch> <approvalId> <sha256>', 'inbox-reject <requestId>', 'yt-connect <ws> <ch>', 'yt-verify <ws> <ch>', 'yt-disconnect <ws> <ch>'] });
+      out({ ok: false, reason: 'UNKNOWN_COMMAND', commands: ['status', 'key-init', 'key-rotate <currentKeyId>', 'dpapi-probe', 'scope-init <ws> <ch>', 'bind-canary <ws> <ch> <approvalId> <sha256> <assetRightsDigest>', 'record-playback <ws> <ch> <approvalId> <sha256>', 'inbox-reject <requestId>', 'yt-connect <ws> <ch>', 'yt-verify <ws> <ch>', 'yt-disconnect <ws> <ch>', 'yt-canary-upload <ws> <ch> <approvalId>', 'yt-canary-status <ws> <ch> <approvalId>'] });
       return 2;
   }
 }

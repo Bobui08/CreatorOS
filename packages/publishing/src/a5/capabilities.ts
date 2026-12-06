@@ -116,7 +116,7 @@ const A5_RECORDS: CapabilityRecord[] = [
   r('youtube', 'short-max-duration-sec', 'Max duration (s) of the vertical short we publish; not in the research set', 180, U, 'https://support.google.com/youtube/answer/15424877'),
   r('youtube', 'short-aspect', 'Short must be vertical or square (height >= width); not in the research set', 'vertical-or-square', U, 'https://support.google.com/youtube/answer/15424877'),
   r('youtube', 'tags-max-count-schema', 'Max tags per video as encoded in the A5 meta schema (one more is reserved for the marker tag)', 30, U, YT_VIDEOS),
-  r('youtube', 'endpoint-insert', 'Resumable session init; 200 + Location header = session URI', 'POST https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', U, YT_RESUMABLE),
+  r('youtube', 'endpoint-insert', 'Resumable session init; 200 + Location header = session URI. Every body part must be listed in part (videos.insert, read 2026-12-06)', 'POST https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status,paidProductPlacementDetails', U, YT_RESUMABLE),
   r('youtube', 'endpoint-upload', 'PUT media bytes to the session URI; 200/201 + video resource', 'PUT {session-uri}', U, YT_RESUMABLE),
   r('youtube', 'endpoint-status', 'videos.list readback by id (status,processingDetails verified; snippet carries the marker tag)', 'GET https://www.googleapis.com/youtube/v3/videos?part=status,processingDetails,snippet&id={id}', U, YT_VIDEOS),
   r('youtube', 'endpoint-identity', 'Authorized channel id readback', 'GET https://www.googleapis.com/youtube/v3/channels?part=id&mine=true', U, 'https://developers.google.com/youtube/v3/docs/channels/list'),
