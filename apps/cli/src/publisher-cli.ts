@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import { AtomicSealedFs, DpapiCodec, initPublisherKey, loadPublisherAuthority, publisherKeyState, rotatePublisherKey, SealedFileKeychain, systemClock, renameRetry, type OwnerAuthority, type Principal } from '@wr/core';
-import { anchorPublisherScope, getCanaryBinding, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
+import { anchorPublisherScope, connectionRef, connectionSummary, getCanaryBinding, nodeFetch, parseConnection, ytConnect, ytDisconnect, ytVerify, type OauthIo, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
 import { migrate, openDb, scope, type Db, type Scope } from '@wr/storage';
 
 const out = (o: unknown) => process.stdout.write(JSON.stringify(o) + '\n');
@@ -237,6 +237,51 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
         process.stdin.pause();
       }
     }
+    case 'yt-connect':
+    case 'yt-verify':
+    case 'yt-disconnect': {
+      // CP-D: one YouTube channel per scope; tokens live only in the DPAPI vault of wr-publisher (vault\youtube)
+      const [ws = '', ch = ''] = a;
+      if (!ID.test(ws) || !ID.test(ch)) {
+        out({ ok: false, step: cmd, reason: 'ARGS_INVALID', usage: `${cmd} <ws> <ch>` });
+        return 2;
+      }
+      if (rep.problems.length) {
+        out({ ok: false, step: cmd, reason: 'PUBLISHER_NOT_ENABLED', problems: rep.problems });
+        return 2;
+      }
+      const db = openDb(path.join(data, 'publisher.db'));
+      try {
+        migrate(db);
+        if (!publisherScopeExists(db, scope(ws, ch))) {
+          out({ ok: false, step: cmd, reason: 'SCOPE_NOT_INITIALIZED', fix: `scope-init ${ws} ${ch}` });
+          return 2;
+        }
+      } finally {
+        db.close();
+      }
+      const io: OauthIo = {
+        out,
+        ask: async (name, secret) => {
+          out({ step: cmd, ask: name, secret });
+          return readLine();
+        },
+        readLine,
+        fetch: nodeFetch,
+        vault: new SealedFileKeychain(path.join(root, 'vault', 'youtube'), new DpapiCodec('vault/1'), new AtomicSealedFs()),
+        nowIso: () => systemClock.nowIso(),
+        nonce: () => randomBytes(4).toString('hex'),
+      };
+      try {
+        const code = cmd === 'yt-connect' ? await ytConnect(io, ws, ch) : cmd === 'yt-verify' ? await ytVerify(io, ws, ch) : await ytDisconnect(io, ws, ch);
+        // non-secret status for the agent side (channel id/title, scopes, dates); never a token or the client secret
+        const raw = io.vault.get(connectionRef(ws, ch));
+        writeOutbox(root, `youtube-connection-${ws}-${ch}.json`, raw ? { connected: true, ...connectionSummary(parseConnection(raw)), checkedAt: systemClock.nowIso(), lastCommand: cmd, lastExit: code } : { connected: false, checkedAt: systemClock.nowIso(), lastCommand: cmd, lastExit: code });
+        return code;
+      } finally {
+        process.stdin.pause();
+      }
+    }
     case 'inbox-reject': {
       // owner purge: finish one ACCEPTED-but-unfinished request as REJECTED (frees its pending slot)
       const id = a[0] ?? '';
@@ -249,7 +294,7 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
       return 0;
     }
     default:
-      out({ ok: false, reason: 'UNKNOWN_COMMAND', commands: ['status', 'key-init', 'key-rotate <currentKeyId>', 'dpapi-probe', 'scope-init <ws> <ch>', 'bind-canary <ws> <ch> <approvalId> <sha256> <assetRightsDigest>', 'record-playback <ws> <ch> <approvalId> <sha256>', 'inbox-reject <requestId>'] });
+      out({ ok: false, reason: 'UNKNOWN_COMMAND', commands: ['status', 'key-init', 'key-rotate <currentKeyId>', 'dpapi-probe', 'scope-init <ws> <ch>', 'bind-canary <ws> <ch> <approvalId> <sha256> <assetRightsDigest>', 'record-playback <ws> <ch> <approvalId> <sha256>', 'inbox-reject <requestId>', 'yt-connect <ws> <ch>', 'yt-verify <ws> <ch>', 'yt-disconnect <ws> <ch>'] });
       return 2;
   }
 }

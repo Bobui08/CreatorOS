@@ -8,6 +8,7 @@ export * from './manual-export.ts';
 export * from './rights.ts';
 export * from './live/youtube-live.ts';
 export * from './live/sync-transport.ts';
+export * from './live/youtube-oauth.ts';
 export * from './native/trusted-binding.ts';
 export * from './native/scope-anchor.ts';
 export * from './native/inbox.ts';

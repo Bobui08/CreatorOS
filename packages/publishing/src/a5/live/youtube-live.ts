@@ -106,7 +106,8 @@ export function refreshBody(o: { clientId: string; refreshToken: string; clientS
 const ALLOW: ReadonlyArray<{ host: string; paths: RegExp }> = [
   { host: 'www.googleapis.com', paths: /^\/(?:youtube\/v3\/(?:channels|videos|playlistItems)|upload\/youtube\/v3\/videos)$/ },
   { host: 'youtube.googleapis.com', paths: /^\/(?:youtube\/v3\/(?:channels|videos|playlistItems)|upload\/youtube\/v3\/videos)$/ },
-  { host: 'oauth2.googleapis.com', paths: /^\/token$/ },
+  // /revoke: CP-D disconnect (token revocation); no bearer is ever sent to it
+  { host: 'oauth2.googleapis.com', paths: /^\/(?:token|revoke)$/ },
 ];
 export function urlProblems(raw: string): string[] {
   let u: URL;
