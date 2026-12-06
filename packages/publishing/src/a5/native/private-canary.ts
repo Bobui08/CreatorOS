@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { A5YouTubeMetaSchema, digest, type A5DestinationMeta, type MetadataManifest, type PublishContext, type PublishTransport, type SendJournalEvent } from '@wr/contracts';
-import { getHostState, type Clock, type OwnerAuthority } from '@wr/core';
-import type { Db, Scope } from '@wr/storage';
+import { ensureHostState, getHostState, type Clock, type OwnerAuthority } from '@wr/core';
+import { migrate, type Db, type Scope } from '@wr/storage';
 import { getHumanPlayback, humanPlaybackProblems } from '../../release-approval.ts';
 import type { PublisherSpool } from '../../spool.ts';
 import { YouTubeAdapter } from '../youtube.ts';
@@ -117,6 +117,17 @@ function receipt(d: CanaryDeps, s: Scope, key: string, kind: string, body: unkno
 }
 const journal = (d: CanaryDeps, s: Scope, approvalId: string, attempt: number) => (e: SendJournalEvent) =>
   receipt(d, s, `canaryjournal:${s.ws}:${s.ch}:${approvalId}:a${attempt}:${randomBytes(8).toString('hex')}`, 'CANARY_UPLOAD_JOURNAL', e);
+
+/**
+ * The publisher database is created by the publisher CLI, not by AppService, so the host_state row (emergency stop /
+ * pause flags) was never written and the gate below failed closed with HOST_STATE_UNAVAILABLE (CP-E owner run 1). This
+ * writes the default row (no stop, no pause) only if none exists: an existing row, with any stop or pause in it, is
+ * never changed. The gate itself still refuses when the row cannot be read.
+ */
+export function preparePublisherCanaryDb(db: Db, clock: Clock): void {
+  migrate(db);
+  ensureHostState(db, clock);
+}
 
 /** Every reason the canary must not be uploaded now. Empty = pass. Evaluated before the phrase and again after it. */
 export function canaryUploadProblems(d: CanaryDeps, s: Scope, approvalId: string): string[] {

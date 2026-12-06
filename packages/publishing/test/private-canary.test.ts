@@ -5,10 +5,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { digest } from '@wr/contracts';
-import { DpapiCodec, initPublisherKey, loadPublisherAuthority } from '@wr/core';
+import { DpapiCodec, getHostState, initPublisherKey, loadPublisherAuthority } from '@wr/core';
+import { openDb, type Db } from '@wr/storage';
 import {
   CANARY_TITLE, canaryAttempts, canaryMetaDigest, FixtureRemote, FixtureTransport, fixtureViaLiveExecutor, LIVE_PUBLISHING_ENABLED, prepareCanaryBinding, recordHumanPlayback, revokeCanaryBinding,
-  runCanaryStatus, runCanaryUpload, sealCanaryBinding, type CanaryDeps,
+  anchorPublisherScope, canaryUploadProblems, preparePublisherCanaryDb, runCanaryStatus, runCanaryUpload, sealCanaryBinding, type CanaryDeps,
 } from '../src/index.ts';
 import { a5Harness, SECRET, type A5H } from './a5-harness.ts';
 
@@ -17,18 +18,28 @@ const APPROVAL = 'wr01-a5r1-cpb-430e23316039e3b0';
 const CHANNEL = 'UCfixtureCanary000000001';
 const RIGHTS_DOC = { schema: 'wr.cp-b.asset-rights/1', assets: [{ id: 'voice', status: 'CLEARED' }] };
 const dirs: string[] = [];
+const dbs: Db[] = [];
 let h: A5H | null = null;
 afterEach(() => {
+  for (const d of dbs.splice(0)) d.close();
   h?.cleanup();
   h = null;
   for (const d of dirs.splice(0)) fs.rmSync(d, { recursive: true, force: true });
 });
 
-function world(o: { remoteChannel?: string; connected?: string } = {}) {
+function world(o: { remoteChannel?: string; connected?: string; publisherDb?: boolean } = {}) {
   h = a5Harness();
   const H = h;
   const keyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wr-canary-key-'));
   dirs.push(keyDir);
+  // publisherDb: a database built exactly as the publisher CLI builds it (no AppService), see preparePublisherCanaryDb
+  let db: Db = H.db;
+  if (o.publisherDb) {
+    db = openDb(path.join(keyDir, 'publisher.db'));
+    dbs.push(db);
+    preparePublisherCanaryDb(db, H.clock);
+    anchorPublisherScope(db, H.clock.nowIso(), H.s);
+  }
   initPublisherKey(keyDir, new DpapiCodec('owner-key/2'), NOW);
   const authority = loadPublisherAuthority(keyDir, new DpapiCodec('owner-key/2'));
   const owner = authority.mintOwner('canary-owner');
@@ -38,8 +49,8 @@ function world(o: { remoteChannel?: string; connected?: string } = {}) {
     scope: 'YOUTUBE_PRIVATE_CANARY_ONLY', binding: 'PENDING_TRUSTED_BINDING', revocation: 'ACTIVE', ownerDecision: { verdict: 'APPROVE' },
   };
   const prep = prepareCanaryBinding(H.s, receipt, { spoolMaster: { sha256: H.master.sha256, bytes: H.master.bytes }, assetRights: RIGHTS_DOC, expectedApprovalId: APPROVAL, expectedArtifactSha256: H.master.sha256, expectedAssetRightsDigest: digest(RIGHTS_DOC) });
-  sealCanaryBinding(H.db, H.clock, authority, owner, H.s, prep, prep.phrase);
-  recordHumanPlayback(H.db, H.clock, authority, owner, H.s, H.master.sha256, 'owner watched the whole master');
+  sealCanaryBinding(db, H.clock, authority, owner, H.s, prep, prep.phrase);
+  recordHumanPlayback(db, H.clock, authority, owner, H.s, H.master.sha256, 'owner watched the whole master');
   const credentialRef = `wr/${H.s.ws}/${H.s.ch}/youtube/oauth`;
   H.keychain.set(credentialRef, SECRET);
   const remote = new FixtureRemote({ seed: 'canary', startMs: H.clock.nowMs(), youtubeChannelId: o.remoteChannel ?? CHANNEL });
@@ -48,7 +59,7 @@ function world(o: { remoteChannel?: string; connected?: string } = {}) {
   const lines: Record<string, unknown>[] = [];
   let phrase = '';
   const deps = (typed: (p: string) => string = (p) => p): CanaryDeps => ({
-    db: H.db, clock: H.clock, authority, spool: H.spool, transport, connectedChannelId: o.connected ?? CHANNEL, credentialRef,
+    db, clock: H.clock, authority, spool: H.spool, transport, connectedChannelId: o.connected ?? CHANNEL, credentialRef,
     out: (x) => {
       const l = x as Record<string, unknown>;
       lines.push(l);
@@ -58,7 +69,7 @@ function world(o: { remoteChannel?: string; connected?: string } = {}) {
     nonce: () => 'abcd1234',
   });
   const puts = () => inner.calls().filter((c) => c.method === 'PUT').length;
-  return { H, authority, owner, remote, inner, transport, lines, deps, puts };
+  return { H, db, authority, owner, remote, inner, transport, lines, deps, puts };
 }
 
 describe('CP-E private canary upload', () => {
@@ -193,5 +204,23 @@ describe('CP-E private canary upload', () => {
     let refreshed = 0;
     expect(await runCanaryUpload({ ...w.deps(), freshenToken: async () => (refreshed++, null) }, w.H.s, APPROVAL)).toBe(0);
     expect(refreshed).toBe(1);
+  });
+
+  it('publisher-built database (no AppService): host_state is created once, the upload passes, and a missing row still fails closed', async () => {
+    const w = world({ publisherDb: true });
+    expect(getHostState(w.db)).toMatchObject({ emergencyStop: false, globalPause: false });
+    expect(await runCanaryUpload(w.deps(), w.H.s, APPROVAL)).toBe(0);
+    expect(w.puts()).toBe(1);
+    // fail-closed stays: without the row the gate refuses (owner run 1 of S10 hit exactly this)
+    w.db.run('DELETE FROM host_state');
+    expect(canaryUploadProblems(w.deps(), w.H.s, APPROVAL)).toContain('HOST_STATE_UNAVAILABLE');
+  });
+
+  it('preparePublisherCanaryDb never clears an existing stop or pause', () => {
+    const w = world({ publisherDb: true });
+    w.db.run('UPDATE host_state SET global_pause = 1, emergency_stop = 1 WHERE id = 1');
+    preparePublisherCanaryDb(w.db, w.H.clock);
+    expect(getHostState(w.db)).toMatchObject({ emergencyStop: true, globalPause: true });
+    expect(canaryUploadProblems(w.deps(), w.H.s, APPROVAL)).toEqual(expect.arrayContaining(['EMERGENCY_STOP', 'PAUSED']));
   });
 });

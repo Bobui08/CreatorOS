@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import { AtomicSealedFs, DpapiCodec, initPublisherKey, loadPublisherAuthority, publisherKeyState, rotatePublisherKey, SealedFileKeychain, systemClock, renameRetry, type OwnerAuthority, type Principal } from '@wr/core';
-import { anchorPublisherScope, refreshAccess, runCanaryStatus, runCanaryUpload, SyncLiveTransport, connectionRef, connectionSummary, getCanaryBinding, nodeFetch, parseConnection, ytConnect, ytDisconnect, ytVerify, type OauthIo, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
+import { anchorPublisherScope, preparePublisherCanaryDb, refreshAccess, runCanaryStatus, runCanaryUpload, SyncLiveTransport, connectionRef, connectionSummary, getCanaryBinding, nodeFetch, parseConnection, ytConnect, ytDisconnect, ytVerify, type OauthIo, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
 import { migrate, openDb, scope, type Db, type Scope } from '@wr/storage';
 
 const out = (o: unknown) => process.stdout.write(JSON.stringify(o) + '\n');
@@ -313,7 +313,7 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
       const authority = loadPublisherAuthority(data, keyCodec);
       const db = openDb(path.join(data, 'publisher.db'));
       try {
-        migrate(db);
+        preparePublisherCanaryDb(db, systemClock);
         if (!publisherScopeExists(db, s)) {
           out({ ok: false, step: cmd, reason: 'SCOPE_NOT_INITIALIZED', fix: `scope-init ${ws} ${ch}` });
           return 2;
