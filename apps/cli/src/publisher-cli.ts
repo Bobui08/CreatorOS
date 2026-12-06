@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import { AtomicSealedFs, DpapiCodec, initPublisherKey, loadPublisherAuthority, publisherKeyState, rotatePublisherKey, SealedFileKeychain, systemClock, renameRetry, type OwnerAuthority, type Principal } from '@wr/core';
-import { getCanaryBinding, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
+import { anchorPublisherScope, getCanaryBinding, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
 import { migrate, openDb, scope, type Db, type Scope } from '@wr/storage';
 
 const out = (o: unknown) => process.stdout.write(JSON.stringify(o) + '\n');
@@ -92,6 +92,40 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
       out({ ok: back && updated && kc.get(ref) === null, step: 'dpapi-probe', roundTrip: back, update: updated, deleted: kc.get(ref) === null, blobForAgent: 'outbox\\dpapi-probe.sealed' });
       return back && updated ? 0 : 1;
     }
+    case 'scope-init': {
+      // publisher.db has no channel rows of its own, and receipts reference channels(workspace_id, id): the owner
+      // anchors the scope once here before bind-canary. Only missing anchor rows are created, after the exact phrase.
+      const [ws = '', ch = ''] = a;
+      if (!ID.test(ws) || !ID.test(ch)) {
+        out({ ok: false, step: 'scope-init', reason: 'ARGS_INVALID', usage: 'scope-init <ws> <ch>' });
+        return 2;
+      }
+      if (rep.problems.length) {
+        out({ ok: false, step: 'scope-init', reason: 'PUBLISHER_NOT_ENABLED', problems: rep.problems });
+        return 2;
+      }
+      const db = openDb(path.join(data, 'publisher.db'));
+      try {
+        migrate(db);
+        const s = scope(ws, ch);
+        if (publisherScopeExists(db, s)) {
+          out({ ok: true, step: 'scope-init', workspaceId: ws, channelId: ch, created: false });
+          return 0;
+        }
+        const phrase = `ANCHOR ${ws} ${ch} ${randomBytes(4).toString('hex')}`;
+        out({ step: 'scope-init', workspaceId: ws, channelId: ch, typeExactly: phrase });
+        if ((await readLine()).trim() !== phrase) {
+          out({ ok: false, step: 'scope-init', reason: 'OWNER_CONFIRMATION_MISMATCH' });
+          return 1;
+        }
+        const created = anchorPublisherScope(db, systemClock.nowIso(), s);
+        out({ ok: true, step: 'scope-init', workspaceId: ws, channelId: ch, created: true, workspaceCreated: created.workspace, channelCreated: created.channel });
+        return 0;
+      } finally {
+        db.close();
+        process.stdin.pause();
+      }
+    }
     case 'bind-canary': {
       // a = [ws, ch, approvalId, artifactSha256, assetRightsDigest]: the owner types the ids from the GO; the receipt in
       // inbox is untrusted. Only the BINDING_SUBMISSION for exactly these ids is read (junk stays untouched; review P2-2).
@@ -109,6 +143,11 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
       try {
         migrate(db);
         const s = scope(ws, ch);
+        // checked before the inbox is read, so a missing scope never consumes or rejects a submission
+        if (!publisherScopeExists(db, s)) {
+          out({ ok: false, step: 'bind-canary', reason: 'SCOPE_NOT_INITIALIZED', fix: `scope-init ${ws} ${ch}` });
+          return 2;
+        }
         const spool = new PublisherSpool(path.join(data, 'spool'));
         const ledger = new InboxLedger(path.join(data, 'inbox-state'));
         const wanted = (pl: unknown) => {
@@ -210,7 +249,7 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
       return 0;
     }
     default:
-      out({ ok: false, reason: 'UNKNOWN_COMMAND', commands: ['status', 'key-init', 'key-rotate <currentKeyId>', 'dpapi-probe', 'bind-canary <ws> <ch> <approvalId> <sha256> <assetRightsDigest>', 'record-playback <ws> <ch> <approvalId> <sha256>', 'inbox-reject <requestId>'] });
+      out({ ok: false, reason: 'UNKNOWN_COMMAND', commands: ['status', 'key-init', 'key-rotate <currentKeyId>', 'dpapi-probe', 'scope-init <ws> <ch>', 'bind-canary <ws> <ch> <approvalId> <sha256> <assetRightsDigest>', 'record-playback <ws> <ch> <approvalId> <sha256>', 'inbox-reject <requestId>'] });
       return 2;
   }
 }
