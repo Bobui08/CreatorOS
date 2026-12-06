@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { digest } from '@wr/contracts';
+import { digest, type PublishTransport } from '@wr/contracts';
 import { DpapiCodec, getHostState, initPublisherKey, loadPublisherAuthority } from '@wr/core';
 import { openDb, type Db } from '@wr/storage';
 import {
@@ -222,5 +222,63 @@ describe('CP-E private canary upload', () => {
     preparePublisherCanaryDb(w.db, w.H.clock);
     expect(getHostState(w.db)).toMatchObject({ emergencyStop: true, globalPause: true });
     expect(canaryUploadProblems(w.deps(), w.H.s, APPROVAL)).toEqual(expect.arrayContaining(['EMERGENCY_STOP', 'PAUSED']));
+  });
+
+  // CP-E owner run 2 (2026-12-06): the real YouTube completed the PUT with 200 + id, not the documented 201
+  const as200 = (t: PublishTransport): PublishTransport => ({
+    kind: t.kind,
+    send: (req, c) => {
+      const r = t.send(req, c);
+      return req.op === 'youtube.videos.upload' && r.kind === 'RESPONSE' && r.status === 201 ? { ...r, status: 200 } : r;
+    },
+  });
+
+  it('PUT completes with 200 + id: the readback (our marker, private) verifies it; UPLOADED, one PUT, then refused', async () => {
+    const w = world();
+    expect(await runCanaryUpload({ ...w.deps(), transport: as200(w.transport) }, w.H.s, APPROVAL)).toBe(0);
+    expect(w.lines.at(-1)).toMatchObject({ ok: true, outcome: 'UPLOADED', verifiedBy: 'readback', adapterReason: 'UPLOAD_UNEXPECTED_200', readback: { privacy: 'private', status: 'PRIVATE' } });
+    expect(w.puts()).toBe(1);
+    expect(await runCanaryUpload(w.deps(), w.H.s, APPROVAL)).toBe(1);
+    expect(String(w.lines.at(-1)!['reason'])).toMatch(/^ALREADY_UPLOADED:/);
+    expect(w.remote.objectCount('youtube')).toBe(1);
+  });
+
+  it('200 + id but not readable yet: stays HELD; status later reads it back by id and closes it with a RECONCILED receipt once', async () => {
+    const w = world();
+    w.inner.script('youtube.videos.list', { kind: 'RESPONSE', status: 200, headers: {}, body: { items: [] } });
+    expect(await runCanaryUpload({ ...w.deps(), transport: as200(w.transport) }, w.H.s, APPROVAL)).toBe(1);
+    expect(w.lines.at(-1)).toMatchObject({ ok: false, outcome: 'HELD', reason: 'UPLOAD_UNEXPECTED_200' });
+    expect(canaryAttempts(w.db, w.H.s, APPROVAL)[0]!.reconciled).toBeNull();
+    expect(runCanaryStatus(w.deps(), w.H.s, APPROVAL)).toBe(0);
+    expect(w.lines.at(-1)).toMatchObject({ ok: true, privacy: 'private', markerMatches: true, reconciled: 'HELD attempt closed by id readback' });
+    expect(canaryAttempts(w.db, w.H.s, APPROVAL)[0]!.reconciled).toMatchObject({ by: 'id-readback', heldReason: 'UPLOAD_UNEXPECTED_200' });
+    expect(runCanaryStatus(w.deps(), w.H.s, APPROVAL)).toBe(0);
+    expect(w.lines.at(-1)!['reconciled']).toBeUndefined();
+    expect(await runCanaryUpload(w.deps(), w.H.s, APPROVAL)).toBe(1);
+    expect(String(w.lines.at(-1)!['reason'])).toMatch(/^ALREADY_UPLOADED:/);
+    expect(w.puts()).toBe(1);
+  });
+
+  it('200 + id whose readback lacks our marker stays HELD (never claimed as ours)', async () => {
+    const w = world();
+    const strip: PublishTransport = {
+      kind: w.transport.kind,
+      send: (req, c) => {
+        const r = as200(w.transport).send(req, c);
+        if (req.op !== 'youtube.videos.list' || r.kind !== 'RESPONSE') return r;
+        const b = JSON.parse(JSON.stringify(r.body)) as { items?: { snippet?: { tags?: string[] } }[] };
+        for (const it of b.items ?? []) if (it.snippet) it.snippet.tags = [];
+        return { ...r, body: b };
+      },
+    };
+    expect(await runCanaryUpload({ ...w.deps(), transport: strip }, w.H.s, APPROVAL)).toBe(1);
+    expect(w.lines.at(-1)).toMatchObject({ ok: false, outcome: 'HELD' });
+    // status still reports the video by id (it is private), but shows the marker mismatch and does not close the attempt
+    runCanaryStatus({ ...w.deps(), transport: strip }, w.H.s, APPROVAL);
+    expect(w.lines.at(-1)).toMatchObject({ markerMatches: false });
+    expect(w.lines.at(-1)!['reconciled']).toBeUndefined();
+    expect(canaryAttempts(w.db, w.H.s, APPROVAL)[0]!.reconciled).toBeNull();
+    expect(await runCanaryUpload(w.deps(), w.H.s, APPROVAL)).toBe(1);
+    expect(String(w.lines.at(-1)!['reason'])).toMatch(/^ATTEMPT_1_HELD/);
   });
 });

@@ -61,7 +61,7 @@ export function canaryManifest(s: Scope, b: Pick<CanaryBinding, 'approvalId' | '
 }
 
 export type CanaryResult =
-  | { outcome: 'UPLOADED'; remoteId: string; readback: { status: string; privacy: string | null; marker: string | null } | { unavailable: string } }
+  | { outcome: 'UPLOADED'; remoteId: string; readback: { status: string; privacy: string | null; marker: string | null } | { unavailable: string }; verifiedBy?: 'readback'; adapterReason?: string }
   | { outcome: 'NOT_UPLOADED'; reason: string }
   | { outcome: 'HELD'; reason: string; remoteId: string | null };
 export interface CanaryAttemptState {
@@ -249,7 +249,15 @@ export async function runCanaryUpload(d: CanaryDeps, s: Scope, approvalId: strin
   } finally {
     handle.close();
   }
-  if (result.outcome === 'UPLOADED') {
+  // CP-E owner run 2: YouTube completed the PUT with 200 (not the documented 201) and a video id. The adapter keeps that
+  // AMBIGUOUS; here it is settled by evidence: the id read back on the connected channel, carrying THIS attempt's marker
+  // tag and not failed, is a verified upload. Anything less stays HELD.
+  if (result.outcome === 'HELD' && result.remoteId) {
+    const rb = adapter.status(d.transport, result.remoteId, ctx);
+    if (readbackProvesUpload(rb, marker)) {
+      result = { outcome: 'UPLOADED', remoteId: result.remoteId, readback: { status: rb.status, privacy: rb.privacy, marker: rb.marker }, verifiedBy: 'readback', adapterReason: result.reason };
+    }
+  } else if (result.outcome === 'UPLOADED') {
     const rb = adapter.status(d.transport, result.remoteId, ctx);
     result = { ...result, readback: rb.kind === 'REMOTE' ? { status: rb.status, privacy: rb.privacy, marker: rb.marker } : { unavailable: `${rb.kind}:${'reason' in rb ? rb.reason : ''}` } };
   }
@@ -267,6 +275,11 @@ export async function runCanaryUpload(d: CanaryDeps, s: Scope, approvalId: strin
 }
 
 /** yt-canary-status: read-only. Reads the uploaded video back by id; for a HELD attempt without id, searches the marker tag. */
+/** A read-back that proves THIS attempt's upload exists: found by id, our marker tag on it, and not a failed upload. */
+function readbackProvesUpload(rb: ReturnType<YouTubeAdapter['status']>, marker: string): rb is Extract<ReturnType<YouTubeAdapter['status']>, { kind: 'REMOTE' }> {
+  return rb.kind === 'REMOTE' && rb.status !== 'NOT_FOUND' && rb.status !== 'FAILED' && rb.marker === marker;
+}
+
 export function runCanaryStatus(d: Omit<CanaryDeps, 'readLine'>, s: Scope, approvalId: string): number {
   const S = 'yt-canary-status';
   const all = canaryAttempts(d.db, s, approvalId);
@@ -289,6 +302,7 @@ export function runCanaryStatus(d: Omit<CanaryDeps, 'readLine'>, s: Scope, appro
     d.out({ ok: true, step: S, attempt: last.attempt, state: 'NOT_UPLOADED', reason: last.result.reason });
     return 0;
   }
+  let reconciledByMarker = false;
   if (!remoteId) {
     const found = adapter.findByMarker(d.transport, ctx(marker));
     if (!Array.isArray(found)) {
@@ -309,6 +323,7 @@ export function runCanaryStatus(d: Omit<CanaryDeps, 'readLine'>, s: Scope, appro
       return 1;
     }
     remoteId = hits[0]!.remoteId;
+    if (!last.reconciled) reconciledByMarker = true;
     if (!last.reconciled) receipt(d as CanaryDeps, s, reconcileKey(s, approvalId, last.attempt), 'CANARY_UPLOAD_RECONCILED', { remoteId, by: 'marker' });
   }
   const rb = adapter.status(d.transport, remoteId, ctx(marker));
@@ -316,7 +331,13 @@ export function runCanaryStatus(d: Omit<CanaryDeps, 'readLine'>, s: Scope, appro
     d.out({ ok: false, step: S, attempt: last.attempt, remoteId, reason: `READBACK_FAILED:${rb.kind}:${'reason' in rb ? rb.reason : ''}` });
     return 1;
   }
+  // a HELD attempt whose id now reads back with this attempt's marker is closed with a RECONCILED receipt (once)
+  let reconciledNow = false;
+  if (!last.reconciled && !reconciledByMarker && last.result?.outcome === 'HELD' && readbackProvesUpload(rb, marker)) {
+    receipt(d as CanaryDeps, s, reconcileKey(s, approvalId, last.attempt), 'CANARY_UPLOAD_RECONCILED', { remoteId, by: 'id-readback', heldReason: last.result.reason });
+    reconciledNow = true;
+  }
   const privacyOk = rb.privacy === 'private';
-  d.out({ ok: rb.status !== 'NOT_FOUND' && privacyOk, step: S, attempt: last.attempt, remoteId, status: rb.status, privacy: rb.privacy, markerMatches: rb.marker === marker, ...('detail' in rb && rb.detail ? { detail: rb.detail } : {}), ...(privacyOk ? {} : { alert: 'NOT_PRIVATE: check YouTube Studio now' }), studio: `https://studio.youtube.com/video/${remoteId}/edit` });
+  d.out({ ok: rb.status !== 'NOT_FOUND' && privacyOk, step: S, attempt: last.attempt, remoteId, status: rb.status, privacy: rb.privacy, markerMatches: rb.marker === marker, ...(reconciledNow ? { reconciled: 'HELD attempt closed by id readback' } : {}), ...('detail' in rb && rb.detail ? { detail: rb.detail } : {}), ...(privacyOk ? {} : { alert: 'NOT_PRIVATE: check YouTube Studio now' }), studio: `https://studio.youtube.com/video/${remoteId}/edit` });
   return rb.status !== 'NOT_FOUND' && privacyOk ? 0 : 1;
 }
