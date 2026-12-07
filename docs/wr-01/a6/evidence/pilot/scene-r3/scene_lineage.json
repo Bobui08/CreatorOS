@@ -1,0 +1,132 @@
+{
+  "schema": "wr.scene-lineage/1",
+  "compiler": "wr.scene-compiler/1",
+  "bundleSha256": "2a8fd7ed6afbc49a8c348dab8c10b475b9854c30fed259d6b49358df93150027",
+  "totalSec": 53.6,
+  "beats": [
+    {
+      "id": "b1",
+      "startSec": 0,
+      "endSec": 3,
+      "template": "title",
+      "illustration": false
+    },
+    {
+      "id": "b2",
+      "startSec": 3,
+      "endSec": 9.9,
+      "template": "stat",
+      "illustration": false
+    },
+    {
+      "id": "b3",
+      "startSec": 9.9,
+      "endSec": 15.9,
+      "template": "bullets",
+      "illustration": false
+    },
+    {
+      "id": "b4",
+      "startSec": 15.9,
+      "endSec": 22.3,
+      "template": "stat",
+      "illustration": false
+    },
+    {
+      "id": "b5",
+      "startSec": 22.3,
+      "endSec": 32.1,
+      "template": "terminal",
+      "illustration": true
+    },
+    {
+      "id": "b6",
+      "startSec": 32.1,
+      "endSec": 40.1,
+      "template": "waveform",
+      "illustration": true
+    },
+    {
+      "id": "b7",
+      "startSec": 40.1,
+      "endSec": 47.6,
+      "template": "bullets",
+      "illustration": false
+    },
+    {
+      "id": "b8",
+      "startSec": 47.6,
+      "endSec": 53.6,
+      "template": "endcard",
+      "illustration": false
+    }
+  ],
+  "voiceLines": [
+    {
+      "beatId": "b1",
+      "t": 0.15
+    },
+    {
+      "beatId": "b2",
+      "t": 3.15
+    },
+    {
+      "beatId": "b3",
+      "t": 10.05
+    },
+    {
+      "beatId": "b4",
+      "t": 16.05
+    },
+    {
+      "beatId": "b5",
+      "t": 22.45
+    },
+    {
+      "beatId": "b6",
+      "t": 32.25
+    },
+    {
+      "beatId": "b7",
+      "t": 40.25
+    },
+    {
+      "beatId": "b8",
+      "t": 47.75
+    }
+  ],
+  "fitIssues": [],
+  "timing": {
+    "source": "MEASURED_TTS",
+    "retimed": [
+      {
+        "beatId": "b2",
+        "plannedSec": 5,
+        "sec": 6.9,
+        "voiceSec": 6.396
+      },
+      {
+        "beatId": "b4",
+        "plannedSec": 6,
+        "sec": 6.4,
+        "voiceSec": 5.848
+      },
+      {
+        "beatId": "b5",
+        "plannedSec": 7,
+        "sec": 9.8,
+        "voiceSec": 9.264
+      },
+      {
+        "beatId": "b7",
+        "plannedSec": 7,
+        "sec": 7.5,
+        "voiceSec": 6.953
+      }
+    ]
+  },
+  "filesSha256": {
+    "index.html": "8cbc9f2856616bbee920fbfcd74fb9e27821980b558251d12ce22ddd6d38d82e",
+    "audio.json": "a39b6bd0cdd16f99aa190605cfdc7e8d3e0339ca49a553cc08f96e6ab5d8c9de"
+  }
+}

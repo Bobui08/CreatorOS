@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<!-- wr.scene-compiler/1: compiled deterministically from a NATIVE_AGENT creative bundle (layout templates only).
+     Agent text is data (\u-escaped literal, inserted with textContent). Timings must match audio.json. -->
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#0B0B0C; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; background:#0B0B0C; }
+  .a { position:absolute; }
+  #dots { left:-60px; top:-60px; width:1200px; height:2040px; opacity:0.5; background-image:radial-gradient(circle, #2A2A2F 2px, transparent 2.5px); background-size:48px 48px; }
+  #vig { left:0; top:0; width:1080px; height:1920px; background:radial-gradient(ellipse at 50% 42%, rgba(11,11,12,0) 0%, rgba(11,11,12,0.55) 62%, rgba(11,11,12,0.95) 100%); }
+  #brand { left:70px; top:220px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:30px; letter-spacing:0.14em; color:#F4F2EC; }
+  #brand b { color:#C6FF00; font-weight:700; }
+  #illus { right:70px; top:216px; padding:5px 16px; border:2px solid #8E8C86; border-radius:20px; font-family:'Manrope',sans-serif; font-weight:700; font-size:28px; letter-spacing:0.06em; color:#C9C7C0; background:rgba(11,11,12,0.7); }
+  .beat { left:0; top:0; width:1080px; height:1920px; visibility:hidden; }
+  .stage { left:90px; top:360px; width:900px; height:1040px; display:flex; flex-direction:column; justify-content:center; gap:34px; }
+  .h { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:112px; line-height:1.04; color:#F4F2EC; letter-spacing:-0.01em; }
+  .h .w { display:inline-block; margin-right:0.24em; transform-origin:50% 80%; }
+  .h .hl { color:#C6FF00; }
+  .sub { font-family:'Manrope',sans-serif; font-weight:600; font-size:54px; line-height:1.25; color:#C9C7C0; }
+  .num { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:280px; line-height:1; color:#C6FF00; letter-spacing:-0.03em; }
+  .item { display:flex; align-items:center; gap:28px; font-family:'Manrope',sans-serif; font-weight:700; font-size:62px; color:#F4F2EC; }
+  .dot { width:26px; height:26px; border-radius:8px; background:#C6FF00; flex:none; }
+  .no { width:76px; height:76px; border-radius:38px; border:3px solid #C6FF00; color:#C6FF00; display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-size:36px; flex:none; }
+  .term { border-radius:28px; background:#141416; border:2px solid #2C2C31; overflow:hidden; }
+  .bar { height:64px; background:#1E1E22; display:flex; align-items:center; gap:14px; padding:0 26px; font-family:'JetBrains Mono',monospace; font-size:28px; color:#8E8C86; }
+  .bar i { width:18px; height:18px; border-radius:9px; background:#3A3A40; display:block; }
+  .tl { padding:14px 34px; font-family:'JetBrains Mono',monospace; font-size:44px; color:#F4F2EC; white-space:pre; min-height:52px; }
+  .tl .p { color:#C6FF00; }
+  .wave { height:360px; display:flex; align-items:center; justify-content:center; gap:12px; }
+  .wave b { width:16px; border-radius:8px; background:#C6FF00; display:block; }
+  .card { border-radius:34px; background:#151517; border:2px solid #2C2C31; padding:56px 60px; }
+  #capBg { left:70px; top:1460px; width:940px; height:170px; border-radius:30px; background:rgba(11,11,12,0.82); border:2px solid #232328; }
+  #cap { left:100px; top:1460px; width:880px; height:170px; display:flex; align-items:center; justify-content:center; text-align:center; font-family:'Manrope',sans-serif; font-weight:800; font-size:50px; line-height:1.2; color:#F4F2EC; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-duration="48" data-fps="30" data-width="1080" data-height="1920">
+  <div id="dots" class="a"></div>
+  <div id="vig" class="a"></div>
+  <div id="beats" class="a" style="left:0;top:0;width:1080px;height:1920px"></div>
+  <div id="brand" class="a">WORK <b>REWIRED</b></div>
+  <div id="illus" class="a">Illustration</div>
+  <div id="capBg" class="a"></div>
+  <div id="cap" class="a"></div>
+</div>
+<script>
+(function () {
+  var V = window.VideoScene, P = V.prog, L = V.lerp, E = V.ease;
+  var D = {"total":48,"beats":[{"s":0,"e":3,"tp":"\u0074\u0069\u0074\u006c\u0065","h":"\u0046\u0072\u0065\u0065\u0020\u0041\u0049\u0020\u0076\u006f\u0069\u0063\u0065\u006f\u0076\u0065\u0072","sub":"\u0052\u0075\u006e\u0073\u0020\u006f\u006e\u0020\u0079\u006f\u0075\u0072\u0020\u006f\u0077\u006e\u0020\u0050\u0043\u003a\u0020\u004b\u006f\u006b\u006f\u0072\u006f\u002d\u0038\u0032\u004d","items":[],"il":false,"cap":"\u0046\u0072\u0065\u0065\u0020\u0041\u0049\u0020\u0076\u006f\u0069\u0063\u0065\u006f\u0076\u0065\u0072\u0020\u006f\u006e\u0020\u0079\u006f\u0075\u0072\u0020\u006f\u0077\u006e\u0020\u0050\u0043","cc":[{"s":0.15,"e":2.95,"text":"\u0046\u0072\u0065\u0065\u0020\u0041\u0049\u0020\u0076\u006f\u0069\u0063\u0065\u006f\u0076\u0065\u0072\u002c\u0020\u006f\u006e\u0020\u0079\u006f\u0075\u0072\u0020\u0050\u0043\u002e"}]},{"s":3,"e":8,"tp":"\u0073\u0074\u0061\u0074","h":"\u0038\u0032\u004d","sub":"\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u0073\u002c\u0020\u006f\u0070\u0065\u006e\u002d\u0077\u0065\u0069\u0067\u0068\u0074\u0020\u0074\u0065\u0078\u0074\u002d\u0074\u006f\u002d\u0073\u0070\u0065\u0065\u0063\u0068","items":[],"il":false,"cap":"\u004f\u0070\u0065\u006e\u002d\u0077\u0065\u0069\u0067\u0068\u0074\u0020\u0074\u0065\u0078\u0074\u002d\u0074\u006f\u002d\u0073\u0070\u0065\u0065\u0063\u0068\u002c\u0020\u0038\u0032\u004d\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u0073","cc":[{"s":3.15,"e":4.688,"text":"\u004d\u0065\u0065\u0074\u0020\u004b\u006f\u006b\u006f\u0072\u006f\u002d\u0038\u0032\u004d\u003a\u0020\u0061\u006e\u0020\u006f\u0070\u0065\u006e\u002d\u0077\u0065\u0069\u0067\u0068\u0074"},{"s":4.688,"e":6.612,"text":"\u0074\u0065\u0078\u0074\u002d\u0074\u006f\u002d\u0073\u0070\u0065\u0065\u0063\u0068\u0020\u006d\u006f\u0064\u0065\u006c\u0020\u0077\u0069\u0074\u0068\u0020\u0038\u0032\u0020\u006d\u0069\u006c\u006c\u0069\u006f\u006e"},{"s":6.612,"e":7.95,"text":"\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u0073\u002e"}]},{"s":8,"e":14,"tp":"\u0062\u0075\u006c\u006c\u0065\u0074\u0073","h":"\u0041\u0070\u0061\u0063\u0068\u0065\u002d\u0032\u002e\u0030\u0020\u006c\u0069\u0063\u0065\u006e\u0073\u0065","sub":"\u0050\u0065\u0072\u0020\u0074\u0068\u0065\u0020\u006d\u006f\u0064\u0065\u006c\u0020\u0063\u0061\u0072\u0064","items":["\u004f\u0070\u0065\u006e\u0020\u0077\u0065\u0069\u0067\u0068\u0074\u0073","\u0050\u0072\u006f\u0064\u0075\u0063\u0074\u0069\u006f\u006e\u0020\u0065\u006e\u0076\u0069\u0072\u006f\u006e\u006d\u0065\u006e\u0074\u0073","\u0050\u0065\u0072\u0073\u006f\u006e\u0061\u006c\u0020\u0070\u0072\u006f\u006a\u0065\u0063\u0074\u0073"],"il":false,"cap":"\u0041\u0070\u0061\u0063\u0068\u0065\u002d\u0032\u002e\u0030\u0020\u0077\u0065\u0069\u0067\u0068\u0074\u0073\u002c\u0020\u0070\u0065\u0072\u0020\u0074\u0068\u0065\u0020\u006d\u006f\u0064\u0065\u006c\u0020\u0063\u0061\u0072\u0064","cc":[{"s":8.15,"e":10.073,"text":"\u0057\u0065\u0069\u0067\u0068\u0074\u0073\u0020\u0061\u0072\u0065\u0020\u0041\u0070\u0061\u0063\u0068\u0065\u002d\u0032\u002e\u0030\u0020\u006c\u0069\u0063\u0065\u006e\u0073\u0065\u0064\u002c\u0020\u0066\u006f\u0072"},{"s":10.073,"e":13.95,"text":"\u0070\u0072\u006f\u0064\u0075\u0063\u0074\u0069\u006f\u006e\u0020\u006f\u0072\u0020\u0070\u0065\u0072\u0073\u006f\u006e\u0061\u006c\u0020\u0070\u0072\u006f\u006a\u0065\u0063\u0074\u0073\u002e"}]},{"s":14,"e":20,"tp":"\u0073\u0074\u0061\u0074","h":"\u0035\u0034\u0020\u0076\u006f\u0069\u0063\u0065\u0073","sub":"\u0061\u0063\u0072\u006f\u0073\u0073\u0020\u0038\u0020\u006c\u0061\u006e\u0067\u0075\u0061\u0067\u0065\u0073\u0020\u0069\u006e\u0020\u004b\u006f\u006b\u006f\u0072\u006f\u0020\u0076\u0031\u002e\u0030","items":[],"il":false,"cap":"\u004b\u006f\u006b\u006f\u0072\u006f\u0020\u0076\u0031\u002e\u0030\u003a\u0020\u0038\u0020\u006c\u0061\u006e\u0067\u0075\u0061\u0067\u0065\u0073\u002c\u0020\u0035\u0034\u0020\u0076\u006f\u0069\u0063\u0065\u0073","cc":[{"s":14.15,"e":16.842,"text":"\u0056\u0065\u0072\u0073\u0069\u006f\u006e\u0020\u0031\u002e\u0030\u0020\u006c\u0069\u0073\u0074\u0073\u0020\u0038\u0020\u006c\u0061\u006e\u0067\u0075\u0061\u0067\u0065\u0073\u0020\u0061\u006e\u0064\u0020\u0035\u0034"},{"s":16.842,"e":19.95,"text":"\u0076\u006f\u0069\u0063\u0065\u0073\u0020\u006f\u006e\u0020\u0069\u0074\u0073\u0020\u006d\u006f\u0064\u0065\u006c\u0020\u0063\u0061\u0072\u0064\u002e"}]},{"s":20,"e":27,"tp":"\u0074\u0065\u0072\u006d\u0069\u006e\u0061\u006c","h":"\u0049\u006e\u0073\u0074\u0061\u006c\u006c","sub":"\u0050\u0079\u0074\u0068\u006f\u006e\u0020\u0033\u002e\u0031\u0030\u002c\u0020\u0033\u002e\u0031\u0031\u0020\u006f\u0072\u0020\u0033\u002e\u0031\u0032","items":["\u0070\u0069\u0070\u0020\u0069\u006e\u0073\u0074\u0061\u006c\u006c\u0020\u006b\u006f\u006b\u006f\u0072\u006f"],"il":true,"cap":"\u0070\u0069\u0070\u0020\u0069\u006e\u0073\u0074\u0061\u006c\u006c\u0020\u006b\u006f\u006b\u006f\u0072\u006f\u0020\u0028\u0050\u0079\u0074\u0068\u006f\u006e\u0020\u0033\u002e\u0031\u0030\u002d\u0033\u002e\u0031\u0032\u0029","cc":[{"s":20.15,"e":22.458,"text":"\u0049\u006e\u0073\u0074\u0061\u006c\u006c\u0020\u0074\u0068\u0065\u0020\u0050\u0079\u0074\u0068\u006f\u006e\u0020\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u0020\u0077\u0069\u0074\u0068\u0020\u0070\u0069\u0070"},{"s":22.458,"e":23.227,"text":"\u0069\u006e\u0073\u0074\u0061\u006c\u006c\u0020\u006b\u006f\u006b\u006f\u0072\u006f\u002e"},{"s":23.227,"e":26.95,"text":"\u0049\u0074\u0020\u006e\u0065\u0065\u0064\u0073\u0020\u0050\u0079\u0074\u0068\u006f\u006e\u0020\u0033\u002e\u0031\u0030\u002c\u0020\u0033\u002e\u0031\u0031\u002c\u0020\u006f\u0072\u0020\u0033\u002e\u0031\u0032\u002e"}]},{"s":27,"e":35,"tp":"\u0077\u0061\u0076\u0065\u0066\u006f\u0072\u006d","h":"\u0032\u0034\u002c\u0030\u0030\u0030\u0020\u0048\u007a\u0020\u0061\u0075\u0064\u0069\u006f","sub":"\u004b\u0050\u0069\u0070\u0065\u006c\u0069\u006e\u0065\u0028\u006c\u0061\u006e\u0067\u005f\u0063\u006f\u0064\u0065\u003d\u0027\u0061\u0027\u0029\u002c\u0020\u0065\u002e\u0067\u002e\u0020\u0076\u006f\u0069\u0063\u0065\u0020\u0061\u0066\u005f\u0068\u0065\u0061\u0072\u0074","items":[],"il":true,"cap":"\u004b\u0050\u0069\u0070\u0065\u006c\u0069\u006e\u0065\u0028\u006c\u0061\u006e\u0067\u005f\u0063\u006f\u0064\u0065\u003d\u0027\u0061\u0027\u0029\u002c\u0020\u0061\u0075\u0064\u0069\u006f\u0020\u0061\u0074\u0020\u0032\u0034\u002c\u0030\u0030\u0030\u0020\u0048\u007a","cc":[{"s":27.15,"e":29.842,"text":"\u0043\u0072\u0065\u0061\u0074\u0065\u0020\u0061\u0020\u004b\u0050\u0069\u0070\u0065\u006c\u0069\u006e\u0065\u0020\u0077\u0069\u0074\u0068\u0020\u006c\u0061\u006e\u0067\u0020\u0063\u006f\u0064\u0065\u0020\u0061"},{"s":29.842,"e":32.15,"text":"\u0066\u006f\u0072\u0020\u0041\u006d\u0065\u0072\u0069\u0063\u0061\u006e\u0020\u0045\u006e\u0067\u006c\u0069\u0073\u0068\u002c\u0020\u0070\u0069\u0063\u006b\u0020\u0061\u0020\u0076\u006f\u0069\u0063\u0065\u002e"},{"s":32.15,"e":34.95,"text":"\u0041\u0075\u0064\u0069\u006f\u0020\u0069\u0073\u0020\u0032\u0034\u002c\u0030\u0030\u0030\u0020\u0068\u0065\u0072\u0074\u007a\u002e"}]},{"s":35,"e":42,"tp":"\u0062\u0075\u006c\u006c\u0065\u0074\u0073","h":"\u0054\u0068\u0065\u0020\u0061\u0075\u0074\u0068\u006f\u0072\u0073\u0027\u0020\u0063\u006c\u0061\u0069\u006d","sub":"\u004e\u006f\u0074\u0020\u0074\u0065\u0073\u0074\u0065\u0064\u0020\u0068\u0065\u0072\u0065","items":["\u0051\u0075\u0061\u006c\u0069\u0074\u0079\u0020\u0063\u006f\u006d\u0070\u0061\u0072\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u006c\u0061\u0072\u0067\u0065\u0072\u0020\u006d\u006f\u0064\u0065\u006c\u0073","\u0053\u0069\u0067\u006e\u0069\u0066\u0069\u0063\u0061\u006e\u0074\u006c\u0079\u0020\u0066\u0061\u0073\u0074\u0065\u0072","\u004d\u006f\u0072\u0065\u0020\u0063\u006f\u0073\u0074\u002d\u0065\u0066\u0066\u0069\u0063\u0069\u0065\u006e\u0074"],"il":false,"cap":"\u0054\u0068\u0065\u0020\u0061\u0075\u0074\u0068\u006f\u0072\u0073\u0027\u0020\u0063\u006c\u0061\u0069\u006d\u002c\u0020\u006e\u006f\u0074\u0020\u0074\u0065\u0073\u0074\u0065\u0064\u0020\u0068\u0065\u0072\u0065","cc":[{"s":35.15,"e":37.073,"text":"\u0041\u0075\u0074\u0068\u006f\u0072\u0073\u0020\u0063\u006c\u0061\u0069\u006d\u0020\u0071\u0075\u0061\u006c\u0069\u0074\u0079\u0020\u0063\u006f\u006d\u0070\u0061\u0072\u0061\u0062\u006c\u0065\u0020\u0074\u006f"},{"s":37.073,"e":38.612,"text":"\u006c\u0061\u0072\u0067\u0065\u0072\u0020\u006d\u006f\u0064\u0065\u006c\u0073\u002c\u0020\u0062\u0075\u0074\u0020\u0073\u0069\u0067\u006e\u0069\u0066\u0069\u0063\u0061\u006e\u0074\u006c\u0079"},{"s":38.612,"e":38.996,"text":"\u0066\u0061\u0073\u0074\u0065\u0072\u002e"},{"s":38.996,"e":41.95,"text":"\u0054\u0068\u0065\u0069\u0072\u0020\u0063\u006c\u0061\u0069\u006d\u002c\u0020\u006e\u006f\u0074\u0020\u0074\u0065\u0073\u0074\u0065\u0064\u0020\u0068\u0065\u0072\u0065\u002e"}]},{"s":42,"e":48,"tp":"\u0065\u006e\u0064\u0063\u0061\u0072\u0064","h":"\u004d\u0061\u0064\u0065\u0020\u006c\u006f\u0063\u0061\u006c\u006c\u0079\u002c\u0020\u006f\u0066\u0066\u006c\u0069\u006e\u0065","sub":"\u004b\u006f\u006b\u006f\u0072\u006f\u0020\u0028\u0061\u006d\u005f\u006d\u0069\u0063\u0068\u0061\u0065\u006c\u0029\u0020\u006f\u006e\u0020\u006f\u006e\u0065\u0020\u0057\u0069\u006e\u0064\u006f\u0077\u0073\u0020\u0050\u0043","items":[],"il":false,"cap":"\u004d\u0061\u0064\u0065\u0020\u006c\u006f\u0063\u0061\u006c\u006c\u0079\u0020\u0077\u0069\u0074\u0068\u0020\u004b\u006f\u006b\u006f\u0072\u006f\u002c\u0020\u006f\u0066\u0066\u006c\u0069\u006e\u0065","cc":[{"s":42.15,"e":44.458,"text":"\u0054\u0068\u0069\u0073\u0020\u006e\u0061\u0072\u0072\u0061\u0074\u0069\u006f\u006e\u0020\u0072\u0061\u006e\u0020\u006c\u006f\u0063\u0061\u006c\u006c\u0079\u0020\u006f\u006e\u0020\u006f\u006e\u0065"},{"s":44.458,"e":47.95,"text":"\u0057\u0069\u006e\u0064\u006f\u0077\u0073\u0020\u0050\u0043\u002c\u0020\u006f\u0066\u0066\u006c\u0069\u006e\u0065\u002c\u0020\u006e\u006f\u0020\u0070\u0061\u0069\u0064\u0020\u0041\u0050\u0049\u002e"}]}]};
+  var $ = function (id) { return document.getElementById(id); };
+  function mk(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+  function S(e, o, tr) { o = Math.max(0, Math.min(1, o)); e.style.opacity = o.toFixed(3); e.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; if (tr !== undefined) e.style.transform = tr; }
+  function io(t, a, b, fi, fo) { return Math.min(P(t, a, fi), 1 - P(t, b - fo, fo)); }
+  function numParts(s) { var m = /^([^0-9]*)([0-9]+(?:[.,][0-9]+)?)(.*)$/.exec(s); return m ? { pre: m[1], n: parseFloat(m[2].replace(',', '.')), dec: (m[2].split(/[.,]/)[1] || '').length, post: m[3] } : null; }
+  function words(h, parent) { var out = []; h.split(/\s+/).forEach(function (w, i, all) { if (!w) return; var s = mk('span', 'w' + (i === all.length - 1 && all.length > 1 ? ' hl' : ''), w, parent); out.push(s); }); return out; }
+
+  var root = $('beats'), B = [], rng = V.rng(2789335);
+  D.beats.forEach(function (x) {
+    var el = mk('div', 'a beat', '', root), st = mk('div', 'a stage', '', el), r = { x: x, el: el, parts: [] };
+    if (x.tp === 'title' || x.tp === 'endcard') {
+      var h = mk('div', 'h', '', st); if (x.tp === 'endcard') h.style.fontSize = '128px';
+      r.words = words(x.h, h); if (x.sub) r.sub = mk('div', 'sub', x.sub, st);
+    } else if (x.tp === 'stat') {
+      r.np = numParts(x.h); r.num = mk('div', 'num', x.h, st); if (x.sub) r.sub = mk('div', 'sub', x.sub, st);
+    } else if (x.tp === 'bullets' || x.tp === 'steps') {
+      if (x.h) r.head = mk('div', 'h', x.h, st), r.head.style.fontSize = '92px';
+      r.items = x.items.map(function (it, k) { var row = mk('div', 'item', '', st); if (x.tp === 'steps') mk('div', 'no', String(k + 1), row); else mk('div', 'dot', '', row); mk('div', '', it, row); return row; });
+      if (x.sub) r.sub = mk('div', 'sub', x.sub, st);
+    } else if (x.tp === 'terminal') {
+      if (x.h) r.head = mk('div', 'h', x.h, st), r.head.style.fontSize = '88px';
+      var tm = mk('div', 'term', '', st), bar = mk('div', 'bar', '', tm); mk('i', '', '', bar); mk('i', '', '', bar); mk('i', '', '', bar); mk('span', '', 'terminal', bar);
+      r.term = tm; r.lines = x.items.map(function () { var l = mk('div', 'tl', '', tm); var p = mk('span', 'p', '$ ', l); var tx = mk('span', '', '', l); return { l: l, tx: tx }; });
+      if (x.sub) r.sub = mk('div', 'sub', x.sub, st);
+    } else if (x.tp === 'waveform') {
+      if (x.h) r.head = mk('div', 'h', x.h, st), r.head.style.fontSize = '92px';
+      var wv = mk('div', 'wave', '', st); r.bars = []; for (var k = 0; k < 34; k++) r.bars.push({ e: mk('b', '', '', wv), a: 0.35 + rng() * 0.65, f: 3 + rng() * 5, ph: rng() * 6.28 });
+      if (x.sub) r.sub = mk('div', 'sub', x.sub, st);
+    } else {
+      var cd = mk('div', 'card', '', st); r.head = mk('div', 'h', x.cap || x.h, cd); r.head.style.fontSize = '84px';
+    }
+    B.push(r);
+  });
+
+  function drawBeat(r, t) {
+    var x = r.x, lt = t - x.s, first = x.s === 0, o = first ? 1 - P(t, x.e - 0.12, 0.12) : io(t, x.s, x.e, 0.1, 0.12);
+    // beat 1 is fully on screen at t=0 (the first frame is the Shorts thumbnail candidate); words then settle in place
+    S(r.el, o, 'translateY(' + L(40, 0, E.outCubic(P(t, x.s, 0.35))).toFixed(1) + 'px)');
+    if (o <= 0.001) return;
+    if (r.words) r.words.forEach(function (w, i) { var k = (first ? Math.max(0.85, P(lt, i * 0.06, 0.3)) : P(lt, 0.03 + i * 0.07, 0.26)); S(w, k, 'scale(' + L(0.6, 1, E.outBack(k)).toFixed(3) + ')'); });
+    if (r.num) { var k2 = E.outCubic(P(lt, 0.2, 0.9)); if (r.np) r.num.textContent = r.np.pre + (r.np.n * k2).toFixed(r.np.dec) + r.np.post; S(r.num, P(lt, 0, 0.16), 'scale(' + L(0.85, 1, E.outBack(P(lt, 0, 0.35))).toFixed(3) + ')'); }
+    if (r.head) S(r.head, P(lt, 0, 0.22), 'translateY(' + L(20, 0, E.outCubic(P(lt, 0, 0.35))).toFixed(1) + 'px)');
+    if (r.items) r.items.forEach(function (it, k) { var a = 0.4 + k * 0.4; S(it, P(lt, a, 0.25), 'translateX(' + L(-60, 0, E.outCubic(P(lt, a, 0.35))).toFixed(1) + 'px)'); });
+    if (r.term) { S(r.term, P(lt, 0.08, 0.2)); var c0 = 0.3; r.lines.forEach(function (ln, k) { var s = x.items[k], n = Math.max(0, Math.min(s.length, Math.floor((lt - c0) * 26))); ln.tx.textContent = s.slice(0, n) + ((n < s.length && lt >= c0) || (k === x.items.length - 1 && Math.floor(t * 2) % 2 === 0) ? '_' : ''); S(ln.l, lt >= c0 ? 1 : 0); c0 += s.length / 26 + 0.35; }); }
+    if (r.bars) r.bars.forEach(function (b, k) { var amp = b.a * (0.55 + 0.45 * Math.sin(lt * b.f + b.ph)) * E.outCubic(P(lt, 0.2 + k * 0.012, 0.4)); b.e.style.height = Math.max(12, Math.round(amp * 330)) + 'px'; });
+    if (r.sub) S(r.sub, first ? Math.max(0.85, P(lt, 0.3, 0.3)) : P(lt, 0.35, 0.3));
+  }
+
+  var capEl = $('cap'), capBg = $('capBg'), illus = $('illus'), brand = $('brand'), dots = $('dots'), lastCap = '';
+  VideoScene.define({
+    duration: 48, fps: 30, width: 1080, height: 1920,
+    render: function (t) {
+      dots.style.transform = 'translateY(' + (-(t * 9) % 48).toFixed(2) + 'px)';
+      var il = 0, txt = '', co = 0;
+      B.forEach(function (r) {
+        drawBeat(r, t);
+        if (t >= r.x.s && t < r.x.e) {
+          if (r.x.il) il = io(t, r.x.s, r.x.e, 0.25, 0.25);
+          r.x.cc.forEach(function (c) { if (t >= c.s && t < c.e) { txt = c.text; co = io(t, c.s, c.e, 0.08, 0.08); } });
+        }
+      });
+      S(illus, il); S(brand, 1);
+      if (txt !== lastCap) { capEl.textContent = txt; lastCap = txt; }
+      S(capEl, txt ? co : 0); S(capBg, txt ? Math.min(1, co * 1.2) : 0);
+    }
+  });
+})();
+</script>
+</body>
+</html>

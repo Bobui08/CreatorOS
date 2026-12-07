@@ -243,3 +243,15 @@ describe('CP-D yt-verify / yt-disconnect', () => {
     expect(urlProblems('https://accounts.google.com/o/oauth2/revoke')).toContain('HOST_NOT_ALLOWED');
   });
 });
+
+describe('A6 S9 OAuth lifecycle estimate (Testing status, 7-day refresh tokens)', () => {
+  it('OK, then RECONNECT_SOON within 2 days, then RECONNECT_REQUIRED; production status has no fixed expiry', async () => {
+    const { oauthLifecycle } = await import('../src/index.ts');
+    const at = '2026-12-06T10:00:00.000Z';
+    expect(oauthLifecycle(at, '2026-12-08T10:00:00.000Z')).toMatchObject({ state: 'OK', estimatedRefreshExpiry: '2026-12-13T10:00:00.000Z' });
+    expect(oauthLifecycle(at, '2026-12-11T10:00:01.000Z').state).toBe('RECONNECT_SOON');
+    expect(oauthLifecycle(at, '2026-12-13T10:00:00.000Z').state).toBe('RECONNECT_REQUIRED');
+    expect(oauthLifecycle(at, '2026-12-20T00:00:00.000Z', 'IN_PRODUCTION')).toMatchObject({ state: 'OK', estimatedRefreshExpiry: null });
+    expect(oauthLifecycle('garbage', '2026-12-08T00:00:00.000Z').state).toBe('UNKNOWN');
+  });
+});

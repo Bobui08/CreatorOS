@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "findings": [
+    {
+      "severity": "error",
+      "code": "hf:gsap_timeline_registered_before_async_build",
+      "message": "window.__timelines is assigned BEFORE the timeline is built inside document.fonts.ready or document.fonts.load(). An empty timeline registered early gets nested empty when this composition is used as a sub-composition (the readiness gate treats \"key present\" as \"ready\" and never re-nests), so the animation renders blank.",
+      "waived": {
+        "reason": "Emitted for LumReels engine/runtime/scene.js (window.__timelines registered before font-ready build); not authored scene code. A0 disposition, LumReels read-only.",
+        "ref": "docs/wr-01/a4/LUMREELS_CAPABILITY_AND_LICENSE.md#hyperframes-lint"
+      }
+    }
+  ]
+}

@@ -127,7 +127,10 @@ export const ProductionRequestSchema = z
     /** FIXTURE / DEV_AGENT_AUTHORED creative input. Absent => the SCRIPT stage needs an agent (WAITING_AGENT in A4). */
     creative: z
       .object({
-        /** NATIVE_AGENT (A6): the bundle is the unedited output of a live runtime agent call (receipt digest in lineage). */
+        /**
+         * NATIVE_AGENT (A6): the bundle is the output of a live runtime agent call (receipt digest in lineage). Text is never
+         * edited; the only allowed change is a deterministic, recorded beat retime to measured TTS lengths (timing-only diff).
+         */
         source: z.enum(['FIXTURE', 'DEV_AGENT_AUTHORED', 'NATIVE_AGENT']),
         bundle: CreativeBundleSchema,
         scene: z.array(SceneFileSchema).max(40).optional(),

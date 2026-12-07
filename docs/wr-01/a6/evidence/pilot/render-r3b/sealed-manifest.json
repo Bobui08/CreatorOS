@@ -1,0 +1,16 @@
+{
+  "schema": "wr.scene-manifest/1",
+  "files": [
+    {
+      "path": "audio.json",
+      "sha256": "a39b6bd0cdd16f99aa190605cfdc7e8d3e0339ca49a553cc08f96e6ab5d8c9de",
+      "bytes": 2495
+    },
+    {
+      "path": "index.html",
+      "sha256": "8cbc9f2856616bbee920fbfcd74fb9e27821980b558251d12ce22ddd6d38d82e",
+      "bytes": 20177
+    }
+  ],
+  "digest": "39491b2ceddce6ca82c56db454df756c295ec3499f4df86beaad66057a5e8854"
+}

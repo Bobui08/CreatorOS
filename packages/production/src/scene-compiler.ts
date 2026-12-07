@@ -32,17 +32,27 @@ export interface CompiledScene {
     voiceLines: Array<{ beatId: string; t: number }>;
     /** Estimated narration that may not fit its beat (TTS length is only known at render; QA re-checks real overlap). */
     fitIssues: SceneFitIssue[];
+    /**
+     * Beat timing source. PLANNED = the bundle's own times. MEASURED_TTS = beats lengthened (never shortened) so each voice
+     * line, at its measured TTS length, ends before the next beat; the bundle text is unchanged.
+     */
+    timing: { source: 'PLANNED' | 'MEASURED_TTS'; retimed: Array<{ beatId: string; plannedSec: number; sec: number; voiceSec: number }> };
     filesSha256: Record<string, string>;
   };
 }
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean);
-export const estSpeechSec = (s: string) => r3(words(s).length / WORDS_PER_SEC);
+/** Spoken-word estimate: TTS reads digits out ("82M" -> "eighty-two million", "3.10" -> "three point one zero"). */
+const spokenWords = (s: string) => words(s).reduce((n, w) => n + (/\d/.test(w) ? Math.max(2, (w.match(/\d/g) ?? []).length + (/[.,]\d/.test(w) ? 1 : 0)) : 1), 0);
+export const estSpeechSec = (s: string) => r3(spokenWords(s) / WORDS_PER_SEC);
+/** Silence kept after a voice line before the next beat starts (measured timing only). */
+export const VOICE_TAIL_SEC = 0.35;
 
 /** Splits narration into caption chunks (<= CAPTION_MAX_CHARS, word boundaries) timed by the speech-rate model. */
-export function captionChunks(text: string, start: number, end: number): Array<{ s: number; e: number; text: string }> {
+export function captionChunks(text: string, start: number, end: number, speechSec?: number): Array<{ s: number; e: number; text: string }> {
   const w = words(text);
+  const rate = speechSec && speechSec > 0 ? spokenWords(text) / speechSec : WORDS_PER_SEC;
   if (!w.length) return [];
   const chunks: string[][] = [];
   let cur: string[] = [];
@@ -55,9 +65,9 @@ export function captionChunks(text: string, start: number, end: number): Array<{
   const limit = end - 0.05;
   let n = 0;
   return chunks.map((c, i) => {
-    const s = Math.min(t0 + n / WORDS_PER_SEC, limit - 0.2);
-    n += c.length;
-    const e = i === chunks.length - 1 ? limit : Math.min(t0 + n / WORDS_PER_SEC, limit);
+    const s = Math.min(t0 + n / rate, limit - 0.2);
+    n += spokenWords(c.join(' '));
+    const e = i === chunks.length - 1 ? limit : Math.min(t0 + n / rate, limit);
     return { s: r3(s), e: r3(Math.max(e, s + 0.2)), text: c.join(' ') };
   });
 }
@@ -71,23 +81,57 @@ export function jsLiteral(v: unknown): string {
   return JSON.stringify(v);
 }
 
+/**
+ * The bundle with ONLY its beat times replaced by the compiled (measured-TTS) timing, so QA checks the real length. Text,
+ * claims, layout, voice and every other field are unchanged; `timingOnlyDiff` lists what moved.
+ */
+export function retimeBundle(b: CreativeBundle, lineage: CompiledScene['lineage']): { bundle: CreativeBundle; timingOnlyDiff: Array<{ beatId: string; from: [number, number]; to: [number, number] }> } {
+  if (lineage.bundleSha256 !== sha256Hex(canonicalJson(b))) throw new Error('lineage is for another bundle');
+  const by = new Map(lineage.beats.map((x) => [x.id, x]));
+  const timingOnlyDiff: Array<{ beatId: string; from: [number, number]; to: [number, number] }> = [];
+  const beats = b.beats.map((x) => {
+    const t = by.get(x.id);
+    if (!t) throw new Error(`lineage misses beat ${x.id}`);
+    if (t.startSec !== x.startSec || t.endSec !== x.endSec) timingOnlyDiff.push({ beatId: x.id, from: [x.startSec, x.endSec], to: [t.startSec, t.endSec] });
+    return { ...x, startSec: t.startSec, endSec: t.endSec };
+  });
+  const first = beats[0];
+  const hook = first && b.hook.endSec > first.endSec ? { ...b.hook, endSec: first.endSec } : b.hook;
+  return { bundle: { ...b, hook, beats }, timingOnlyDiff };
+}
+
 function musicDb(g: number) { return Math.max(-24, Math.min(-8, Math.round(-24 + 20 * g))); }
 
-export function compileScene(b: CreativeBundle): CompiledScene {
-  const total = bundleTotalSec(b);
+export function compileScene(b: CreativeBundle, opts: { measuredVoiceSec?: Record<string, number> } = {}): CompiledScene {
   const lineByBeat = new Map<string, string>();
   for (const l of b.voice.lines) lineByBeat.set(l.beatId, [lineByBeat.get(l.beatId), l.text].filter(Boolean).join(' '));
+  const measured = opts.measuredVoiceSec ?? null;
+  const retimed: CompiledScene['lineage']['timing']['retimed'] = [];
+  let at = 0;
+  const times = b.beats.map((x) => {
+    const planned = r3(x.endSec - x.startSec);
+    const v = measured?.[x.id];
+    if (measured && v !== undefined && !(Number.isFinite(v) && v >= 0 && v < 60)) throw new Error(`measured voice length for ${x.id} is invalid`);
+    const need = v !== undefined ? Math.ceil((VOICE_OFFSET_SEC + v + VOICE_TAIL_SEC) * 10) / 10 : 0;
+    const sec = r3(Math.max(planned, need));
+    if (v !== undefined && sec !== planned) retimed.push({ beatId: x.id, plannedSec: planned, sec, voiceSec: r3(v) });
+    const t = measured ? { s: r3(at), e: r3(at + sec) } : { s: x.startSec, e: x.endSec };
+    at += sec;
+    return t;
+  });
+  const total = measured ? r3(at) : bundleTotalSec(b);
 
-  const beats = b.beats.map((x) => {
+  const beats = b.beats.map((x, i) => {
     const lay = x.layout;
     const narr = lineByBeat.get(x.id) ?? x.narration;
+    const { s, e } = times[i]!;
     return {
-      id: x.id, s: x.startSec, e: x.endSec,
+      id: x.id, s, e,
       tp: lay?.template ?? 'card',
       h: lay?.heading ?? '', sub: lay?.sub ?? '', items: lay?.items ?? [],
       il: lay?.illustration ?? false,
       cap: x.caption,
-      cc: captionChunks(narr, x.startSec, x.endSec),
+      cc: captionChunks(narr, s, e, measured?.[x.id]),
     };
   });
 
@@ -110,7 +154,8 @@ export function compileScene(b: CreativeBundle): CompiledScene {
   const audio = {
     music: { style, gain: musicDb(b.music.gain), seed },
     sfx: sfx.filter((s) => s.t < total - 0.3).sort((a, c) => a.t - c.t),
-    voice: { speaker: b.voice.speaker, lines: voiceLines.map(({ t, text }) => ({ t, text })) },
+    // engine pinned: without it LumReels probes every TTS module (edge_tts included), which the offline guard denies
+    voice: { speaker: b.voice.speaker, engine: 'kokoro', lines: voiceLines.map(({ t, text }) => ({ t, text })) },
   };
 
   // ---- index.html ----
@@ -131,13 +176,13 @@ export function compileScene(b: CreativeBundle): CompiledScene {
   html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#0B0B0C; }
   #root { position:relative; width:1080px; height:1920px; overflow:hidden; background:#0B0B0C; }
   .a { position:absolute; }
-  #dots { left:-60px; top:-60px; width:1200px; height:2040px; opacity:0.5; background-image:radial-gradient(circle, #2A2A2F 2px, transparent 2.5px); background-size:48px 48px; }
+  #dots { left:-60px; top:-60px; width:1200px; height:2040px; opacity:0.9; background-image:radial-gradient(circle, #34343A 2.5px, transparent 3px); background-size:48px 48px; }
   #vig { left:0; top:0; width:1080px; height:1920px; background:radial-gradient(ellipse at 50% 42%, rgba(11,11,12,0) 0%, rgba(11,11,12,0.55) 62%, rgba(11,11,12,0.95) 100%); }
   #brand { left:${Math.max(sz.sidePx, 70)}px; top:${Math.max(sz.topPx, 160)}px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:30px; letter-spacing:0.14em; color:#F4F2EC; }
   #brand b { color:#C6FF00; font-weight:700; }
   #illus { right:${Math.max(sz.sidePx, 70)}px; top:${Math.max(sz.topPx, 160) - 4}px; padding:5px 16px; border:2px solid #8E8C86; border-radius:20px; font-family:'Manrope',sans-serif; font-weight:700; font-size:28px; letter-spacing:0.06em; color:#C9C7C0; background:rgba(11,11,12,0.7); }
   .beat { left:0; top:0; width:1080px; height:1920px; visibility:hidden; }
-  .stage { left:90px; top:${Math.max(sz.topPx, 160) + 140}px; width:900px; height:${capY - Math.max(sz.topPx, 160) - 200}px; display:flex; flex-direction:column; justify-content:center; gap:34px; }
+  .stage { left:90px; top:${Math.max(sz.topPx, 160) + 140}px; width:900px; height:${capY - Math.max(sz.topPx, 160) - 200}px; display:flex; flex-direction:column; justify-content:center; gap:34px; transform-origin:50% 45%; }
   .h { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:112px; line-height:1.04; color:#F4F2EC; letter-spacing:-0.01em; }
   .h .w { display:inline-block; margin-right:0.24em; transform-origin:50% 80%; }
   .h .hl { color:#C6FF00; }
@@ -181,7 +226,7 @@ export function compileScene(b: CreativeBundle): CompiledScene {
 
   var root = $('beats'), B = [], rng = V.rng(${seed});
   D.beats.forEach(function (x) {
-    var el = mk('div', 'a beat', '', root), st = mk('div', 'a stage', '', el), r = { x: x, el: el, parts: [] };
+    var el = mk('div', 'a beat', '', root), st = mk('div', 'a stage', '', el), r = { x: x, el: el, st: st, parts: [] };
     if (x.tp === 'title' || x.tp === 'endcard') {
       var h = mk('div', 'h', '', st); if (x.tp === 'endcard') h.style.fontSize = '128px';
       r.words = words(x.h, h); if (x.sub) r.sub = mk('div', 'sub', x.sub, st);
@@ -207,24 +252,26 @@ export function compileScene(b: CreativeBundle): CompiledScene {
   });
 
   function drawBeat(r, t) {
-    var x = r.x, lt = t - x.s, first = x.s === 0, o = first ? 1 - P(t, x.e - 0.22, 0.22) : io(t, x.s, x.e, 0.22, 0.22);
+    var x = r.x, lt = t - x.s, first = x.s === 0, o = first ? 1 - P(t, x.e - 0.12, 0.12) : io(t, x.s, x.e, 0.1, 0.12);
     // beat 1 is fully on screen at t=0 (the first frame is the Shorts thumbnail candidate); words then settle in place
     S(r.el, o, 'translateY(' + L(40, 0, E.outCubic(P(t, x.s, 0.35))).toFixed(1) + 'px)');
     if (o <= 0.001) return;
-    if (r.words) r.words.forEach(function (w, i) { var k = (first ? Math.max(0.7, P(lt, i * 0.06, 0.3)) : P(lt, 0.15 + i * 0.09, 0.32)); S(w, k, 'scale(' + L(0.6, 1, E.outBack(k)).toFixed(3) + ')'); });
-    if (r.num) { var k2 = E.outCubic(P(lt, 0.2, 0.9)); if (r.np) r.num.textContent = r.np.pre + (r.np.n * k2).toFixed(r.np.dec) + r.np.post; S(r.num, P(lt, 0.1, 0.2), 'scale(' + L(0.85, 1, E.outBack(P(lt, 0.1, 0.4))).toFixed(3) + ')'); }
-    if (r.head) S(r.head, P(lt, 0.1, 0.3), 'translateY(' + L(20, 0, E.outCubic(P(lt, 0.1, 0.4))).toFixed(1) + 'px)');
-    if (r.items) r.items.forEach(function (it, k) { var a = 0.6 + k * 0.45; S(it, P(lt, a, 0.25), 'translateX(' + L(-60, 0, E.outCubic(P(lt, a, 0.35))).toFixed(1) + 'px)'); });
-    if (r.term) { S(r.term, P(lt, 0.25, 0.25)); var c0 = 0.45; r.lines.forEach(function (ln, k) { var s = x.items[k], n = Math.max(0, Math.min(s.length, Math.floor((lt - c0) * 26))); ln.tx.textContent = s.slice(0, n) + ((n < s.length && lt >= c0) || (k === x.items.length - 1 && Math.floor(t * 2) % 2 === 0) ? '_' : ''); S(ln.l, lt >= c0 ? 1 : 0); c0 += s.length / 26 + 0.35; }); }
+    // slow continuous push-in (TECH_QA: no frame-identical hold > 1 s while a card is read)
+    r.st.style.transform = 'scale(' + L(1, 1.06, P(t, x.s, x.e - x.s)).toFixed(4) + ')';
+    if (r.words) r.words.forEach(function (w, i) { var k = (first ? Math.max(0.85, P(lt, i * 0.06, 0.3)) : P(lt, 0.03 + i * 0.07, 0.26)); S(w, k, 'scale(' + L(0.6, 1, E.outBack(k)).toFixed(3) + ')'); });
+    if (r.num) { var k2 = E.outCubic(P(lt, 0.2, 0.9)); if (r.np) r.num.textContent = r.np.pre + (r.np.n * k2).toFixed(r.np.dec) + r.np.post; S(r.num, P(lt, 0, 0.16), 'scale(' + L(0.85, 1, E.outBack(P(lt, 0, 0.35))).toFixed(3) + ')'); }
+    if (r.head) S(r.head, P(lt, 0, 0.22), 'translateY(' + L(20, 0, E.outCubic(P(lt, 0, 0.35))).toFixed(1) + 'px)');
+    if (r.items) r.items.forEach(function (it, k) { var a = 0.4 + k * 0.4; S(it, P(lt, a, 0.25), 'translateX(' + L(-60, 0, E.outCubic(P(lt, a, 0.35))).toFixed(1) + 'px)'); });
+    if (r.term) { S(r.term, P(lt, 0.08, 0.2)); var c0 = 0.3; r.lines.forEach(function (ln, k) { var s = x.items[k], n = Math.max(0, Math.min(s.length, Math.floor((lt - c0) * 26))); ln.tx.textContent = s.slice(0, n) + ((n < s.length && lt >= c0) || (k === x.items.length - 1 && Math.floor(t * 2) % 2 === 0) ? '_' : ''); S(ln.l, lt >= c0 ? 1 : 0); c0 += s.length / 26 + 0.35; }); }
     if (r.bars) r.bars.forEach(function (b, k) { var amp = b.a * (0.55 + 0.45 * Math.sin(lt * b.f + b.ph)) * E.outCubic(P(lt, 0.2 + k * 0.012, 0.4)); b.e.style.height = Math.max(12, Math.round(amp * 330)) + 'px'; });
-    if (r.sub) S(r.sub, P(lt, 0.55, 0.3));
+    if (r.sub) S(r.sub, first ? Math.max(0.85, P(lt, 0.3, 0.3)) : P(lt, 0.35, 0.3));
   }
 
   var capEl = $('cap'), capBg = $('capBg'), illus = $('illus'), brand = $('brand'), dots = $('dots'), lastCap = '';
   VideoScene.define({
     duration: ${total}, fps: 30, width: 1080, height: 1920,
     render: function (t) {
-      dots.style.transform = 'translateY(' + (-(t * 9) % 48).toFixed(2) + 'px)';
+      dots.style.transform = 'translateY(' + (-(Math.round(t * 30)) % 48) + 'px)'; // whole pixels: 1 px per frame
       var il = 0, txt = '', co = 0;
       B.forEach(function (r) {
         drawBeat(r, t);
@@ -248,7 +295,7 @@ export function compileScene(b: CreativeBundle): CompiledScene {
   for (const x of beats) {
     const text = lineByBeat.get(x.id);
     if (!text) continue;
-    const est = estSpeechSec(text), avail = r3(x.e - x.s - VOICE_OFFSET_SEC - 0.05);
+    const est = measured?.[x.id] !== undefined ? r3(measured[x.id]!) : estSpeechSec(text), avail = r3(x.e - x.s - VOICE_OFFSET_SEC - 0.05);
     if (est > avail) fitIssues.push({ beatId: x.id, estSec: est, availSec: avail });
   }
   return {
@@ -264,6 +311,7 @@ export function compileScene(b: CreativeBundle): CompiledScene {
       beats: beats.map((x) => ({ id: x.id, startSec: x.s, endSec: x.e, template: x.tp, illustration: x.il })),
       voiceLines: voiceLines.map(({ beatId, t }) => ({ beatId, t })),
       fitIssues,
+      timing: { source: measured ? 'MEASURED_TTS' : 'PLANNED', retimed },
       filesSha256: { 'index.html': sha256Hex(html), 'audio.json': sha256Hex(audioJson) },
     },
   };

@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "outFile": "out/master.mp4",
+  "sha256": "046f6a9eabf33b40f7e871b9f60d6de7782de073c52e6e3eadda924159fbb5e2",
+  "bytes": 17480558,
+  "wallMs": 261849,
+  "exitCode": 0,
+  "timedOut": false,
+  "cancelled": false,
+  "command": [
+    "node",
+    "engine/render.mjs",
+    "<scene>",
+    "-o",
+    "<out>",
+    "--quality",
+    "looks"
+  ],
+  "logTail": "  Lint: 1 error(s), 0 warning(s) — run `hyperframes lint` for full output.\n  Continuing render despite lint issues. Use --strict to block errors.\nrender 5% compile\nrender 10% extract_video\nrender 20% process_audio\nrender 30% capture 164/1608\nrender 40% capture 523/1608\nrender 50% capture 879/1608\nrender 60% capture 1236/1608\nrender 70% capture 1591/1608\nrender 90% encode 1608/1608\ngiọng: Kokoro \"am_michael\" đọc 8 câu (nạp mô hình lần đầu hơi lâu)…\nâm thanh: -14.1 LUFS, đỉnh -1.3 dBTP, 53.60s, 8 lời\nout: <dir>\\ws-main\\a6-pilot\\_production\\pilot-kokoro-local-tts-v1\\render\\attempt-1-prun-6xgffth5lhzx\\out\\master.mp4  h264 1080x1920 30/1 53.60s\nOK sau 261.6s",
+  "voiceEngine": "kokoro",
+  "offlineGuard": {
+    "guardSha256": "56aee1f3e56963c0950fbb94bc675d2b475d0ca57666ce0b90bae059ec464633",
+    "selfTest": "PASS",
+    "loadedProcs": 1,
+    "denials": [],
+    "status": "ENFORCED",
+    "reason": null
+  },
+  "audioRemaster": {
+    "status": "NOT_NEEDED",
+    "reason": "true peak within limit",
+    "truePeakBeforeDbtp": -1.3,
+    "truePeakAfterDbtp": -1.3,
+    "lufsAfter": -14,
+    "gainDb": null,
+    "engineMasterSha256": null,
+    "videoStreamSha256": null
+  }
+}

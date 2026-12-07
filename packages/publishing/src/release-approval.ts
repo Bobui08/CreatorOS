@@ -58,11 +58,19 @@ export function humanPlaybackProblems(authority: OwnerAuthority | null, s: Scope
 export const humanPlaybackDigest = (p: HumanPlayback) => digest(p);
 
 /** Owner approves ONE destination post bound to the exact manifest/master/metadata/rights/schedule. */
-export function approveRelease(db: Db, clock: Clock, authority: OwnerAuthority, principal: Principal, s: Scope, rawScope: ReleaseApprovalScope, opts: { ttlHours?: number } = {}): ReleaseApproval {
+export function approveRelease(db: Db, clock: Clock, authority: OwnerAuthority, principal: Principal, s: Scope, rawScope: ReleaseApprovalScope, opts: { ttlHours?: number; privateLive?: boolean } = {}): ReleaseApproval {
   requireOwner(principal, 'release approval');
   const scope = ReleaseApprovalScopeSchema.parse(rawScope);
   if (scope.workspaceId !== s.ws || scope.channelId !== s.ch) throw new AppError('SCOPE_VIOLATION', 'approval scope is for another channel');
-  if (scope.mode !== 'FIXTURE') throw new AppError('LIVE_DISABLED', 'A5 cannot approve LIVE publishing (LIVE_PUBLISHING_READY = NO)');
+  // A6 S7: a LIVE approval exists only as an explicit private-live approval (YouTube, unscheduled, trusted authority, short
+  // TTL). It authorizes nothing alone: dispatch also needs a PrivateLiveCapability minted for this exact approval.
+  if (scope.mode !== 'FIXTURE') {
+    if (!opts.privateLive) throw new AppError('LIVE_DISABLED', 'LIVE approval needs the explicit private-live path (LIVE_PUBLISHING_ENABLED stays false)');
+    if (!authority.keyId) throw new AppError('FORBIDDEN', 'private-live approval needs the trusted publisher authority');
+    if (scope.destination !== 'youtube') throw new AppError('LIVE_DISABLED', 'private-live approval is YouTube-only');
+    if (scope.scheduleUtc !== null) throw new AppError('LIVE_DISABLED', 'private-live approval cannot carry a schedule');
+    if ((opts.ttlHours ?? 0) <= 0 || (opts.ttlHours ?? 0) > 2) throw new AppError('VALIDATION_FAILED', 'private-live approval needs ttlHours in (0, 2]');
+  }
   const pb = getHumanPlayback(db, s, scope.masterSha256, authority.keyId);
   const pbp = humanPlaybackProblems(authority, s, pb, scope.masterSha256);
   if (pbp.length) throw new AppError('APPROVAL_REQUIRED', pbp.join(','));

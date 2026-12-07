@@ -91,6 +91,34 @@ describe('A6 S6 scene compiler', () => {
     for (let i = 1; i < cc.length; i++) expect(cc[i]!.s).toBeGreaterThanOrEqual(cc[i - 1]!.s);
   });
 
+  it('pins the Kokoro engine in audio.json (no TTS probing that the offline guard would deny)', () => {
+    const a = JSON.parse(compileScene(bundle()).files.find((f) => f.path === 'audio.json')!.content);
+    expect(a.voice.engine).toBe('kokoro');
+    expect(audioSpecProblems(a)).toEqual([]);
+  });
+
+  it('estimates digits as spoken words (TTS reads numbers out)', () => {
+    expect(estSpeechSec('It needs Python 3.10 or 3.12')).toBeGreaterThan(estSpeechSec('It needs Python ten or twelve'));
+    expect(estSpeechSec('82M parameters')).toBeCloseTo(3 / 2.6, 2);
+  });
+
+  it('measured TTS lengths only lengthen beats, shift later beats, keep voice inside its beat, and are recorded', () => {
+    const b = bundle();
+    const planned = compileScene(b).lineage;
+    expect(planned.timing).toEqual({ source: 'PLANNED', retimed: [] });
+    const m = compileScene(b, { measuredVoiceSec: { b2: 9.2, b4: 1 } });
+    expect(m.lineage.timing.source).toBe('MEASURED_TTS');
+    expect(m.lineage.timing.retimed).toEqual([{ beatId: 'b2', plannedSec: 7, sec: 9.7, voiceSec: 9.2 }]);
+    const bt = m.lineage.beats;
+    expect(bt[1]).toMatchObject({ startSec: 3, endSec: 12.7 });
+    expect(bt[2]!.startSec).toBe(12.7);
+    expect(m.lineage.totalSec).toBe(47.7);
+    for (let i = 1; i < bt.length; i++) expect(bt[i]!.startSec).toBe(bt[i - 1]!.endSec);
+    expect(m.lineage.fitIssues).toEqual([]);
+    expect(m.files.find((f) => f.path === 'audio.json')!.content).toContain('"t": 12.85');
+    expect(() => compileScene(b, { measuredVoiceSec: { b2: Number.NaN } })).toThrow(/invalid/);
+  });
+
   it('passes the adapter authored-file allowlist', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wr-scene-'));
     try {

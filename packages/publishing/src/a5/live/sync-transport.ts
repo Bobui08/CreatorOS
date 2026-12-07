@@ -30,6 +30,11 @@ export interface SyncLiveOptions {
 }
 const WORKER_URL = new URL('./transport-worker.ts', import.meta.url);
 
+/** A6 S7: instances actually constructed in live mode (a self-declared kind:'live' object is never trusted). */
+const PINNED_LIVE = new WeakSet<object>();
+export function isPinnedLiveTransport(t: unknown): boolean {
+  return typeof t === 'object' && t !== null && PINNED_LIVE.has(t);
+}
 export class SyncLiveTransport implements PublishTransport {
   readonly kind: 'fixture' | 'live';
   private readonly o: SyncLiveOptions;
@@ -38,6 +43,7 @@ export class SyncLiveTransport implements PublishTransport {
     // frozen copy: mode/fixture cannot be switched after the transport was pinned as a fixture (review P3-5)
     this.kind = o.mode;
     this.o = Object.freeze({ ...o });
+    if (o.mode === 'live') PINNED_LIVE.add(this);
   }
   send(req: TransportRequest, ctx: TransportCtx): TransportResult {
     const write = req.method !== 'GET';

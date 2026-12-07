@@ -313,8 +313,27 @@ export async function ytVerify(io: OauthIo, ws: string, ch: string, p: OauthProf
   }
   if (me.channelId !== rec.channelId) return fail(io, S, 'CHANNEL_MISMATCH', { bound: rec.channelId, tokenChannel: me.channelId });
   const ageDays = Math.floor((Date.parse(io.nowIso()) - Date.parse(rec.connectedAt)) / 86_400_000);
-  io.out({ ok: true, step: S, workspaceId: ws, channelId: ch, youtube: { ...connectionSummary(rec), currentTitle: me.title }, accessTokenExpiresIn: t.expiresIn, connectedDaysAgo: ageDays });
+  io.out({ ok: true, step: S, workspaceId: ws, channelId: ch, youtube: { ...connectionSummary(rec), currentTitle: me.title }, accessTokenExpiresIn: t.expiresIn, connectedDaysAgo: ageDays, lifecycle: oauthLifecycle(rec.connectedAt, io.nowIso()) });
   return 0;
+}
+
+/**
+ * A6 S9: reconnect planning. A Google app in Testing publishing status issues refresh tokens that expire 7 days after the
+ * grant (and on revocation or password change, which only a refresh failure reveals). The estimate is never a guarantee:
+ * yt-verify's live refresh is the truth; this only says when to reconnect before a planned upload or sync.
+ */
+export const TESTING_REFRESH_DAYS = 7;
+export const RECONNECT_WARN_DAYS = 2;
+export function oauthLifecycle(connectedAt: string, nowIso: string, publishingStatus: 'TESTING' | 'IN_PRODUCTION' = 'TESTING'): { publishingStatus: string; estimatedRefreshExpiry: string | null; state: 'OK' | 'RECONNECT_SOON' | 'RECONNECT_REQUIRED' | 'UNKNOWN'; reason: string } {
+  const c = Date.parse(connectedAt);
+  const now = Date.parse(nowIso);
+  if (!Number.isFinite(c) || !Number.isFinite(now)) return { publishingStatus, estimatedRefreshExpiry: null, state: 'UNKNOWN', reason: 'connectedAt or clock unreadable' };
+  if (publishingStatus !== 'TESTING') return { publishingStatus, estimatedRefreshExpiry: null, state: 'OK', reason: 'no fixed refresh-token expiry outside Testing status (revocation still possible)' };
+  const exp = c + TESTING_REFRESH_DAYS * 86_400_000;
+  const iso = new Date(exp).toISOString();
+  if (now >= exp) return { publishingStatus, estimatedRefreshExpiry: iso, state: 'RECONNECT_REQUIRED', reason: `Testing-status refresh token expired about ${iso}; disconnect and connect again` };
+  if (exp - now <= RECONNECT_WARN_DAYS * 86_400_000) return { publishingStatus, estimatedRefreshExpiry: iso, state: 'RECONNECT_SOON', reason: `Testing-status refresh token expires about ${iso}; reconnect before a planned upload or sync` };
+  return { publishingStatus, estimatedRefreshExpiry: iso, state: 'OK', reason: `Testing-status refresh token valid until about ${iso}` };
 }
 
 /** yt-disconnect: revokes the grant at Google (best effort, reported) and deletes the sealed record. */

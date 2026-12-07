@@ -1,0 +1,370 @@
+{
+  "schemaVersion": "wr.creative-bundle/1",
+  "title": "Free AI voiceover on your own PC: Kokoro-82M",
+  "hook": {
+    "text": "Free AI voiceover, on your PC.",
+    "startSec": 0,
+    "endSec": 3
+  },
+  "audienceHypothesis": "Creators and hobbyists who want narration for videos and are curious about open, local text-to-speech instead of a paid service.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "Kokoro-82M is an open-weight text-to-speech model with 82 million parameters.",
+      "sourceIds": [
+        "hf-kokoro"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "c2",
+      "text": "Kokoro's weights are released under the Apache-2.0 license; the model card says it can be deployed anywhere from production environments to personal projects.",
+      "sourceIds": [
+        "hf-kokoro"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "c3",
+      "text": "The model card lists 8 languages and 54 voices for Kokoro v1.0.",
+      "sourceIds": [
+        "hf-kokoro"
+      ],
+      "kind": "SUPPORTING"
+    },
+    {
+      "id": "c4",
+      "text": "The Python package installs with: pip install kokoro. It needs Python 3.10, 3.11 or 3.12.",
+      "sourceIds": [
+        "pypi-kokoro",
+        "gh-kokoro"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "c5",
+      "text": "Basic use: create KPipeline(lang_code='a') for American English and pick a voice such as af_heart; the audio comes out at 24,000 Hz.",
+      "sourceIds": [
+        "gh-kokoro"
+      ],
+      "kind": "SUPPORTING"
+    },
+    {
+      "id": "c6",
+      "text": "The authors say Kokoro gives quality comparable to larger models while being significantly faster and more cost-efficient (the authors' claim, not tested here).",
+      "sourceIds": [
+        "hf-kokoro"
+      ],
+      "kind": "SUPPORTING"
+    },
+    {
+      "id": "c7",
+      "text": "The narration in this video was generated locally with Kokoro (voice am_michael) on one Windows PC, offline, with no paid API.",
+      "sourceIds": [
+        "wr-voice-receipt"
+      ],
+      "kind": "ESSENTIAL"
+    }
+  ],
+  "claimsDemonstration": false,
+  "voice": {
+    "speaker": "am_michael",
+    "lines": [
+      {
+        "beatId": "b1",
+        "text": "Free AI voiceover, on your PC."
+      },
+      {
+        "beatId": "b2",
+        "text": "Meet Kokoro-82M: an open-weight text-to-speech model with 82 million parameters."
+      },
+      {
+        "beatId": "b3",
+        "text": "Weights are Apache-2.0 licensed, for production or personal projects."
+      },
+      {
+        "beatId": "b4",
+        "text": "Version 1.0 lists 8 languages and 54 voices on its model card."
+      },
+      {
+        "beatId": "b5",
+        "text": "Install the Python package with pip install kokoro. It needs Python 3.10, 3.11, or 3.12."
+      },
+      {
+        "beatId": "b6",
+        "text": "Create a KPipeline with lang code a for American English, pick a voice. Audio is 24,000 hertz."
+      },
+      {
+        "beatId": "b7",
+        "text": "Authors claim quality comparable to larger models, but significantly faster. Their claim, not tested here."
+      },
+      {
+        "beatId": "b8",
+        "text": "This narration ran locally on one Windows PC, offline, no paid API."
+      }
+    ]
+  },
+  "beats": [
+    {
+      "id": "b1",
+      "startSec": 0,
+      "endSec": 3,
+      "purpose": "Hook: state the promise of free local voiceover.",
+      "visual": "Title card with bold text 'Free AI voiceover on your own PC' and the name Kokoro-82M.",
+      "motion": "Text slides up with a quick scale-in; subtle background glow.",
+      "transition": "Quick cut",
+      "narration": "Free AI voiceover, on your PC.",
+      "caption": "Free AI voiceover on your own PC",
+      "assets": [
+        "font-1",
+        "engine-1",
+        "voice-1",
+        "music-1"
+      ],
+      "sfx": [
+        "whoosh"
+      ],
+      "layout": {
+        "template": "title",
+        "heading": "Free AI voiceover",
+        "sub": "Runs on your own PC: Kokoro-82M",
+        "items": [],
+        "illustration": false
+      }
+    },
+    {
+      "id": "b2",
+      "startSec": 3,
+      "endSec": 9.9,
+      "purpose": "Introduce the model and its size.",
+      "visual": "Big stat '82M' with the label parameters and open-weight TTS.",
+      "motion": "Number counts up to 82M, label fades in.",
+      "transition": "Slide left",
+      "narration": "Meet Kokoro-82M: an open-weight text-to-speech model with 82 million parameters.",
+      "caption": "Open-weight text-to-speech, 82M parameters",
+      "assets": [
+        "font-1",
+        "voice-1"
+      ],
+      "sfx": [
+        "tick"
+      ],
+      "layout": {
+        "template": "stat",
+        "heading": "82M",
+        "sub": "parameters, open-weight text-to-speech",
+        "items": [],
+        "illustration": false
+      }
+    },
+    {
+      "id": "b3",
+      "startSec": 9.9,
+      "endSec": 15.9,
+      "purpose": "Explain the license.",
+      "visual": "Bullets: Apache-2.0 weights, production, personal projects.",
+      "motion": "Bullets appear one by one.",
+      "transition": "Slide left",
+      "narration": "Weights are Apache-2.0 licensed, for production or personal projects.",
+      "caption": "Apache-2.0 weights, per the model card",
+      "assets": [
+        "font-1",
+        "voice-1"
+      ],
+      "sfx": [
+        "pop"
+      ],
+      "layout": {
+        "template": "bullets",
+        "heading": "Apache-2.0 license",
+        "sub": "Per the model card",
+        "items": [
+          "Open weights",
+          "Production environments",
+          "Personal projects"
+        ],
+        "illustration": false
+      }
+    },
+    {
+      "id": "b4",
+      "startSec": 15.9,
+      "endSec": 22.3,
+      "purpose": "Show language and voice range.",
+      "visual": "Stat '54 voices' with sub text about 8 languages in v1.0.",
+      "motion": "Number counts up, sub text fades in.",
+      "transition": "Slide left",
+      "narration": "Version 1.0 lists 8 languages and 54 voices on its model card.",
+      "caption": "Kokoro v1.0: 8 languages, 54 voices",
+      "assets": [
+        "font-1",
+        "voice-1"
+      ],
+      "sfx": [
+        "tick"
+      ],
+      "layout": {
+        "template": "stat",
+        "heading": "54 voices",
+        "sub": "across 8 languages in Kokoro v1.0",
+        "items": [],
+        "illustration": false
+      }
+    },
+    {
+      "id": "b5",
+      "startSec": 22.3,
+      "endSec": 32.1,
+      "purpose": "Show the install step and Python requirement.",
+      "visual": "Illustrated terminal panel (drawn, not a screen recording) with the pip install line and Python versions.",
+      "motion": "Lines type in one at a time with a blinking cursor.",
+      "transition": "Slide left",
+      "narration": "Install the Python package with pip install kokoro. It needs Python 3.10, 3.11, or 3.12.",
+      "caption": "pip install kokoro (Python 3.10-3.12)",
+      "assets": [
+        "font-1",
+        "voice-1"
+      ],
+      "sfx": [
+        "key-click"
+      ],
+      "layout": {
+        "template": "terminal",
+        "heading": "Install",
+        "sub": "Python 3.10, 3.11 or 3.12",
+        "items": [
+          "pip install kokoro"
+        ],
+        "illustration": true
+      }
+    },
+    {
+      "id": "b6",
+      "startSec": 32.1,
+      "endSec": 40.1,
+      "purpose": "Show basic usage and output rate.",
+      "visual": "Illustrated waveform panel (drawn) labeled 24,000 Hz with KPipeline lang_code 'a'.",
+      "motion": "Waveform bars animate in time with the voice.",
+      "transition": "Slide left",
+      "narration": "Create a KPipeline with lang code a for American English, pick a voice. Audio is 24,000 hertz.",
+      "caption": "KPipeline(lang_code='a'), audio at 24,000 Hz",
+      "assets": [
+        "font-1",
+        "voice-1",
+        "sfx-1"
+      ],
+      "sfx": [
+        "whoosh"
+      ],
+      "layout": {
+        "template": "waveform",
+        "heading": "24,000 Hz audio",
+        "sub": "KPipeline(lang_code='a'), e.g. voice af_heart",
+        "items": [],
+        "illustration": true
+      }
+    },
+    {
+      "id": "b7",
+      "startSec": 40.1,
+      "endSec": 47.6,
+      "purpose": "Present the authors' opinion, clearly labeled as theirs.",
+      "visual": "Bullets marking the authors' claim and a note that it was not tested here.",
+      "motion": "Bullets fade in; 'not tested here' highlights.",
+      "transition": "Slide left",
+      "narration": "Authors claim quality comparable to larger models, but significantly faster. Their claim, not tested here.",
+      "caption": "The authors' claim, not tested here",
+      "assets": [
+        "font-1",
+        "voice-1"
+      ],
+      "sfx": [
+        "pop"
+      ],
+      "layout": {
+        "template": "bullets",
+        "heading": "The authors' claim",
+        "sub": "Not tested here",
+        "items": [
+          "Quality comparable to larger models",
+          "Significantly faster",
+          "More cost-efficient"
+        ],
+        "illustration": false
+      }
+    },
+    {
+      "id": "b8",
+      "startSec": 47.6,
+      "endSec": 53.6,
+      "purpose": "Disclose how this video's voice was made and close.",
+      "visual": "End card: narration made locally on one Windows PC, offline, no paid API. Panels are illustrations.",
+      "motion": "Text fades in; gentle music fade-out.",
+      "transition": "Fade out",
+      "narration": "This narration ran locally on one Windows PC, offline, no paid API.",
+      "caption": "Made locally with Kokoro, offline",
+      "assets": [
+        "font-1",
+        "voice-1",
+        "music-1",
+        "engine-1"
+      ],
+      "sfx": [],
+      "layout": {
+        "template": "endcard",
+        "heading": "Made locally, offline",
+        "sub": "Kokoro (am_michael) on one Windows PC",
+        "items": [],
+        "illustration": false
+      }
+    }
+  ],
+  "music": {
+    "style": "chill",
+    "gain": 0.45
+  },
+  "safeZones": {
+    "topPx": 220,
+    "bottomPx": 420,
+    "sidePx": 60
+  },
+  "cta": "Read the Kokoro model card before you try it on your own PC.",
+  "disclosures": [
+    "Voice: AI-generated locally with Kokoro (am_michael)",
+    "Panels are illustrations",
+    "Speed and quality claims are the authors' own, not tested here",
+    "Sites using the Kokoro name may not be affiliated"
+  ],
+  "assets": [
+    {
+      "id": "voice-1",
+      "kind": "VOICE",
+      "description": "Kokoro-82M voice am_michael, local offline (HF_HUB_OFFLINE=1, .venv-tts)",
+      "receiptId": "rr-voice-kokoro"
+    },
+    {
+      "id": "music-1",
+      "kind": "MUSIC",
+      "description": "LumReels procedural music",
+      "receiptId": "rr-music-lumreels"
+    },
+    {
+      "id": "sfx-1",
+      "kind": "SFX",
+      "description": "LumReels procedural SFX",
+      "receiptId": "rr-sfx-lumreels"
+    },
+    {
+      "id": "font-1",
+      "kind": "FONT",
+      "description": "Space Grotesk, Manrope, JetBrains Mono",
+      "receiptId": "rr-font-ofl"
+    },
+    {
+      "id": "engine-1",
+      "kind": "CODE_ENGINE",
+      "description": "LumReels 355da733 + HyperFrames + GSAP",
+      "receiptId": "rr-engine-lumreels"
+    }
+  ]
+}

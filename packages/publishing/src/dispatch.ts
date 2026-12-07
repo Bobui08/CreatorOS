@@ -9,6 +9,7 @@ import { rightsAttestation, type A5RightsProvider } from './a5/rights.ts';
 import { AmbiguousOutcome, DefiniteRefusal, SimAuthError, TransientBeforeSend, type PublishPlatform, type RemoteObject } from './sim-platform.ts';
 import type { PublisherSpool, SpoolRef } from './spool.ts';
 import { isFixtureTransport } from './a5/fixture-transport.ts';
+import { isPinnedLiveTransport } from './a5/live/sync-transport.ts';
 
 /**
  * WR-01.A5 dispatch (S1 + S4-S7). One destination, one approved post, through the A1 publisher state machine
@@ -27,12 +28,71 @@ export class LiveTransportDisabled implements PublishTransport {
     throw new AppError('LIVE_DISABLED', 'live publishing transport is disabled in A5 (LIVE_PUBLISHING_READY = NO)');
   }
 }
-export function liveGateProblems(t: PublishTransport, a: ReleaseApproval): string[] {
+export function liveGateProblems(t: PublishTransport, a: ReleaseApproval, cap: PrivateLiveCapability | null = null, nowMs = Date.now()): string[] {
   const out: string[] = [];
-  if (t.kind !== 'fixture' || !isFixtureTransport(t)) out.push('LIVE_TRANSPORT_DISABLED');
-  if (a.scope.mode !== 'FIXTURE') out.push('LIVE_APPROVAL_NOT_ALLOWED_IN_A5');
   if (LIVE_PUBLISHING_ENABLED as boolean) out.push('LIVE_FLAG_MUST_BE_FALSE_IN_A5');
+  if (a.scope.mode === 'FIXTURE' || !cap) {
+    if (t.kind !== 'fixture' || !isFixtureTransport(t)) out.push('LIVE_TRANSPORT_DISABLED');
+    if (a.scope.mode !== 'FIXTURE') out.push('LIVE_APPROVAL_NOT_ALLOWED_IN_A5');
+    return out;
+  }
+  return [...out, ...privateLiveProblems(t, a, cap, nowMs)];
+}
+
+// ---------- A6 S7: private-live capability (deny by default; not a global switch) ----------
+/**
+ * What one private-live capability allows: ONE YouTube upload, private, no publishAt, of this exact approval, channel,
+ * master and metadata, before expiresAt. LIVE_PUBLISHING_ENABLED stays false; nothing else becomes live.
+ */
+export interface PrivateLiveGrant {
+  approvalId: string;
+  workspaceId: string;
+  channelId: string;
+  destinationExternalId: string;
+  masterSha256: string;
+  metadataDigest: string;
+  expiresAt: string;
+}
+export interface PrivateLiveCapability {
+  readonly grant: Readonly<PrivateLiveGrant>;
+}
+/** Capabilities actually minted here, each bound to the one pinned transport instance it was minted for. */
+const MINTED = new WeakMap<object, PublishTransport>();
+/**
+ * Minted only by the native publisher runtime: owner principal, the TRUSTED (sealed) publisher authority, and a pinned
+ * transport instance (a live SyncLiveTransport, or a FixtureTransport in tests). A self-declared object is never a capability.
+ */
+export function mintPrivateLiveCapability(authority: OwnerAuthority, principal: Principal, transport: PublishTransport, grant: PrivateLiveGrant): PrivateLiveCapability {
+  requireOwner(principal, 'private-live capability');
+  if (!authority.keyId) throw new AppError('FORBIDDEN', 'private-live capability needs the trusted publisher authority');
+  if (!isPinnedLiveTransport(transport) && !isFixtureTransport(transport)) throw new AppError('FORBIDDEN', 'private-live capability needs a pinned transport instance');
+  if (!(Date.parse(grant.expiresAt) > 0)) throw new AppError('VALIDATION_FAILED', 'expiresAt invalid');
+  const cap: PrivateLiveCapability = Object.freeze({ grant: Object.freeze({ ...grant }) });
+  MINTED.set(cap, transport);
+  return cap;
+}
+export function privateLiveProblems(t: PublishTransport, a: ReleaseApproval, cap: PrivateLiveCapability, nowMs: number): string[] {
+  const bound = MINTED.get(cap);
+  if (!bound) return ['PRIVATE_LIVE_CAPABILITY_NOT_MINTED'];
+  const out: string[] = [];
+  const g = cap.grant;
+  const sc = a.scope;
+  if (bound !== t) out.push('PRIVATE_LIVE_CAPABILITY_OTHER_TRANSPORT');
+  if (!isPinnedLiveTransport(t) && !isFixtureTransport(t)) out.push('LIVE_TRANSPORT_NOT_PINNED');
+  if (sc.mode !== 'LIVE') out.push('PRIVATE_LIVE_NEEDS_LIVE_APPROVAL');
+  if (g.approvalId !== a.id) out.push('PRIVATE_LIVE_WRONG_APPROVAL');
+  if (sc.destination !== 'youtube') out.push('PRIVATE_LIVE_YOUTUBE_ONLY');
+  if (g.workspaceId !== sc.workspaceId || g.channelId !== sc.channelId) out.push('PRIVATE_LIVE_WRONG_SCOPE');
+  if (g.destinationExternalId !== sc.destinationExternalId) out.push('PRIVATE_LIVE_WRONG_DESTINATION');
+  if (g.masterSha256 !== sc.masterSha256) out.push('PRIVATE_LIVE_WRONG_MASTER');
+  if (g.metadataDigest !== sc.metadataDigest) out.push('PRIVATE_LIVE_WRONG_METADATA');
+  if (sc.scheduleUtc !== null) out.push('PRIVATE_LIVE_SCHEDULE_NOT_ALLOWED');
+  if (!(Date.parse(g.expiresAt) > nowMs)) out.push('PRIVATE_LIVE_CAPABILITY_EXPIRED');
   return out;
+}
+/** True when this deps/approval pair may use a non-fixture transport right now (private-live only). */
+function privateLiveOk(d: Pick<A5DispatchDeps, 'transport' | 'privateLive' | 'clock'>, a: ReleaseApproval): boolean {
+  return !!d.privateLive && a.scope.mode === 'LIVE' && liveGateProblems(d.transport, a, d.privateLive, d.clock.nowMs()).length === 0;
 }
 
 // ---------- pre-dispatch gate ----------
@@ -55,6 +115,8 @@ export interface A5DispatchDeps {
    * Evaluated with every other check here, so it also runs at the final pre-network boundary. It can only add refusals.
    */
   extraGate?: (s: Scope, x: A5DispatchInput) => string[];
+  /** A6 S7: the one private-live capability for this dispatch (absent = fixture only, as in A5). */
+  privateLive?: PrivateLiveCapability;
 }
 export interface A5DispatchInput {
   intentId: string;
@@ -93,7 +155,7 @@ export function a5DispatchProblems(d: A5DispatchDeps, s: Scope, x: A5DispatchInp
     return ['INTENT_NOT_FOUND'];
   }
   const sc = x.approval.scope;
-  out.push(...liveGateProblems(d.transport, x.approval));
+  out.push(...liveGateProblems(d.transport, x.approval, d.privateLive ?? null, clock.nowMs()));
   out.push(...releaseApprovalProblems(db, authority, clock, s, x.approval, intent.id));
   const host = getHostState(db);
   if (host.emergencyStop) out.push('EMERGENCY_STOP');
@@ -125,6 +187,8 @@ export function a5DispatchProblems(d: A5DispatchDeps, s: Scope, x: A5DispatchInp
   else {
     if (digest(dm.meta) !== dm.metaDigest || dm.metaDigest !== sc.metadataDigest) out.push('METADATA_CHANGED_SINCE_APPROVAL');
     if ((metaScheduleUtc(dm.meta) ?? null) !== sc.scheduleUtc) out.push('SCHEDULE_CHANGED_SINCE_APPROVAL');
+    // A6 S7: a live approval is private and unscheduled, whatever the schema allows (no visibility upgrade, no publishAt)
+    if (sc.mode === 'LIVE' && (dm.meta.platform !== 'youtube' || dm.meta.privacyStatus !== 'private' || dm.meta.publishAtUtc !== null)) out.push('PRIVATE_LIVE_META_NOT_PRIVATE_UNSCHEDULED');
     const ad = d.adapters[intent.destination];
     if (!ad) out.push('NO_ADAPTER');
     else out.push(...ad.validate(dm.meta, x.manifest.master).map((p) => `INVALID_METADATA:${p}`));
@@ -176,8 +240,10 @@ export class AdapterBridge implements PublishPlatform {
   private readonly spool: PublisherSpool;
   private readonly spoolRef: SpoolRef;
   private readonly nowMs: () => number;
-  constructor(a: PublisherAdapter, t: PublishTransport, ctx: PublishContext, meta: A5DestinationMeta, spool: PublisherSpool, opts: { visibilityDelayMs?: number; canSearchByMarker: boolean; nowMs: () => number; finalGate?: () => string[]; journal?: (e: SendJournalEvent) => void }) {
+  private readonly liveOk: () => boolean;
+  constructor(a: PublisherAdapter, t: PublishTransport, ctx: PublishContext, meta: A5DestinationMeta, spool: PublisherSpool, opts: { visibilityDelayMs?: number; canSearchByMarker: boolean; nowMs: () => number; finalGate?: () => string[]; journal?: (e: SendJournalEvent) => void; liveOk?: () => boolean }) {
     this.nowMs = opts.nowMs;
+    this.liveOk = opts.liveOk ?? (() => false);
     this.finalGate = opts.finalGate ?? null;
     this.journal = opts.journal ?? null;
     this.a = a;
@@ -194,7 +260,8 @@ export class AdapterBridge implements PublishPlatform {
   }
   upload(platform: Platform, _s: Scope, accountId: string, marker: string, _scheduledFor: string | null): { remoteId: string } {
     if (platform !== this.a.platform || accountId !== this.ctx.accountId) throw new DefiniteRefusal('BRIDGE_BINDING_MISMATCH');
-    if (this.t.kind !== 'fixture' || !isFixtureTransport(this.t)) throw new DefiniteRefusal('LIVE_TRANSPORT_DISABLED');
+    // A5: fixture only. A6 S7: a pinned live transport only while the private-live capability passes for this approval.
+    if (!(this.t.kind === 'fixture' && isFixtureTransport(this.t)) && !this.liveOk()) throw new DefiniteRefusal('LIVE_TRANSPORT_DISABLED');
     // CR-A5-08: open the spool file once, verify it from that descriptor and stream the same descriptor (hash-while-send).
     let handle: ReturnType<PublisherSpool['openForSend']>;
     try {
@@ -262,7 +329,7 @@ function bridgeFor(d: A5DispatchDeps, s: Scope, x: A5DispatchInput, intent: Publ
   const ctx: PublishContext = { accountId: intent.accountId, destinationExternalId: x.approval.scope.destinationExternalId, credentialRef: x.account.credentialRef, marker: intent.marker ?? '', spool };
   const search = ad.findByMarker(d.transport, { ...ctx, marker: 'probe' });
   // canSearchByMarker is a static capability; a probe that returns UNSUPPORTED means reconcile must hold instead.
-  return { ad, dm, ctx, bridge: new AdapterBridge(ad, d.transport, ctx, dm.meta, d.spool, { visibilityDelayMs: opts.visibilityDelayMs, canSearchByMarker: Array.isArray(search), nowMs: () => d.clock.nowMs(), journal: (e) => writeSendJournal(d, s, intent.id, e), ...(opts.finalGate ? { finalGate: opts.finalGate } : {}) }) };
+  return { ad, dm, ctx, bridge: new AdapterBridge(ad, d.transport, ctx, dm.meta, d.spool, { visibilityDelayMs: opts.visibilityDelayMs, canSearchByMarker: Array.isArray(search), nowMs: () => d.clock.nowMs(), journal: (e) => writeSendJournal(d, s, intent.id, e), liveOk: () => privateLiveOk(d, x.approval), ...(opts.finalGate ? { finalGate: opts.finalGate } : {}) }) };
 }
 
 /** CR-A5-15: append-only send journal (receipts). Redacted: never a session upload_id, token or credential value. */
@@ -393,7 +460,8 @@ export function runA5PublishJob(d: A5DispatchDeps, s: Scope, job: JobOwner, righ
   }
   const keys = Object.keys(p ?? {}).sort().join(',');
   if (keys !== 'approvalId,intentId' || typeof p['intentId'] !== 'string' || typeof p['approvalId'] !== 'string') return { kind: 'REFUSED', reason: 'PAYLOAD_INVALID' };
-  if (!isFixtureTransport(d.transport) || LIVE_PUBLISHING_ENABLED) return { kind: 'REFUSED', reason: 'TRANSPORT_NOT_PINNED' };
+  const pinned = isFixtureTransport(d.transport) || (!!d.privateLive && MINTED.get(d.privateLive) === d.transport && isPinnedLiveTransport(d.transport));
+  if (!pinned || LIVE_PUBLISHING_ENABLED) return { kind: 'REFUSED', reason: 'TRANSPORT_NOT_PINNED' };
   try {
     assertOwnership(d.db, d.clock, s, job.id, job.fence, job.worker);
   } catch {

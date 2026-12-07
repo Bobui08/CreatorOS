@@ -1,0 +1,137 @@
+{
+  "music": {
+    "style": "chill",
+    "gain": -15,
+    "seed": 2789335
+  },
+  "sfx": [
+    {
+      "t": 0.3,
+      "name": "pop",
+      "gain": -14
+    },
+    {
+      "t": 3,
+      "name": "tick",
+      "gain": -13
+    },
+    {
+      "t": 3.3,
+      "name": "pop",
+      "gain": -14
+    },
+    {
+      "t": 9.9,
+      "name": "pop",
+      "gain": -13
+    },
+    {
+      "t": 10.5,
+      "name": "click",
+      "gain": -12
+    },
+    {
+      "t": 10.95,
+      "name": "click",
+      "gain": -12
+    },
+    {
+      "t": 11.4,
+      "name": "click",
+      "gain": -12
+    },
+    {
+      "t": 15.9,
+      "name": "tick",
+      "gain": -13
+    },
+    {
+      "t": 16.2,
+      "name": "pop",
+      "gain": -14
+    },
+    {
+      "t": 22.3,
+      "name": "whoosh",
+      "gain": -13
+    },
+    {
+      "t": 22.75,
+      "name": "typing",
+      "gain": -16
+    },
+    {
+      "t": 32.1,
+      "name": "whoosh",
+      "gain": -13
+    },
+    {
+      "t": 40.1,
+      "name": "pop",
+      "gain": -13
+    },
+    {
+      "t": 40.7,
+      "name": "click",
+      "gain": -12
+    },
+    {
+      "t": 41.15,
+      "name": "click",
+      "gain": -12
+    },
+    {
+      "t": 41.6,
+      "name": "click",
+      "gain": -12
+    },
+    {
+      "t": 47.6,
+      "name": "whoosh",
+      "gain": -13
+    },
+    {
+      "t": 48,
+      "name": "success",
+      "gain": -13
+    }
+  ],
+  "voice": {
+    "speaker": "am_michael",
+    "engine": "kokoro",
+    "lines": [
+      {
+        "t": 0.15,
+        "text": "Free AI voiceover, on your PC."
+      },
+      {
+        "t": 3.15,
+        "text": "Meet Kokoro-82M: an open-weight text-to-speech model with 82 million parameters."
+      },
+      {
+        "t": 10.05,
+        "text": "Weights are Apache-2.0 licensed, for production or personal projects."
+      },
+      {
+        "t": 16.05,
+        "text": "Version 1.0 lists 8 languages and 54 voices on its model card."
+      },
+      {
+        "t": 22.45,
+        "text": "Install the Python package with pip install kokoro. It needs Python 3.10, 3.11, or 3.12."
+      },
+      {
+        "t": 32.25,
+        "text": "Create a KPipeline with lang code a for American English, pick a voice. Audio is 24,000 hertz."
+      },
+      {
+        "t": 40.25,
+        "text": "Authors claim quality comparable to larger models, but significantly faster. Their claim, not tested here."
+      },
+      {
+        "t": 47.75,
+        "text": "This narration ran locally on one Windows PC, offline, no paid API."
+      }
+    ]
+  }
+}

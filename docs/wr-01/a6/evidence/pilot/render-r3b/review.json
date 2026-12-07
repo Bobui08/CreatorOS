@@ -1,0 +1,20 @@
+{
+  "reviewReady": true,
+  "notPublishApproval": true,
+  "release": {
+    "state": "HUMAN_PLAYBACK_PENDING",
+    "techQa": "PASS",
+    "contentQa": "HUMAN_PLAYBACK_REQUIRED",
+    "rightsPending": [],
+    "staleApproval": [],
+    "flags": {
+      "TECH_QA_PASS": true,
+      "CONTENT_QA_PASS": false,
+      "HUMAN_PLAYBACK_PENDING": true,
+      "RELEASE_RIGHTS_PENDING": false,
+      "STALE_APPROVAL": false,
+      "RELEASE_READY": false
+    },
+    "publishing": "NONE (A4 creates no publish intents; REVIEW_READY is not publish approval)"
+  }
+}

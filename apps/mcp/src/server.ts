@@ -22,6 +22,9 @@ export const MCP_TOOLS = [
   // A5 (read + propose only: capability evidence, queue/approval status, manifest proposals; no approve, playback,
   // revoke, dispatch, manual record, policy or credential tool)
   'publishing.capabilities', 'publishing.queue', 'publishing.manifests.list', 'publishing.manifest.propose',
+  // A6 (read-only: YouTube Analytics status and raw rows from the agent analytics store; no connect, sync, import or
+  // revoke tool)
+  'analytics.youtube.status',
 ] as const;
 /** The only MCP tools whose names may contain "publish": each is read or propose. */
 export const MCP_PUBLISHING_READ_PROPOSE = ['publishing.capabilities', 'publishing.queue', 'publishing.manifests.list', 'publishing.manifest.propose'] as const;

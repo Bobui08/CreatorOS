@@ -1,0 +1,103 @@
+{
+  "schema": "wr.scene-lineage/1",
+  "compiler": "wr.scene-compiler/1",
+  "bundleSha256": "2a8fd7ed6afbc49a8c348dab8c10b475b9854c30fed259d6b49358df93150027",
+  "totalSec": 48,
+  "beats": [
+    {
+      "id": "b1",
+      "startSec": 0,
+      "endSec": 3,
+      "template": "title",
+      "illustration": false
+    },
+    {
+      "id": "b2",
+      "startSec": 3,
+      "endSec": 8,
+      "template": "stat",
+      "illustration": false
+    },
+    {
+      "id": "b3",
+      "startSec": 8,
+      "endSec": 14,
+      "template": "bullets",
+      "illustration": false
+    },
+    {
+      "id": "b4",
+      "startSec": 14,
+      "endSec": 20,
+      "template": "stat",
+      "illustration": false
+    },
+    {
+      "id": "b5",
+      "startSec": 20,
+      "endSec": 27,
+      "template": "terminal",
+      "illustration": true
+    },
+    {
+      "id": "b6",
+      "startSec": 27,
+      "endSec": 35,
+      "template": "waveform",
+      "illustration": true
+    },
+    {
+      "id": "b7",
+      "startSec": 35,
+      "endSec": 42,
+      "template": "bullets",
+      "illustration": false
+    },
+    {
+      "id": "b8",
+      "startSec": 42,
+      "endSec": 48,
+      "template": "endcard",
+      "illustration": false
+    }
+  ],
+  "voiceLines": [
+    {
+      "beatId": "b1",
+      "t": 0.15
+    },
+    {
+      "beatId": "b2",
+      "t": 3.15
+    },
+    {
+      "beatId": "b3",
+      "t": 8.15
+    },
+    {
+      "beatId": "b4",
+      "t": 14.15
+    },
+    {
+      "beatId": "b5",
+      "t": 20.15
+    },
+    {
+      "beatId": "b6",
+      "t": 27.15
+    },
+    {
+      "beatId": "b7",
+      "t": 35.15
+    },
+    {
+      "beatId": "b8",
+      "t": 42.15
+    }
+  ],
+  "fitIssues": [],
+  "filesSha256": {
+    "index.html": "6a618091165d433dec81beb4f8afec680406a8a9565a53be616068b70630ca5e",
+    "audio.json": "b467403e5118541b6690879da9a954ce740742542bb6bf9aa1b89071dcfbab58"
+  }
+}

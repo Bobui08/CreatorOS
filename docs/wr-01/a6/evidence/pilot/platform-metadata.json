@@ -1,0 +1,76 @@
+{
+  "schema": "wr.a6-platform-metadata/1",
+  "master": {
+    "contentId": "pilot-kokoro-local-tts-v1",
+    "revision": 1,
+    "sha256": "046f6a9eabf33b40f7e871b9f60d6de7782de073c52e6e3eadda924159fbb5e2",
+    "bytes": 17480558,
+    "durationSec": 53.6,
+    "width": 1080,
+    "height": 1920,
+    "label": "REAL_RENDER",
+    "file": "local only (not committed)"
+  },
+  "bundleSha256": "6408a3c8a71a44a8112cd3e256299183f54c0c68d26d1bee01625b688d3ae878",
+  "status": {
+    "youtube": "READY_FOR_PRIVATE_REVIEW (privacy private, no publishAt)",
+    "tiktok": "MANUAL_REQUIRED (owner posts in TikTok; no API posting)",
+    "facebook": "BLOCKED (no connected Page; placeholder Page id 00000 is not a real target)"
+  },
+  "destinations": [
+    {
+      "meta": {
+        "platform": "youtube",
+        "title": "Free AI voiceover on your own PC: Kokoro-82M",
+        "description": "Free AI voiceover, on your PC.\n\n- Kokoro-82M is an open-weight text-to-speech model with 82 million parameters.\n- Kokoro's weights are released under the Apache-2.0 license; the model card says it can be deployed anywhere from production environments to personal projects.\n- The model card lists 8 languages and 54 voices for Kokoro v1.0.\n- The Python package installs with: pip install kokoro. It needs Python 3.10, 3.11 or 3.12.\n- Basic use: create KPipeline(lang_code='a') for American English and pick a voice such as af_heart; the audio comes out at 24,000 Hz.\n- The authors say Kokoro gives quality comparable to larger models while being significantly faster and more cost-efficient (the authors' claim, not tested here).\n- The narration in this video was generated locally with Kokoro (voice am_michael) on one Windows PC, offline, with no paid API.\n\nRead the Kokoro model card before you try it on your own PC.\n\nSources:\nKokoro-82M model card: https://huggingface.co/hexgrad/Kokoro-82M\nkokoro on GitHub: https://github.com/hexgrad/kokoro\nkokoro on PyPI: https://pypi.org/project/kokoro/\n\nDisclosures:\n- Voice: AI-generated locally with Kokoro (am_michael)\n- Panels are illustrations\n- Speed and quality claims are the authors' own, not tested here\n- Sites using the Kokoro name may not be affiliated",
+        "tags": [
+          "kokoro tts",
+          "text to speech",
+          "local ai",
+          "free ai tools",
+          "ai voiceover"
+        ],
+        "categoryId": "28",
+        "defaultLanguage": "en",
+        "containsSyntheticMedia": true,
+        "selfDeclaredMadeForKids": false,
+        "privacyStatus": "private",
+        "publishAtUtc": null
+      },
+      "metaDigest": "ae431574243e21f8f6d3e59b6969efcd7f5fdb5d1b6334ef7b74c00a0e03d6a4",
+      "problems": []
+    },
+    {
+      "meta": {
+        "platform": "tiktok",
+        "caption": "Free AI voiceover on your own PC: Kokoro-82M. Open-weight TTS, Apache-2.0, runs locally. Voice in this video: AI-generated with Kokoro. Panels are illustrations. Speed and quality claims are the authors' own, not tested here. Read the Kokoro model card before you try it on your own PC.",
+        "hashtags": [
+          "#kokoro",
+          "#texttospeech",
+          "#localai",
+          "#aitools"
+        ],
+        "coverTimestampMs": 1000,
+        "privacyLevel": null,
+        "disclosure": {
+          "aiGenerated": true,
+          "brandedContent": false,
+          "yourBrand": false
+        },
+        "suggestedPublishUtc": null
+      },
+      "metaDigest": "3159966d8e30707464e866120890f2656483541bef9ec5dcdf3fa00826785744",
+      "problems": []
+    },
+    {
+      "meta": {
+        "platform": "facebook",
+        "description": "Free AI voiceover on your own PC: Kokoro-82M. Open-weight TTS, Apache-2.0, runs locally. Voice in this video: AI-generated with Kokoro. Panels are illustrations. Speed and quality claims are the authors' own, not tested here.\n\nRead the Kokoro model card before you try it on your own PC.\nSource: Kokoro-82M model card: https://huggingface.co/hexgrad/Kokoro-82M",
+        "pageId": "00000",
+        "scheduledPublishTimeUtc": null
+      },
+      "metaDigest": "dc7cba12e60da888dfa3c592dbb69ec764c917f1c1be6c14c5ddf87cbb69e79f",
+      "problems": []
+    }
+  ]
+}
