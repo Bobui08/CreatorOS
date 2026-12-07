@@ -1,0 +1,72 @@
+{
+  "plan": {
+    "exe": "~\\.gemini\\bin\\agy.exe",
+    "exeExists": true,
+    "model": "CLI default",
+    "settingsPath": "~\\.gemini\\antigravity-cli\\settings.json",
+    "settingsSha256": "feb6c8e6498cee704f48f3b508f5f479e427a7ca2256200b3ff4b7f057b046f1",
+    "settingsProblems": [],
+    "primary": "fixture claude-quota-sim answers QUOTA (no Claude call)",
+    "fallback": "antigravity-cli, one call",
+    "limits": {
+      "inputChars": 396,
+      "timeoutMs": 180000,
+      "printTimeoutSec": 170,
+      "maxOutputBytes": 24000,
+      "calls": 1,
+      "repairs": 0
+    },
+    "settingsSource": "installed file",
+    "inputSha256": "70792fcf78eafebfff6b3f48aa977ae18ffd9f689df8d4d6623e67b508f8a458",
+    "schemaSha256": "793e49af64c81f3b98a27efd5e3818b423d505cb1c1ccd49523594d8a68e1d9a",
+    "approvalDigest": "48c047d7b2d6fc6358c15ffb7be8d0e75e94b98933d5cee245b4c5924fa323bd",
+    "gateProblemsWithoutApproval": [
+      "no owner approval for this exact command"
+    ]
+  },
+  "wallMs": 154090,
+  "status": "WAITING_AGENT",
+  "provider": null,
+  "reason": "no available provider (FIXTURE unavailable, quota or transient; a LIVE agent needs a single-use owner approval of the exact command)",
+  "calls": 2,
+  "primaryCalls": 1,
+  "agyCalls": 1,
+  "ledger": [
+    {
+      "provider": "claude-quota-sim",
+      "outcome": "QUOTA",
+      "attempt": 1
+    },
+    {
+      "provider": "antigravity-cli",
+      "outcome": "INVALID_OUTPUT",
+      "attempt": 1
+    }
+  ],
+  "receipt": {
+    "provider": "antigravity-cli",
+    "model": null,
+    "digest": "48c047d7b2d6fc6358c15ffb7be8d0e75e94b98933d5cee245b4c5924fa323bd",
+    "inputSha256": "70792fcf78eafebfff6b3f48aa977ae18ffd9f689df8d4d6623e67b508f8a458",
+    "inputChars": 396,
+    "settingsSha256": "feb6c8e6498cee704f48f3b508f5f479e427a7ca2256200b3ff4b7f057b046f1",
+    "startedAt": "2026-12-07T16:35:16.131Z",
+    "durationMs": 151817,
+    "exitCode": 0,
+    "timedOut": false,
+    "outcome": "OK",
+    "status": "SUCCESS",
+    "reason": "ok",
+    "outputSha256": "8d2a4d20f4f97c0fa75c4034c1e6e3c5666a7e1e574ce7d2e4ed915233101d0d",
+    "outputBytes": 10648,
+    "usage": {
+      "inputTokens": 28571,
+      "outputTokens": 14530,
+      "thinkingTokens": 8243,
+      "cacheReadTokens": 45021
+    },
+    "stderrTail": null
+  },
+  "bundleValid": false,
+  "label": "CANARY_ONLY: never rendered, never published"
+}
