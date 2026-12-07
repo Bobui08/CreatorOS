@@ -109,9 +109,9 @@ across providers, sticky refusal, `WAITING_AGENT` when none is available; `tests
        may delete them from the user environment.
     2. WR does not use `OPENAI_API_KEY` (the $0 rule). The owner may revoke it at the provider and delete the variable.
     3. No secret is in Git: `scripts/secret-scan.mjs` passed on the final tree.
-- **T12:** OPEN. The agent token still shows `BUILTIN\Administrators` as "Group used for deny only" (the token is from
-  before the demotion). It closes after the owner signs out of Windows and back in, and the agent shell shows no
-  `S-1-5-32-544` at all. New credential grants and uploads stay blocked until then.
+- **T12:** CLOSED 2026-12-07 14:31 (UTC+7): after the owner signed out and back in (interactive logon 13:39), the agent token (`whoami.exe /groups`) has no `S-1-5-32-544` entry at all, integrity Medium (S-1-16-8192), only `BUILTIN\Users`; the agent account is not a member of the local Administrators group.
+  Earlier the same day the token still showed `BUILTIN\Administrators` as "Group used for deny only" (token from before
+  the demotion).
 - **Test lanes (CR-A5F-10):** the gstack check maps the repo lanes to `npm test` (vitest, all packages), typecheck, lint
   and build. The native PowerShell rehearsal (`scripts/native-boundary/cpc/rehearsal-fixture.ps1`, 24/24) and the
   owner-run native probes are not part of `npm test`. They are listed separately in the final handoff.

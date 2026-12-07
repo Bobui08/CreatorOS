@@ -5,8 +5,8 @@ start without the owner's explicit GO.
 
 ## Open owner steps (from A6)
 
-1. Round 2: watch the pilot MP4 in full; sign out of Windows and back in (T12).
-2. Round 3 (after T12 is verified): S13 one-paste, `yt-verify`, `yt-analytics-connect`, `yt-analytics-sync`; the agent
+1. Round 2: watch the pilot MP4 in full. (T12 sign-out/in done and verified 2026-12-07.)
+2. Round 3 (T12 verified): S13 one-paste, `yt-verify`, `yt-analytics-connect`, `yt-analytics-sync`; the agent
    then imports the outbox and records the first live analytics state (expected INSUFFICIENT_DATA).
 3. Decide the OAuth mode before the upload refresh token expires (about 2026-12-13).
 
