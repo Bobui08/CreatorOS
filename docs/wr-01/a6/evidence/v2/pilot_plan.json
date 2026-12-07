@@ -1,0 +1,58 @@
+{
+  "exe": "~\\.local\\bin\\claude.exe",
+  "version": "2.1.333",
+  "argv": [
+    "-p",
+    "<brief 7528 chars sha256 ffd6b746d0230625…>",
+    "--model",
+    "claude-sonnet-5-5",
+    "--system-prompt",
+    "\"You write short-video creative bundles. Reply with one JSON object that matches the given schema. Use only the facts provided; do not invent data, statistics or quotes.\"",
+    "--tools",
+    "\"\"",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "project",
+    "--settings",
+    "{\"disableAllHooks\":true}",
+    "--disable-slash-commands",
+    "--no-session-persistence",
+    "--max-turns",
+    "2",
+    "--output-format",
+    "json",
+    "--json-schema",
+    "<schema 5752 chars sha256 793e49af64c81f3b…>",
+    "--max-budget-usd",
+    "0.5"
+  ],
+  "model": "claude-sonnet-5-5",
+  "auth": {
+    "loggedIn": true,
+    "authMethod": "claude.ai",
+    "apiProvider": "firstParty",
+    "subscriptionType": "team"
+  },
+  "billing": "existing claude.ai subscription quota (no API key, no extra usage); --max-budget-usd is a post-hoc cap only",
+  "tools": "none (--tools \"\" --strict-mcp-config --disable-slash-commands)",
+  "cwd": "fresh empty temp dir, deleted after the call; minimal env allowlist",
+  "limits": {
+    "inputChars": 7528,
+    "maxInputChars": 12000,
+    "maxOutputBytes": 24000,
+    "timeoutMs": 180000,
+    "maxTurns": 2,
+    "calls": 1,
+    "repairs": 0
+  },
+  "inputSha256": "ffd6b746d02306250350a0e69336741496187b9f23a66213d5fdc3fb9a8c5927",
+  "approvalDigest": "719250a9fd6d99a65f7b48a0a7a53388052f5cfb41c50fb5dcac01ea981cb97e",
+  "gateProblemsWithoutApproval": [
+    "no owner approval for this exact command",
+    "environment has ANTHROPIC_BASE_URL (API-billed or third-party path)"
+  ],
+  "argvPreflight": {
+    "ok": true,
+    "detail": "argv accepted (no credentials: Not logged in · Please run /login)"
+  }
+}

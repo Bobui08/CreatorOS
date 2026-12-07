@@ -1,16 +1,20 @@
 // A6 S6: recompiles a saved creative bundle into a LumReels scene without calling any agent (no network, no cost).
-// Usage: node scripts/a6-compile-pilot-scene.ts <pilot_bundle.json> <outDir> [--tts-dir <render attempt out/audio dir>]
+// Usage: node scripts/a6-compile-pilot-scene.ts <pilot_bundle.json> <outDir> [--tts-dir <render attempt out/audio dir>] [--capture <demo capture dir>]
 // Writes <outDir>/scene/index.html, <outDir>/scene/audio.json, <outDir>/scene_lineage.json and, with --tts-dir,
 // <outDir>/measured-voice.json (the measured Kokoro line lengths used to retime the beats; bundle text unchanged).
 import fs from 'node:fs';
 import path from 'node:path';
 import { CreativeBundleSchema } from '@wr/contracts';
 import { compileScene, retimeBundle } from '@wr/production';
+import { loadCapture } from './a6-demo-capture.ts';
 
 const args = process.argv.slice(2);
 const ti = args.indexOf('--tts-dir');
 const ttsDir = ti >= 0 ? args[ti + 1] : undefined;
-const [bundleFile, outDir] = args.filter((_, i) => ti < 0 || (i !== ti && i !== ti + 1));
+const ci = args.indexOf('--capture');
+const captureDir = ci >= 0 ? args[ci + 1] : undefined;
+const skip = new Set([ti, ti + 1, ci, ci + 1].filter((_, k) => (k < 2 ? ti : ci) >= 0));
+const [bundleFile, outDir] = args.filter((_, i) => !skip.has(i));
 if (!bundleFile || !outDir || (ti >= 0 && !ttsDir)) {
   console.error('usage: node scripts/a6-compile-pilot-scene.ts <pilot_bundle.json> <outDir> [--tts-dir <dir>]');
   process.exit(2);
@@ -36,9 +40,13 @@ if (ttsDir) {
     measuredVoiceSec![b.voice.lines[i]!.beatId] = Math.round(dur * 1000) / 1000;
   });
 }
-const c = compileScene(b, measuredVoiceSec ? { measuredVoiceSec } : {});
+const capture = captureDir ? loadCapture(captureDir) : undefined;
+const c = compileScene(b, { ...(measuredVoiceSec ? { measuredVoiceSec } : {}), ...(capture ? { capture } : {}) });
 fs.mkdirSync(path.join(outDir, 'scene'), { recursive: true });
-for (const f of c.files) fs.writeFileSync(path.join(outDir, 'scene', f.path), f.content);
+for (const f of c.files) {
+  fs.mkdirSync(path.dirname(path.join(outDir, 'scene', f.path)), { recursive: true });
+  fs.writeFileSync(path.join(outDir, 'scene', f.path), f.encoding === 'base64' ? Buffer.from(f.content, 'base64') : f.content);
+}
 fs.writeFileSync(path.join(outDir, 'scene_lineage.json'), JSON.stringify(c.lineage, null, 2) + '\n');
 if (measuredVoiceSec) {
   const r = retimeBundle(b, c.lineage);
@@ -46,6 +54,6 @@ if (measuredVoiceSec) {
   if (!chk.success) throw new Error(`retimed bundle invalid: ${chk.error.issues.map((i) => i.message).join('; ')}`);
   fs.writeFileSync(path.join(outDir, 'pilot_bundle.retimed.json'), JSON.stringify(chk.data, null, 2) + '\n');
   fs.writeFileSync(path.join(outDir, 'timing-only-diff.json'), JSON.stringify({ note: 'only beat times changed (measured TTS); all text unchanged', diff: r.timingOnlyDiff }, null, 2) + '\n');
-  fs.writeFileSync(path.join(outDir, 'measured-voice.json'), JSON.stringify({ source: 'LumReels voice-meta.json of the r2 render attempt (Kokoro am_michael, local)', measuredVoiceSec }, null, 2) + '\n');
+  fs.writeFileSync(path.join(outDir, 'measured-voice.json'), JSON.stringify({ source: `LumReels voice-meta.json of render attempt ${path.basename(path.dirname(path.dirname(path.resolve(ttsDir!))))} (Kokoro ${b.voice.speaker}, local)`, measuredVoiceSec }, null, 2) + '\n');
 }
 console.log(`scene compiled: ${c.lineage.beats.length} beats, ${c.lineage.totalSec}s, timing ${c.lineage.timing.source}, retimed ${c.lineage.timing.retimed.map((r) => `${r.beatId} ${r.plannedSec}->${r.sec}`).join(' ') || 'none'}, fitIssues ${c.lineage.fitIssues.length}`);

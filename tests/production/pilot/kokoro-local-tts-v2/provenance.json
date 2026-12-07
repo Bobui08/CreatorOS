@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "wr.pilot-provenance/1",
+  "pilot": "pilot:kokoro-local-tts-v2",
+  "mode": "A6 NATIVE PILOT (isolated; private upload only with a separate exact owner approval)",
+  "topic": {
+    "title": "This voice cost $0: Kokoro-82M on your own PC",
+    "origin": "A6 V2 of pilot:kokoro-local-tts-v1 after creative review REVISION_REQUIRED (slide-like, no real demo)",
+    "why": "The video proves itself: the narration and two voice samples are real local Kokoro outputs; the terminal replays the recorded run"
+  },
+  "authoring": {
+    "source": "NATIVE_AGENT",
+    "agent": "Claude Code CLI headless, one owner-approved call (scripts/a6-claude-pilot.ts); the bundle is compiled deterministically by packages/production/src/scene-compiler.ts",
+    "files": [
+      "facts.json",
+      "provenance.json",
+      "brief.json"
+    ],
+    "generated": "agent bundle, compiled scene and lineage are written to docs/wr-01/a6/evidence/pilot/ after the approved call"
+  },
+  "sources": [
+    {
+      "id": "hf-kokoro",
+      "title": "hexgrad/Kokoro-82M model card (Hugging Face)",
+      "url": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "accessed": "2026-12-07"
+    },
+    {
+      "id": "gh-kokoro",
+      "title": "hexgrad/kokoro README (GitHub)",
+      "url": "https://github.com/hexgrad/kokoro",
+      "accessed": "2026-12-07"
+    },
+    {
+      "id": "pypi-kokoro",
+      "title": "kokoro on PyPI (0.9.4)",
+      "url": "https://pypi.org/project/kokoro/",
+      "accessed": "2026-12-07"
+    },
+    {
+      "id": "wr-voice-receipt",
+      "title": "Work Rewired production receipt rr-voice-kokoro (local Kokoro af_heart narration on the production PC)",
+      "url": null,
+      "accessed": "2026-12-07"
+    },
+    {
+      "id": "wr-demo-capture",
+      "title": "Work Rewired DEMO_CAPTURE, capture.json sha256 bc39ec890d1c1ad3... (recorded local run of say.py, offline guard on, 2026-12-07)",
+      "url": null,
+      "accessed": "2026-12-07"
+    }
+  ],
+  "knownDiscrepancies": [
+    "The model card says v1.0 has 8 languages and 54 voices; the GitHub code lists 9 language codes. The video uses the model card figures and attributes them."
+  ],
+  "demo": {
+    "status": "REAL_RECORDED",
+    "what": "Two recorded Kokoro outputs are played in the video and the recorded command output is replayed (labelled as a faster replay of a real run).",
+    "claimsDemonstration": true
+  },
+  "assets": [
+    {
+      "receiptId": "rr-voice-kokoro",
+      "kind": "VOICE",
+      "what": "Kokoro-82M voice af_heart, local offline (HF_HUB_OFFLINE=1, .venv-tts)",
+      "license": "Apache-2.0",
+      "note": "synthetic stock voice, not a clone of a real person"
+    },
+    {
+      "receiptId": "rr-music-lumreels",
+      "kind": "MUSIC",
+      "what": "LumReels procedural music",
+      "license": "MIT (code-generated)"
+    },
+    {
+      "receiptId": "rr-sfx-lumreels",
+      "kind": "SFX",
+      "what": "LumReels procedural SFX",
+      "license": "MIT (code-generated)"
+    },
+    {
+      "receiptId": "rr-font-ofl",
+      "kind": "FONT",
+      "what": "Space Grotesk, Manrope, JetBrains Mono",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "receiptId": "rr-engine-lumreels",
+      "kind": "CODE_ENGINE",
+      "what": "LumReels 355da733 + HyperFrames + GSAP",
+      "license": "MIT / Apache-2.0 / GSAP Standard no-charge license"
+    },
+    {
+      "receiptId": "demo-capture",
+      "kind": "DEMO_CAPTURE",
+      "what": "Recorded local Kokoro run: 2 WAVs (af_heart, am_michael) and the printed lines",
+      "license": "Apache-2.0 model; WR original output"
+    }
+  ]
+}

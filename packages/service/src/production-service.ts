@@ -907,7 +907,8 @@ export class ProductionService {
         for (const f of scene) {
           const abs = path.join(sceneDir, ...f.path.split('/'));
           ensureDirContained(this.mediaRoot, path.dirname(abs));
-          fs.writeFileSync(abs, f.content, { flag: 'wx' });
+          // A6 V2: binary scene media (assets/*.wav, schema-checked) arrive base64; everything else is text
+          fs.writeFileSync(abs, 'encoding' in f && f.encoding === 'base64' ? Buffer.from(f.content, 'base64') : f.content, { flag: 'wx' });
           files.push({ abs, artifactKind: 'script' });
         }
         return { kind: 'ACCEPT', files, detail: { sceneSource: req.creative?.scene?.length ? req.creative.source : 'PLACEHOLDER', sceneFiles: scene.length } };

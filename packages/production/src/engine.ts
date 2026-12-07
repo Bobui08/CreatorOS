@@ -41,6 +41,25 @@ export interface RenderReceipt {
   offlineGuard?: OfflineGuardReport;
   /** R1: WR audio true-peak re-master (AAC encoding can overshoot the engine's -1.5 dBTP mix). Absent = not evaluated. */
   audioRemaster?: AudioRemasterReport;
+  /** A6 V2: real recorded voice samples mixed into the engine mix (audio.json `wrVoiceInserts`). Absent = none requested. */
+  voiceInserts?: VoiceInsertReport;
+}
+
+/**
+ * A6 V2 voice-insert receipt. The scene's own `assets/*.wav` samples (rights-bound by their sha256) are mixed into the
+ * engine mix at the compiled times, the result is brought to -14 LUFS with one measured gain, and the master's audio is
+ * re-encoded from it. The video stream is stream-copied and its hash must be identical; the engine mix stays as
+ * `audio/mix.engine.wav` and the engine master as `*.prevoice.mp4`.
+ */
+export interface VoiceInsertReport {
+  status: 'APPLIED' | 'FAILED';
+  reason: string;
+  inserts: Array<{ t: number; src: string; sha256: string | null; gainDb: number }>;
+  gainDb: number | null;
+  lufsAfter: number | null;
+  truePeakAfterDbtp: number | null;
+  engineMasterSha256: string | null;
+  videoStreamSha256: string | null;
 }
 
 /**

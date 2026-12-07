@@ -60,6 +60,8 @@ export * from './qa.ts';
 export * from './fake-engine.ts';
 export * from './agents.ts';
 export * from './scene-compiler.ts';
+export * from './scene-shots.ts';
+export * from './creative-qa.ts';
 export * from './agent-claude-cli.ts';
 export * from './scene.ts';
 

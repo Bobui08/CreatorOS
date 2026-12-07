@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "wr.pilot-brief/1",
+  "promptVersion": "a6-pilot-prompt/2",
+  "task": "Write a wr.creative-bundle/1 JSON with beat shots for a 36-46 s 9:16 en-US YouTube Short for US adults, titled around: This voice cost $0: Kokoro-82M on your own PC. Use ONLY the facts below; every claim must quote or closely paraphrase one fact and cite its sourceIds. It must feel like a fast, visual Short, not a slideshow: show, do not tell.",
+  "rules": [
+    "Length 36-46 s, 6-8 beats, contiguous from 0. Beat 1 is the hook (0 to at most 3 s, hook.endSec <= 3) and its first shot is hook_result.",
+    "Every beat has 1-4 shots (beat.shots); shots[0].at = 0, then a new shot every 1.5-3 s of beat time (at = seconds into the beat). No shot is on screen alone for more than 3.2 s, except the voice_compare shot.",
+    "Use at least 6 different shot types and never the same type twice in a row. The last shot of the video is an endcard.",
+    "Exactly one voice_compare shot: its beat narration has at most 6 words, the beat lasts at least the narration plus 8 s, its words are a 2-4 word verdict shown after the samples, and voiceSamples = [{outputId: af_heart, beatId: that beat}, {outputId: am_michael, beatId: that beat}].",
+    "Exactly one terminal_replay shot with heading, words and items empty: the compiler fills it with the recorded run.",
+    "Text: heading <= 40 chars; words <= 4 per shot, each <= 14 chars; items <= 3, each <= 28 chars; at most 10 on-screen words per shot. Prefer icons and kinetic words over sentences. split uses items[0] (the old way) and items[1] (the new way) with icons[0] and icons[1].",
+    "icons only from the schema enum; strike true only to say 'no X' (no cloud, no card). Use at least 4 different camera values. illustration is false unless the shot draws an app screen.",
+    "Every beat has exactly one voice line (voice.lines[].beatId) and beat.narration equals that line. Words per line <= floor(2.5 x (beat seconds - 0.5)). voice.speaker is af_heart. Write spoken numbers as words (zero dollars).",
+    "Hook: the narrator voice itself is the result. Suggested hook text, usable because f10 and f12 support it when $0 is scoped: This voice you're hearing? I made it for $0. No cloud. No subscription. The viewer benefit is clear by 5 s.",
+    "Structure: hook, reveal (what Kokoro is), real voice comparison, the real local run, getting started in 3 short steps, payoff, CTA.",
+    "claimsDemonstration is true. layout is omitted (shots replace it). caption <= 60 chars. visual, motion and transition are short descriptions. sfx may be [].",
+    "music.style is one of chill, upbeat, playful; music.gain 0.3-0.45. safeZones: topPx 220, bottomPx 420, sidePx 60. assets: only the allowedAssets ids.",
+    "disclosures include: Voice: AI-generated locally with Kokoro (af_heart); $0 = no extra TTS fee or subscription, you need a PC; Voice samples and terminal: a recorded local run, replayed. cta has no growth or income promise.",
+    "direction: one short line for each field (story, hook, visual, motion, camera, proof, voice, captions, musicSfx, payoff)."
+  ],
+  "format": { "aspect": "9:16", "width": 1080, "height": 1920, "fps": 30, "targetSec": [36, 46] },
+  "brandStyle": "Work Rewired: clear, practical, friendly; fast visual pacing; no hype"
+}

@@ -35,6 +35,34 @@ export const BeatLayoutSchema = z
   })
   .strict();
 
+/**
+ * A6 V2 (creative hardening): optional SHOTS inside a beat. Each shot is one visual subject change; the agent picks the
+ * type, icons and camera from fixed vocabularies and fills short text. The compiler draws them (scene-shots.ts); free
+ * text is never interpreted. `voice_compare` and `terminal_replay` show only REAL recorded data (a DEMO_CAPTURE passed to
+ * the compiler), never agent text pretending to be output.
+ */
+export const SHOT_TYPES = ['hook_result', 'kinetic', 'icon_scene', 'voice_compare', 'terminal_replay', 'split', 'checklist', 'endcard'] as const;
+export const SHOT_ICONS = ['cloud', 'pc', 'coin', 'lock', 'wifi_off', 'mic', 'speaker', 'check', 'cross', 'download', 'terminal', 'chip', 'card', 'clock', 'folder', 'sparkle'] as const;
+export const SHOT_CAMERAS = ['still', 'push_in', 'pull_out', 'pan_left', 'pan_right', 'tilt_up'] as const;
+export const ShotSchema = z
+  .object({
+    /** Seconds from the beat start (planned time; scaled when the beat is retimed). The first shot starts at 0. */
+    at: z.number().nonnegative(),
+    type: z.enum(SHOT_TYPES),
+    heading: Text(60),
+    /** Big kinetic words, revealed one by one (<= 8 words, each <= 24 chars). */
+    words: z.array(Text(24)).max(8),
+    items: z.array(Text(60)).max(4),
+    icons: z.array(z.enum(SHOT_ICONS)).max(4),
+    /** true => the icons are struck through ("no cloud", "no card"). */
+    strike: z.boolean(),
+    camera: z.enum(SHOT_CAMERAS),
+    /** true => an "Illustration" label is shown (not a recording). Forced false for real-capture shots. */
+    illustration: z.boolean(),
+  })
+  .strict();
+export type Shot = z.infer<typeof ShotSchema>;
+
 const BeatSchema = z
   .object({
     id: Id,
@@ -49,6 +77,7 @@ const BeatSchema = z
     assets: z.array(Id).max(12),
     sfx: z.array(Text(60)).max(8),
     layout: BeatLayoutSchema.optional(),
+    shots: z.array(ShotSchema).min(1).max(6).optional(),
   })
   .strict();
 
@@ -57,7 +86,7 @@ const BundleAssetSchema = z
   .strict();
 
 /** Rules shared by the schema refinement and `creativeBundleProblems` (beats contiguous, 30-60 s, sources, asset ids). */
-function bundleIssues(b: { beats: Array<z.infer<typeof BeatSchema>>; claims: Array<{ id: string; sourceIds: string[]; kind: string }>; assets: Array<{ id: string }>; hook: { endSec: number } }): string[] {
+function bundleIssues(b: { beats: Array<z.infer<typeof BeatSchema>>; claims: Array<{ id: string; sourceIds: string[]; kind: string }>; assets: Array<{ id: string }>; hook: { endSec: number }; voiceSamples?: Array<{ outputId: string; beatId: string }> }): string[] {
   const out: string[] = [];
   const eps = CREATIVE_LIMITS.beatEpsilon;
   if (!b.beats.length) out.push('no beats');
@@ -76,6 +105,16 @@ function bundleIssues(b: { beats: Array<z.infer<typeof BeatSchema>>; claims: Arr
   const assetIds = new Set(b.assets.map((a) => a.id));
   for (const x of b.beats) for (const a of x.assets) if (!assetIds.has(a)) out.push(`beat ${x.id}: unknown asset id ${a}`);
   for (const c of b.claims) if (c.kind === 'ESSENTIAL' && c.sourceIds.length === 0) out.push(`essential claim ${c.id} has no sourceIds`);
+  for (const x of b.beats) {
+    if (!x.shots) continue;
+    if (x.shots[0]!.at !== 0) out.push(`beat ${x.id}: first shot must start at 0`);
+    for (let i = 1; i < x.shots.length; i++) if (x.shots[i]!.at <= x.shots[i - 1]!.at) out.push(`beat ${x.id}: shot times must increase`);
+    const last = x.shots[x.shots.length - 1]!.at;
+    if (last >= x.endSec - x.startSec) out.push(`beat ${x.id}: shot at ${last}s starts after the beat ends`);
+  }
+  const beatIds = new Set(b.beats.map((x) => x.id));
+  for (const v of b.voiceSamples ?? []) if (!beatIds.has(v.beatId)) out.push(`voice sample ${v.outputId}: unknown beat ${v.beatId}`);
+  for (const v of b.voiceSamples ?? []) if (!b.beats.find((x) => x.id === v.beatId)?.shots?.some((s) => s.type === 'voice_compare')) out.push(`voice sample ${v.outputId}: beat ${v.beatId} has no voice_compare shot`);
   return out;
 }
 
@@ -95,6 +134,10 @@ export const CreativeBundleSchema = z
     cta: Text(200),
     disclosures: z.array(Text(120)).max(8),
     assets: z.array(BundleAssetSchema).max(40),
+    /** A6 V2: the creative direction per logical stage (story, hook, visual, ...), descriptive only. */
+    direction: z.object({ story: Text(300), hook: Text(300), visual: Text(300), motion: Text(300), camera: Text(300), proof: Text(300), voice: Text(300), captions: Text(300), musicSfx: Text(300), payoff: Text(300) }).strict().optional(),
+    /** A6 V2: real recorded voice samples (DEMO_CAPTURE outputs) played in order inside a voice_compare beat. */
+    voiceSamples: z.array(z.object({ outputId: Id, beatId: Id }).strict()).max(3).optional(),
   })
   .strict()
   .superRefine((b, ctx) => {
@@ -105,7 +148,10 @@ export type CreativeBundle = z.infer<typeof CreativeBundleSchema>;
 export const bundleTotalSec = (b: Pick<CreativeBundle, 'beats'>) => b.beats[b.beats.length - 1]?.endSec ?? 0;
 
 /** Authored scene files (DEV_AGENT_AUTHORED/FIXTURE in A4): written into the stage attempt dir, never executed by WR. */
-const SceneFileSchema = z.object({ path: RelPath, content: z.string().max(400_000) }).strict();
+export const SceneFileSchema = z
+  .object({ path: RelPath, content: z.string().max(400_000), /** A6 V2: base64 only for binary media under assets/. */ encoding: z.enum(['utf8', 'base64']).optional() })
+  .strict()
+  .refine((f) => f.encoding !== 'base64' || (/^assets\/[a-z0-9][a-z0-9_.-]{0,80}\.wav$/i.test(f.path) && /^[A-Za-z0-9+/]*={0,2}$/.test(f.content)), 'base64 scene files must be assets/*.wav with base64 content');
 
 export const ProductionRequestSchema = z
   .object({

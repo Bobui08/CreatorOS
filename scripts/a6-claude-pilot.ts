@@ -2,7 +2,11 @@
  * WR-01.A6 S6 native pilot: ONE owner-approved Claude Code CLI call that writes a wr.creative-bundle/1 (with per-beat
  * `layout`) from a pilot's verified facts. Same adapter, gates and single-use markers as the A4/A5 canary.
  *
- *   node scripts/a6-claude-pilot.ts [--pilot <dir>]       dry run: exact command, limits and approval digest; no call
+ *   node scripts/a6-claude-pilot.ts [--pilot <dir>] [--capture <demo capture dir>]
+ *                                                          dry run: exact command, limits and approval digest; no call
+ * A6 V2: a pilot dir with brief.json (promptVersion a6-pilot-prompt/2: beat shots, real demo) also needs --capture; the
+ * recorded run is summarised into the input and the returned bundle is compiled with it. Pilots without brief.json keep
+ * the V1 input exactly.
  *   node scripts/a6-claude-pilot.ts --approve <digest> --note "<owner wording>" --out <dir>
  *                                                          one call; receipt, bundle, compiled scene and lineage to <dir>
  *
@@ -15,6 +19,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { CreativeBundleSchema, canonicalJson, sha256Hex } from '@wr/contracts';
+import { loadCapture } from './a6-demo-capture.ts';
 import { CLAUDE_CLI_LIMITS, ClaudeCliCreativeAgent, compileScene, WORDS_PER_SEC, claudeCliArgv, claudeCliArgvPreflight, claudeCliDigest, claudeCliGateProblems, claudeCliVersion, probeClaudeAuth, type ClaudeCliConfig } from '@wr/production';
 
 // zod is a dependency of @wr/contracts, not of the repo root
@@ -24,9 +29,28 @@ const root = path.resolve(import.meta.dirname, '..');
 const pilotDir = path.resolve(root, arg('--pilot') ?? 'tests/production/pilot/kokoro-local-tts-v1');
 const facts = JSON.parse(fs.readFileSync(path.join(pilotDir, 'facts.json'), 'utf8'));
 const prov = JSON.parse(fs.readFileSync(path.join(pilotDir, 'provenance.json'), 'utf8'));
-const assetIds: Record<string, string> = { VOICE: 'voice-1', MUSIC: 'music-1', SFX: 'sfx-1', FONT: 'font-1', CODE_ENGINE: 'engine-1' };
+const assetIds: Record<string, string> = { VOICE: 'voice-1', MUSIC: 'music-1', SFX: 'sfx-1', FONT: 'font-1', CODE_ENGINE: 'engine-1', DEMO_CAPTURE: 'demo-1' };
+const briefFile = path.join(pilotDir, 'brief.json');
+const brief = fs.existsSync(briefFile) ? (JSON.parse(fs.readFileSync(briefFile, 'utf8')) as { promptVersion: string; task: string; rules: string[]; format: unknown; brandStyle: string }) : null;
+const captureDir = arg('--capture');
+if (brief && !captureDir) { console.error(`${path.basename(pilotDir)} has brief.json: --capture <demo capture dir> is required`); process.exit(2); }
+const capture = brief && captureDir ? loadCapture(captureDir) : undefined;
+const allowedAssets = prov.assets.map((a: { kind: string; receiptId: string; what: string }) => ({ id: assetIds[a.kind], kind: a.kind, receiptId: a.receiptId, description: a.what.slice(0, 120) }));
+const sources = prov.sources.map((s: { id: string; title: string; accessed: string }) => ({ id: s.id, title: s.title, accessed: s.accessed }));
 
-const input = canonicalJson({
+const input = brief && capture ? canonicalJson({
+  promptVersion: brief.promptVersion,
+  task: brief.task,
+  rules: brief.rules,
+  facts: facts.facts,
+  forbidden: facts.forbidden,
+  sources,
+  allowedAssets,
+  // what the proof shots will show (the compiler draws it from the recorded capture, never from agent text)
+  demoCapture: { captureSha256: capture.captureSha256, sentence: capture.text, command: capture.command, wallSec: capture.wallSec, printedLines: capture.transcript.map((l) => l.text), voiceSamples: capture.outputs.map((o) => ({ outputId: o.voice, durationSec: o.durationSec })) },
+  format: brief.format,
+  brandStyle: brief.brandStyle,
+}) : canonicalJson({
   promptVersion: 'a6-pilot-prompt/1',
   task: `Write a wr.creative-bundle/1 JSON for a 35-50 s 9:16 en-US YouTube Short titled around: ${prov.topic.title}. Use ONLY the facts below; every claim must quote or closely paraphrase one fact and cite its sourceIds. Mark the authors' opinion as theirs.`,
   rules: [
@@ -41,8 +65,8 @@ const input = canonicalJson({
   ],
   facts: facts.facts,
   forbidden: facts.forbidden,
-  sources: prov.sources.map((s: { id: string; title: string; accessed: string }) => ({ id: s.id, title: s.title, accessed: s.accessed })),
-  allowedAssets: prov.assets.map((a: { kind: string; receiptId: string; what: string }) => ({ id: assetIds[a.kind], kind: a.kind, receiptId: a.receiptId, description: a.what.slice(0, 120) })),
+  sources,
+  allowedAssets,
   format: { aspect: '9:16', width: 1080, height: 1920, fps: 30, targetSec: [35, 50] },
   brandStyle: 'Work Rewired: clear, practical, friendly; no hype',
 });
@@ -118,10 +142,19 @@ fs.writeFileSync(path.join(outDir, 'pilot_receipt.json'), JSON.stringify(result,
 if (parsed?.success) {
   fs.writeFileSync(path.join(outDir, 'pilot_bundle.json'), JSON.stringify(parsed.data, null, 2) + '\n');
   // deterministic, no model call: the compiled scene is reproducible from the bundle alone
-  const c = compileScene(parsed.data);
-  fs.mkdirSync(path.join(outDir, 'scene'), { recursive: true });
-  for (const f of c.files) fs.writeFileSync(path.join(outDir, 'scene', f.path), f.content);
-  fs.writeFileSync(path.join(outDir, 'scene_lineage.json'), JSON.stringify(c.lineage, null, 2) + '\n');
-  console.log(`scene compiled: ${c.lineage.beats.length} beats, fitIssues ${c.lineage.fitIssues.length}`);
+  let c: ReturnType<typeof compileScene> | null = null;
+  try {
+    c = compileScene(parsed.data, capture ? { capture } : {});
+  } catch (e) {
+    console.error(`bundle saved, but the scene does not compile: ${(e as Error).message}`);
+  }
+  if (c) {
+    for (const f of c.files) {
+      fs.mkdirSync(path.dirname(path.join(outDir, 'scene', f.path)), { recursive: true });
+      fs.writeFileSync(path.join(outDir, 'scene', f.path), f.encoding === 'base64' ? Buffer.from(f.content, 'base64') : f.content);
+    }
+    fs.writeFileSync(path.join(outDir, 'scene_lineage.json'), JSON.stringify(c.lineage, null, 2) + '\n');
+    console.log(`scene compiled: ${c.lineage.beats.length} beats, fitIssues ${c.lineage.fitIssues.length}`);
+  }
 }
 console.log(JSON.stringify({ outcome, calls: agent.calls, bundleValid: result.bundleValid, usage: result.receipt?.usage ?? null }, null, 2));

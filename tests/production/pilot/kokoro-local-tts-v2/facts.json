@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "wr.pilot-facts/1",
+  "note": "Only these facts may appear as claims. f1-f4, f6 and f3 carry over from the V1 pilot (checked 2026-12-07); f10-f13 come from WR receipts on this PC (2026-12-07). $0 always means no extra TTS/API fee or subscription, never free hardware or electricity.",
+  "facts": [
+    {
+      "id": "f1",
+      "text": "Kokoro-82M is an open-weight text-to-speech model with 82 million parameters.",
+      "sourceIds": [
+        "hf-kokoro"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "f2",
+      "text": "Kokoro's weights are released under the Apache-2.0 license; the model card says it can be deployed anywhere from production environments to personal projects.",
+      "sourceIds": [
+        "hf-kokoro"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "f3",
+      "text": "The model card lists 8 languages and 54 voices for Kokoro v1.0.",
+      "sourceIds": [
+        "hf-kokoro"
+      ],
+      "kind": "SUPPORTING"
+    },
+    {
+      "id": "f4",
+      "text": "The Python package installs with: pip install kokoro. It needs Python 3.10, 3.11 or 3.12.",
+      "sourceIds": [
+        "pypi-kokoro",
+        "gh-kokoro"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "f6",
+      "text": "Basic use: create KPipeline(lang_code='a') for American English and pick a voice such as af_heart; the audio comes out at 24,000 Hz.",
+      "sourceIds": [
+        "gh-kokoro"
+      ],
+      "kind": "SUPPORTING"
+    },
+    {
+      "id": "f10",
+      "text": "The narration in this video is generated locally with Kokoro (voice af_heart) on one Windows PC, offline, with no paid API.",
+      "sourceIds": [
+        "wr-voice-receipt"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "f11",
+      "text": "A recorded run on this PC made the sentence \"This voice runs on my own computer.\" in two Kokoro voices: af_heart (2.8 s of speech) and am_michael (3.3 s), in 39.1 s total including a 27.4 s model load, with network access blocked (0 attempts). Across three recorded runs on this PC the total time ranged from 29 s to 143 s. The video plays both recorded files and replays the printed lines.",
+      "sourceIds": [
+        "wr-demo-capture"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "f12",
+      "text": "Running Kokoro locally adds no per-use fee and no subscription: the weights are Apache-2.0 and the recorded run used no paid API. It still needs a computer and a one-time model download.",
+      "sourceIds": [
+        "hf-kokoro",
+        "wr-demo-capture"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "f13",
+      "text": "The Kokoro v1.0 model file on this PC is 327 MB (kokoro-v1_0.pth), downloaded once from Hugging Face.",
+      "sourceIds": [
+        "wr-demo-capture"
+      ],
+      "kind": "SUPPORTING"
+    }
+  ],
+  "forbidden": [
+    "No price, quality or speed comparison with any named paid voice service (no first-hand evidence).",
+    "No hardware requirement, speed or quality numbers beyond the facts above.",
+    "$0 / free must be scoped: no extra TTS fee or subscription; never imply the PC, electricity or time cost nothing.",
+    "The terminal is a replay of the recorded run (faster), never presented as live; voice samples are the recorded files.",
+    "No views, growth, income or performance promises."
+  ]
+}

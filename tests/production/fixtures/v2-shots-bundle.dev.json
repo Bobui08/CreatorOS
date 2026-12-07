@@ -1,0 +1,405 @@
+{
+  "schemaVersion": "wr.creative-bundle/1",
+  "title": "DEV FIXTURE: Kokoro $0 voice (V2 shots)",
+  "hook": {
+    "text": "This voice you're hearing? I made it for $0.",
+    "startSec": 0,
+    "endSec": 3
+  },
+  "audienceHypothesis": "US adults who want a natural voiceover without a subscription",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "Kokoro-82M is Apache-2.0 and runs locally",
+      "sourceIds": [
+        "hf-kokoro"
+      ],
+      "kind": "ESSENTIAL"
+    }
+  ],
+  "claimsDemonstration": true,
+  "voice": {
+    "speaker": "af_heart",
+    "lines": [
+      {
+        "beatId": "b1",
+        "text": "This voice you're hearing? I made it for zero dollars."
+      },
+      {
+        "beatId": "b2",
+        "text": "No cloud, no subscription. It's Kokoro, a free voice model on your own PC."
+      },
+      {
+        "beatId": "b3",
+        "text": "Same sentence, two voices. Listen."
+      },
+      {
+        "beatId": "b4",
+        "text": "Here's the real run on my PC. About thirty seconds, no internet."
+      },
+      {
+        "beatId": "b5",
+        "text": "Install Python, pip install kokoro, run one script. The model downloads once."
+      },
+      {
+        "beatId": "b6",
+        "text": "Cloud voices bill you monthly. This one adds no fee."
+      },
+      {
+        "beatId": "b7",
+        "text": "Follow for part two: making it sound even more human."
+      }
+    ]
+  },
+  "beats": [
+    {
+      "id": "b1",
+      "startSec": 0,
+      "endSec": 3,
+      "purpose": "hook: result first",
+      "visual": "shots",
+      "motion": "per shot camera",
+      "transition": "per shot",
+      "narration": "This voice you're hearing? I made it for zero dollars.",
+      "caption": "",
+      "assets": [],
+      "sfx": [],
+      "shots": [
+        {
+          "at": 0,
+          "type": "hook_result",
+          "heading": "This voice?",
+          "words": [
+            "$0",
+            "voice"
+          ],
+          "items": [],
+          "icons": [
+            "mic",
+            "coin"
+          ],
+          "strike": false,
+          "camera": "pull_out",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "startSec": 3,
+      "endSec": 8,
+      "purpose": "reveal",
+      "visual": "shots",
+      "motion": "per shot camera",
+      "transition": "per shot",
+      "narration": "No cloud, no subscription. It's Kokoro, a free voice model on your own PC.",
+      "caption": "",
+      "assets": [],
+      "sfx": [],
+      "shots": [
+        {
+          "at": 0,
+          "type": "icon_scene",
+          "heading": "",
+          "words": [
+            "No cloud.",
+            "No bill."
+          ],
+          "items": [],
+          "icons": [
+            "cloud",
+            "card"
+          ],
+          "strike": true,
+          "camera": "pan_right",
+          "illustration": false
+        },
+        {
+          "at": 2.5,
+          "type": "kinetic",
+          "heading": "Meet",
+          "words": [
+            "Kokoro",
+            "on",
+            "your",
+            "PC"
+          ],
+          "items": [],
+          "icons": [],
+          "strike": false,
+          "camera": "push_in",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b3",
+      "startSec": 8,
+      "endSec": 19,
+      "purpose": "proof: real voices",
+      "visual": "shots",
+      "motion": "per shot camera",
+      "transition": "per shot",
+      "narration": "Same sentence, two voices. Listen.",
+      "caption": "",
+      "assets": [],
+      "sfx": [],
+      "shots": [
+        {
+          "at": 0,
+          "type": "voice_compare",
+          "heading": "Two real voices",
+          "words": [
+            "Both",
+            "free.",
+            "Both",
+            "local."
+          ],
+          "items": [],
+          "icons": [],
+          "strike": false,
+          "camera": "still",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b4",
+      "startSec": 19,
+      "endSec": 26,
+      "purpose": "proof: real run",
+      "visual": "shots",
+      "motion": "per shot camera",
+      "transition": "per shot",
+      "narration": "Here's the real run on my PC. About thirty seconds, no internet.",
+      "caption": "",
+      "assets": [],
+      "sfx": [],
+      "shots": [
+        {
+          "at": 0,
+          "type": "terminal_replay",
+          "heading": "",
+          "words": [],
+          "items": [],
+          "icons": [],
+          "strike": false,
+          "camera": "still",
+          "illustration": false
+        },
+        {
+          "at": 3.8,
+          "type": "icon_scene",
+          "heading": "",
+          "words": [
+            "Offline",
+            "run"
+          ],
+          "items": [],
+          "icons": [
+            "wifi_off",
+            "check"
+          ],
+          "strike": false,
+          "camera": "tilt_up",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b5",
+      "startSec": 26,
+      "endSec": 33,
+      "purpose": "getting started",
+      "visual": "shots",
+      "motion": "per shot camera",
+      "transition": "per shot",
+      "narration": "Install Python, pip install kokoro, run one script. The model downloads once.",
+      "caption": "",
+      "assets": [],
+      "sfx": [],
+      "shots": [
+        {
+          "at": 0,
+          "type": "checklist",
+          "heading": "3 steps",
+          "words": [],
+          "items": [
+            "Install Python 3.12",
+            "pip install kokoro",
+            "Run one script"
+          ],
+          "icons": [],
+          "strike": false,
+          "camera": "pan_left",
+          "illustration": false
+        },
+        {
+          "at": 2.5,
+          "type": "icon_scene",
+          "heading": "",
+          "words": [
+            "One-time",
+            "download"
+          ],
+          "items": [],
+          "icons": [
+            "download",
+            "folder"
+          ],
+          "strike": false,
+          "camera": "push_in",
+          "illustration": false
+        },
+        {
+          "at": 4.9,
+          "type": "kinetic",
+          "heading": "",
+          "words": [
+            "Free.",
+            "Offline.",
+            "Yours."
+          ],
+          "items": [],
+          "icons": [],
+          "strike": false,
+          "camera": "tilt_up",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b6",
+      "startSec": 33,
+      "endSec": 37,
+      "purpose": "payoff",
+      "visual": "shots",
+      "motion": "per shot camera",
+      "transition": "per shot",
+      "narration": "Cloud voices bill you monthly. This one adds no fee.",
+      "caption": "",
+      "assets": [],
+      "sfx": [],
+      "shots": [
+        {
+          "at": 0,
+          "type": "split",
+          "heading": "",
+          "words": [],
+          "items": [
+            "Cloud TTS: monthly bill",
+            "Kokoro: no extra fee"
+          ],
+          "icons": [
+            "cloud",
+            "pc"
+          ],
+          "strike": true,
+          "camera": "pull_out",
+          "illustration": false
+        },
+        {
+          "at": 2.3,
+          "type": "kinetic",
+          "heading": "",
+          "words": [
+            "$0",
+            "extra"
+          ],
+          "items": [],
+          "icons": [],
+          "strike": false,
+          "camera": "push_in",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b7",
+      "startSec": 37,
+      "endSec": 41,
+      "purpose": "cta",
+      "visual": "shots",
+      "motion": "per shot camera",
+      "transition": "per shot",
+      "narration": "Follow for part two: making it sound even more human.",
+      "caption": "",
+      "assets": [],
+      "sfx": [],
+      "shots": [
+        {
+          "at": 0,
+          "type": "icon_scene",
+          "heading": "",
+          "words": [
+            "Part 2:",
+            "more human"
+          ],
+          "items": [],
+          "icons": [
+            "speaker",
+            "sparkle"
+          ],
+          "strike": false,
+          "camera": "pan_left",
+          "illustration": false
+        },
+        {
+          "at": 2,
+          "type": "endcard",
+          "heading": "",
+          "words": [
+            "Free",
+            "voice,",
+            "your",
+            "PC"
+          ],
+          "items": [
+            "Follow for part 2"
+          ],
+          "icons": [],
+          "strike": false,
+          "camera": "pull_out",
+          "illustration": false
+        }
+      ]
+    }
+  ],
+  "music": {
+    "style": "chill",
+    "gain": 0.35
+  },
+  "safeZones": {
+    "topPx": 160,
+    "bottomPx": 320,
+    "sidePx": 70
+  },
+  "cta": "Follow for part 2",
+  "disclosures": [
+    "Voice is synthesized with Kokoro",
+    "$0 = no TTS fee or subscription; needs a PC"
+  ],
+  "assets": [],
+  "direction": {
+    "story": "result first, then proof, then how",
+    "hook": "the narrator voice itself is the result",
+    "visual": "one subject per shot",
+    "motion": "camera per shot",
+    "camera": "mixed",
+    "proof": "real samples and real run",
+    "voice": "af_heart narrates",
+    "captions": "short chunks",
+    "musicSfx": "chill bed, light transitions",
+    "payoff": "no fee vs monthly bill"
+  },
+  "voiceSamples": [
+    {
+      "outputId": "af_heart",
+      "beatId": "b3"
+    },
+    {
+      "outputId": "am_michael",
+      "beatId": "b3"
+    }
+  ]
+}

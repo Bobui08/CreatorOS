@@ -17,7 +17,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import type { AudioRemasterReport, EngineAdapter, EngineDoctor, EngineFinding, EnginePin, MediaProbe, OfflineGuardReport, RenderReceipt } from './engine.ts';
+import type { AudioRemasterReport, EngineAdapter, EngineDoctor, EngineFinding, EnginePin, MediaProbe, OfflineGuardReport, RenderReceipt, VoiceInsertReport } from './engine.ts';
 
 // ---------------- R1 CR-A4-02: offline TTS guard (WR-owned Python sitecustomize; LumReels untouched) ----------------
 /** Directory prepended to PYTHONPATH for every LumReels child: its sitecustomize.py installs the audit-hook guard. */
@@ -180,6 +180,82 @@ export async function audioTruePeakRemaster(ffmpeg: string, out: string, env: No
     return fail(`swap failed: ${(e as Error).message}`.slice(0, 200));
   }
   return { status: 'APPLIED', reason: `AAC true-peak overshoot ${before.tp} dBTP; engine mix re-encoded at ${gain} dB`, truePeakBeforeDbtp: before.tp, truePeakAfterDbtp: after.tp, lufsAfter: after.lufs, gainDb: gain, engineMasterSha256: engineSha, videoStreamSha256: vBefore };
+}
+
+/** A6 V2 limits for `wrVoiceInserts` (audio.json): a few short real samples, never louder than the mix. */
+export const VOICE_INSERT_LIMITS = { maxInserts: 6, minGainDb: -12, maxGainDb: 0, targetLufs: -14, maxGainCorrDb: 4 } as const;
+/** Pure: validate the requested inserts against the scene dir (paths inside assets/, regular .wav files). */
+export function voiceInsertProblems(spec: unknown, sceneDir: string, durationSec: number | null): { inserts: Array<{ t: number; src: string; gainDb: number; abs: string }>; problems: string[] } {
+  const raw = (spec as { wrVoiceInserts?: unknown } | null)?.wrVoiceInserts;
+  const problems: string[] = [];
+  const inserts: Array<{ t: number; src: string; gainDb: number; abs: string }> = [];
+  if (raw === undefined) return { inserts, problems };
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > VOICE_INSERT_LIMITS.maxInserts) return { inserts, problems: [`wrVoiceInserts must be 1-${VOICE_INSERT_LIMITS.maxInserts} entries`] };
+  for (const [i, x] of raw.entries()) {
+    const o = x as { t?: unknown; src?: unknown; gainDb?: unknown } | null;
+    if (!o || typeof o !== 'object' || Object.keys(o).some((k) => !['t', 'src', 'gainDb'].includes(k))) { problems.push(`insert ${i}: unexpected shape`); continue; }
+    if (typeof o.t !== 'number' || !Number.isFinite(o.t) || o.t < 0 || (durationSec !== null && o.t >= durationSec)) { problems.push(`insert ${i}: t out of range`); continue; }
+    if (typeof o.gainDb !== 'number' || !(o.gainDb >= VOICE_INSERT_LIMITS.minGainDb && o.gainDb <= VOICE_INSERT_LIMITS.maxGainDb)) { problems.push(`insert ${i}: gainDb out of range`); continue; }
+    if (typeof o.src !== 'string' || !/^assets\/[a-z0-9][a-z0-9_.-]{0,80}\.wav$/i.test(o.src) || o.src.includes('..')) { problems.push(`insert ${i}: src must be assets/<name>.wav`); continue; }
+    const abs = path.join(sceneDir, ...o.src.split('/'));
+    let st: fs.Stats | null = null;
+    try { st = fs.lstatSync(abs); } catch { st = null; }
+    if (!st || !st.isFile() || st.isSymbolicLink()) { problems.push(`insert ${i}: ${o.src} is not a regular file in the scene`); continue; }
+    inserts.push({ t: o.t, src: o.src, gainDb: o.gainDb, abs });
+  }
+  return { inserts, problems };
+}
+
+/** A6 V2: mix the scene's recorded voice samples into the engine mix and re-encode the master's audio (see VoiceInsertReport). */
+export async function applyVoiceInserts(ffmpeg: string, sceneDir: string, out: string, spec: unknown, env: NodeJS.ProcessEnv): Promise<VoiceInsertReport> {
+  const before = await measureLoudness(ffmpeg, out, env);
+  const v = voiceInsertProblems(spec, sceneDir, before.durSec);
+  const base: VoiceInsertReport = { status: 'FAILED', reason: '', inserts: v.inserts.map((x) => ({ t: x.t, src: x.src, sha256: sha256File(x.abs), gainDb: x.gainDb })), gainDb: null, lufsAfter: null, truePeakAfterDbtp: null, engineMasterSha256: null, videoStreamSha256: null };
+  if (v.problems.length) return { ...base, reason: v.problems.slice(0, 4).join('; ') };
+  const audioDir = path.join(path.dirname(out), 'audio');
+  const mix = path.join(audioDir, 'mix.wav');
+  if (!fs.existsSync(mix) || fs.lstatSync(mix).isSymbolicLink()) return { ...base, reason: 'engine mix (audio/mix.wav) missing' };
+  const m = await measureLoudness(ffmpeg, mix, env);
+  if (m.lufs === null || before.lufs === null || m.durSec === null || before.durSec === null || Math.abs(m.lufs - before.lufs) > REMASTER_MIX_MATCH.maxLufsDiff || Math.abs(m.durSec - before.durSec) > REMASTER_MIX_MATCH.maxDurDiffSec)
+    return { ...base, reason: `engine mix does not match the master audio (mix ${m.lufs} LUFS/${m.durSec} s, master ${before.lufs} LUFS/${before.durSec} s)` };
+  const engineMix = path.join(audioDir, 'mix.engine.wav'), raw = path.join(audioDir, 'mix.voiced.raw.wav'), voiced = path.join(audioDir, 'mix.voiced.wav');
+  const prevoice = out.replace(/\.mp4$/i, '.prevoice.mp4'), tmp = out.replace(/\.mp4$/i, '.voiced.tmp.mp4');
+  if ([engineMix, raw, voiced, prevoice, tmp].some((f) => fs.existsSync(f))) return { ...base, reason: 'attempt dir already has voice-insert files (attempt dirs are never reused)' };
+  const fmt = 'aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo';
+  const parts = [`[0:a]${fmt}[m]`, ...v.inserts.map((x, k) => `[${k + 1}:a]${fmt},loudnorm=I=-16:TP=-2:LRA=7,aresample=48000,${fmt},volume=${x.gainDb}dB,adelay=delays=${Math.round(x.t * 1000)}:all=1[s${k}]`)];
+  const graph = `${parts.join(';')};[m]${v.inserts.map((_, k) => `[s${k}]`).join('')}amix=inputs=${v.inserts.length + 1}:duration=first:normalize=0[out]`;
+  const mixRun = await run(ffmpeg, ['-v', 'error', '-i', mix, ...v.inserts.flatMap((x) => ['-i', x.abs]), '-filter_complex', graph, '-map', '[out]', '-c:a', 'pcm_s16le', raw], { cwd: audioDir, env, timeoutMs: 300_000 });
+  if (mixRun.code !== 0 || !fs.existsSync(raw)) return { ...base, reason: `insert mix failed: ${redact(mixRun.out.slice(-200), [path.dirname(out), sceneDir, process.env.USERPROFILE ?? '', process.env.TEMP ?? ''].filter(Boolean))}` };
+  const r1 = await measureLoudness(ffmpeg, raw, env);
+  if (r1.lufs === null) return { ...base, reason: 'mixed loudness not measurable' };
+  const gain = Math.round((VOICE_INSERT_LIMITS.targetLufs - r1.lufs) * 100) / 100;
+  if (Math.abs(gain) > VOICE_INSERT_LIMITS.maxGainCorrDb) return { ...base, reason: `loudness correction ${gain} dB too large` };
+  const g = await run(ffmpeg, ['-v', 'error', '-i', raw, '-af', `volume=${gain}dB`, '-c:a', 'pcm_s16le', voiced], { cwd: audioDir, env, timeoutMs: 300_000 });
+  if (g.code !== 0 || !fs.existsSync(voiced)) return { ...base, reason: 'gain pass failed', gainDb: gain };
+  const vBefore = await videoStreamSha(ffmpeg, out, env);
+  const enc = await run(ffmpeg, ['-v', 'error', '-i', out, '-i', voiced, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2', '-movflags', '+faststart', '-shortest', tmp], { cwd: path.dirname(out), env, timeoutMs: 300_000 });
+  const vAfter = enc.code === 0 && fs.existsSync(tmp) ? await videoStreamSha(ffmpeg, tmp, env) : null;
+  const after = enc.code === 0 && fs.existsSync(tmp) ? await measureLoudness(ffmpeg, tmp, env) : { lufs: null, tp: null, durSec: null };
+  const fail = (reason: string): VoiceInsertReport => {
+    try { fs.rmSync(tmp, { force: true }); } catch { /* keep going */ }
+    return { ...base, reason, gainDb: gain, lufsAfter: after.lufs, truePeakAfterDbtp: after.tp, videoStreamSha256: vBefore };
+  };
+  if (enc.code !== 0) return fail('re-encode failed');
+  if (!vBefore || vBefore !== vAfter) return fail('video stream changed or not hashable');
+  if (after.lufs === null || after.lufs < REMASTER.lufsMin || after.lufs > REMASTER.lufsMax) return fail(`loudness ${after.lufs} LUFS outside ${REMASTER.lufsMin}..${REMASTER.lufsMax}`);
+  if (after.durSec === null || Math.abs(after.durSec - before.durSec) > REMASTER_MIX_MATCH.maxDurDiffSec) return fail('duration changed');
+  const engineSha = sha256File(out);
+  // swap: the voiced mix becomes audio/mix.wav (the true-peak re-master that may follow reads it), the voiced MP4 the master
+  fs.renameSync(mix, engineMix);
+  fs.renameSync(voiced, mix);
+  fs.renameSync(out, prevoice);
+  try {
+    fs.renameSync(tmp, out);
+  } catch (e) {
+    try { fs.renameSync(prevoice, out); fs.renameSync(mix, voiced); fs.renameSync(engineMix, mix); } catch { /* the engine files keep their *.engine / *.prevoice names */ }
+    return fail(`swap failed: ${(e as Error).message}`.slice(0, 200));
+  }
+  return { ...base, status: 'APPLIED', reason: `${v.inserts.length} recorded sample(s) mixed in; loudness corrected ${gain} dB`, gainDb: gain, lufsAfter: after.lufs, truePeakAfterDbtp: after.tp, engineMasterSha256: engineSha, videoStreamSha256: vBefore };
 }
 
 function run(cmd: string, args: string[], o: { cwd: string; env: NodeJS.ProcessEnv; timeoutMs: number; signal?: AbortSignal; maxBuf?: number; onSpawn?: (pid: number) => void }): Promise<RunResult> {
@@ -461,8 +537,12 @@ export function createLumReelsEngine(opts: LumReelsEngineOptions): EngineAdapter
       const gl = readGuardLogs(renderGuardDir);
       const offlineGuard = offlineGuardVerdict({ hasAudioSpec, hasVoice, selfTest, loadedProcs: gl.loaded.length, denials: gl.denials, guardSha256 });
       const engineOk = r.code === 0 && !r.timedOut && !r.cancelled && fs.existsSync(out) && renderLogOk(r.out, hasAudioSpec) && offlineGuard.status !== 'BLOCKED';
-      const audioRemaster = engineOk && hasAudioSpec ? await audioTruePeakRemaster(ffmpeg, out, env) : undefined;
-      const ok = engineOk && audioRemaster?.status !== 'FAILED';
+      let spec: unknown = null;
+      try { spec = hasAudioSpec ? JSON.parse(fs.readFileSync(path.join(dir, 'audio.json'), 'utf8')) : null; } catch { spec = null; }
+      const wantsInserts = !!spec && typeof spec === 'object' && 'wrVoiceInserts' in spec;
+      const voiceInserts = engineOk && wantsInserts ? await applyVoiceInserts(ffmpeg, dir, out, spec, env) : undefined;
+      const audioRemaster = engineOk && hasAudioSpec && voiceInserts?.status !== 'FAILED' ? await audioTruePeakRemaster(ffmpeg, out, env) : undefined;
+      const ok = engineOk && voiceInserts?.status !== 'FAILED' && audioRemaster?.status !== 'FAILED';
       const logTail = redact(r.out.split(/\r?\n/).filter((l) => l.trim()).slice(-40).join('\n'), redactList());
       return {
         ok,
@@ -478,6 +558,7 @@ export function createLumReelsEngine(opts: LumReelsEngineOptions): EngineAdapter
         voiceEngine: voiceFromLog(r.out, hasVoice),
         offlineGuard,
         ...(audioRemaster ? { audioRemaster } : {}),
+        ...(voiceInserts ? { voiceInserts } : {}),
       };
     },
 

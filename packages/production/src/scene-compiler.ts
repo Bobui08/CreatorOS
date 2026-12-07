@@ -8,6 +8,7 @@
  * LumReels restricted-lint pattern or close a tag) and is inserted with textContent only, never innerHTML.
  */
 import { bundleTotalSec, canonicalJson, sha256Hex, type CreativeBundle } from '@wr/contracts';
+import { compileShotScene, type SceneCapture, type ShotLineage } from './scene-shots.ts';
 
 export const SCENE_COMPILER_VERSION = 'wr.scene-compiler/1' as const;
 /** LumReels engine/audio/music.mjs MUSIC_STYLES at 355da733 (re-checked by the engine's own audio validation). */
@@ -22,10 +23,11 @@ const CAPTION_MAX_CHARS = 38;
 
 export interface SceneFitIssue { beatId: string; estSec: number; availSec: number }
 export interface CompiledScene {
-  files: Array<{ path: 'index.html' | 'audio.json'; content: string }>;
+  /** index.html, audio.json and (shot scenes with real voice samples) base64 `assets/*.wav`. */
+  files: Array<{ path: string; content: string; encoding?: 'base64' }>;
   lineage: {
     schema: 'wr.scene-lineage/1';
-    compiler: typeof SCENE_COMPILER_VERSION;
+    compiler: typeof SCENE_COMPILER_VERSION | 'wr.scene-compiler/2';
     bundleSha256: string;
     totalSec: number;
     beats: Array<{ id: string; startSec: number; endSec: number; template: string; illustration: boolean }>;
@@ -38,6 +40,11 @@ export interface CompiledScene {
      */
     timing: { source: 'PLANNED' | 'MEASURED_TTS'; retimed: Array<{ beatId: string; plannedSec: number; sec: number; voiceSec: number }> };
     filesSha256: Record<string, string>;
+    /** A6 V2 shot scenes only: one entry per shot (creative QA input), caption windows, real voice inserts, capture. */
+    shots?: ShotLineage[];
+    captions?: Array<{ s: number; e: number; text: string }>;
+    voiceInserts?: Array<{ t: number; voice: string; durSec: number; src: string }>;
+    capture?: { captureSha256: string; outputs: Array<{ voice: string; sha256: string; durationSec: number }> } | null;
   };
 }
 
@@ -102,7 +109,9 @@ export function retimeBundle(b: CreativeBundle, lineage: CompiledScene['lineage'
 
 function musicDb(g: number) { return Math.max(-24, Math.min(-8, Math.round(-24 + 20 * g))); }
 
-export function compileScene(b: CreativeBundle, opts: { measuredVoiceSec?: Record<string, number> } = {}): CompiledScene {
+export function compileScene(b: CreativeBundle, opts: { measuredVoiceSec?: Record<string, number>; capture?: SceneCapture } = {}): CompiledScene {
+  // A6 V2: bundles with shots compile through the shot compiler (wr.scene-compiler/2); V1 bundles are unchanged.
+  if (b.beats.some((x) => x.shots) || b.voiceSamples?.length) return compileShotScene(b, opts);
   const lineByBeat = new Map<string, string>();
   for (const l of b.voice.lines) lineByBeat.set(l.beatId, [lineByBeat.get(l.beatId), l.text].filter(Boolean).join(' '));
   const measured = opts.measuredVoiceSec ?? null;
@@ -134,6 +143,7 @@ export function compileScene(b: CreativeBundle, opts: { measuredVoiceSec?: Recor
       cc: captionChunks(narr, s, e, measured?.[x.id]),
     };
   });
+  const captions = beats.flatMap((x) => x.cc);
 
   // ---- audio.json ----
   const sfx: Array<{ t: number; name: string; gain: number }> = [];
@@ -313,6 +323,7 @@ export function compileScene(b: CreativeBundle, opts: { measuredVoiceSec?: Recor
       fitIssues,
       timing: { source: measured ? 'MEASURED_TTS' : 'PLANNED', retimed },
       filesSha256: { 'index.html': sha256Hex(html), 'audio.json': sha256Hex(audioJson) },
+      captions,
     },
   };
 }
