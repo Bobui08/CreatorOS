@@ -5,9 +5,9 @@ owner's explicit GO.
 
 ## Open owner steps (round 5, grouped; commands are given in chat)
 
-1. Watch the V2 master and confirm HUMAN_PLAYBACK (never set automatically).
+1. DONE 2026-12-07: owner watched V2, ACCEPTABLE_FOR_PILOT (not a public-release approval).
 2. Antigravity fallback: create the restrictive settings file, then approve the canary digest shown after it.
-3. Elevated: S14 one-paste (`S14_A6_ONE_PASTE.ps1.txt`), then `Invoke-Pub yt-verify wr01 yt-canary`.
+3. DONE 2026-12-07: S14 installed, S12 retired, `yt-verify` OK (refresh valid until about 2026-12-13T11:19Z).
 4. Before about 2026-12-13 11:19Z: weekly re-consent with `--renew` (stays in Testing mode; analytics kept).
 5. Decide the W1-1 (Win+V) slot and approve or change the 30-day plan (`CONTENT_PLAN_30D.md`).
 6. Only if 1 to 5 pass and the owner wants it: a separate, exact approval for one private upload.

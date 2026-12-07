@@ -1,7 +1,7 @@
 # WR-01.A6 Kokoro Pilot V2: report
 
 Status: **RENDERED, TECHNICAL_FREEZE_QA PASS, CREATIVE_PACING_QA FAIL (1 of 15 checks, near the threshold),
-VISUAL_STORYTELLING_QA = REVIEWER_ASSESSMENT_REQUIRED, HUMAN_PLAYBACK = PENDING (owner)**. Nothing was uploaded.
+VISUAL_STORYTELLING_QA = REVIEWER_ASSESSMENT_REQUIRED, HUMAN_PLAYBACK = OWNER_WATCHED 2026-12-07, ACCEPTABLE_FOR_PILOT (owner agrees with the reviewer)**. Nothing was uploaded.
 
 ## What was made
 
