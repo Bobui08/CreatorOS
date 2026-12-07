@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { AppError, AuthorizationScopeSchema, Id, IsoInstant, PlanBodySchema, Sha256, canonicalJson, digest, sha256Hex, type Authorization, type AuthorizationScope, type PlanBody } from '@wr/contracts';
-import { authorizationSealInput, getAuthorization, requireOwner, validatePlanBody, type Clock, type OwnerAuthority, type Principal } from '@wr/core';
+import { authorizationSealInput, getAuthorization, planWindowUtc, requireOwner, validatePlanBody, type Clock, type OwnerAuthority, type Principal } from '@wr/core';
 import type { Db, Scope } from '@wr/storage';
 import { publisherScopeExists } from './scope-anchor.ts';
 
@@ -52,10 +52,13 @@ export interface PlanImportSubject {
   studioAuthorizationId: string;
   window: { startUtc: string; endUtc: string };
   slots: number;
+  /** what the owner authorizes, slot by slot (from the digest-checked body) */
+  slotList: Array<{ slotId: string; localDate: string; localTime: string; topic: string; pillar: string; claimType: string; monetization: string }>;
   maxPerDay: number;
+  brandRevision: number;
   platforms: ['youtube'];
   youtubeAccountId: string;
-  snapshot: { id: string; contentSha256: string; dataClass: string } | null;
+  snapshot: { id: string; contentSha256: string; asOf: string; dataClass: string } | null;
   expiresAt: string;
   privateUnscheduledOnly: true;
   authorizesUpload: false;
@@ -87,6 +90,23 @@ export function preparePlanImport(db: Db, s: Scope, raw: unknown, expected: { pl
   if (digest(sc) !== x.authorization.scopeDigest) p.push('SCOPE_DIGEST_MISMATCH');
   if (sc.workspaceId !== s.ws || sc.channelId !== s.ch) p.push('SCOPE_WRONG_CHANNEL');
   if (sc.planId !== x.plan.planId || sc.planVersion !== x.plan.version || sc.planDigest !== x.plan.digest) p.push('SCOPE_NOT_FOR_THIS_PLAN');
+  // review finding 2: the scope is RE-DERIVED from the digest-checked body (as approvePlan does), never taken as given
+  try {
+    const w = planWindowUtc(b);
+    if (sc.windowStartUtc !== new Date(w.startMs).toISOString() || sc.windowEndUtc !== new Date(w.endMs).toISOString()) p.push('SCOPE_WINDOW_NOT_FROM_PLAN');
+  } catch {
+    p.push('PLAN_WINDOW_INVALID');
+  }
+  if (sc.maxPerDay !== b.maxPerDay) p.push('SCOPE_MAX_PER_DAY_NOT_FROM_PLAN');
+  const uniq = (xs: string[]) => canonicalJson([...new Set(xs)].sort());
+  if (b.slots.length) {
+    if (canonicalJson(sc.formats) !== uniq(b.slots.map((x2) => x2.format))) p.push('SCOPE_FORMATS_NOT_FROM_PLAN');
+    if (canonicalJson(sc.pillars) !== uniq(b.slots.map((x2) => x2.pillar))) p.push('SCOPE_PILLARS_NOT_FROM_PLAN');
+    if (canonicalJson(sc.claimTypes) !== uniq(b.slots.map((x2) => x2.claimType))) p.push('SCOPE_CLAIM_TYPES_NOT_FROM_PLAN');
+    if (canonicalJson(sc.monetization) !== uniq(b.slots.map((x2) => x2.monetization))) p.push('SCOPE_MONETIZATION_NOT_FROM_PLAN');
+  } else p.push('PLAN_HAS_NO_SLOTS');
+  // approvePlan never approves a NOT_READY plan or draft slots: the import refuses them too
+  if (b.a3 && (b.a3.readiness !== 'READY' || b.slots.some((x2) => x2.readiness !== 'READY'))) p.push('PLAN_NOT_READY');
   // the publisher's live path is YouTube private only: every slot and the scope must be YouTube-only
   if (canonicalJson(sc.platforms) !== '["youtube"]' || Object.keys(sc.accountIds).join(',') !== 'youtube' || !sc.accountIds.youtube) p.push('NOT_YOUTUBE_ONLY');
   if (b.slots.some((x2) => x2.platforms.some((pl) => pl !== 'youtube'))) p.push('SLOT_NOT_YOUTUBE_ONLY');
@@ -101,6 +121,9 @@ export function preparePlanImport(db: Db, s: Scope, raw: unknown, expected: { pl
   if (pin && x.snapshot) {
     const sn = x.snapshot;
     if (sn.id !== pin.snapshotId || sn.contentSha256 !== pin.contentSha256 || sn.exportDigest !== pin.exportDigest) p.push('SNAPSHOT_NOT_THE_PINNED_ONE');
+    // review finding 3: descriptive fields are bound to the digest-checked plan too
+    if (sn.asOf !== pin.asOf || sn.cutoffSemantics !== pin.cutoffSemantics) p.push('SNAPSHOT_METADATA_NOT_PINNED');
+    if (b.a3 && (sn.dataClass !== b.a3.dataClass || sn.profileRevision !== b.a3.profileRevision)) p.push('SNAPSHOT_CLASS_OR_PROFILE_NOT_PINNED');
     const bytes = Buffer.from(sn.contentBase64, 'base64');
     if (!bytes.length || bytes.length > MAX_SNAPSHOT_BYTES || bytes.toString('base64') !== sn.contentBase64) p.push('SNAPSHOT_ENCODING_INVALID');
     if (sha256Hex(bytes) !== sn.contentSha256) p.push('SNAPSHOT_CONTENT_HASH_MISMATCH');
@@ -118,6 +141,12 @@ export function preparePlanImport(db: Db, s: Scope, raw: unknown, expected: { pl
   if (planRow && planRow.digest !== x.plan.digest) p.push('PLAN_VERSION_CONFLICT');
   const auths = db.all<{ id: string; status: string; scope_digest: string; expires_at: string }>('SELECT id, status, scope_digest, expires_at FROM authorizations WHERE workspace_id = ? AND channel_id = ? AND plan_id = ? AND plan_version = ?', [s.ws, s.ch, x.plan.planId, x.plan.version]);
   if (auths.some((a) => a.status === 'REVOKED')) p.push('REPLAY_OF_REVOKED_AUTHORIZATION');
+  // review finding 1: the digest covers the body only, so a revoked body must not come back under another planId/version
+  const revokedSame = db.get<{ x: number }>(`SELECT 1 AS x FROM authorizations WHERE workspace_id = ? AND channel_id = ? AND status = 'REVOKED' AND (json_extract(scope_json, '$.planDigest') = ? OR scope_digest = ?) LIMIT 1`, [s.ws, s.ch, x.plan.digest, x.authorization.scopeDigest]);
+  if (revokedSame) p.push('REPLAY_OF_REVOKED_AUTHORIZATION');
+  // review finding 7: importing an older version must never supersede a newer one
+  const newer = db.get<{ v: number | null }>('SELECT max(version) AS v FROM plans WHERE workspace_id = ? AND channel_id = ? AND plan_id = ?', [s.ws, s.ch, x.plan.planId]);
+  if (newer?.v != null && newer.v > x.plan.version) p.push('NEWER_PLAN_VERSION_EXISTS');
   if (p.length) return fail([...new Set(p)]);
   const live = auths.find((a) => a.status === 'APPROVED' && a.scope_digest === x.authorization.scopeDigest && Date.parse(a.expires_at) > nowMs);
   if (live) return { state: 'ALREADY_IMPORTED', authorization: getAuthorization(db, s, live.id) };
@@ -134,10 +163,12 @@ export function preparePlanImport(db: Db, s: Scope, raw: unknown, expected: { pl
     studioAuthorizationId: x.authorization.id,
     window: { startUtc: sc.windowStartUtc, endUtc: sc.windowEndUtc },
     slots: b.slots.length,
+    slotList: b.slots.slice(0, 31).map((x2) => ({ slotId: x2.slotId, localDate: x2.localDate, localTime: x2.localTime, topic: x2.topic, pillar: x2.pillar, claimType: x2.claimType, monetization: x2.monetization })),
     maxPerDay: sc.maxPerDay,
+    brandRevision: sc.brandRevision,
     platforms: ['youtube'],
     youtubeAccountId: sc.accountIds.youtube!,
-    snapshot: x.snapshot ? { id: x.snapshot.id, contentSha256: x.snapshot.contentSha256, dataClass: x.snapshot.dataClass } : null,
+    snapshot: x.snapshot && b.a3 ? { id: x.snapshot.id, contentSha256: x.snapshot.contentSha256, asOf: b.a3.researchSnapshot.asOf, dataClass: b.a3.dataClass } : null,
     expiresAt,
     privateUnscheduledOnly: true,
     authorizesUpload: false,

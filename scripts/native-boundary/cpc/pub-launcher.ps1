@@ -1,6 +1,7 @@
 # WR-01.A6 CR-A6-08/09: bounded launcher core for the publisher (dot-sourced by the S14 one-paste, hash-checked first).
 # Invoke-BoundedProcess runs one process and guarantees:
-#   - stdout is read line by line with an IDLE timeout (no line for IdleSec) and a TOTAL timeout (TotalSec);
+#   - stdout is read line by line with an IDLE timeout (no line for IdleSec) and a TOTAL timeout (TotalSec); every line
+#     is capped at MaxLineChars (the rest is dropped and counted), so a line with no end can never grow memory;
 #   - stderr is drained in the background into a capped buffer (only the last CapBytes chars are kept), so a chatty or
 #     hostile child can neither block on a full pipe nor grow the owner shell's memory;
 #   - stdin is written only through the OnLine callback (owner prompts), and closed at the end;
@@ -50,6 +51,49 @@ public sealed class WrJob : IDisposable {
 '@
 }
 
+# A6 review finding 8: stdout lines are read by a bounded pump instead of ReadLineAsync (which buffers a whole line,
+# however long). Separate Add-Type so a shell that already loaded the older types still gets this one.
+if (-not ('WrLineReader' -as [type])) {
+  Add-Type -TypeDefinition @'
+using System; using System.IO; using System.Text; using System.Threading; using System.Threading.Tasks; using System.Collections.Concurrent;
+public sealed class WrLineReader {
+  private readonly BlockingCollection<string> _q = new BlockingCollection<string>(64);
+  private readonly CancellationTokenSource _stop = new CancellationTokenSource();
+  private readonly int _max; private long _truncated;
+  public Task Done; public string Line;
+  public WrLineReader(TextReader r, int maxLine) { _max = Math.Max(1, maxLine); Done = Task.Run(() => Pump(r)); }
+  private void Pump(TextReader r) {
+    var sb = new StringBuilder(); long dropped = 0; var buf = new char[4096]; int n;
+    try {
+      while ((n = r.Read(buf, 0, buf.Length)) > 0) {
+        for (int i = 0; i < n; i++) {
+          char c = buf[i];
+          if (c == '\n') { Emit(sb, dropped); sb.Clear(); dropped = 0; }
+          else if (sb.Length < _max) sb.Append(c); else dropped++;
+        }
+      }
+      if (sb.Length > 0 || dropped > 0) Emit(sb, dropped);
+    } catch (IOException) { } catch (ObjectDisposedException) { } catch (OperationCanceledException) { } catch (InvalidOperationException) { }
+    finally { _q.CompleteAdding(); }
+  }
+  private void Emit(StringBuilder sb, long dropped) {
+    if (sb.Length > 0 && sb[sb.Length - 1] == '\r') sb.Length--;
+    var s = sb.ToString();
+    if (dropped > 0) { Interlocked.Increment(ref _truncated); s += " ...[line truncated: " + dropped + " chars dropped]"; }
+    _q.Add(s, _stop.Token);
+  }
+  // 0 = a line is in Line, 1 = end of stream, 2 = timeout
+  public int Next(int timeoutMs) {
+    string s;
+    if (_q.TryTake(out s, Math.Max(0, timeoutMs))) { Line = s; return 0; }
+    return _q.IsCompleted ? 1 : 2;
+  }
+  public long TruncatedLines { get { return Interlocked.Read(ref _truncated); } }
+  public void Stop() { _stop.Cancel(); }
+}
+'@
+}
+
 function Protect-WrSecrets([string]$s) {
   if (-not $s) { return '' }
   $s = [regex]::Replace($s, '\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{6,}', '$1 <redacted>', 'IgnoreCase')
@@ -70,11 +114,11 @@ function Invoke-BoundedProcess {
   param(
     [Parameter(Mandatory)][Diagnostics.ProcessStartInfo]$Psi,
     [Parameter(Mandatory)][scriptblock]$OnLine,   # called with ($line, $stdin); return $false to stop reading
-    [int]$IdleSec = 900, [int]$TotalSec = 3600, [int]$CapBytes = 65536, [int]$ShowChars = 600
+    [int]$IdleSec = 900, [int]$TotalSec = 3600, [int]$CapBytes = 65536, [int]$ShowChars = 600, [int]$MaxLineChars = 65536
   )
   $Psi.UseShellExecute = $false; $Psi.RedirectStandardOutput = $true; $Psi.RedirectStandardError = $true; $Psi.RedirectStandardInput = $true
-  $r = [ordered]@{ exitCode = $null; reason = 'OK'; stderrChars = 0; stderrShown = '' }
-  $p = $null; $drain = $null; $job = New-Object WrJob
+  $r = [ordered]@{ exitCode = $null; reason = 'OK'; stderrChars = 0; stderrShown = ''; stdoutLinesTruncated = 0 }
+  $p = $null; $drain = $null; $lr = $null; $job = New-Object WrJob
   $sw = [Diagnostics.Stopwatch]::StartNew()
   try {
     $p = [Diagnostics.Process]::Start($Psi)
@@ -82,14 +126,13 @@ function Invoke-BoundedProcess {
     if (-not $job.Assign($p)) { Stop-WrTree $p.Id; throw 'could not put the publisher into a job object: stopped' }
     $r.job = 'ASSIGNED'
     $drain = New-Object WrCappedDrain($p.StandardError, $CapBytes)
-    $pending = $p.StandardOutput.ReadLineAsync()
+    $lr = New-Object WrLineReader($p.StandardOutput, $MaxLineChars)
     while ($true) {
       $left = [Math]::Min($IdleSec * 1000, [Math]::Max(0, $TotalSec * 1000 - $sw.ElapsedMilliseconds))
-      if (-not $pending.Wait([int]$left)) { $r.reason = if ($sw.ElapsedMilliseconds -ge $TotalSec * 1000) { 'TOTAL_TIMEOUT' } else { 'IDLE_TIMEOUT' }; break }
-      $line = $pending.Result
-      if ($null -eq $line) { break }
-      if ((& $OnLine $line $p.StandardInput) -eq $false) { $r.reason = 'STOPPED_BY_CALLER'; break }
-      $pending = $p.StandardOutput.ReadLineAsync()
+      $st = $lr.Next([int]$left)
+      if ($st -eq 2) { $r.reason = if ($sw.ElapsedMilliseconds -ge $TotalSec * 1000) { 'TOTAL_TIMEOUT' } else { 'IDLE_TIMEOUT' }; break }
+      if ($st -eq 1) { break }
+      if ((& $OnLine $lr.Line $p.StandardInput) -eq $false) { $r.reason = 'STOPPED_BY_CALLER'; break }
     }
     if ($r.reason -eq 'OK') {
       try { $p.StandardInput.Close() } catch { }
@@ -98,6 +141,7 @@ function Invoke-BoundedProcess {
   } finally {
     # the whole job (child + every descendant, also orphans of an exited child) ends here, whatever happened above
     $job.Kill(); $job.Dispose()
+    if ($lr) { $lr.Stop(); [void]$lr.Done.Wait(5000); $r.stdoutLinesTruncated = $lr.TruncatedLines }
     if ($p) {
       if (-not $p.WaitForExit(5000)) { Stop-WrTree $p.Id; [void]$p.WaitForExit(10000) }
       if ($drain) { [void]$drain.Done.Wait(5000); $r.stderrChars = $drain.TotalChars; $t = Protect-WrSecrets $drain.Tail; $r.stderrShown = if ($t.Length -gt $ShowChars) { '...' + $t.Substring($t.Length - $ShowChars) } else { $t } }

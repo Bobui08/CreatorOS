@@ -67,6 +67,18 @@ $r = Invoke-BoundedProcess -Psi (Psi "console.log('pid:'+process.pid);setInterva
 $cpid = [int]($script:lines[0] -replace 'pid:', '')
 Rec 'caller-stop-kills' ($r.reason -eq 'STOPPED_BY_CALLER' -and (Dead $cpid)) "$($r.reason) pid=$cpid alive=$(Alive $cpid) lines=$($script:lines -join '|')"
 
+# 10 (review finding 8) one 5 MB stdout line: capped and marked, the next line still arrives, heap does not grow by MBs
+$script:lines.Clear(); $mem0 = [GC]::GetTotalMemory($true)
+$r = Invoke-BoundedProcess -Psi (Psi "process.stdout.write('y'.repeat(5000000)+String.fromCharCode(10));console.log('after')") -OnLine $collect -IdleSec 30 -TotalSec 60 -MaxLineChars 1000
+$grow = [GC]::GetTotalMemory($true) - $mem0
+Rec 'stdout-long-line-capped' ($r.reason -eq 'OK' -and $script:lines.Count -eq 2 -and $script:lines[0].Length -lt 1100 -and $script:lines[0] -match 'line truncated: 4999000 chars' -and $script:lines[1] -eq 'after' -and $r.stdoutLinesTruncated -eq 1 -and $grow -lt 4MB) "lines=$($script:lines.Count) len0=$($script:lines[0].Length) heap +$([int]($grow/1KB)) KB"
+
+# 11 an endless stdout stream with no newline: idle timeout fires (no line ever completes) and the child is killed
+$script:lines.Clear(); $sw = [Diagnostics.Stopwatch]::StartNew()
+$r = Invoke-BoundedProcess -Psi (Psi "console.error('pid:'+process.pid);setInterval(()=>process.stdout.write('z'.repeat(65536)),5)") -OnLine $collect -IdleSec 3 -TotalSec 60 -MaxLineChars 1000
+$cpid = [int](([regex]::Match($r.stderrShown, 'pid:(\d+)')).Groups[1].Value)
+Rec 'stdout-no-newline-flood' ($r.reason -eq 'IDLE_TIMEOUT' -and $sw.Elapsed.TotalSeconds -lt 20 -and $script:lines.Count -eq 0 -and $cpid -gt 0 -and (Dead $cpid)) "$($r.reason) in $([int]$sw.Elapsed.TotalSeconds)s pid=$cpid"
+
 $res
 $f = @($res | Where-Object { $_ -like 'FAIL*' }).Count
 "LAUNCHER $($res.Count - $f)/$($res.Count) PASS"

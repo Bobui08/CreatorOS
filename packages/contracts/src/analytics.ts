@@ -97,6 +97,11 @@ export type YtAnalyticsSync = z.infer<typeof YtAnalyticsSyncSchema>;
 
 /** Written by the publisher on analytics disconnect: the agent side must delete API-sourced data (III.D.2, 7 days). */
 export const YtAnalyticsRevocationSchema = z
-  .object({ schemaVersion: z.literal('wr.yt-analytics-revocation/1'), channelId: z.string().regex(/^UC[A-Za-z0-9_-]{22}$/), revokedAt: IsoInstant, revoke: z.string().max(60) })
+  .object({
+    schemaVersion: z.literal('wr.yt-analytics-revocation/1'), channelId: z.string().regex(/^UC[A-Za-z0-9_-]{22}$/), revokedAt: IsoInstant, revoke: z.string().max(60),
+    /** A6 additive (review finding 5): the WR scope it was written for; file names alone are ambiguous when ids contain '-' */
+    workspaceId: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,63}$/).optional(),
+    scopeChannelId: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,63}$/).optional(),
+  })
   .strict();
 export type YtAnalyticsRevocation = z.infer<typeof YtAnalyticsRevocationSchema>;

@@ -1,6 +1,7 @@
 // WR-01.A6 §5: trusted plan-authorization import into the protected publisher DB. The studio export is untrusted input;
 // only the owner-typed phrase + the trusted publisher key create authority there. Fixture DBs only, no network.
 import { randomBytes } from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { digest } from '@wr/contracts';
@@ -8,7 +9,7 @@ import { authorizationProblems, FakeClock, OwnerAuthority, revokeAuthorization }
 import { fixturePlan } from '@wr/planner';
 import { migrate, openDb, scope, type Db } from '@wr/storage';
 import { tmpDir } from '@wr/testing';
-import { anchorPublisherScope, buildPlanImportSubmission, preparePlanImport, sealPlanImport, type PlanImportPrep } from '../src/index.ts';
+import { anchorPublisherScope, buildPlanImportSubmission, preparePlanImport, readInboxJsonFile, sealPlanImport, type PlanImportPrep } from '../src/index.ts';
 import { newService, seedTwoChannels, WS } from '../../../tests/integration/helpers.ts';
 
 const CH = 'work-rewired';
@@ -116,5 +117,79 @@ describe('A6 trusted plan-authorization import (publisher DB)', () => {
     expect(viaSvc).toEqual(w.sub);
     expect(JSON.stringify(viaSvc)).not.toMatch(/"seal"|keyId/);
     expect(() => w.svc.exportPlanAuthorization({ kind: 'mcp', id: 'agent' } as never, WS, CH, w.studioAuth.id)).toThrow();
+  });
+});
+
+describe('A6 plan import: independent-review findings stay fixed', () => {
+  const cleanups: Array<() => void> = [];
+  afterEach(() => { while (cleanups.length) cleanups.pop()!(); });
+  function world2() {
+    const { svc } = newService();
+    const owner = svc.ownerPrincipal();
+    seedTwoChannels(svc, owner);
+    const body = fixturePlan({ timezone: 'America/New_York', start: '2026-12-10', days: 3, platforms: ['youtube'], pillar: 'ai-tools', topicPrefix: 'Review' });
+    const p = svc.proposePlan(owner, WS, CH, 'plan-rv', body);
+    const studioAuth = svc.approvePlan(owner, WS, CH, 'plan-rv', p.version);
+    const sub = buildPlanImportSubmission(svc.db, s, studioAuth.id);
+    const pub: Db = openDb(path.join(tmpDir('wr-pub-'), 'publisher.db'));
+    migrate(pub);
+    const clock = new FakeClock('2026-12-07T12:00:00.000Z');
+    anchorPublisherScope(pub, clock.nowIso(), s);
+    const trusted = OwnerAuthority.fromTrustedKey(randomBytes(32), 'pk-0123456789abcdef');
+    const pubOwner = trusted.mintOwner('owner-console');
+    cleanups.push(() => { pub.close(); svc.close(); });
+    const withScope = (over: Record<string, unknown>, plan: Record<string, unknown> = {}) => {
+      const sc = { ...sub.authorization.scope, ...over };
+      return { ...sub, plan: { ...sub.plan, ...plan }, authorization: { ...sub.authorization, scope: sc, scopeDigest: digest(sc) } };
+    };
+    const importIt = (x: typeof sub) => {
+      const prep = preparePlanImport(pub, s, x, { planDigest: x.plan.digest }, clock.nowMs());
+      if (prep.state !== 'READY') throw new Error('not READY');
+      return sealPlanImport(pub, clock, trusted, pubOwner, s, prep, prep.phrase);
+    };
+    return { sub, pub, clock, pubOwner, withScope, importIt };
+  }
+
+  it('finding 1: a revoked body never comes back under another planId or version', () => {
+    const w = world2();
+    const a = w.importIt(w.sub);
+    revokeAuthorization(w.pub, w.clock, w.pubOwner, s, a.id);
+    const renamed = w.withScope({ planId: 'plan-other' }, { planId: 'plan-other' });
+    expect(() => preparePlanImport(w.pub, s, renamed, { planDigest: w.sub.plan.digest }, w.clock.nowMs())).toThrow(/REPLAY_OF_REVOKED_AUTHORIZATION/);
+    const bumped = w.withScope({ planVersion: 2 }, { version: 2 });
+    expect(() => preparePlanImport(w.pub, s, bumped, { planDigest: w.sub.plan.digest }, w.clock.nowMs())).toThrow(/REPLAY_OF_REVOKED_AUTHORIZATION/);
+  });
+
+  it('finding 2: window, maxPerDay and slot sets are re-derived from the body (a self-consistent forged scope is refused); the subject lists the slots', () => {
+    const w = world2();
+    const go = (x: unknown) => () => preparePlanImport(w.pub, s, x, { planDigest: w.sub.plan.digest }, w.clock.nowMs());
+    expect(go(w.withScope({ windowEndUtc: '2026-12-20T05:00:00.000Z' }))).toThrow(/SCOPE_WINDOW_NOT_FROM_PLAN/);
+    expect(go(w.withScope({ maxPerDay: 3 }))).toThrow(/SCOPE_MAX_PER_DAY_NOT_FROM_PLAN/);
+    expect(go(w.withScope({ pillars: ['ai-tools', 'other'] }))).toThrow(/SCOPE_PILLARS_NOT_FROM_PLAN/);
+    const prep = preparePlanImport(w.pub, s, w.sub, { planDigest: w.sub.plan.digest }, w.clock.nowMs());
+    expect(prep.state === 'READY' && prep.subject.slotList.map((x) => x.localDate)).toEqual(['2026-12-10', '2026-12-11', '2026-12-12']);
+  });
+
+  it('finding 7: importing an older version never supersedes a newer one', () => {
+    const w = world2();
+    w.importIt(w.withScope({ planVersion: 2 }, { version: 2 }));
+    expect(() => preparePlanImport(w.pub, s, w.sub, { planDigest: w.sub.plan.digest }, w.clock.nowMs())).toThrow(/NEWER_PLAN_VERSION_EXISTS/);
+  });
+
+  it('finding 4: the inbox file reader refuses hard links, bad JSON and deep documents without echoing content', () => {
+    const dir = tmpDir('wr-inbox-');
+    fs.writeFileSync(path.join(dir, 'ok.json'), '{"a":1}');
+    expect(readInboxJsonFile(dir, 'ok.json', 1000)).toEqual({ ok: true, value: { a: 1 } });
+    fs.writeFileSync(path.join(dir, 'secret.txt'), 'TOP-SECRET-CONTENT');
+    fs.linkSync(path.join(dir, 'secret.txt'), path.join(dir, 'linked.json'));
+    expect(readInboxJsonFile(dir, 'linked.json', 1000)).toEqual({ ok: false, reason: 'LINK_REFUSED' });
+    fs.writeFileSync(path.join(dir, 'bad.json'), 'TOP-SECRET-CONTENT');
+    expect(readInboxJsonFile(dir, 'bad.json', 1000)).toEqual({ ok: false, reason: 'JSON_INVALID' });
+    fs.writeFileSync(path.join(dir, 'deep.json'), '['.repeat(50) + ']'.repeat(50));
+    expect(readInboxJsonFile(dir, 'deep.json', 1000)).toEqual({ ok: false, reason: 'TOO_DEEP' });
+    expect(readInboxJsonFile(dir, 'big.json', 1000).ok).toBe(false);
+    fs.writeFileSync(path.join(dir, 'big.json'), JSON.stringify({ x: 'y'.repeat(2000) }));
+    expect(readInboxJsonFile(dir, 'big.json', 1000)).toEqual({ ok: false, reason: 'TOO_LARGE' });
+    expect(readInboxJsonFile(dir, '..\\x.json', 1000)).toEqual({ ok: false, reason: 'NAME_INVALID' });
   });
 });

@@ -88,3 +88,44 @@ describe('A6 analytics policy maintenance without a manual import', () => {
     } catch (e) { try { svc.close(); } catch { /* already closed */ } throw e; }
   });
 });
+
+describe('A6 review finding 5: revocation files are matched exactly and checked against the scope', () => {
+  it('ignores a longer channel id sharing the prefix, refuses a body written for another scope, and never stays silent', () => {
+    const ob = tmpDir('wr-outbox-');
+    const { svc, dataDir } = newService();
+    try {
+      const owner = svc.ownerPrincipal();
+      seedTwoChannels(svc, owner);
+      fs.writeFileSync(path.join(ob, `youtube-analytics-${WS}-work-rewired-20261207100000.json`), JSON.stringify(sync('2026-12-07T10:00:00.000Z', 3)));
+      svc.importYoutubeOutbox(owner, WS, 'work-rewired', ob);
+      svc.close();
+    } catch (e) { try { svc.close(); } catch { /* already closed */ } throw e; }
+    const rev = (extra: Record<string, unknown>) => JSON.stringify({ schemaVersion: 'wr.yt-analytics-revocation/1', channelId: CH, revokedAt: '2026-12-07T11:00:00.000Z', revoke: 'OWNER_DISCONNECT', ...extra });
+    // a channel named 'work-rewired-x' would share the prefix: its file is not this scope's
+    fs.writeFileSync(path.join(ob, `youtube-analytics-revocation-${WS}-work-rewired-x-1765101600000.json`), rev({}));
+    // right file name, but the body says it was written for another WR channel
+    fs.writeFileSync(path.join(ob, `youtube-analytics-revocation-${WS}-work-rewired-1765101600000.json`), rev({ workspaceId: WS, scopeChannelId: 'bep-nha-fixture' }));
+    const svc2 = newService({ dataDir, publisherOutboxDir: ob }).svc;
+    try {
+      const o2 = svc2.ownerPrincipal();
+      const st = svc2.youtubeAnalytics(o2, WS, 'work-rewired');
+      expect(st.state).toBe('OK'); // nothing was deleted
+      expect(st.maintenance.revocationsApplied).toHaveLength(0);
+      expect(st.maintenance.revocationsRefused).toHaveLength(1);
+      expect(st.maintenance.revocationsRefused[0]!.file).toBe(`youtube-analytics-revocation-${WS}-work-rewired-1765101600000.json`);
+      expect(st.maintenance.problems[0]).toMatch(/^REVOCATION_REFUSED:.*SCOPE|not this scope/);
+      expect(st.reason).toMatch(/POLICY MAINTENANCE PROBLEM/);
+      expect(JSON.stringify(svc2.auditLog(o2, WS, 50))).toMatch(/analytics\.youtube\.policy_problem/);
+      // a body written for this scope is applied
+      fs.writeFileSync(path.join(ob, `youtube-analytics-revocation-${WS}-work-rewired-1765101700000.json`), rev({ workspaceId: WS, scopeChannelId: 'work-rewired' }));
+      const st2 = svc2.youtubeAnalytics(o2, WS, 'work-rewired');
+      expect(st2.maintenance.revocationsApplied).toHaveLength(1);
+      expect(st2.state).toBe('REVOKED');
+    } finally { svc2.close(); }
+    const missing = newService({ dataDir, publisherOutboxDir: path.join(ob, 'nope') }).svc;
+    try {
+      const st = missing.youtubeAnalytics(missing.ownerPrincipal(), WS, 'work-rewired');
+      expect(st.maintenance.problems.join(' ')).toMatch(/OUTBOX_UNREADABLE:ENOENT/);
+    } finally { missing.close(); }
+  });
+});

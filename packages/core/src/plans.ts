@@ -162,6 +162,10 @@ export function listPlans(db: Db, s: Scope): Plan[] {
   return db.all<R>('SELECT * FROM plans WHERE workspace_id = ? AND channel_id = ? ORDER BY plan_id, version', [s.ws, s.ch]).map(rowToPlan);
 }
 
+/** A6 plan import: the exact window approvePlan seals, so an imported scope can be re-derived and compared. */
+export function planWindowUtc(body: PlanBody): { startMs: number; endMs: number } {
+  return windowUtc(body);
+}
 function windowUtc(body: PlanBody): { startMs: number; endMs: number } {
   const start = resolveLocal(`${body.window.start}T00:00`, body.timezone);
   const endDay = new Date(Date.parse(`${body.window.end}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);

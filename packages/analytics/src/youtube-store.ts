@@ -132,6 +132,7 @@ export function importYoutubeSync(db: Db, s: Scope, raw: unknown, nowIso: string
 /** III.D.2: deletes every API-sourced value and run of that YouTube channel in this scope and records the purge. */
 export function applyYoutubeRevocation(db: Db, s: Scope, raw: unknown, nowIso: string): { rowsDeleted: number; runsDeleted: number } {
   const r: YtAnalyticsRevocation = YtAnalyticsRevocationSchema.parse(raw);
+  if ((r.workspaceId !== undefined && r.workspaceId !== s.ws) || (r.scopeChannelId !== undefined && r.scopeChannelId !== s.ch)) throw new AppError('SCOPE_VIOLATION', `revocation written for ${r.workspaceId}/${r.scopeChannelId}, not this scope`);
   return db.tx(() => {
     const prev = db.get('SELECT 1 AS x FROM yt_revocations WHERE workspace_id=? AND channel_id=? AND yt_channel=? AND revoked_at=?', [s.ws, s.ch, r.channelId, r.revokedAt]);
     if (prev) return { rowsDeleted: 0, runsDeleted: 0 };

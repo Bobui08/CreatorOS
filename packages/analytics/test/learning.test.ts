@@ -76,4 +76,22 @@ describe('A6 §8 learning hardening: similar videos only, exploration slots, ass
     expect(none.explore).toEqual(['p1', 'p2', 'x', 'p1']);
     expect(none.note).toMatch(/all 4 slots are exploration/);
   });
+
+  it('review finding 6: arms deduped across cohorts, KEEP_MORE weighted over neutral, least-known explored first, rotation, share clamped', () => {
+    const r = learnFromVideos([v('a1', 'tools', 80), v('a2', 'tools', 90), v('a3', 'tools', 85), v('b1', 'weak', 40), v('b2', 'weak', 45), v('b3', 'weak', 50)]);
+    const dup = { ...r, arms: [...r.arms, ...r.arms.map((a) => ({ ...a, cohort: 'other' }))] };
+    const d = allocateSlots(dup, 10, ['p-new', 'p-new']);
+    expect(d.explore).toEqual(['p-new', 'weak']);
+    const keepVsNeutral = { ...r, arms: [{ ...r.arms[0]!, arm: 'k', decision: 'KEEP_MORE' as const }, { ...r.arms[0]!, arm: 'n', decision: 'NO_CLEAR_DIFFERENCE' as const }] };
+    const kn = allocateSlots(keepVsNeutral, 7);
+    expect(kn.exploit.filter((x) => x === 'k').length).toBeGreaterThan(kn.exploit.filter((x) => x === 'n').length);
+    const fewFirst = { ...r, arms: [{ ...r.arms[0]!, arm: 'many', decision: 'NO_CLEAR_DIFFERENCE' as const, counted: 9 }, { ...r.arms[0]!, arm: 'few', decision: 'INSUFFICIENT_DATA' as const, counted: 1 }] };
+    expect(allocateSlots(fewFirst, 10).explore[0]).toBe('few');
+    expect(allocateSlots(fewFirst, 10, [], { cycle: 1 }).explore[0]).toBe('many');
+    for (const bad of [-1, 5, Number.NaN]) {
+      const a = allocateSlots({ ...r, config: { ...r.config, explorationShare: bad } }, 6);
+      expect(a.exploit.length + a.explore.length).toBe(6);
+      expect(a.explore.length).toBeGreaterThanOrEqual(1);
+    }
+  });
 });

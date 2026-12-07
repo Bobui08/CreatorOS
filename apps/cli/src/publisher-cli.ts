@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AtomicSealedFs, DpapiCodec, initPublisherKey, loadPublisherAuthority, publisherKeyState, rotatePublisherKey, SealedFileKeychain, systemClock, renameRetry, type OwnerAuthority, type Principal } from '@wr/core';
-import { ANALYTICS_PROFILE, analyticsConnectionRef, ownUploadedVideoIds, readMyChannel, runAnalyticsSync, UPLOAD_PROFILE, YOUTUBE_ANALYTICS_SCOPES, anchorPublisherScope, preparePublisherCanaryDb, refreshAccess, runCanaryStatus, runCanaryUpload, SyncLiveTransport, connectionRef, connectionSummary, getCanaryBinding, nodeFetch, parseConnection, ytConnect, ytDisconnect, ytVerify, type OauthIo, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, preparePlanImport, sealPlanImport, type PlanImportPrep, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
+import { ANALYTICS_PROFILE, analyticsConnectionRef, ownUploadedVideoIds, readMyChannel, runAnalyticsSync, UPLOAD_PROFILE, YOUTUBE_ANALYTICS_SCOPES, anchorPublisherScope, preparePublisherCanaryDb, refreshAccess, runCanaryStatus, runCanaryUpload, SyncLiveTransport, connectionRef, connectionSummary, getCanaryBinding, nodeFetch, parseConnection, ytConnect, ytDisconnect, ytVerify, type OauthIo, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, preparePlanImport, readInboxJsonFile, sealPlanImport, type PlanImportPrep, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
 import { createLineReader } from './line-reader.ts';
 import { redactDeep, redactSecrets } from './redact.ts';
 export { redactSecrets };
@@ -249,16 +249,12 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
         out({ ok: false, step: cmd, reason: 'PUBLISHER_NOT_ENABLED', problems: rep.problems });
         return 2;
       }
-      const file = path.join(root, 'inbox', `plan-authorization-${planDigest}.json`);
-      let raw: unknown;
-      try {
-        const st = fs.lstatSync(file);
-        if (!st.isFile() || st.size > 4_000_000) throw new Error('not a regular file under 4 MB');
-        raw = JSON.parse(fs.readFileSync(file, 'utf8'));
-      } catch (e) {
-        out({ ok: false, step: cmd, reason: `FILE_UNREADABLE:${(e as Error).message}`.slice(0, 160) });
+      const read = readInboxJsonFile(path.join(root, 'inbox'), `plan-authorization-${planDigest}.json`, 4_000_000);
+      if (!read.ok) {
+        out({ ok: false, step: cmd, reason: `FILE_REFUSED:${read.reason}` });
         return 1;
       }
+      const raw = read.value;
       const authority = loadPublisherAuthority(data, keyCodec);
       const db = openDb(path.join(data, 'publisher.db'));
       try {
@@ -347,7 +343,7 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
         if (prof.kind === 'analytics' && verb === 'disconnect' && before && !raw) {
           let yc = '';
           try { yc = parseConnection(before).channelId; } catch { yc = ''; }
-          if (/^UC[A-Za-z0-9_-]{22}$/.test(yc)) writeOutbox(root, `youtube-analytics-revocation-${ws}-${ch}-${Date.now()}.json`, { schemaVersion: 'wr.yt-analytics-revocation/1', channelId: yc, revokedAt: systemClock.nowIso(), revoke: 'OWNER_DISCONNECT' });
+          if (/^UC[A-Za-z0-9_-]{22}$/.test(yc)) writeOutbox(root, `youtube-analytics-revocation-${ws}-${ch}-${Date.now()}.json`, { schemaVersion: 'wr.yt-analytics-revocation/1', channelId: yc, revokedAt: systemClock.nowIso(), revoke: 'OWNER_DISCONNECT', workspaceId: ws, scopeChannelId: ch });
         }
         return code;
       } finally {

@@ -238,6 +238,43 @@ function readPlainFile(p: string, lst: fs.BigIntStats, max: number): Buffer | st
   }
 }
 
+/**
+ * A6 (review finding 4): one bounded, link-free JSON file from the publisher inbox, with the same checks as inbox
+ * requests (no symlink/junction/hard link, realpath inside, fstat == lstat, bounded read, depth pre-scan). The file
+ * content is never echoed in a reason.
+ */
+export function readInboxJsonFile(dir: string, name: string, max: number, maxDepth = 32): { ok: true; value: unknown } | { ok: false; reason: string } {
+  if (!/^[A-Za-z0-9_.-]{1,120}$/.test(name)) return { ok: false, reason: 'NAME_INVALID' };
+  let dl: fs.Stats;
+  try {
+    dl = fs.lstatSync(dir);
+  } catch {
+    return { ok: false, reason: 'INBOX_MISSING' };
+  }
+  if (dl.isSymbolicLink() || !dl.isDirectory() || !samePath(fs.realpathSync.native(dir), dir)) return { ok: false, reason: 'INBOX_DIR_LINK_REFUSED' };
+  const p = path.join(dir, name);
+  let lst: fs.BigIntStats;
+  try {
+    lst = fs.lstatSync(p, { bigint: true });
+  } catch {
+    return { ok: false, reason: 'NOT_FOUND' };
+  }
+  let r: Buffer | string;
+  try {
+    r = readPlainFile(p, lst, max);
+  } catch {
+    return { ok: false, reason: 'READ_FAILED' };
+  }
+  if (typeof r === 'string') return { ok: false, reason: r };
+  const text = r.toString('utf8');
+  if (!depthWithin(text, maxDepth)) return { ok: false, reason: 'TOO_DEEP' };
+  try {
+    return { ok: true, value: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false, reason: 'JSON_INVALID' };
+  }
+}
+
 /** Nesting pre-scan on the raw text so JSON.parse never sees a deep document. */
 function depthWithin(text: string, max: number): boolean {
   let depth = 0;

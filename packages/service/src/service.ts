@@ -61,6 +61,11 @@ export interface ServiceOptions {
 }
 
 const DEFAULT_WS = 'ws-main';
+/** A6 (review finding 5): exact, anchored match of a publisher revocation file name for one scope. */
+function revocationFileFor(f: string, ws: string, ch: string): boolean {
+  const pre = `youtube-analytics-revocation-${ws}-${ch}-`;
+  return f.startsWith(pre) && /^\d{1,16}\.json$/.test(f.slice(pre.length));
+}
 
 /**
  * The single application service. Dashboard (via HTTP), CLI and MCP all call these methods; every method validates
@@ -513,7 +518,8 @@ export class AppService {
   /** A6 read-only: state (NOT_CONNECTED / INSUFFICIENT_DATA / STALE / REVOKED / OK), raw per-video values, reasons. */
   youtubeAnalytics(p: Principal, ws: string, ch: string) {
     const maintenance = this.maintainYoutubeAnalytics(p, ws, ch);
-    return { ...youtubeAnalyticsStatus(this.yt(), this.sc(ws, ch), this.clock.nowIso()), maintenance };
+    const st = youtubeAnalyticsStatus(this.yt(), this.sc(ws, ch), this.clock.nowIso());
+    return { ...st, ...(maintenance.problems.length ? { reason: `${st.reason}; POLICY MAINTENANCE PROBLEM: ${maintenance.problems[0]}` } : {}), maintenance };
   }
   /**
    * A6 policy maintenance before any analytics read (no network, idempotent): (1) revocation files the publisher wrote
@@ -525,14 +531,15 @@ export class AppService {
     const now = this.clock.nowIso();
     let outbox: string = 'NOT_CONFIGURED';
     const revocations: Array<{ file: string; rowsDeleted: number; runsDeleted: number }> = [];
+    const refused: Array<{ file: string; reason: string }> = [];
     if (this.publisherOutboxDir) {
       try {
-        const files = fs.readdirSync(this.publisherOutboxDir).filter((f) => f.startsWith(`youtube-analytics-revocation-${ws}-${ch}-`) && f.endsWith('.json')).sort();
+        const files = fs.readdirSync(this.publisherOutboxDir).filter((f) => revocationFileFor(f, ws, ch)).sort();
         for (const f of files) {
           try {
             revocations.push({ file: f, ...applyYoutubeRevocation(this.yt(), s, JSON.parse(fs.readFileSync(path.join(this.publisherOutboxDir, f), 'utf8')) as unknown, now) });
           } catch (e) {
-            revocations.push({ file: f, rowsDeleted: 0, runsDeleted: 0, ...{ refused: (e as Error).message.slice(0, 160) } });
+            refused.push({ file: f, reason: (e as Error).message.slice(0, 160) });
           }
         }
         outbox = 'READ';
@@ -543,7 +550,10 @@ export class AppService {
     const retention = enforceYoutubeRetention(this.yt(), s, now);
     const deleted = revocations.reduce((a, r) => a + r.rowsDeleted + r.runsDeleted, 0) + retention.reduce((a, r) => a + r.rowsDeleted + r.runsDeleted, 0);
     if (deleted > 0 || retention.length) this.log(p, { ws, ch }, 'analytics.youtube.policy_purge', 'analytics.db', { revocations: revocations.filter((r) => r.rowsDeleted + r.runsDeleted > 0).length, retentionPurges: retention.length, deleted });
-    return { outbox, revocationsApplied: revocations.filter((r) => r.rowsDeleted + r.runsDeleted > 0), retentionPurges: retention };
+    // review finding 5: a revocation that cannot be applied, or an unreadable outbox, is never silent
+    const problems = [...refused.map((r) => `REVOCATION_REFUSED:${r.file}:${r.reason}`), ...(outbox.startsWith('UNREADABLE') ? [`OUTBOX_${outbox}`] : [])];
+    if (problems.length) this.log(p, { ws, ch }, 'analytics.youtube.policy_problem', 'analytics.db', { problems: problems.slice(0, 10) });
+    return { outbox, revocationsApplied: revocations.filter((r) => r.rowsDeleted + r.runsDeleted > 0), revocationsRefused: refused, retentionPurges: retention, problems };
   }
   /**
    * A6 owner: imports the publisher's outbox files for this scope (revocations first, then syncs in time order). Files
@@ -553,7 +563,7 @@ export class AppService {
     requireOwner(p, 'analytics import');
     const s = this.sc(ws, ch);
     const files = fs.readdirSync(dir).filter((f) => f.startsWith(`youtube-analytics-`) && f.endsWith('.json')).sort();
-    const rev = files.filter((f) => f.startsWith(`youtube-analytics-revocation-${ws}-${ch}-`));
+    const rev = files.filter((f) => revocationFileFor(f, ws, ch));
     const syncs = files.filter((f) => new RegExp(`^youtube-analytics-${ws}-${ch}-\\d{14}\\.json$`).test(f));
     const read = (f: string) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as unknown;
     const out = { revocations: rev.map((f) => ({ file: f, ...applyYoutubeRevocation(this.yt(), s, read(f), this.clock.nowIso()) })), syncs: [] as Array<Record<string, unknown>> };

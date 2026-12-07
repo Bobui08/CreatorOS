@@ -121,16 +121,31 @@ export function learnFromVideos(videos: readonly LearningVideo[], override: Part
  * NO_CLEAR_DIFFERENCE; explore slots (explorationShare, at least 1 when slots >= 2) rotate over arms without a clear
  * result (INSUFFICIENT_DATA, NO_CLEAR_DIFFERENCE, DEPRIORITIZE) and any `newArms` the owner wants tried. Deterministic.
  */
-export function allocateSlots(r: LearningResult, slots: number, newArms: readonly string[] = []): { exploit: string[]; explore: string[]; note: string } {
+export function allocateSlots(r: LearningResult, slots: number, newArms: readonly string[] = [], opts: { cycle?: number } = {}): { exploit: string[]; explore: string[]; note: string } {
   const n = Math.max(0, Math.floor(slots));
-  const explore = n >= 2 ? Math.max(1, Math.round(n * r.config.explorationShare)) : 0;
+  // review finding 6: the share is clamped to [0, 1] (a bad config can never produce negative or extra slots)
+  const raw = r.config.explorationShare;
+  const share = Number.isFinite(raw) ? Math.min(1, Math.max(0, raw)) : LEARNING_DEFAULTS.explorationShare;
+  const explore = n >= 2 ? Math.min(n, Math.max(1, Math.round(n * share))) : 0;
   const exploitN = n - explore;
-  const order = (d: ArmDecision) => ({ KEEP_MORE: 0, NO_CLEAR_DIFFERENCE: 1, INSUFFICIENT_DATA: 2, DEPRIORITIZE: 3 })[d];
-  const ranked = [...r.arms].sort((a, b) => order(a.decision) - order(b.decision) || a.arm.localeCompare(b.arm));
-  const exploitPool = ranked.filter((a) => a.decision === 'KEEP_MORE' || a.decision === 'NO_CLEAR_DIFFERENCE').map((a) => a.arm);
-  const explorePool = [...new Set([...newArms, ...ranked.filter((a) => a.decision !== 'KEEP_MORE').map((a) => a.arm)])];
+  // one arm can appear in several cohorts: decide per arm name once (best decision wins for exploit, counts summed for explore)
+  const uniq = (xs: string[]) => [...new Set(xs)];
+  const counted = new Map<string, number>();
+  for (const a of r.arms) counted.set(a.arm, (counted.get(a.arm) ?? 0) + a.counted);
+  const keep = uniq(r.arms.filter((a) => a.decision === 'KEEP_MORE').map((a) => a.arm)).sort();
+  const neutral = uniq(r.arms.filter((a) => a.decision === 'NO_CLEAR_DIFFERENCE').map((a) => a.arm)).filter((a) => !keep.includes(a)).sort();
+  // KEEP_MORE arms get twice the exploit weight of NO_CLEAR_DIFFERENCE arms
+  const exploitPool = keep.length ? [...keep, ...keep, ...neutral] : neutral;
+  // exploration: new arms first, then the arms with the FEWEST counted videos (the least known), never a KEEP_MORE-only arm
+  const known = uniq(r.arms.filter((a) => a.decision !== 'KEEP_MORE').map((a) => a.arm)).filter((a) => !keep.includes(a));
+  known.sort((a, b) => (counted.get(a) ?? 0) - (counted.get(b) ?? 0) || a.localeCompare(b));
+  const base = uniq([...newArms, ...known]);
+  // optional rotation (e.g. the plan's week number) so consecutive plans explore different arms
+  const rot = base.length ? ((Math.floor(opts.cycle ?? 0) % base.length) + base.length) % base.length : 0;
+  const explorePool = [...base.slice(rot), ...base.slice(0, rot)];
   const fill = (pool: string[], k: number) => (pool.length ? Array.from({ length: k }, (_, i) => pool[i % pool.length]!) : []);
   const exploit = fill(exploitPool, exploitN);
-  const exp = fill(explorePool.length ? explorePool : exploitPool, explore + (exploitPool.length ? 0 : exploitN));
-  return { exploit, explore: exp, note: exploitPool.length ? `${exploit.length} exploit / ${exp.length} explore (${Math.round(r.config.explorationShare * 100)}% exploration)` : `no arm has a usable result yet: all ${exp.length} slots are exploration` };
+  const exp = fill(explorePool.length ? explorePool : uniq(exploitPool), explore + (exploitPool.length ? 0 : exploitN));
+  return { exploit, explore: exp, note: exploitPool.length ? `${exploit.length} exploit / ${exp.length} explore (${Math.round(share * 100)}% exploration)` : `no arm has a usable result yet: all ${exp.length} slots are exploration` };
 }
+
