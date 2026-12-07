@@ -239,18 +239,20 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
     case 'import-plan': {
       // A6 §5: trusted import of an owner plan authorization. The file is untrusted (studio export); the owner types the
       // plan digest here and the shown phrase; only then the publisher key seals a NEW authorization in publisher.db.
-      const [ws = '', ch = '', planDigest = '', file = ''] = a;
-      if (!ID.test(ws) || !ID.test(ch) || !/^[a-f0-9]{64}$/.test(planDigest) || !file || a.length !== 4) {
-        out({ ok: false, step: cmd, reason: 'ARGS_INVALID', usage: 'import-plan <ws> <ch> <planDigest> <exportFile>' });
+      // the launcher allows no path arguments: the agent drops the export as inbox\plan-authorization-<planDigest>.json
+      const [ws = '', ch = '', planDigest = ''] = a;
+      if (!ID.test(ws) || !ID.test(ch) || !/^[a-f0-9]{64}$/.test(planDigest) || a.length !== 3) {
+        out({ ok: false, step: cmd, reason: 'ARGS_INVALID', usage: 'import-plan <ws> <ch> <planDigest>  (reads inbox\\plan-authorization-<planDigest>.json)' });
         return 2;
       }
       if (rep.problems.length) {
         out({ ok: false, step: cmd, reason: 'PUBLISHER_NOT_ENABLED', problems: rep.problems });
         return 2;
       }
+      const file = path.join(root, 'inbox', `plan-authorization-${planDigest}.json`);
       let raw: unknown;
       try {
-        const st = fs.statSync(file);
+        const st = fs.lstatSync(file);
         if (!st.isFile() || st.size > 4_000_000) throw new Error('not a regular file under 4 MB');
         raw = JSON.parse(fs.readFileSync(file, 'utf8'));
       } catch (e) {
@@ -468,7 +470,7 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
       return 0;
     }
     default:
-      out({ ok: false, reason: 'UNKNOWN_COMMAND', commands: ['status', 'key-init', 'key-rotate <currentKeyId>', 'dpapi-probe', 'scope-init <ws> <ch>', 'bind-canary <ws> <ch> <approvalId> <sha256> <assetRightsDigest>', 'record-playback <ws> <ch> <approvalId> <sha256>', 'inbox-reject <requestId>', 'import-plan <ws> <ch> <planDigest> <exportFile>', 'yt-connect <ws> <ch> [--renew]', 'yt-verify <ws> <ch>', 'yt-disconnect <ws> <ch>', 'yt-canary-upload <ws> <ch> <approvalId>', 'yt-canary-status <ws> <ch> <approvalId>', 'yt-analytics-connect <ws> <ch> [--renew]', 'yt-analytics-verify <ws> <ch>', 'yt-analytics-disconnect <ws> <ch>', 'yt-analytics-sync <ws> <ch> [days]'] });
+      out({ ok: false, reason: 'UNKNOWN_COMMAND', commands: ['status', 'key-init', 'key-rotate <currentKeyId>', 'dpapi-probe', 'scope-init <ws> <ch>', 'bind-canary <ws> <ch> <approvalId> <sha256> <assetRightsDigest>', 'record-playback <ws> <ch> <approvalId> <sha256>', 'inbox-reject <requestId>', 'import-plan <ws> <ch> <planDigest>', 'yt-connect <ws> <ch> [--renew]', 'yt-verify <ws> <ch>', 'yt-disconnect <ws> <ch>', 'yt-canary-upload <ws> <ch> <approvalId>', 'yt-canary-status <ws> <ch> <approvalId>', 'yt-analytics-connect <ws> <ch> [--renew]', 'yt-analytics-verify <ws> <ch>', 'yt-analytics-disconnect <ws> <ch>', 'yt-analytics-sync <ws> <ch> [days]'] });
       return 2;
   }
 }

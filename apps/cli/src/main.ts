@@ -204,7 +204,7 @@ export async function runCli(argv: string[], io: CliIo = { out: (s) => process.s
           const out = String(need(flags.out as string | undefined, '--out'));
           const x = svc.exportPlanAuthorization(owner, ws, ch, need(rest[1], 'authId'));
           fs.writeFileSync(out, JSON.stringify(x), { flag: 'wx' });
-          return show({ ok: true, file: out, planId: x.plan.planId, version: x.plan.version, planDigest: x.plan.digest, next: `publisher: import-plan ${ws} ${ch} ${x.plan.digest} <file>` }), 0;
+          return show({ ok: true, file: out, planId: x.plan.planId, version: x.plan.version, planDigest: x.plan.digest, next: `copy the file to <publisher root>\\inbox\\plan-authorization-${x.plan.digest}.json, then in the owner window: Invoke-Pub import-plan ${ws} ${ch} ${x.plan.digest}` }), 0;
         }
         if (sub === 'list') return show(svc.listPlans(owner, ws, ch)), 0;
         break;
