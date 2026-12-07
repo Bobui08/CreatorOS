@@ -1,0 +1,137 @@
+# WR-01.A6 OWNER ONE-PASTE (S14): H.0, T.1 install the S14 update tool into .tools with the CR-A6-07 checks, R.1 retire the
+# kept S12 release (-Mode Retire, journaled), U.1 update to commit 8e28c1f181a6d068b2e706b45f8ee1459c58e639 (A6 completion: analytics paging/retention,
+# --renew re-consent, trusted plan import, output masking, independent-review fixes), U.2 the bounded publisher launcher (CR-A6-08/09, hash-checked).
+# No publisher command is run; nothing is uploaded. Start `powershell.exe -NoProfile` elevated exactly as before.
+# It stops at the first error. It never asks for a password except the Windows credential dialog for wr-publisher.
+. {
+$ErrorActionPreference = 'Stop'
+# H.0 harden THIS elevated shell (unchanged since S7)
+. {
+$sys = [Environment]::SystemDirectory
+if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'not elevated' }
+if ($PSHOME -ne "$sys\WindowsPowerShell\v1.0") { throw "unexpected PSHOME $PSHOME" }
+if (-not ([Environment]::GetCommandLineArgs() | Where-Object { $_ -ieq '-NoProfile' })) { throw 'start the shell with -NoProfile' }
+if (@(Get-ChildItem Env: | Where-Object { $_.Name -match '^(COR_|COMPLUS_)' }).Count) { throw 'CLR profiler/COMPLUS variables are set' }
+$pf = [Environment]::GetFolderPath('ProgramFiles') + '\WindowsPowerShell\Modules'
+foreach ($m in $env:PSModulePath.Split(';') | Where-Object { $_ }) { if ($m.TrimEnd('\') -notin "$PSHOME\Modules", $pf) { throw "module path not admin-only: $m" } }
+$env:PSModulePath = "$PSHOME\Modules"
+$env:PATH = "$sys;$(Split-Path $sys -Parent)"
+$env:PATHEXT = '.COM;.EXE'
+Remove-Item Env:NODE_OPTIONS, Env:NODE_PATH -ErrorAction SilentlyContinue
+$bad = @(Get-Module | Where-Object { $_.Path -and -not $_.Path.StartsWith($PSHOME, [StringComparison]::OrdinalIgnoreCase) -and -not $_.Path.StartsWith("$pf\", [StringComparison]::OrdinalIgnoreCase) })
+if ($bad.Count) { throw "module loaded from a non-admin path: $($bad.Path -join ', ')" }
+foreach ($x in 'icacls.exe','robocopy.exe','cmd.exe','fsutil.exe') { if ((Get-Command $x -CommandType Application).Source -ne "$sys\$x") { throw "$x does not resolve to System32" } }
+"H.0 OK $sys"
+}
+
+$global:WrRoot = 'E:\wr-publisher'
+$global:WrRel = 'E:\Downloads\wr-studio\.tmp\wr-release\8e28c1f181a6d068b2e706b45f8ee1459c58e639'
+$global:WrDigest = '01dab30d27bba68d2e99c5d268463d8fa022732ea4fb8d0356fc3d069e8206ce'
+$global:WrToolSha = 'ae5e64e3f1c81c64c1bdea44543b833d92291e1146b9a9903c609c1fcd6b828a'
+$global:WrLauncherSha = '21fdc5555c71bdd76eab1f28172fb2cd1baa45a409dfcaf4aa27a34c6f60dca6'
+
+# T.1 (CR-A6-07) the update tool: read ONCE from the build, hash-checked in memory, written fresh into the admin-only
+# .tools; never a link or hardlink; .tools and the file writable only by Administrators/SYSTEM; re-hashed before EVERY run.
+function global:Get-WrSha([byte[]]$b) { -join ([Security.Cryptography.SHA256]::Create().ComputeHash($b) | ForEach-Object { $_.ToString('x2') }) }
+function global:Assert-WrAdminOnly([string]$p) {
+  $it = Get-Item -LiteralPath $p -Force
+  if ($it.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "link: $p" }
+  $acl = Get-Acl -LiteralPath $p
+  if ($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne 'S-1-5-32-544') { throw "$p not owned by Administrators" }
+  $w = [Security.AccessControl.FileSystemRights]'Write, AppendData, Delete, DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership, WriteAttributes, WriteExtendedAttributes'
+  foreach ($r in $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
+    if ($r.AccessControlType -eq 'Allow' -and ($r.FileSystemRights -band $w) -and $r.IdentityReference.Value -notin 'S-1-5-32-544','S-1-5-18') { throw "$p is writable by $($r.IdentityReference.Value)" }
+  }
+}
+function global:Assert-WrSingleLink([string]$p) {
+  $sys = [Environment]::SystemDirectory
+  $links = @(& "$sys\fsutil.exe" hardlink list $p)
+  if ($LASTEXITCODE -or $links.Count -ne 1) { throw "hardlink count is not 1 for $p ($($links.Count))" }
+}
+function global:Invoke-WrTool([string[]]$ToolArgs) {
+  $u = "$global:WrRoot\.tools\update-release.ps1"
+  Assert-WrAdminOnly "$global:WrRoot\.tools"; Assert-WrAdminOnly $u; Assert-WrSingleLink $u
+  if ((Get-WrSha ([IO.File]::ReadAllBytes($u))) -ne $global:WrToolSha) { throw 'update-release.ps1 changed since install: stop' }
+  $ps = "$([Environment]::SystemDirectory)\WindowsPowerShell\v1.0\powershell.exe"
+  & $ps -NoProfile -ExecutionPolicy Bypass -File $u @ToolArgs
+  if ($LASTEXITCODE) { throw "update-release.ps1 $($ToolArgs -join ' ') failed ($LASTEXITCODE): run  Invoke-WrTool -Root $global:WrRoot -Mode Resume" }
+}
+. {
+$bytes = [IO.File]::ReadAllBytes("$global:WrRel\app\scripts\native-boundary\cpc\update-release.ps1")
+if ((Get-WrSha $bytes) -ne $global:WrToolSha) { throw 'update-release.ps1 in the build: hash mismatch' }
+$tools = "$global:WrRoot\.tools"
+if (-not (Test-Path -LiteralPath $tools)) { New-Item -ItemType Directory -Path $tools | Out-Null }
+Assert-WrAdminOnly $tools
+$u = "$tools\update-release.ps1"
+if (Test-Path -LiteralPath $u) { Assert-WrAdminOnly $u; Remove-Item -LiteralPath $u -Force }  # a fresh file: never write through an old link
+[IO.File]::WriteAllBytes($u, $bytes)
+Assert-WrAdminOnly $u; Assert-WrSingleLink $u
+'T.1 OK'
+}
+
+# R.1 (CR-A6-06) retire the kept S12 release; the live S13 release must verify first. Journaled: a crash is finished by
+#     Invoke-WrTool -Root $WrRoot -Mode Resume
+. {
+$rec = Get-Content -Raw -LiteralPath "$global:WrRoot\deploy-record.json" | ConvertFrom-Json
+if ($rec.digest -ne 'cab8795373e61cd4500a20623c6df66fcaa0ccbd092af2393da19581cda47d03') { throw "live release is not S13: $($rec.digest)" }
+Invoke-WrTool @('-Root', $global:WrRoot, '-Mode', 'Retire', '-DryRun')
+Invoke-WrTool @('-Root', $global:WrRoot, '-Mode', 'Retire')
+'R.1 OK'
+}
+
+# U.1 release update (journaled; S13 stays as app.prev/runtime.prev for rollback)
+. {
+Invoke-WrTool @('-Root', $global:WrRoot, '-Mode', 'Update', '-Rel', $global:WrRel, '-Digest', $global:WrDigest, '-DryRun')
+Invoke-WrTool @('-Root', $global:WrRoot, '-Mode', 'Update', '-Rel', $global:WrRel, '-Digest', $global:WrDigest)
+'U.1 OK'
+}
+
+# U.2 bounded publisher launcher (CR-A6-08/09): the launcher core is read from the INSTALLED release (admin-only app\),
+# hash-checked, then loaded from memory. Every publisher run: job object (whole tree killed at the end), idle 15 min /
+# total 60 min timeouts, stderr capped and secret-masked, stdout lines secret-masked by the publisher itself.
+. {
+$lb = [IO.File]::ReadAllBytes("$global:WrRoot\app\scripts\native-boundary\cpc\pub-launcher.ps1")
+if ((Get-WrSha $lb) -ne $global:WrLauncherSha) { throw 'pub-launcher.ps1 hash mismatch' }
+$global:WrLauncherCode = [Text.Encoding]::UTF8.GetString($lb).TrimStart([char]0xFEFF)
+function global:Invoke-Pub([Parameter(ValueFromRemainingArguments = $true)][string[]]$cmdArgs) {
+  . ([ScriptBlock]::Create($global:WrLauncherCode))  # the hash-checked launcher core, loaded from memory into this call
+  $Root = $global:WrRoot; $sys = [Environment]::SystemDirectory
+  if (-not ($global:pubSec -is [Security.SecureString])) { $global:pubSec = (Get-Credential -UserName 'wr-publisher' -Message 'wr-publisher').Password }
+  foreach ($a in $cmdArgs) { if ($a -notmatch '^[A-Za-z0-9_.-]{1,80}$') { throw "argument not allowed: $a" } }
+  $psi = New-Object System.Diagnostics.ProcessStartInfo
+  $psi.FileName = "$Root\runtime\node\node.exe"
+  $psi.Arguments = (@("`"$Root\app\apps\cli\src\publisher-entry.ts`"", "`"$Root`"") + $cmdArgs) -join ' '
+  $psi.UserName = 'wr-publisher'; $psi.Domain = '.'; $psi.Password = $global:pubSec
+  $psi.LoadUserProfile = $true; $psi.CreateNoWindow = $true; $psi.WorkingDirectory = "$Root\app"
+  $psi.EnvironmentVariables.Clear()
+  $psi.EnvironmentVariables['SystemRoot'] = (Split-Path $sys -Parent); $psi.EnvironmentVariables['PATH'] = $sys
+  $psi.EnvironmentVariables['TEMP'] = "$Root\data\tmp"; $psi.EnvironmentVariables['TMP'] = "$Root\data\tmp"
+  $r = Invoke-BoundedProcess -Psi $psi -OnLine {
+    param($l, $stdin)
+    $j = $null; try { $j = $l | ConvertFrom-Json } catch { $j = $null }
+    if ($j -and $j.openUrl) {
+      Set-Clipboard -Value ([string]$j.openUrl)
+      Write-Host "CONSENT LINK COPIED. Open your browser, Ctrl+V into the address bar, Enter. Sign in, pick your TEST channel, allow the listed permissions. You have $($j.minutes) minutes." -ForegroundColor Yellow
+      return $true
+    }
+    if ($j -and ($j.step -eq 'authorize' -or $j.step -eq 'subject')) {
+      Write-Host '==== CHECK BEFORE TYPING: this phrase approves exactly this subject ====' -ForegroundColor Yellow
+      Write-Host ($j.subject | ConvertTo-Json -Depth 6)
+      Write-Host "PHRASE: $($j.typeExactly)" -ForegroundColor Yellow
+    } else { Write-Host $l }
+    if ($j -and $j.ask) {
+      if ($j.secret -eq $true) {
+        $s = Read-Host -AsSecureString "Paste $($j.ask) (hidden)"
+        $b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)
+        try { $stdin.WriteLine([Runtime.InteropServices.Marshal]::PtrToStringBSTR($b)) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b); $s.Dispose() }
+      } else { $stdin.WriteLine((Read-Host "Paste $($j.ask)")) }
+    } elseif ($l -match '"typeExactly"') { $stdin.WriteLine((Read-Host 'Type the phrase EXACTLY as shown (anything else = cancel)')) }
+    return $true
+  }
+  if ($r.stderrShown) { Write-Host $r.stderrShown -ForegroundColor DarkYellow }
+  Write-Host "exit=$($r.exitCode) end=$($r.reason) job=$($r.job)"
+}
+'U.2 OK'
+}
+"S14 ADMIN PART DONE. Next: Invoke-Pub yt-verify wr01 yt-canary"
+}

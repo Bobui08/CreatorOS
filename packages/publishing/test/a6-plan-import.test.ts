@@ -8,7 +8,7 @@ import { digest } from '@wr/contracts';
 import { authorizationProblems, FakeClock, OwnerAuthority, revokeAuthorization } from '@wr/core';
 import { fixturePlan } from '@wr/planner';
 import { migrate, openDb, scope, type Db } from '@wr/storage';
-import { tmpDir } from '@wr/testing';
+import { FX_EVIDENCE_CSV, FX_PROFILE_A, fxCandidate, tmpDir } from '@wr/testing';
 import { anchorPublisherScope, buildPlanImportSubmission, preparePlanImport, readInboxJsonFile, sealPlanImport, type PlanImportPrep } from '../src/index.ts';
 import { newService, seedTwoChannels, WS } from '../../../tests/integration/helpers.ts';
 
@@ -168,6 +168,48 @@ describe('A6 plan import: independent-review findings stay fixed', () => {
     expect(go(w.withScope({ pillars: ['ai-tools', 'other'] }))).toThrow(/SCOPE_PILLARS_NOT_FROM_PLAN/);
     const prep = preparePlanImport(w.pub, s, w.sub, { planDigest: w.sub.plan.digest }, w.clock.nowMs());
     expect(prep.state === 'READY' && prep.subject.slotList.map((x) => x.localDate)).toEqual(['2026-12-10', '2026-12-11', '2026-12-12']);
+  });
+
+  it('finding 3: the snapshot descriptive fields of an A3 plan are bound to the pin', async () => {
+    const clock = new FakeClock('2026-12-02T12:00:00.000Z');
+    const { svc } = newService({ clock });
+    const pub: Db = openDb(path.join(tmpDir('wr-pub-'), 'publisher.db'));
+    cleanups.push(() => { pub.close(); svc.close(); });
+    const owner = svc.ownerPrincipal();
+    seedTwoChannels(svc, owner);
+    svc.research.setProfile(owner, WS, CH, { body: FX_PROFILE_A, dataClass: 'FIXTURE' });
+    const im = svc.research.previewImport(owner, WS, CH, { schemaId: 'wr.evidence/1', sourceId: 'manual', content: FX_EVIDENCE_CSV, partialPolicy: 'VALID_ROWS_ONLY' });
+    svc.research.commitImport(owner, WS, CH, im.receipt.importId);
+    const drain = async () => {
+      for (let i = 0, idle = 0; i < 60 && idle < 3; i++) {
+        const c = svc.research.claim('pl', 60_000);
+        if (!c) { idle++; clock.advance(70_000); continue; }
+        idle = 0;
+        await svc.research.execute(c, 'pl');
+      }
+    };
+    await drain();
+    const ev = svc.research.evidence(owner, WS, CH).items.filter((e) => e.freshness.status === 'FRESH' && e.kind === 'pain-point').map((e) => e.evidenceId);
+    for (const [k, t] of ['Run a local model on an old laptop', 'Automate invoices with free tools', 'Five free AI tools compared'].entries())
+      svc.research.proposeCandidate(owner, WS, CH, { candidateId: `c${k + 1}`, body: { ...fxCandidate({ evidenceIds: ev.slice(0, 2) }), format: 'short', title: `FIXTURE: ${t}` } });
+    const run = svc.research.requestRun(owner, WS, CH, { kind: 'EXPORT' });
+    await drain();
+    const runId = (svc.research.job(owner, WS, CH, run.job.id).job.result as { runId: string }).runId;
+    const snap = svc.planner.createSnapshot(owner, WS, CH, runId);
+    const cap = { ownerMinutesPerWeek: 600, minutesPerItem: { short: { value: 90, basis: 'ESTIMATED' as const }, long: { value: 300, basis: 'ESTIMATED' as const } }, maxPostsPerWeek: 3, maxPerDay: 1, maxConcurrentRender: 1, renderMinutesPerDay: 120, safetyMargin: 0.2, bufferDays: 3, demoAvailable: {}, rightsCleared: true };
+    const plan = await svc.planner.proposeMonthlyPlan(owner, WS, CH, { planId: 'a3-pin', snapshotId: snap.snapshotId, startDate: '2026-12-07', days: 14, publishTime: '18:00', platforms: ['youtube'], formats: ['short'], capacity: cap });
+    expect(plan.plan.body.a3!.readiness).toBe('READY');
+    const studioAuth = svc.approvePlan(owner, WS, CH, 'a3-pin', plan.plan.version);
+    const sub = buildPlanImportSubmission(svc.db, s, studioAuth.id);
+    migrate(pub);
+    anchorPublisherScope(pub, clock.nowIso(), s);
+    const go = (x: unknown) => () => preparePlanImport(pub, s, x, { planDigest: sub.plan.digest }, clock.nowMs());
+    expect(preparePlanImport(pub, s, sub, { planDigest: sub.plan.digest }, clock.nowMs()).state).toBe('READY'); // the untouched export is fine
+    const sn = sub.snapshot!;
+    expect(go({ ...sub, snapshot: { ...sn, asOf: '2020-01-01T00:00:00.000Z' } })).toThrow(/SNAPSHOT_METADATA_NOT_PINNED/);
+    expect(go({ ...sub, snapshot: { ...sn, cutoffSemantics: 'forged' } })).toThrow(/SNAPSHOT_METADATA_NOT_PINNED/);
+    expect(go({ ...sub, snapshot: { ...sn, dataClass: sn.dataClass === 'FIXTURE' ? 'REAL' : 'FIXTURE' } })).toThrow(/SNAPSHOT_CLASS_OR_PROFILE_NOT_PINNED/);
+    expect(go({ ...sub, snapshot: { ...sn, profileRevision: sn.profileRevision + 7 } })).toThrow(/SNAPSHOT_CLASS_OR_PROFILE_NOT_PINNED/);
   });
 
   it('finding 7: importing an older version never supersedes a newer one', () => {

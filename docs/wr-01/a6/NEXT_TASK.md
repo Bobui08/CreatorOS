@@ -1,27 +1,26 @@
-# NEXT_TASK (after WR-01.A6)
+# NEXT_TASK (after WR-01.A6 unified completion)
 
-A6 status: **A6_READY_WITH_LIMITATIONS**, waiting for one ChatGPT review. **WR-01.A7 is NOT_STARTED** and must not
-start without the owner's explicit GO.
+A6 status: **A6_READY_WITH_LIMITATIONS** (handoff §0). **WR-01.A7 is NOT_STARTED** and must not start without the
+owner's explicit GO.
 
-## Open owner steps (from A6)
+## Open owner steps (round 5, grouped; commands are given in chat)
 
-1. Round 2: watch the pilot MP4 in full. (T12 sign-out/in done and verified 2026-12-07.)
-2. Round 3: DONE 2026-12-07 (S13 installed, lifecycle OK, read-only consent live, sync refused: 403 accessNotConfigured).
-3. Round 4: DONE 2026-12-07 (API enabled; sync OK: `day` 28 rows of 0, 6 reports NO_ROWS; 280 values imported).
-4. Decide the OAuth mode before the upload refresh token expires (about 2026-12-13).
+1. Watch the V2 master and confirm HUMAN_PLAYBACK (never set automatically).
+2. Antigravity fallback: create the restrictive settings file, then approve the canary digest shown after it.
+3. Elevated: S14 one-paste (`S14_A6_ONE_PASTE.ps1.txt`), then `Invoke-Pub yt-verify wr01 yt-canary`.
+4. Before about 2026-12-13 11:19Z: weekly re-consent with `--renew` (stays in Testing mode; analytics kept).
+5. Decide the W1-1 (Win+V) slot and approve or change the 30-day plan (`CONTENT_PLAN_30D.md`).
+6. Only if 1 to 5 pass and the owner wants it: a separate, exact approval for one private upload.
 
 ## A7 backlog candidates (not approved)
 
-- Trusted plan-authorization import into the sealed publisher DB, so the general dispatcher can run one owner-approved
-  private upload live (would make LIVE_PRIVATE_DISPATCH_VERIFIED possible).
-- A fallback provider with a verified zero-cost path, then one live failover test.
-- Topic research for candidates 2 and 3 (CONTENT_LEARNING_AND_PLAN §5), facts first.
-- Owner decision on public publishing; until then the feedback loop stays NOT_READY.
+- The publisher command that turns one imported plan slot into release approval + intent + private dispatch (the
+  trusted import itself is built in A6), then one live private dispatch: LIVE_PRIVATE_DISPATCH_VERIFIED.
+- After the Antigravity canary: one live failover test (LIVE_FAILOVER_VERIFIED).
+- Owner decision on public publishing; until then the feedback loop stays INSUFFICIENT_DATA.
 - Real scheduling only after public publishing is approved.
-- Publisher network errors: report the sanitized `cause.code` (e.g. ECONNRESET, ETIMEDOUT, ENOTFOUND) next to
-  `FETCH_ERROR:TypeError`. A6 round 4 hit a bare `FETCH_ERROR:TypeError` during the token refresh/readback (before any
-  Analytics request) while the same hosts were reachable from the agent shell; this needs a publisher release, so it was
-  deferred.
+- Publisher network errors: report the sanitized `cause.code` next to `FETCH_ERROR:TypeError` (needs a publisher
+  release).
 
 Still not allowed without separate approval: public upload, real scheduling, OAuth consent-mode change, API audit,
 owner DB v3 migration, remote push.
