@@ -18,7 +18,7 @@ Already done before this GO (the review text predates these):
 | 5 | Analytics depth + learning hardening | PENDING | |
 | 6 | Trusted plan import + general private dispatch | PENDING | owner gates: release deploy, upload approval |
 | 7 | Security CR-A6-06..09, OAuth readiness | PENDING | |
-| 8 | Agent fallback: Antigravity first (owner change 2026-12-07), Codex second | RESEARCH IN_PROGRESS | official-source research to `research/ANTIGRAVITY.md`; nothing installed or signed in |
+| 8 | Agent fallback: Antigravity first (owner change 2026-12-07), Codex second | PROPOSAL READY | `research/ANTIGRAVITY.md`: `agy -p --output-format json --json-schema` headless (re-checked on the official headless page), free Individual plan, Gemini CLI no longer free for personal sign-in. Gaps: no no-tools flag (global deny rules), reported hangs (hard kill at 180 s), quota numbers unpublished. Owner gates: install, sign-in, settings, smoke test; otherwise WAITING_AGENT. |
 | 9 | 30-day plan | PENDING | research input ready |
 | 10 | Final QA + independent review + handoff | PENDING | |
 
