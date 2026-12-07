@@ -1,0 +1,88 @@
+{
+  "state": "OK",
+  "reason": "raw YouTube Analytics values; no derived metrics",
+  "youtubeChannelId": "UCrgeI-SKs7KxgWwgr3c4NKw",
+  "lastSync": {
+    "at": "2026-12-07T08:47:37.999Z",
+    "window": "2026-11-07..2026-12-04",
+    "requests": 7,
+    "stoppedEarly": null,
+    "reports": [
+      {
+        "id": "day",
+        "videoId": null,
+        "status": "OK",
+        "rows": 28,
+        "reason": null
+      },
+      {
+        "id": "video",
+        "videoId": null,
+        "status": "EMPTY",
+        "rows": 0,
+        "reason": "NO_ROWS (no data yet, or below YouTube privacy thresholds)"
+      },
+      {
+        "id": "country",
+        "videoId": null,
+        "status": "EMPTY",
+        "rows": 0,
+        "reason": "NO_ROWS (no data yet, or below YouTube privacy thresholds)"
+      },
+      {
+        "id": "ageGender",
+        "videoId": null,
+        "status": "EMPTY",
+        "rows": 0,
+        "reason": "NO_ROWS (no data yet, or below YouTube privacy thresholds)"
+      },
+      {
+        "id": "trafficSource",
+        "videoId": null,
+        "status": "EMPTY",
+        "rows": 0,
+        "reason": "NO_ROWS (no data yet, or below YouTube privacy thresholds)"
+      },
+      {
+        "id": "device",
+        "videoId": null,
+        "status": "EMPTY",
+        "rows": 0,
+        "reason": "NO_ROWS (no data yet, or below YouTube privacy thresholds)"
+      },
+      {
+        "id": "retention",
+        "videoId": "lX3_A7Sisuw",
+        "status": "EMPTY",
+        "rows": 0,
+        "reason": "NO_ROWS (no data yet, or below YouTube privacy thresholds)"
+      }
+    ]
+  },
+  "authorization": {
+    "checkedAt": "2026-12-07T08:47:37.958Z",
+    "ageDays": 0,
+    "recheckDue": false
+  },
+  "videos": {
+    "window": null,
+    "byVideo": {}
+  },
+  "stored": [
+    {
+      "report": "day",
+      "n": 280,
+      "latest": "2026-12-04"
+    }
+  ],
+  "manualImports": [],
+  "revenue": {
+    "state": "NOT_AVAILABLE",
+    "reason": "monetary analytics scope not requested; no YouTube Partner Program evidence; never estimated"
+  },
+  "definitions": {
+    "views": "YouTube Analytics `views`: since 2025-03-31 every Shorts start or replay counts (not comparable with engagedViews)",
+    "engagedViews": "YouTube Analytics `engagedViews`: the older view definition (kept for Shorts comparisons)"
+  },
+  "revocation": null
+}
