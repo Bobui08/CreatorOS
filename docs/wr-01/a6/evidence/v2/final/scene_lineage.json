@@ -1,0 +1,496 @@
+{
+  "schema": "wr.scene-lineage/1",
+  "compiler": "wr.scene-compiler/2",
+  "bundleSha256": "81ab95934ef877e945e1966d9108120f572fd16e96a88a9155a4bfba38e6dc78",
+  "totalSec": 45.2,
+  "beats": [
+    {
+      "id": "b1-hook",
+      "startSec": 0,
+      "endSec": 3,
+      "template": "shots",
+      "illustration": false
+    },
+    {
+      "id": "b2-reveal",
+      "startSec": 3,
+      "endSec": 10,
+      "template": "shots",
+      "illustration": false
+    },
+    {
+      "id": "b3-compare",
+      "startSec": 10,
+      "endSec": 20.2,
+      "template": "shots",
+      "illustration": false
+    },
+    {
+      "id": "b4-run",
+      "startSec": 20.2,
+      "endSec": 26.2,
+      "template": "shots",
+      "illustration": false
+    },
+    {
+      "id": "b5-start",
+      "startSec": 26.2,
+      "endSec": 35.2,
+      "template": "shots",
+      "illustration": false
+    },
+    {
+      "id": "b6-payoff",
+      "startSec": 35.2,
+      "endSec": 41.2,
+      "template": "shots",
+      "illustration": false
+    },
+    {
+      "id": "b7-cta",
+      "startSec": 41.2,
+      "endSec": 45.2,
+      "template": "shots",
+      "illustration": false
+    }
+  ],
+  "voiceLines": [
+    {
+      "beatId": "b1-hook",
+      "t": 0.15
+    },
+    {
+      "beatId": "b2-reveal",
+      "t": 3.15
+    },
+    {
+      "beatId": "b3-compare",
+      "t": 10.15
+    },
+    {
+      "beatId": "b4-run",
+      "t": 20.35
+    },
+    {
+      "beatId": "b5-start",
+      "t": 26.35
+    },
+    {
+      "beatId": "b6-payoff",
+      "t": 35.35
+    },
+    {
+      "beatId": "b7-cta",
+      "t": 41.35
+    }
+  ],
+  "fitIssues": [],
+  "timing": {
+    "source": "MEASURED_TTS",
+    "retimed": [
+      {
+        "beatId": "b3-compare",
+        "plannedSec": 10,
+        "sec": 10.2,
+        "voiceSec": 2.362
+      }
+    ]
+  },
+  "filesSha256": {
+    "index.html": "50a4996156b1e8fffd741a7dd7b335ad2a9f42581537640b4750a4f9ad0040b8",
+    "audio.json": "41ad0aae94999805335f274e149569a052a3c704b69e3cf1571ee15a60ff5f88",
+    "assets/sample-af-heart.wav": "37066c4822155c36be2eaf9640557cfe4efaa3b3889a0bdf37316f299f93a3a7",
+    "assets/sample-am-michael.wav": "c307440e42f7510e7939adb7dbad277cbbf2a95686f1dacd25c7488b3a63a3c1"
+  },
+  "shots": [
+    {
+      "beatId": "b1-hook",
+      "s": 0,
+      "e": 1.5,
+      "type": "hook_result",
+      "camera": "push_in",
+      "palette": "lime",
+      "transition": "up",
+      "words": 8,
+      "icons": 1,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b1-hook",
+      "s": 1.5,
+      "e": 3,
+      "type": "kinetic",
+      "camera": "still",
+      "palette": "ink",
+      "transition": "wipe",
+      "words": 4,
+      "icons": 2,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b2-reveal",
+      "s": 3,
+      "e": 5.5,
+      "type": "icon_scene",
+      "camera": "pull_out",
+      "palette": "paper",
+      "transition": "zoom",
+      "words": 2,
+      "icons": 2,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b2-reveal",
+      "s": 5.5,
+      "e": 8,
+      "type": "kinetic",
+      "camera": "tilt_up",
+      "palette": "blue",
+      "transition": "fade",
+      "words": 3,
+      "icons": 0,
+      "textOnly": true,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b2-reveal",
+      "s": 8,
+      "e": 10,
+      "type": "checklist",
+      "camera": "pan_left",
+      "palette": "ink",
+      "transition": "up",
+      "words": 10,
+      "icons": 1,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b3-compare",
+      "s": 10,
+      "e": 12.04,
+      "type": "icon_scene",
+      "camera": "push_in",
+      "palette": "coral",
+      "transition": "wipe",
+      "words": 2,
+      "icons": 2,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b3-compare",
+      "s": 12.04,
+      "e": 18.67,
+      "type": "voice_compare",
+      "camera": "still",
+      "palette": "paper",
+      "transition": "zoom",
+      "words": 10,
+      "icons": 1,
+      "textOnly": false,
+      "proof": true,
+      "illustration": false,
+      "events": [
+        12.812,
+        16.062
+      ]
+    },
+    {
+      "beatId": "b3-compare",
+      "s": 18.67,
+      "e": 20.2,
+      "type": "kinetic",
+      "camera": "pull_out",
+      "palette": "ink",
+      "transition": "fade",
+      "words": 4,
+      "icons": 0,
+      "textOnly": true,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b4-run",
+      "s": 20.2,
+      "e": 23.2,
+      "type": "terminal_replay",
+      "camera": "push_in",
+      "palette": "blue",
+      "transition": "up",
+      "words": 0,
+      "icons": 1,
+      "textOnly": false,
+      "proof": true,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b4-run",
+      "s": 23.2,
+      "e": 26.2,
+      "type": "icon_scene",
+      "camera": "pan_right",
+      "palette": "coral",
+      "transition": "wipe",
+      "words": 3,
+      "icons": 2,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b5-start",
+      "s": 26.2,
+      "e": 29.2,
+      "type": "checklist",
+      "camera": "pull_out",
+      "palette": "lime",
+      "transition": "zoom",
+      "words": 9,
+      "icons": 1,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b5-start",
+      "s": 29.2,
+      "e": 32.2,
+      "type": "kinetic",
+      "camera": "tilt_up",
+      "palette": "ink",
+      "transition": "fade",
+      "words": 3,
+      "icons": 0,
+      "textOnly": true,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b5-start",
+      "s": 32.2,
+      "e": 35.2,
+      "type": "icon_scene",
+      "camera": "push_in",
+      "palette": "paper",
+      "transition": "up",
+      "words": 3,
+      "icons": 2,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b6-payoff",
+      "s": 35.2,
+      "e": 38.2,
+      "type": "split",
+      "camera": "pan_left",
+      "palette": "blue",
+      "transition": "wipe",
+      "words": 4,
+      "icons": 2,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b6-payoff",
+      "s": 38.2,
+      "e": 41.2,
+      "type": "icon_scene",
+      "camera": "still",
+      "palette": "ink",
+      "transition": "zoom",
+      "words": 4,
+      "icons": 2,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b7-cta",
+      "s": 41.2,
+      "e": 43.2,
+      "type": "kinetic",
+      "camera": "push_in",
+      "palette": "coral",
+      "transition": "fade",
+      "words": 4,
+      "icons": 1,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b7-cta",
+      "s": 43.2,
+      "e": 45.2,
+      "type": "endcard",
+      "camera": "still",
+      "palette": "paper",
+      "transition": "up",
+      "words": 5,
+      "icons": 1,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    }
+  ],
+  "captions": [
+    {
+      "s": 0.15,
+      "e": 0.85,
+      "text": "This voice?"
+    },
+    {
+      "s": 0.85,
+      "e": 3.004,
+      "text": "Made for zero dollars."
+    },
+    {
+      "s": 3.15,
+      "e": 5.102,
+      "text": "Meet Kokoro: an open-weight"
+    },
+    {
+      "s": 5.102,
+      "e": 7.102,
+      "text": "text-to-speech model with eighty-two"
+    },
+    {
+      "s": 7.102,
+      "e": 9.998,
+      "text": "million parameters."
+    },
+    {
+      "s": 12.812,
+      "e": 15.612,
+      "text": "Heart: “This voice runs on my own computer.”"
+    },
+    {
+      "s": 16.062,
+      "e": 19.362,
+      "text": "Michael: “This voice runs on my own computer.”"
+    },
+    {
+      "s": 10.15,
+      "e": 11.095,
+      "text": "Same sentence."
+    },
+    {
+      "s": 11.095,
+      "e": 12.04,
+      "text": "Two voices."
+    },
+    {
+      "s": 12.04,
+      "e": 12.74,
+      "text": "Listen."
+    },
+    {
+      "s": 20.35,
+      "e": 22.334,
+      "text": "Recorded run: thirty-nine seconds"
+    },
+    {
+      "s": 22.334,
+      "e": 26.15,
+      "text": "total, network blocked, zero attempts."
+    },
+    {
+      "s": 26.35,
+      "e": 28.508,
+      "text": "Step one: pip install kokoro, with"
+    },
+    {
+      "s": 28.508,
+      "e": 31.025,
+      "text": "Python three point ten to three point"
+    },
+    {
+      "s": 31.025,
+      "e": 31.725,
+      "text": "twelve."
+    },
+    {
+      "s": 31.725,
+      "e": 33.882,
+      "text": "Step two: pick A F heart."
+    },
+    {
+      "s": 33.882,
+      "e": 35.49,
+      "text": "Step three: generate."
+    },
+    {
+      "s": 35.35,
+      "e": 37.189,
+      "text": "No extra fee, no subscription."
+    },
+    {
+      "s": 37.189,
+      "e": 41.15,
+      "text": "Just a computer and one download."
+    },
+    {
+      "s": 41.35,
+      "e": 45.15,
+      "text": "Try it, then tell me what you build."
+    }
+  ],
+  "voiceInserts": [
+    {
+      "t": 12.812,
+      "voice": "af_heart",
+      "durSec": 2.8,
+      "src": "assets/sample-af-heart.wav"
+    },
+    {
+      "t": 16.062,
+      "voice": "am_michael",
+      "durSec": 3.3,
+      "src": "assets/sample-am-michael.wav"
+    }
+  ],
+  "capture": {
+    "captureSha256": "bc39ec890d1c1ad32c5386cae59a9d75aa67edd840bac3efb05e7e777ab38ac8",
+    "outputs": [
+      {
+        "voice": "af_heart",
+        "sha256": "37066c4822155c36be2eaf9640557cfe4efaa3b3889a0bdf37316f299f93a3a7",
+        "durationSec": 2.8
+      },
+      {
+        "voice": "am_michael",
+        "sha256": "c307440e42f7510e7939adb7dbad277cbbf2a95686f1dacd25c7488b3a63a3c1",
+        "durationSec": 3.3
+      }
+    ]
+  }
+}

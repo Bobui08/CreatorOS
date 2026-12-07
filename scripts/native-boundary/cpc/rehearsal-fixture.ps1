@@ -122,6 +122,46 @@ try { $o = Run (@('-Root', $R, '-Mode', 'Rollback') + $F) } finally { $fs2.Close
 Rec 'locked-remove-clean-fail' ($o -match 'UPDATE FAIL: could not remove' -and (Cur $R) -eq $d2 -and (Digest $R) -eq $d2) (Short $o)
 cmd.exe /d /c "rmdir /s /q `"$R\app.failed`"" | Out-Null
 
+# A6 CR-A6-06: retire the kept previous release, journaled; partial failures always end in a clean retire or a kept journal
+New-Root $R "$Work\rel1"; $s0 = Snap $R
+$null = Run (@('-Root', $R, '-Mode', 'Update', '-Rel', "$Work\rel2", '-Digest', $d2) + $F)
+$o = Run (@('-Root', $R, '-Mode', 'Update', '-Rel', "$Work\rel1", '-Digest', $d1) + $F)
+Rec 'update-refused-while-prev-kept' ($o -match 'run -Mode Retire first' -and (Cur $R) -eq $d2) (Short $o)
+$o = Run (@('-Root', $R, '-Mode', 'Retire') + $F)
+$rr = Get-Content -Raw -LiteralPath "$R\deploy-record.json" | ConvertFrom-Json
+Rec 'retire' ($o -match 'RETIRE OK' -and (Cur $R) -eq $d2 -and (Digest $R) -eq $d2 -and -not (Test-Path "$R\app.prev") -and -not (Test-Path "$R\runtime.prev") -and -not (Test-Path "$R\.retired") -and -not $rr.PSObject.Properties['previousDigest'] -and $rr.retiredPreviousDigest -eq $d1 -and -not (Test-Path "$R\update-journal.json") -and (Snap $R) -eq $s0) (Short $o)
+$o = Run (@('-Root', $R, '-Mode', 'Rollback') + $F)
+Rec 'rollback-refused-after-retire' ($o -match 'UPDATE FAIL' -and (Cur $R) -eq $d2 -and (Digest $R) -eq $d2) (Short $o)
+$o = Run (@('-Root', $R, '-Mode', 'Update', '-Rel', "$Work\rel1", '-Digest', $d1) + $F)
+Rec 'update-after-retire' ($o -match 'UPDATE OK' -and (Cur $R) -eq $d1 -and (Digest $R) -eq $d1) (Short $o)
+foreach ($at in 'retire-app','retire-runtime','retire-moved') {
+  New-Root $R "$Work\rel1"; $s0 = Snap $R
+  $null = Run (@('-Root', $R, '-Mode', 'Update', '-Rel', "$Work\rel2", '-Digest', $d2) + $F)
+  $o1 = Run (@('-Root', $R, '-Mode', 'Retire', '-FailAt', $at) + $F)
+  $rb = Run (@('-Root', $R, '-Mode', 'Rollback') + $F)
+  $o2 = Run (@('-Root', $R, '-Mode', 'Resume') + $F)
+  Rec "retire-interrupt-$at+resume" ($o1 -match 'INJECTED' -and $rb -match 'Resume first' -and $o2 -match 'RESUME OK' -and (Cur $R) -eq $d2 -and (Digest $R) -eq $d2 -and -not (Test-Path "$R\app.prev") -and -not (Test-Path "$R\runtime.prev") -and -not (Test-Path "$R\.retired") -and -not (Test-Path "$R\update-journal.json") -and (Snap $R) -eq $s0) (Short $o2)
+}
+# a locked file inside runtime.prev: the retire stops with the journal kept, the live release untouched; Resume finishes once unlocked
+New-Root $R "$Work\rel1"; $s0 = Snap $R
+$null = Run (@('-Root', $R, '-Mode', 'Update', '-Rel', "$Work\rel2", '-Digest', $d2) + $F)
+$fs3 = [IO.File]::Open("$R\runtime.prev\node\node.exe", 'Open', 'Read', 'None')
+try { $o1 = Run (@('-Root', $R, '-Mode', 'Retire') + $F); $o1b = Run (@('-Root', $R, '-Mode', 'Resume') + $F) } finally { $fs3.Close() }
+$o2 = Run (@('-Root', $R, '-Mode', 'Resume') + $F)
+Rec 'retire-locked+resume' ($o1 -match 'UPDATE FAIL' -and $o1b -match 'UPDATE FAIL' -and (Digest $R) -eq $d2 -and $o2 -match 'RESUME OK' -and (Cur $R) -eq $d2 -and -not (Test-Path "$R\.retired") -and -not (Test-Path "$R\runtime.prev") -and -not (Test-Path "$R\update-journal.json") -and (Snap $R) -eq $s0) "1: $(Short $o1) | 2: $(Short $o2)"
+# a tampered live release: retire refused, both *.prev kept (they may be the only good release)
+New-Root $R "$Work\rel1"
+$null = Run (@('-Root', $R, '-Mode', 'Update', '-Rel', "$Work\rel2", '-Digest', $d2) + $F)
+Add-Content -LiteralPath "$R\app\src\main.ts" -Value 'tampered'
+$o = Run (@('-Root', $R, '-Mode', 'Retire') + $F)
+Rec 'retire-refused-on-unverified-live' ($o -match 'retire refused' -and (Test-Path "$R\app.prev") -and (Test-Path "$R\runtime.prev") -and -not (Test-Path "$R\update-journal.json")) (Short $o)
+# a junction planted as app.prev: refused, its target never entered
+New-Root $R "$Work\rel1"
+cmd.exe /d /c "mklink /J `"$R\app.prev`" `"$Work\outside`"" | Out-Null
+$o = Run (@('-Root', $R, '-Mode', 'Retire') + $F)
+Rec 'retire-refuses-junction-prev' ($o -match 'link at' -and (Test-Path "$Work\outside\sentinel.txt")) (Short $o)
+cmd.exe /d /c "rmdir `"$R\app.prev`"" | Out-Null
+
 # 9 R.3 inbox freeze (proposal §6 block, root substituted; Guests SID stands in for the agent): agent ACE removed,
 #   OWNER RIGHTS limited to RC, an item with its own protected DACL stops the purge, a junction is not entered
 $IB = "$Work\freeze\inbox"; New-Item -ItemType Directory -Force -Path "$IB\sub" | Out-Null; Set-Content "$IB\a.txt" 'x'

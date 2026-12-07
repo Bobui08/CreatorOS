@@ -1,0 +1,237 @@
+{
+  "version": "wr.creative-qa/1",
+  "kind": "CREATIVE_PACING_QA",
+  "verdict": "FAIL",
+  "limits": {
+    "maxHoldSec": 3.5,
+    "maxProofHoldSec": 6.5,
+    "maxMedianChangeSec": 3,
+    "minDistinctShotTypes": 4,
+    "maxSameTypeRun": 2,
+    "maxWordsPerShot": 12,
+    "maxTextOnlyShare": 0.5,
+    "minProofShare": 0.15,
+    "maxCaptionCps": 20,
+    "minCaptionSec": 0.7,
+    "narrationWps": [
+      2,
+      3.4
+    ],
+    "hookMaxSec": 3,
+    "minPalettes": 3,
+    "minCameras": 3,
+    "maxPixelGapSec": 4,
+    "sceneThreshold": 0.2
+  },
+  "totalSec": 45.2,
+  "shots": 17,
+  "visualEvents": [
+    0,
+    1.5,
+    3,
+    5.5,
+    8,
+    10,
+    12.04,
+    12.81,
+    16.06,
+    18.67,
+    20.2,
+    23.2,
+    26.2,
+    29.2,
+    32.2,
+    35.2,
+    38.2,
+    41.2,
+    43.2
+  ],
+  "checks": [
+    {
+      "id": "max_subject_hold",
+      "status": "PASS",
+      "value": 3,
+      "limit": "<= 3.5 s",
+      "detail": "longest hold at 23.2 s"
+    },
+    {
+      "id": "max_proof_hold",
+      "status": "PASS",
+      "value": 3.25,
+      "limit": "<= 6.5 s (a real demo may hold a little longer)",
+      "detail": ""
+    },
+    {
+      "id": "median_visual_change",
+      "status": "PASS",
+      "value": 2.5,
+      "limit": "<= 3 s",
+      "detail": "19 visual events in 45.2 s"
+    },
+    {
+      "id": "distinct_shot_types",
+      "status": "PASS",
+      "value": 8,
+      "limit": ">= 4",
+      "detail": "hook_result, kinetic, icon_scene, checklist, voice_compare, terminal_replay, split, endcard"
+    },
+    {
+      "id": "max_same_type_run",
+      "status": "PASS",
+      "value": 1,
+      "limit": "<= 2",
+      "detail": ""
+    },
+    {
+      "id": "max_words_on_screen",
+      "status": "PASS",
+      "value": 10,
+      "limit": "<= 12 per shot (captions excluded)",
+      "detail": ""
+    },
+    {
+      "id": "text_only_share",
+      "status": "PASS",
+      "value": 0.16,
+      "limit": "<= 0.5 of the runtime",
+      "detail": ""
+    },
+    {
+      "id": "proof_coverage",
+      "status": "PASS",
+      "value": 0.21,
+      "limit": ">= 0.15 of the runtime, backed by a CLEARED DEMO_CAPTURE",
+      "detail": "receipt cleared"
+    },
+    {
+      "id": "hook_visible_at_0",
+      "status": "PASS",
+      "value": "hook_result (8 words, 1 icons)",
+      "limit": "frame 0 shows the hook; hook ends <= 3 s",
+      "detail": ""
+    },
+    {
+      "id": "caption_cps",
+      "status": "PASS",
+      "value": 18,
+      "limit": "<= 20 chars/s",
+      "detail": ""
+    },
+    {
+      "id": "caption_min_display",
+      "status": "PASS",
+      "value": 0.7,
+      "limit": ">= 0.7 s",
+      "detail": ""
+    },
+    {
+      "id": "narration_pace",
+      "status": "PASS",
+      "value": 2.61,
+      "limit": "2-3.4 words/s",
+      "detail": ""
+    },
+    {
+      "id": "palette_variety",
+      "status": "PASS",
+      "value": 5,
+      "limit": ">= 3 palettes, no equal neighbours",
+      "detail": ""
+    },
+    {
+      "id": "camera_variety",
+      "status": "PASS",
+      "value": 6,
+      "limit": ">= 3 camera moves",
+      "detail": "push_in, still, pull_out, tilt_up, pan_left, pan_right"
+    },
+    {
+      "id": "pixel_scene_gap",
+      "status": "FAIL",
+      "value": 4.5,
+      "limit": "<= 4 s between scene cuts (ffmpeg scene > 0.2)",
+      "detail": "17 cuts measured"
+    }
+  ],
+  "input": {
+    "bundleSha256": "81ab95934ef877e945e1966d9108120f572fd16e96a88a9155a4bfba38e6dc78",
+    "compiler": "wr.scene-compiler/2",
+    "renderedIndexSha256": "50a4996156b1e8fffd741a7dd7b335ad2a9f42581537640b4750a4f9ad0040b8",
+    "mp4": "master.mp4",
+    "pixelChanges": [
+      1.5,
+      3,
+      5.5,
+      10,
+      12,
+      12.75,
+      15.75,
+      18.75,
+      20.25,
+      23.25,
+      26.25,
+      29.25,
+      32.25,
+      35.25,
+      38.25,
+      41.25,
+      43.25
+    ]
+  },
+  "visualStorytelling": {
+    "kind": "VISUAL_STORYTELLING_QA",
+    "status": "REVIEWER_ASSESSMENT_REQUIRED",
+    "reviewer": null,
+    "basis": "contact sheet + full playback",
+    "items": [
+      {
+        "id": "hook_promise",
+        "question": "Does the first second show the result or promise, not a title card?",
+        "rating": null,
+        "note": ""
+      },
+      {
+        "id": "benefit_early",
+        "question": "Is the viewer benefit clear by 5 s?",
+        "rating": null,
+        "note": ""
+      },
+      {
+        "id": "show_not_tell",
+        "question": "Is the main claim shown (real demo, real audio) rather than only stated in text?",
+        "rating": null,
+        "note": ""
+      },
+      {
+        "id": "subject_variety",
+        "question": "Does each shot bring a new subject, not the same card with new words?",
+        "rating": null,
+        "note": ""
+      },
+      {
+        "id": "not_slides",
+        "question": "Would a viewer call this a video rather than a slideshow?",
+        "rating": null,
+        "note": ""
+      },
+      {
+        "id": "readability",
+        "question": "Is every on-screen text readable in the time it is shown, captions included?",
+        "rating": null,
+        "note": ""
+      },
+      {
+        "id": "audio_story",
+        "question": "Do the voice, music and effects support the story (samples audible, no clutter)?",
+        "rating": null,
+        "note": ""
+      },
+      {
+        "id": "payoff_cta",
+        "question": "Does the ending pay off the hook and give one clear next step?",
+        "rating": null,
+        "note": ""
+      }
+    ]
+  }
+}

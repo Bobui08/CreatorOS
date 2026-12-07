@@ -3,6 +3,7 @@
 // root outside Git. No owner DB, no model call, no publish.
 // Usage: node scripts/a6-v2-pipeline.ts --base <new dir> --bundle <bundle.json> --scene <compiled scene dir>
 //          --capture <demo capture dir> --request <id> --source DEV_AGENT_AUTHORED|NATIVE_AGENT [--quality looks|draft]
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { FakeClock } from '@wr/core';
@@ -37,7 +38,17 @@ rc('rr-sfx-lumreels', 'SFX', 'LumReels procedural SFX, generated at render', 'MI
 rc('rr-font-ofl', 'FONT', 'Space Grotesk, Manrope, JetBrains Mono (LumReels engine/fonts/licenses)', 'OFL-1.1', 'https://openfontlicense.org', 'FILE_LICENSE');
 rc('rr-engine-lumreels', 'CODE_ENGINE', 'LumReels 355da733 (MIT) + HyperFrames 0.9.102 (Apache-2.0) + GSAP 3.15.1', 'MIT; Apache-2.0; GSAP Standard no-charge', 'https://gsap.com/standard-license', 'FILE_LICENSE', 'GSAP: no-charge standard license, owner attestation pending');
 const cap = JSON.parse(fs.readFileSync(path.join(capDir, 'capture.json'), 'utf8')) as { receipts: { demo: Record<string, unknown>; voices: Array<Record<string, unknown>> } };
-for (const r of [cap.receipts.demo, ...cap.receipts.voices]) svc.production.addAssetReceipt(owner, WS, CH, r as never);
+// The pilot provenance (WR-authored, given to the agent before the recording) names the DEMO_CAPTURE receipt with a stable
+// id; each recording mints its own id. The recorded receipt is registered under the id the bundle cites, with the capture
+// hash and the recorded id in its source, and the mapping is kept in pipeline-result.json. Agent text is not edited.
+const demoAssets = (bundle.assets as Array<{ kind: string; receiptId: string | null }>).filter((a) => a.kind === 'DEMO_CAPTURE');
+if (demoAssets.length > 1) throw new Error('more than one DEMO_CAPTURE asset in the bundle');
+const recordedDemoId = String(cap.receipts.demo.receiptId);
+const demoId = demoAssets[0]?.receiptId ?? recordedDemoId;
+const captureSha = crypto.createHash('sha256').update(fs.readFileSync(path.join(capDir, 'capture.json'))).digest('hex');
+const demoReceipt = demoId === recordedDemoId ? cap.receipts.demo : { ...cap.receipts.demo, receiptId: demoId, source: `${String(cap.receipts.demo.source)}; recorded receipt ${recordedDemoId}, capture.json sha256 ${captureSha}` };
+const demoMapping = { bundleReceiptId: demoId, recordedReceiptId: recordedDemoId, captureSha256: captureSha };
+for (const r of [demoReceipt, ...cap.receipts.voices]) svc.production.addAssetReceipt(owner, WS, CH, r as never);
 const scene: Array<{ path: string; content: string; encoding?: 'base64' }> = [];
 const walk = (rel: string) => {
   for (const e of fs.readdirSync(path.join(sceneDir, rel), { withFileTypes: true })) {
@@ -53,7 +64,7 @@ svc.production.createRequest(owner, WS, CH, {
   pilotAuth: { grantedBy: 'DEV_TASK_A4', scope: 'production-only, no publish', note: `A6 V2 shots pilot (${source}), isolated workspace` },
   contentKey: `pilot:${requestId}`, claimIds: bundle.claims.map((c: { id: string }) => c.id), language: 'en-US',
   format: { aspect: '9:16', width: 1080, height: 1920, fps: 30, targetSec: [30, 60] }, brandStyle: 'multi-palette: lime, ink, paper, blue, coral',
-  receipts: { demo: String(cap.receipts.demo.receiptId), rights: ['rr-voice-kokoro', 'rr-music-lumreels', 'rr-sfx-lumreels', 'rr-font-ofl', 'rr-engine-lumreels', ...cap.receipts.voices.map((v) => String(v.receiptId))] },
+  receipts: { demo: demoId, rights: ['rr-voice-kokoro', 'rr-music-lumreels', 'rr-sfx-lumreels', 'rr-font-ofl', 'rr-engine-lumreels', ...cap.receipts.voices.map((v) => String(v.receiptId))] },
   budget: { maxModelCalls: 0, maxRenderMin: 20, maxDiskMB: 800 }, enginePin: { name: 'lumreels', head: HEAD, version: '0.1.0' },
   creative: { source, bundle, scene }, quality: (flag('--quality') as 'looks' | 'draft' | undefined) ?? 'looks',
 });
@@ -69,6 +80,6 @@ for (let i = 0, idle = 0; i < 60 && idle < 4; i++) {
   log.push(`${String(c.payload.stage)}#${c.fence} -> ${r} (${((Date.now() - s0) / 1000).toFixed(1)} s)`);
   console.log(log.at(-1));
 }
-const out = { wallSec: +((Date.now() - t0) / 1000).toFixed(1), log, status: svc.production.status(owner, WS, CH, requestId), artifacts: svc.production.artifacts(owner, WS, CH, requestId), receipts: svc.production.receipts(owner, WS, CH, requestId) };
+const out = { demoMapping, wallSec: +((Date.now() - t0) / 1000).toFixed(1), log, status: svc.production.status(owner, WS, CH, requestId), artifacts: svc.production.artifacts(owner, WS, CH, requestId), receipts: svc.production.receipts(owner, WS, CH, requestId) };
 fs.writeFileSync(path.join(BASE, 'pipeline-result.json'), JSON.stringify(out, null, 1));
 console.log(JSON.stringify(out.status, null, 1).slice(0, 2500));

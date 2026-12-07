@@ -1,0 +1,2 @@
+PASS retire-locked+resume: 1: powershell.exe : UPDATE FAIL: could not move runtime.prev into .retired (locked item?): journal kept, close it and run / -Mode Resume.  | 2: RESUME journal state=RETIRING step=1 / RESUME OK digest=fc4bd86b924ef83de5cc9b51d3abb34708a1c9dc505fe5cb6427162ea653acbd
+REHEARSAL 34/34 PASS

@@ -1,0 +1,66 @@
+{
+  "schema": "wr.a6-v2-render-summary/1",
+  "source": "NATIVE_AGENT (Claude call 1 + one focused revision call 2)",
+  "master": {
+    "sha256": "3a9c0f1d3bfe61f754649d021ef9716a053eea66f00e47ee5f335c83467dad93",
+    "bytes": 15016357,
+    "durationSec": 45.2,
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "quality": "looks",
+    "location": "local media root, not in Git"
+  },
+  "contactSheetSha256": "f16b47306550417dead95bcba8ddd155857675a5140157f89ea71ff1f828c1db",
+  "technicalQa": "PASS",
+  "contentQa": "HUMAN_PLAYBACK_REQUIRED",
+  "reviewReady": {
+    "reviewReady": true,
+    "release": "HUMAN_PLAYBACK_PENDING"
+  },
+  "offlineGuard": "ENFORCED",
+  "voiceInserts": {
+    "status": "APPLIED",
+    "reason": "2 recorded sample(s) mixed in; loudness corrected 0.1 dB",
+    "inserts": [
+      {
+        "t": 12.812,
+        "src": "assets/sample-af-heart.wav",
+        "sha256": "37066c4822155c36be2eaf9640557cfe4efaa3b3889a0bdf37316f299f93a3a7",
+        "gainDb": -1
+      },
+      {
+        "t": 16.062,
+        "src": "assets/sample-am-michael.wav",
+        "sha256": "c307440e42f7510e7939adb7dbad277cbbf2a95686f1dacd25c7488b3a63a3c1",
+        "gainDb": -1
+      }
+    ],
+    "gainDb": 0.1,
+    "lufsAfter": -14.1,
+    "truePeakAfterDbtp": -1,
+    "engineMasterSha256": "751dca51b59ea6f078d81a36e1d436f4923da3a1922262caecea1ee89058c202",
+    "videoStreamSha256": "42e2bf2a28c2d2f39c10646e658c80f94d87e45449c0b941511d821447844cfb"
+  },
+  "demoReceiptMapping": {
+    "bundleReceiptId": "demo-capture",
+    "recordedReceiptId": "demo-kokoro-mxd2vomh",
+    "captureSha256": "bc39ec890d1c1ad32c5386cae59a9d75aa67edd840bac3efb05e7e777ab38ac8"
+  },
+  "timing": {
+    "pass1DraftWallSec": 281.3,
+    "pass2LooksWallSec": 304.8,
+    "pass2RenderMs": 263824
+  },
+  "humanPlayback": "PENDING (owner); never auto-passed",
+  "remaster": {
+    "status": "NOT_NEEDED",
+    "reason": "true peak within limit",
+    "truePeakBeforeDbtp": -1,
+    "truePeakAfterDbtp": -1,
+    "lufsAfter": -14.1,
+    "gainDb": null,
+    "engineMasterSha256": null,
+    "videoStreamSha256": null
+  }
+}

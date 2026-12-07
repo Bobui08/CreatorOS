@@ -7,9 +7,12 @@ import path from 'node:path';
 import { AtomicSealedFs, DpapiCodec, initPublisherKey, loadPublisherAuthority, publisherKeyState, rotatePublisherKey, SealedFileKeychain, systemClock, renameRetry, type OwnerAuthority, type Principal } from '@wr/core';
 import { ANALYTICS_PROFILE, analyticsConnectionRef, ownUploadedVideoIds, readMyChannel, runAnalyticsSync, UPLOAD_PROFILE, YOUTUBE_ANALYTICS_SCOPES, anchorPublisherScope, preparePublisherCanaryDb, refreshAccess, runCanaryStatus, runCanaryUpload, SyncLiveTransport, connectionRef, connectionSummary, getCanaryBinding, nodeFetch, parseConnection, ytConnect, ytDisconnect, ytVerify, type OauthIo, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
 import { createLineReader } from './line-reader.ts';
+import { redactDeep, redactSecrets } from './redact.ts';
+export { redactSecrets };
 import { migrate, openDb, scope, type Db, type Scope } from '@wr/storage';
 
-const out = (o: unknown) => process.stdout.write(JSON.stringify(o) + '\n');
+// CR-A6-08: every line the publisher prints passes the secret mask (errors can echo tokens, codes or upload ids)
+const out = (o: unknown) => process.stdout.write(JSON.stringify(redactDeep(o)) + '\n');
 const ID = /^[a-z0-9_-]{1,64}$/;
 
 function readRecord(root: string): { pubSid: string; agentSid: string; digest: string } {

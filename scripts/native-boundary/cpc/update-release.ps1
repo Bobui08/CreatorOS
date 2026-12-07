@@ -6,9 +6,14 @@
 #   -Mode Rollback : swap *.prev back after verifying it against record.previousDigest.
 #   -Mode Resume   : finish or undo an interrupted Update, or finish an interrupted Rollback, from update-journal.json
 #                    (always ends on a verified release; idempotent: safe to run again after a crash inside Resume).
+#   -Mode Retire   : A6 CR-A6-06: delete the kept previous release (app.prev/runtime.prev) before the next update, journaled:
+#                    the live release must verify first; both *.prev move into .retired (so a half-deleted tree can never
+#                    look like a rollback target), .retired is deleted, then the record drops previousDigest (kept as
+#                    retiredPreviousDigest). A crash or a locked file at any point leaves the RETIRING journal; Update and
+#                    Rollback refuse until -Mode Resume finishes the retire (the live release is never touched).
 param(
   [Parameter(Mandatory)][string]$Root,
-  [ValidateSet('Update','Rollback','Resume')][string]$Mode = 'Update',
+  [ValidateSet('Update','Rollback','Resume','Retire')][string]$Mode = 'Update',
   [string]$Rel = '',
   [string]$Digest = '',
   [switch]$DryRun,
@@ -75,6 +80,26 @@ function Restore-Prev {
 function Clear-Failed { foreach ($d in 'app','runtime') { Remove-Tree "$Root\$d.failed" } }
 # P read+execute on the live release; re-applied on every forward completion, including Resume (review P3-2)
 function Grant-Pub { if (-not $Fixture) { foreach ($d in 'app','runtime') { icacls.exe "$Root\$d" /grant "*$($rec.pubSid):(OI)(CI)(RX)" | Out-Null; if ($LASTEXITCODE) { Fail "icacls $d $LASTEXITCODE" } } } }
+function Complete-RetireRecord {
+  if ($rec.PSObject.Properties['previousDigest']) {
+    $rec | Add-Member -NotePropertyName retiredPreviousDigest -NotePropertyValue ([string]$rec.previousDigest) -Force
+    $rec.PSObject.Properties.Remove('previousDigest'); Save-Record $rec
+  }
+}
+# moves every remaining *.prev into .retired, then deletes .retired; never touches app/runtime
+function Invoke-RetireMoves([int]$step) {
+  if (-not (Test-Path -LiteralPath "$Root\.retired")) { New-Item -ItemType Directory -Path "$Root\.retired" | Out-Null }
+  elseif (Test-Link "$Root\.retired") { Fail "link at $Root\.retired" }
+  foreach ($d in 'app','runtime') {
+    if (-not (Test-Path -LiteralPath "$Root\$d.prev")) { continue }
+    if (Test-Path -LiteralPath "$Root\.retired\$d") { Fail "both $d.prev and .retired\$d exist: stop and inspect" }
+    try { Move-Checked "$Root\$d.prev" "$Root\.retired\$d" } catch { Fail "could not move $d.prev into .retired (locked item?): journal kept, close it and run -Mode Resume. $($_.Exception.Message)" }
+    $step++; Save-Journal @{ state = 'RETIRING'; step = $step; from = [string]$rec.digest; to = [string]$rec.digest }
+    Inject "retire-$d"
+  }
+  Inject 'retire-moved'
+  Remove-Tree "$Root\.retired"
+}
 function Set-RecordDigest([string]$to, [string]$from) { $rec | Add-Member -NotePropertyName previousDigest -NotePropertyValue $from -Force; $rec.digest = $to; Save-Record $rec }
 
 # ---------- common guards ----------
@@ -108,6 +133,11 @@ if ($Mode -eq 'Resume') {
     # swap finished but grants/record not: complete forward only if the new release verifies, else undo
     if ((Get-Digest $Root) -eq $jr.to) { Grant-Pub; Set-RecordDigest $jr.to $jr.from }
     else { Restore-Prev }
+  } elseif ($jr.state -eq 'RETIRING') {
+    # finish the retire forward, but only while the live release still verifies (it is the only release left)
+    if ((Get-Digest $Root) -ne $jr.to) { Fail 'live release does not verify: retire NOT finished, *.prev and .retired kept; stop and inspect' }
+    Invoke-RetireMoves ([int]$jr.step)
+    Complete-RetireRecord
   } elseif ($jr.state -eq 'ROLLBACK') {
     # finish an interrupted rollback forward; the record moves only after the restored release verifies
     Restore-Prev
@@ -136,6 +166,24 @@ if ($Mode -eq 'Resume') {
   "RESUME OK digest=$got"; return
 }
 if (Test-Path -LiteralPath $JournalPath) { Fail 'update-journal.json exists: run -Mode Resume first' }
+
+# ---------- Retire (CR-A6-06) ----------
+if ($Mode -eq 'Retire') {
+  if (Test-Path -LiteralPath "$Root\.retired") { Fail '.retired exists without a journal: stop and inspect' }
+  $parts = @('app','runtime' | Where-Object { Test-Path -LiteralPath "$Root\$_.prev" })
+  if (-not $parts.Count) { 'RETIRE nothing to do'; return }
+  foreach ($d in $parts) { if (Test-Link "$Root\$d.prev") { Fail "link at $Root\$d.prev" }; Assert-Owner "$Root\$d.prev" }
+  if ((Get-Digest $Root) -ne $rec.digest) { Fail 'installed release does not match the record: retire refused (the kept previous release may be the only good one)' }
+  "PLAN retire previous release $($rec.previousDigest) ($($parts -join ', ')); live $($rec.digest) verified"
+  if ($DryRun) { return }
+  Save-Journal @{ state = 'RETIRING'; step = 0; from = [string]$rec.digest; to = [string]$rec.digest }
+  Invoke-RetireMoves 0
+  Complete-RetireRecord
+  if ((Get-Digest $Root) -ne $rec.digest) { Fail 'live release changed during retire: journal kept; stop and inspect' }
+  Remove-Item -LiteralPath $JournalPath -Force
+  if ((Get-Snapshot) -ne $snap0) { Fail 'publisher state changed during retire' }
+  "RETIRE OK digest=$($rec.digest) (rollback no longer available)"; return
+}
 
 # ---------- Rollback ----------
 if ($Mode -eq 'Rollback') {
@@ -166,7 +214,8 @@ if ($Digest -eq $rec.digest) { Fail 'same digest: nothing to update' }
 if (-not (Test-Path -LiteralPath $Rel) -or (Test-Link $Rel)) { Fail 'release dir missing or a link' }
 # a release must contain no reparse point at all (Stage 1 materializes links); refuse before copying anything
 if (@(Get-ChildItem -LiteralPath $Rel -Recurse -Force -Attributes ReparsePoint -ErrorAction Stop).Count) { Fail 'link inside the release: refuse' }
-foreach ($p in "$Root\.staging","$Root\app.prev","$Root\runtime.prev") { if (Test-Path -LiteralPath $p) { Fail "$p exists: remove it first (cmd /d /c rmdir /s /q)" } }
+foreach ($p in "$Root\.staging","$Root\.retired") { if (Test-Path -LiteralPath $p) { Fail "$p exists: stop and inspect" } }
+foreach ($p in "$Root\app.prev","$Root\runtime.prev") { if (Test-Path -LiteralPath $p) { Fail "$p exists: run -Mode Retire first" } }
 if ((Get-Digest $Root) -ne $rec.digest) { Fail 'installed release does not match the record: investigate before updating' }
 "PLAN update $($rec.digest) -> $Digest"
 if ($DryRun) { return }

@@ -14,12 +14,12 @@ if (!/^[A-Za-z]:\\[A-Za-z0-9_.\\-]+$/.test(root) || !self.toLowerCase().startsWi
   process.exit(2);
 }
 installResolveGuard(app);
-const { runPublisherCli } = await import('./publisher-cli.ts');
+const { runPublisherCli, redactSecrets } = await import('./publisher-cli.ts');
 try {
   process.exitCode = await runPublisherCli(root, process.argv.slice(3));
 } catch (e) {
   // the launcher reads stdout only: an uncaught error must still leave one JSON line (ledger gap after bind-canary)
   const err = e as Error;
-  process.stdout.write(JSON.stringify({ ok: false, reason: 'UNCAUGHT_ERROR', error: `${err?.name ?? 'Error'}: ${String(err?.message ?? e)}`.replace(/[\r\n]+/g, ' ').slice(0, 200) }) + '\n');
+  process.stdout.write(JSON.stringify({ ok: false, reason: 'UNCAUGHT_ERROR', error: redactSecrets(`${err?.name ?? 'Error'}: ${String(err?.message ?? e)}`).replace(/[\r\n]+/g, ' ').slice(0, 200) }) + '\n');
   process.exitCode = 3;
 }

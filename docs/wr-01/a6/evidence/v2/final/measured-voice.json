@@ -1,0 +1,12 @@
+{
+  "source": "LumReels voice-meta.json of render attempt attempt-1-prun-9bwtpapmcnft (Kokoro af_heart, local)",
+  "measuredVoiceSec": {
+    "b1-hook": 1.937,
+    "b2-reveal": 4.88,
+    "b3-compare": 2.362,
+    "b4-run": 4.465,
+    "b5-start": 8.271,
+    "b6-payoff": 4.045,
+    "b7-cta": 1.666
+  }
+}

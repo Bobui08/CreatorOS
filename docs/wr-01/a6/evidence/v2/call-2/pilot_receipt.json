@@ -1,0 +1,135 @@
+{
+  "plan": {
+    "exe": "~\\.local\\bin\\claude.exe",
+    "version": "2.1.333",
+    "argv": [
+      "-p",
+      "<brief 17564 chars sha256 adfdce2cc472812a…>",
+      "--model",
+      "claude-sonnet-5-5",
+      "--system-prompt",
+      "\"You write short-video creative bundles. Reply with one JSON object that matches the given schema. Use only the facts provided; do not invent data, statistics or quotes.\"",
+      "--tools",
+      "\"\"",
+      "--strict-mcp-config",
+      "--setting-sources",
+      "project",
+      "--settings",
+      "{\"disableAllHooks\":true}",
+      "--disable-slash-commands",
+      "--no-session-persistence",
+      "--max-turns",
+      "2",
+      "--output-format",
+      "json",
+      "--json-schema",
+      "<schema 5752 chars sha256 793e49af64c81f3b…>",
+      "--max-budget-usd",
+      "0.5"
+    ],
+    "model": "claude-sonnet-5-5",
+    "auth": {
+      "loggedIn": true,
+      "authMethod": "claude.ai",
+      "apiProvider": "firstParty",
+      "subscriptionType": "team"
+    },
+    "billing": "existing claude.ai subscription quota (no API key, no extra usage); --max-budget-usd is a post-hoc cap only",
+    "tools": "none (--tools \"\" --strict-mcp-config --disable-slash-commands)",
+    "cwd": "fresh empty temp dir, deleted after the call; minimal env allowlist",
+    "revision": {
+      "of": "v2-claude-call-1",
+      "previousBundleSha256": "f81b5a48ca3459870679698d72c7b7f20a8590ccf6f4c88a1ec34acaeb3fd797",
+      "previousCallDigest": "719250a9fd6d99a65f7b48a0a7a53388052f5cfb41c50fb5dcac01ea981cb97e",
+      "problems": [
+        "bundle: beat b3-compare: voice_compare shot without voiceSamples",
+        "b1-hook shot 1 (hook_result @0s): word \"No subscription\" is 15 chars > 14",
+        "b3-compare shot 1 (voice_compare @0s): word \"Both run locally\" is 16 chars > 14",
+        "b3-compare: voice_compare needs voiceSamples for both recorded voices (has 0)",
+        "b5-start shot 1 (checklist @0s): 11 on-screen words > 10",
+        "b5-start: narration has text the voice will read literally (af_heart); write it as spoken words",
+        "creative pacing max_proof_hold: 10 (limit <= 6.5 s (a real demo may hold a little longer))"
+      ]
+    },
+    "limits": {
+      "inputChars": 17564,
+      "maxInputChars": 20000,
+      "commandLineChars": 26393,
+      "maxCommandLineChars": 30000,
+      "maxOutputBytes": 24000,
+      "timeoutMs": 180000,
+      "maxTurns": 2,
+      "calls": 1,
+      "repairs": 0
+    },
+    "inputSha256": "adfdce2cc472812a7af234deb47d24a50f04d83ea7e523682e642dc303cd1728",
+    "approvalDigest": "a5debceb7c92368f9d9a3c76c25a3663d17281f0d836344ae90aaeda444b3a04",
+    "gateProblemsWithoutApproval": [
+      "no owner approval for this exact command"
+    ],
+    "argvPreflight": {
+      "ok": true,
+      "detail": "argv accepted (no credentials: Not logged in · Please run /login)"
+    }
+  },
+  "outcome": "OK",
+  "calls": 1,
+  "receipt": {
+    "provider": "claude-code-cli",
+    "cliVersion": "2.1.333",
+    "model": "claude-sonnet-5-5",
+    "digest": "a5debceb7c92368f9d9a3c76c25a3663d17281f0d836344ae90aaeda444b3a04",
+    "inputSha256": "adfdce2cc472812a7af234deb47d24a50f04d83ea7e523682e642dc303cd1728",
+    "inputChars": 17564,
+    "auth": {
+      "authMethod": "claude.ai",
+      "apiProvider": "firstParty",
+      "subscriptionType": "team"
+    },
+    "argv": [
+      "-p",
+      "<input sha256 adfdce2cc472812a…>",
+      "--model",
+      "claude-sonnet-5-5",
+      "--system-prompt",
+      "You write short-video creative bundles. Reply with one JSON object that matches the given schema. Use only the facts provided; do not invent data, statistics or quotes.",
+      "--tools",
+      "",
+      "--strict-mcp-config",
+      "--setting-sources",
+      "project",
+      "--settings",
+      "{\"disableAllHooks\":true}",
+      "--disable-slash-commands",
+      "--no-session-persistence",
+      "--max-turns",
+      "2",
+      "--output-format",
+      "json",
+      "--json-schema",
+      "{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"schemaVersion\":{\"type\":\"string\",\"const\":\"wr.creative-bundle/1\"},\"title\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":120},\"hook\":{\"type\":\"object\",\"properties\":{\"text\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200},\"startSec\":{\"type\":\"number\",\"const\":0},\"endSec\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"required\":[\"text\",\"startSec\",\"endSec\"],\"additionalProperties\":false},\"audienceHypothesis\":{\"type\":\"string\",\"maxLength\":400},\"claims\":{\"maxItems\":20,\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[a-z0-9][a-z0-9_-]{0,63}$\"},\"text\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":400},\"sourceIds\":{\"maxItems\":10,\"type\":\"array\",\"items\":{\"type\":\"string\",\"maxLength\":120}},\"kind\":{\"type\":\"string\",\"enum\":[\"ESSENTIAL\",\"SUPPORTING\"]}},\"required\":[\"id\",\"text\",\"sourceIds\",\"kind\"],\"additionalProperties\":false}},\"claimsDemonstration\":{\"type\":\"boolean\"},\"voice\":{\"type\":\"object\",\"properties\":{\"speaker\":{\"type\":\"string\",\"maxLength\":60},\"lines\":{\"maxItems\":40,\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"beatId\":{\"type\":\"string\",\"pattern\":\"^[a-z0-9][a-z0-9_-]{0,63}$\"},\"text\":{\"type\":\"string\",\"maxLength\":600}},\"required\":[\"beatId\",\"text\"],\"additionalProperties\":false}}},\"required\":[\"speaker\",\"lines\"],\"additionalProperties\":false},\"beats\":{\"minItems\":1,\"maxItems\":30,\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[a-z0-9][a-z0-9_-]{0,63}$\"},\"startSec\":{\"type\":\"number\",\"minimum\":0},\"endSec\":{\"type\":\"number\",\"exclusiveMinimum\":0},\"purpose\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200},\"visual\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":600},\"motion\":{\"type\":\"string\",\"maxLength\":300},\"transition\":{\"type\":\"string\",\"maxLength\":120},\"narration\":{\"type\":\"string\",\"maxLength\":600},\"caption\":{\"type\":\"string\",\"maxLength\":200},\"assets\":{\"maxItems\":12,\"type\":\"array\",\"items\":{\"type\":\"string\",\"pattern\":\"^[a-z0-9][a-z0-9_-]{0,63}$\"}},\"sfx\":{\"maxItems\":8,\"type\":\"array\",\"items\":{\"type\":\"string\",\"maxLength\":60}},\"layout\":{\"type\":\"object\",\"properties\":{\"template\":{\"type\":\"string\",\"enum\":[\"title\",\"stat\",\"bullets\",\"terminal\",\"waveform\",\"steps\",\"endcard\"]},\"heading\":{\"type\":\"string\",\"maxLength\":70},\"sub\":{\"type\":\"string\",\"maxLength\":110},\"items\":{\"maxItems\":5,\"type\":\"array\",\"items\":{\"type\":\"string\",\"maxLength\":70}},\"illustration\":{\"type\":\"boolean\"}},\"required\":[\"template\",\"heading\",\"sub\",\"items\",\"illustration\"],\"additionalProperties\":false},\"shots\":{\"minItems\":1,\"maxItems\":6,\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"at\":{\"type\":\"number\",\"minimum\":0},\"type\":{\"type\":\"string\",\"enum\":[\"hook_result\",\"kinetic\",\"icon_scene\",\"voice_compare\",\"terminal_replay\",\"split\",\"checklist\",\"endcard\"]},\"heading\":{\"type\":\"string\",\"maxLength\":60},\"words\":{\"maxItems\":8,\"type\":\"array\",\"items\":{\"type\":\"string\",\"maxLength\":24}},\"items\":{\"maxItems\":4,\"type\":\"array\",\"items\":{\"type\":\"string\",\"maxLength\":60}},\"icons\":{\"maxItems\":4,\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"cloud\",\"pc\",\"coin\",\"lock\",\"wifi_off\",\"mic\",\"speaker\",\"check\",\"cross\",\"download\",\"terminal\",\"chip\",\"card\",\"clock\",\"folder\",\"sparkle\"]}},\"strike\":{\"type\":\"boolean\"},\"camera\":{\"type\":\"string\",\"enum\":[\"still\",\"push_in\",\"pull_out\",\"pan_left\",\"pan_right\",\"tilt_up\"]},\"illustration\":{\"type\":\"boolean\"}},\"required\":[\"at\",\"type\",\"heading\",\"words\",\"items\",\"icons\",\"strike\",\"camera\",\"illustration\"],\"additionalProperties\":false}}},\"required\":[\"id\",\"startSec\",\"endSec\",\"purpose\",\"visual\",\"motion\",\"transition\",\"narration\",\"caption\",\"assets\",\"sfx\"],\"additionalProperties\":false}},\"music\":{\"type\":\"object\",\"properties\":{\"style\":{\"type\":\"string\",\"maxLength\":60},\"gain\":{\"type\":\"number\",\"minimum\":0,\"maximum\":1}},\"required\":[\"style\",\"gain\"],\"additionalProperties\":false},\"safeZones\":{\"type\":\"object\",\"properties\":{\"topPx\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":600},\"bottomPx\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":800},\"sidePx\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":300}},\"required\":[\"topPx\",\"bottomPx\",\"sidePx\"],\"additionalProperties\":false},\"cta\":{\"type\":\"string\",\"maxLength\":200},\"disclosures\":{\"maxItems\":8,\"type\":\"array\",\"items\":{\"type\":\"string\",\"maxLength\":120}},\"assets\":{\"maxItems\":40,\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[a-z0-9][a-z0-9_-]{0,63}$\"},\"kind\":{\"type\":\"string\",\"enum\":[\"VOICE\",\"MUSIC\",\"SFX\",\"FONT\",\"IMAGE\",\"FOOTAGE\",\"DEMO_CAPTURE\",\"CODE_ENGINE\"]},\"description\":{\"type\":\"string\",\"maxLength\":200},\"receiptId\":{\"anyOf\":[{\"type\":\"string\",\"pattern\":\"^[a-z0-9][a-z0-9_-]{0,63}$\"},{\"type\":\"null\"}]}},\"required\":[\"id\",\"kind\",\"description\",\"receiptId\"],\"additionalProperties\":false}},\"direction\":{\"type\":\"object\",\"properties\":{\"story\":{\"type\":\"string\",\"maxLength\":300},\"hook\":{\"type\":\"string\",\"maxLength\":300},\"visual\":{\"type\":\"string\",\"maxLength\":300},\"motion\":{\"type\":\"string\",\"maxLength\":300},\"camera\":{\"type\":\"string\",\"maxLength\":300},\"proof\":{\"type\":\"string\",\"maxLength\":300},\"voice\":{\"type\":\"string\",\"maxLength\":300},\"captions\":{\"type\":\"string\",\"maxLength\":300},\"musicSfx\":{\"type\":\"string\",\"maxLength\":300},\"payoff\":{\"type\":\"string\",\"maxLength\":300}},\"required\":[\"story\",\"hook\",\"visual\",\"motion\",\"camera\",\"proof\",\"voice\",\"captions\",\"musicSfx\",\"payoff\"],\"additionalProperties\":false},\"voiceSamples\":{\"maxItems\":3,\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"outputId\":{\"type\":\"string\",\"pattern\":\"^[a-z0-9][a-z0-9_-]{0,63}$\"},\"beatId\":{\"type\":\"string\",\"pattern\":\"^[a-z0-9][a-z0-9_-]{0,63}$\"}},\"required\":[\"outputId\",\"beatId\"],\"additionalProperties\":false}}},\"required\":[\"schemaVersion\",\"title\",\"hook\",\"audienceHypothesis\",\"claims\",\"claimsDemonstration\",\"voice\",\"beats\",\"music\",\"safeZones\",\"cta\",\"disclosures\",\"assets\"],\"additionalProperties\":false}",
+      "--max-budget-usd",
+      "0.5"
+    ],
+    "startedAt": "2026-12-07T10:04:42.336Z",
+    "durationMs": 40574,
+    "exitCode": 0,
+    "timedOut": false,
+    "outcome": "OK",
+    "reason": "ok",
+    "outputSha256": "12bc020f3515c4e8dc17bad7a01c2150d7108d8281d1897f9d1a511f1961bab2",
+    "outputBytes": 10940,
+    "usage": {
+      "inputTokens": 2,
+      "outputTokens": 7096,
+      "cacheCreationTokens": 8645,
+      "cacheReadTokens": 3438,
+      "listPriceUsd": 0.1058878,
+      "costBasis": "list"
+    },
+    "cliSubtype": "success",
+    "stderrTail": null
+  },
+  "bundleValid": true,
+  "bundleIssues": []
+}
