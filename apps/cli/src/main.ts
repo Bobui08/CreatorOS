@@ -51,7 +51,7 @@ const USAGE = `wr — WR Studio (SIMULATION MODE; live publishing and live agent
   wr worker [--max-jobs N] [--idle-exit-ms N] run a standalone worker in the foreground
   wr channel list | show <ch> | create --file <json> | create-sample | edit <ch> --file <json> | pause <ch> | unpause <ch>
   wr plan propose <ch> <planId> (--file <json> | --fixture --start YYYY-MM-DD --days N)
-  wr plan show <ch> <planId> [--version N] | approve <ch> <planId> <version> | revoke <ch> <authId>
+  wr plan show <ch> <planId> [--version N] | approve <ch> <planId> <version> | revoke <ch> <authId> | export-authorization <ch> <authId> --out <file>
   wr run <ch> <planId> --simulate [--slot <slotId>] [--no-publish]
   wr jobs list <ch> [--state S] | show <ch> <jobId> | pause|resume|retry|cancel|resolve-permission|mark-manual-done <ch> <jobId>
   wr agent status [--discover] | reconnect <provider>
@@ -199,6 +199,13 @@ export async function runCli(argv: string[], io: CliIo = { out: (s) => process.s
         if (sub === 'show') return show(svc.getPlan(owner, ws, ch, need(rest[1], 'planId'), flags.version ? Number(flags.version) : undefined)), 0;
         if (sub === 'approve') return show(svc.approvePlan(owner, ws, ch, need(rest[1], 'planId'), Number(need(rest[2], 'version')))), 0;
         if (sub === 'revoke') return show(svc.revoke(owner, ws, ch, need(rest[1], 'authId'))), 0;
+        if (sub === 'export-authorization') {
+          // A6 §5: file for the publisher's `import-plan` (untrusted there; the publisher prints the digest to type)
+          const out = String(need(flags.out as string | undefined, '--out'));
+          const x = svc.exportPlanAuthorization(owner, ws, ch, need(rest[1], 'authId'));
+          fs.writeFileSync(out, JSON.stringify(x), { flag: 'wx' });
+          return show({ ok: true, file: out, planId: x.plan.planId, version: x.plan.version, planDigest: x.plan.digest, next: `publisher: import-plan ${ws} ${ch} ${x.plan.digest} <file>` }), 0;
+        }
         if (sub === 'list') return show(svc.listPlans(owner, ws, ch)), 0;
         break;
       }

@@ -26,7 +26,7 @@ export function probeSchemaVersion(file: string): number {
   }
 }
 import { discoverProviders, providerCircuit, reconnectProvider, resolvePermission } from '@wr/agents';
-import { getIntent, isA5Intent, listIntents, reconcileIntent, SimPlatform, regateIntent, setIntentState } from '@wr/publishing';
+import { buildPlanImportSubmission, getIntent, isA5Intent, listIntents, reconcileIntent, SimPlatform, regateIntent, setIntentState } from '@wr/publishing';
 import { applyYoutubeRevocation, enforceYoutubeRetention, importStudioCsv, importYoutubeSync, listSnapshots, openAnalyticsStore, youtubeAnalyticsStatus } from '@wr/analytics';
 import { DEFAULT_SCENARIO, executeJob, planDag, runContext, slotUtc, latestRelease, type Scenario } from './workflow.ts';
 import { ResearchService } from './research-service.ts';
@@ -233,6 +233,16 @@ export class AppService {
   }
   getPlan(_p: Principal, ws: string, ch: string, planId: string, version?: number) {
     return getPlan(this.db, this.sc(ws, ch), planId, version);
+  }
+  /**
+   * A6 §5: the untrusted export file for the publisher's `import-plan` (plan, approval facts, pinned snapshot; no seal).
+   * Owner only; it creates no authority: the publisher re-derives everything and the owner confirms there.
+   */
+  exportPlanAuthorization(p: Principal, ws: string, ch: string, authorizationId: string) {
+    requireOwner(p, 'plan authorization export');
+    const sub = buildPlanImportSubmission(this.db, this.sc(ws, ch), authorizationId);
+    this.log(p, { ws, ch }, 'plan.export_authorization', authorizationId, { planId: sub.plan.planId, version: sub.plan.version, planDigest: sub.plan.digest });
+    return sub;
   }
   approvePlan(p: Principal, ws: string, ch: string, planId: string, version: number) {
     requireOwner(p, 'plan approval');

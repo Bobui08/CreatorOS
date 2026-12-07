@@ -12,6 +12,7 @@ export * from './live/youtube-oauth.ts';
 export * from './live/youtube-analytics.ts';
 export * from './native/trusted-binding.ts';
 export * from './native/scope-anchor.ts';
+export * from './native/plan-import.ts';
 export * from './native/private-canary.ts';
 export * from './native/inbox.ts';
 export * from './native/startup.ts';

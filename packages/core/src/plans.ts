@@ -173,6 +173,8 @@ function windowUtc(body: PlanBody): { startMs: number; endMs: number } {
 }
 
 const sealInput = (a: { id: string; ws: string; ch: string; scopeDigest: string; expiresAt: string }) => ({ ...a, actor: 'owner', purpose: 'wr.authorization/1' });
+/** A6 plan import: the same seal input as an owner approval, so the publisher's sealed import passes authorizationProblems. */
+export const authorizationSealInput = sealInput;
 
 /**
  * Owner approval: seals the immutable plan digest + scope with the owner key (HMAC). Requires the owner principal.

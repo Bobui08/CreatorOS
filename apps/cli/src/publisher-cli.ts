@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AtomicSealedFs, DpapiCodec, initPublisherKey, loadPublisherAuthority, publisherKeyState, rotatePublisherKey, SealedFileKeychain, systemClock, renameRetry, type OwnerAuthority, type Principal } from '@wr/core';
-import { ANALYTICS_PROFILE, analyticsConnectionRef, ownUploadedVideoIds, readMyChannel, runAnalyticsSync, UPLOAD_PROFILE, YOUTUBE_ANALYTICS_SCOPES, anchorPublisherScope, preparePublisherCanaryDb, refreshAccess, runCanaryStatus, runCanaryUpload, SyncLiveTransport, connectionRef, connectionSummary, getCanaryBinding, nodeFetch, parseConnection, ytConnect, ytDisconnect, ytVerify, type OauthIo, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
+import { ANALYTICS_PROFILE, analyticsConnectionRef, ownUploadedVideoIds, readMyChannel, runAnalyticsSync, UPLOAD_PROFILE, YOUTUBE_ANALYTICS_SCOPES, anchorPublisherScope, preparePublisherCanaryDb, refreshAccess, runCanaryStatus, runCanaryUpload, SyncLiveTransport, connectionRef, connectionSummary, getCanaryBinding, nodeFetch, parseConnection, ytConnect, ytDisconnect, ytVerify, type OauthIo, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, preparePlanImport, sealPlanImport, type PlanImportPrep, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
 import { createLineReader } from './line-reader.ts';
 import { redactDeep, redactSecrets } from './redact.ts';
 export { redactSecrets };
@@ -236,6 +236,62 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
         process.stdin.pause();
       }
     }
+    case 'import-plan': {
+      // A6 §5: trusted import of an owner plan authorization. The file is untrusted (studio export); the owner types the
+      // plan digest here and the shown phrase; only then the publisher key seals a NEW authorization in publisher.db.
+      const [ws = '', ch = '', planDigest = '', file = ''] = a;
+      if (!ID.test(ws) || !ID.test(ch) || !/^[a-f0-9]{64}$/.test(planDigest) || !file || a.length !== 4) {
+        out({ ok: false, step: cmd, reason: 'ARGS_INVALID', usage: 'import-plan <ws> <ch> <planDigest> <exportFile>' });
+        return 2;
+      }
+      if (rep.problems.length) {
+        out({ ok: false, step: cmd, reason: 'PUBLISHER_NOT_ENABLED', problems: rep.problems });
+        return 2;
+      }
+      let raw: unknown;
+      try {
+        const st = fs.statSync(file);
+        if (!st.isFile() || st.size > 4_000_000) throw new Error('not a regular file under 4 MB');
+        raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+      } catch (e) {
+        out({ ok: false, step: cmd, reason: `FILE_UNREADABLE:${(e as Error).message}`.slice(0, 160) });
+        return 1;
+      }
+      const authority = loadPublisherAuthority(data, keyCodec);
+      const db = openDb(path.join(data, 'publisher.db'));
+      try {
+        migrate(db);
+        const s = scope(ws, ch);
+        let prep: PlanImportPrep;
+        try {
+          prep = preparePlanImport(db, s, raw, { planDigest }, systemClock.nowMs());
+        } catch (e) {
+          out({ ok: false, step: cmd, reason: (e as Error).message.slice(0, 400) });
+          return 1;
+        }
+        if (prep.state === 'ALREADY_IMPORTED') {
+          out({ ok: true, step: cmd, state: 'ALREADY_IMPORTED', authorizationId: prep.authorization.id, expiresAt: prep.authorization.expiresAt });
+          return 0;
+        }
+        out({ step: 'subject', subject: prep.subject, typeExactly: prep.phrase });
+        const typed = await readLine();
+        const owner = authority.mintOwner('owner-console');
+        let auth;
+        try {
+          auth = sealPlanImport(db, systemClock, authority, owner, s, prep, typed);
+        } catch (e) {
+          out({ ok: false, step: cmd, reason: (e as Error).message.slice(0, 200) });
+          return 1;
+        }
+        const res = { ok: true, step: cmd, authorizationId: auth.id, planId: prep.subject.planId, version: prep.subject.version, planDigest: prep.subject.planDigest, expiresAt: auth.expiresAt, keyId: authority.keyId, authorizesUpload: false };
+        writeOutbox(root, `plan-import-${ws}-${ch}-${auth.id}.json`, res);
+        out(res);
+        return 0;
+      } finally {
+        db.close();
+        process.stdin.pause();
+      }
+    }
     case 'yt-connect':
     case 'yt-verify':
     case 'yt-disconnect':
@@ -412,7 +468,7 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
       return 0;
     }
     default:
-      out({ ok: false, reason: 'UNKNOWN_COMMAND', commands: ['status', 'key-init', 'key-rotate <currentKeyId>', 'dpapi-probe', 'scope-init <ws> <ch>', 'bind-canary <ws> <ch> <approvalId> <sha256> <assetRightsDigest>', 'record-playback <ws> <ch> <approvalId> <sha256>', 'inbox-reject <requestId>', 'yt-connect <ws> <ch> [--renew]', 'yt-verify <ws> <ch>', 'yt-disconnect <ws> <ch>', 'yt-canary-upload <ws> <ch> <approvalId>', 'yt-canary-status <ws> <ch> <approvalId>', 'yt-analytics-connect <ws> <ch> [--renew]', 'yt-analytics-verify <ws> <ch>', 'yt-analytics-disconnect <ws> <ch>', 'yt-analytics-sync <ws> <ch> [days]'] });
+      out({ ok: false, reason: 'UNKNOWN_COMMAND', commands: ['status', 'key-init', 'key-rotate <currentKeyId>', 'dpapi-probe', 'scope-init <ws> <ch>', 'bind-canary <ws> <ch> <approvalId> <sha256> <assetRightsDigest>', 'record-playback <ws> <ch> <approvalId> <sha256>', 'inbox-reject <requestId>', 'import-plan <ws> <ch> <planDigest> <exportFile>', 'yt-connect <ws> <ch> [--renew]', 'yt-verify <ws> <ch>', 'yt-disconnect <ws> <ch>', 'yt-canary-upload <ws> <ch> <approvalId>', 'yt-canary-status <ws> <ch> <approvalId>', 'yt-analytics-connect <ws> <ch> [--renew]', 'yt-analytics-verify <ws> <ch>', 'yt-analytics-disconnect <ws> <ch>', 'yt-analytics-sync <ws> <ch> [days]'] });
       return 2;
   }
 }
