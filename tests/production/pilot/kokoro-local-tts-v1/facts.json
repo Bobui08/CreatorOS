@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "wr.pilot-facts/1",
+  "note": "Only these facts may appear as claims. Wording was checked against the sources on 2026-12-07. Opinions of the authors are marked as such.",
+  "facts": [
+    { "id": "f1", "text": "Kokoro-82M is an open-weight text-to-speech model with 82 million parameters.", "sourceIds": ["hf-kokoro"], "kind": "ESSENTIAL" },
+    { "id": "f2", "text": "Kokoro's weights are released under the Apache-2.0 license; the model card says it can be deployed anywhere from production environments to personal projects.", "sourceIds": ["hf-kokoro"], "kind": "ESSENTIAL" },
+    { "id": "f3", "text": "The model card lists 8 languages and 54 voices for Kokoro v1.0.", "sourceIds": ["hf-kokoro"], "kind": "SUPPORTING" },
+    { "id": "f4", "text": "The Python package installs with: pip install kokoro. It needs Python 3.10, 3.11 or 3.12.", "sourceIds": ["pypi-kokoro", "gh-kokoro"], "kind": "ESSENTIAL" },
+    { "id": "f5", "text": "For English, espeak-ng is used as a fallback for words not in the dictionary; on Windows it is installed from an .msi file.", "sourceIds": ["gh-kokoro"], "kind": "SUPPORTING" },
+    { "id": "f6", "text": "Basic use: create KPipeline(lang_code='a') for American English and pick a voice such as af_heart; the audio comes out at 24,000 Hz.", "sourceIds": ["gh-kokoro"], "kind": "SUPPORTING" },
+    { "id": "f7", "text": "The model card says Kokoro was trained only on permissive or non-copyrighted audio, a few hundred hours of it.", "sourceIds": ["hf-kokoro"], "kind": "SUPPORTING" },
+    { "id": "f8", "text": "The authors say Kokoro gives quality comparable to larger models while being significantly faster and more cost-efficient (the authors' claim, not tested here).", "sourceIds": ["hf-kokoro"], "kind": "SUPPORTING" },
+    { "id": "f9", "text": "The model card warns that websites using the Kokoro name are not affiliated with the project.", "sourceIds": ["hf-kokoro"], "kind": "SUPPORTING" },
+    { "id": "f10", "text": "The narration in this video was generated locally with Kokoro (voice am_michael) on one Windows PC, offline, with no paid API.", "sourceIds": ["wr-voice-receipt"], "kind": "ESSENTIAL" }
+  ],
+  "forbidden": [
+    "No comparison with any paid voice service (no first-hand evidence).",
+    "No speed, hardware-requirement or quality numbers beyond the facts above.",
+    "No claim that this video is a screen recording; terminal and waveform panels are illustrations.",
+    "No views, growth, income or performance promises."
+  ]
+}

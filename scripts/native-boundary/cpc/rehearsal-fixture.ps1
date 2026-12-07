@@ -103,6 +103,24 @@ Rec 'journal-exists' ($o -match 'Resume first' -and (Cur $R) -eq $d1) ''
 Remove-Item -LiteralPath "$R\update-journal.json"
 $o = Run (@('-Root', $R, '-Mode', 'Update', '-Rel', "$Work\rel2", '-Digest', ('0' * 64)) + $F)
 Rec 'wrong-digest' ($o -match 'approved digest' -and (Cur $R) -eq $d1 -and (Digest $R) -eq $d1) ''
+# A6 S0: a failed staging cleans itself (no .staging, no journal) and the next correct update just works
+Rec 'wrong-digest-cleans-staging' (-not (Test-Path "$R\.staging") -and -not (Test-Path "$R\update-journal.json")) ''
+$o = Run (@('-Root', $R, '-Mode', 'Update', '-Rel', "$Work\rel2", '-Digest', $d2) + $F)
+Rec 'update-after-failed-staging' ($o -match 'UPDATE OK' -and (Cur $R) -eq $d2 -and (Digest $R) -eq $d2) (Short $o)
+$null = Run (@('-Root', $R, '-Mode', 'Rollback') + $F)
+# A6 S0: the release's app ROOT replaced by a junction (the TOCTOU the re-check closes): refused, outside untouched
+New-Rel "$Work\rel4" '4'; $d4 = Digest "$Work\rel4"; cmd.exe /d /c "rmdir /s /q `"$Work\rel4\app`"" | Out-Null
+cmd.exe /d /c "mklink /J `"$Work\rel4\app`" `"$Work\outside`"" | Out-Null
+$o = Run (@('-Root', $R, '-Mode', 'Update', '-Rel', "$Work\rel4", '-Digest', $d4) + $F)
+Rec 'rel-app-root-junction' ($o -match 'UPDATE FAIL' -and (Cur $R) -eq $d1 -and (Digest $R) -eq $d1 -and -not (Test-Path "$R\.staging") -and -not (Test-Path "$R\update-journal.json") -and (Test-Path "$Work\outside\sentinel.txt")) (Short $o)
+cmd.exe /d /c "rmdir `"$Work\rel4\app`"" | Out-Null
+# A6 S0: a locked item in a stale app.failed: the rollback ends in a clean, readable result (no NativeCommandError)
+$null = Run (@('-Root', $R, '-Mode', 'Update', '-Rel', "$Work\rel2", '-Digest', $d2) + $F)
+New-Item -ItemType Directory -Force -Path "$R\app.failed" | Out-Null; Set-Content "$R\app.failed\held.txt" 'x'
+$fs2 = [IO.File]::Open("$R\app.failed\held.txt", 'Open', 'Read', 'None')
+try { $o = Run (@('-Root', $R, '-Mode', 'Rollback') + $F) } finally { $fs2.Close() }
+Rec 'locked-remove-clean-fail' ($o -match 'UPDATE FAIL: could not remove' -and (Cur $R) -eq $d2 -and (Digest $R) -eq $d2) (Short $o)
+cmd.exe /d /c "rmdir /s /q `"$R\app.failed`"" | Out-Null
 
 # 9 R.3 inbox freeze (proposal §6 block, root substituted; Guests SID stands in for the agent): agent ACE removed,
 #   OWNER RIGHTS limited to RC, an item with its own protected DACL stops the purge, a junction is not entered

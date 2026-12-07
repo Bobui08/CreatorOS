@@ -4,9 +4,9 @@
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import readline from 'node:readline';
 import { AtomicSealedFs, DpapiCodec, initPublisherKey, loadPublisherAuthority, publisherKeyState, rotatePublisherKey, SealedFileKeychain, systemClock, renameRetry, type OwnerAuthority, type Principal } from '@wr/core';
 import { anchorPublisherScope, preparePublisherCanaryDb, refreshAccess, runCanaryStatus, runCanaryUpload, SyncLiveTransport, connectionRef, connectionSummary, getCanaryBinding, nodeFetch, parseConnection, ytConnect, ytDisconnect, ytVerify, type OauthIo, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
+import { createLineReader } from './line-reader.ts';
 import { migrate, openDb, scope, type Db, type Scope } from '@wr/storage';
 
 const out = (o: unknown) => process.stdout.write(JSON.stringify(o) + '\n');
@@ -31,13 +31,9 @@ function writeOutbox(root: string, name: string, body: unknown) {
   fs.writeFileSync(tmp, JSON.stringify(body, null, 2), { flag: 'wx' });
   renameRetry(tmp, f);
 }
-// one shared reader: a second readline on the same stdin could lose lines the first one already buffered
-let lines: AsyncIterator<string> | null = null;
-async function readLine(): Promise<string> {
-  lines ??= readline.createInterface({ input: process.stdin, terminal: false })[Symbol.asyncIterator]();
-  const n = await lines.next();
-  return n.done ? '' : String(n.value).slice(0, 200);
-}
+// one shared reader: a second readline on the same stdin could lose lines the first one already buffered.
+// A6 S0: reads time out after OWNER_READ_TIMEOUT_MS (returns '', fails closed) so a stuck launcher never hangs forever.
+const readLine = createLineReader(process.stdin);
 
 /** Human playback is a SEPARATE explicit owner statement (review P2-3), never implied by the binding phrase. */
 async function confirmPlayback(db: Db, authority: OwnerAuthority, owner: Principal, s: Scope, approvalId: string, sha: string): Promise<string> {

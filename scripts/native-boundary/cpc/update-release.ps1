@@ -47,7 +47,17 @@ function Save-Record($rec) {
   ($rec | ConvertTo-Json -Compress) | Set-Content -LiteralPath $t -Encoding UTF8; Move-Item -LiteralPath $t -Destination $f -Force
   if (-not $Fixture) { icacls.exe $f /grant "*$($rec.pubSid):(R)" | Out-Null; if ($LASTEXITCODE) { Fail "icacls deploy-record $LASTEXITCODE" } }
 }
-function Remove-Tree([string]$p) { if (Test-Path -LiteralPath $p) { cmd.exe /d /c "rmdir /s /q `"$p`"" 2>$null; if (Test-Path -LiteralPath $p) { Fail "could not remove $p (locked or admin-locked item); stop and inspect" } } }
+# A6 S0 (S7 review P2): rmdir's own stderr is discarded INSIDE cmd (2>nul) and the call runs under Continue, so a locked
+# item can never surface as a PowerShell NativeCommandError under Stop; the Test-Path after it is the only verdict.
+function Remove-Tree([string]$p) {
+  if (-not (Test-Path -LiteralPath $p)) { return }
+  $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  try { cmd.exe /d /c "rmdir /s /q `"$p`" 2>nul" | Out-Null } finally { $ErrorActionPreference = $old }
+  if (Test-Path -LiteralPath $p) { Fail "could not remove $p (locked or admin-locked item); stop and inspect" }
+}
+# A6 S0 (S7 review P2): a failed staging leaves nothing behind (no .staging, no STAGING journal), so the next approved
+# update can run; nothing outside .staging was touched yet at this point.
+function Stop-Staging([string]$m) { Remove-Tree "$Root\.staging"; if (Test-Path -LiteralPath $JournalPath) { Remove-Item -LiteralPath $JournalPath -Force }; Fail $m }
 function Move-Checked([string]$a, [string]$b) { if (Test-Link $a) { Fail "link at $a" }; [IO.Directory]::Move($a, $b) }
 # Idempotent restore (review P2-5/P2-6): for each part whose <part>.prev exists, the part in place (if any) is set aside
 # as <part>.failed, then <part>.prev is moved back. The FILESYSTEM, not a step counter, is the source of truth, so a
@@ -163,11 +173,15 @@ if ($DryRun) { return }
 Save-Journal @{ state = 'STAGING'; step = 0; from = $rec.digest; to = $Digest }
 New-Item -ItemType Directory -Path "$Root\.staging" | Out-Null
 foreach ($d in 'app','runtime') {
+  # A6 S0 (S7 review P2): $Rel is agent-writable; re-check the source root right before copying (robocopy follows a
+  # junction at the SOURCE ROOT even with /XJ). The staged digest below is still the authority over the bytes.
+  if (-not (Test-Path -LiteralPath "$Rel\$d" -PathType Container) -or (Test-Link "$Rel\$d") -or (Test-Link $Rel)) { Stop-Staging "release $d missing or a link at copy time" }
   robocopy.exe "$Rel\$d" "$Root\.staging\$d" /E /XJ /COPY:DT /DCOPY:T /R:0 /W:0 /NP /NFL /NDL /NJH /NJS | Out-Null
-  if ($LASTEXITCODE -ge 8) { Fail "robocopy $d exit $LASTEXITCODE" }
+  if ($LASTEXITCODE -ge 8) { Stop-Staging "robocopy $d exit $LASTEXITCODE" }
 }
 Inject 'stage'
-if ((Get-Digest "$Root\.staging") -ne $Digest) { Fail 'staged bytes do not match the approved digest' }
+$sd = try { Get-Digest "$Root\.staging" } catch { Stop-Staging "staged copy unreadable: $($_.Exception.Message)" }
+if ($sd -ne $Digest) { Stop-Staging 'staged bytes do not match the approved digest' }
 Save-Journal @{ state = 'SWAPPING'; step = 0; from = $rec.digest; to = $Digest }
 $steps = @(@("$Root\app","$Root\app.prev"), @("$Root\runtime","$Root\runtime.prev"), @("$Root\.staging\app","$Root\app"), @("$Root\.staging\runtime","$Root\runtime"))
 for ($i = 0; $i -lt 4; $i++) {

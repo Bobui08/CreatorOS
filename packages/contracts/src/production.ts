@@ -18,6 +18,23 @@ export const CREATIVE_LIMITS = { maxInputChars: 24_000, maxOutputChars: 24_000, 
 
 export const ASSET_KINDS = ['VOICE', 'MUSIC', 'SFX', 'FONT', 'IMAGE', 'FOOTAGE', 'DEMO_CAPTURE', 'CODE_ENGINE'] as const;
 
+/**
+ * A6 S6: optional STRUCTURED layout per beat. The agent picks a template from this fixed vocabulary and fills its text;
+ * the deterministic scene compiler (packages/production/src/scene-compiler.ts) turns it into the LumReels scene. Free
+ * text in `visual` stays descriptive only (the compiler never interprets it). Absent => the compiler uses a caption card.
+ */
+export const BEAT_TEMPLATES = ['title', 'stat', 'bullets', 'terminal', 'waveform', 'steps', 'endcard'] as const;
+export const BeatLayoutSchema = z
+  .object({
+    template: z.enum(BEAT_TEMPLATES),
+    heading: Text(70),
+    sub: Text(110),
+    items: z.array(Text(70)).max(5),
+    /** true => an "Illustration" label is shown for this beat (not a screen recording). */
+    illustration: z.boolean(),
+  })
+  .strict();
+
 const BeatSchema = z
   .object({
     id: Id,
@@ -31,6 +48,7 @@ const BeatSchema = z
     caption: Text(200),
     assets: z.array(Id).max(12),
     sfx: z.array(Text(60)).max(8),
+    layout: BeatLayoutSchema.optional(),
   })
   .strict();
 
@@ -109,7 +127,8 @@ export const ProductionRequestSchema = z
     /** FIXTURE / DEV_AGENT_AUTHORED creative input. Absent => the SCRIPT stage needs an agent (WAITING_AGENT in A4). */
     creative: z
       .object({
-        source: z.enum(['FIXTURE', 'DEV_AGENT_AUTHORED']),
+        /** NATIVE_AGENT (A6): the bundle is the unedited output of a live runtime agent call (receipt digest in lineage). */
+        source: z.enum(['FIXTURE', 'DEV_AGENT_AUTHORED', 'NATIVE_AGENT']),
         bundle: CreativeBundleSchema,
         scene: z.array(SceneFileSchema).max(40).optional(),
       })

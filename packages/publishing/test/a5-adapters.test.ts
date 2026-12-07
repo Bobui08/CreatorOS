@@ -89,6 +89,19 @@ describe('A5 YouTube adapter', () => {
     expect(a.requests[1]!.body).toBeUndefined();
   });
 
+  // A6 S0: since 2026-11-02 the videos.insert default for unverified projects is PUBLIC (v3 revision history), so an
+  // omitted privacyStatus would publish. The adapter must send 'private' explicitly whatever the metadata says.
+  it('A6 guard: privacyStatus is always sent explicitly as private, even if metadata asks for public/unlisted', () => {
+    for (const p of ['public', 'unlisted', undefined]) {
+      const m = { ...meta('youtube'), privacyStatus: p } as unknown as Parameters<typeof yt.prepare>[0];
+      const r = yt.prepare(m, ctx());
+      if ('kind' in r && r.kind === 'BLOCKED') continue; // refusing is also safe
+      const status = ((r as PreparedPublish).requests[0]!.body as { status: Record<string, unknown> }).status;
+      expect(Object.prototype.hasOwnProperty.call(status, 'privacyStatus')).toBe(true);
+      expect(status.privacyStatus).toBe('private');
+    }
+  });
+
   it('happy path with the fixture remote: ACCEPTED then SCHEDULED readback', () => {
     const remote = new FixtureRemote();
     const t = new FixtureTransport({ remote });

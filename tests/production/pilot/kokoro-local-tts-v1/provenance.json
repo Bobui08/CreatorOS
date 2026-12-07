@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "wr.pilot-provenance/1",
+  "pilot": "pilot:kokoro-local-tts-v1",
+  "mode": "A6 NATIVE PILOT (isolated; private upload only with a separate exact owner approval)",
+  "topic": {
+    "title": "Free AI voiceover that runs on your own PC: Kokoro-82M",
+    "origin": "A3 real-research candidate free-local-voiceover-vs-elevenlabs (status HOLD); the paid-service comparison is removed because no first-hand comparison evidence exists",
+    "why": "The video can show its own proof: its narration is generated locally with Kokoro (receipt rr-voice-kokoro)"
+  },
+  "authoring": {
+    "source": "NATIVE_AGENT",
+    "agent": "Claude Code CLI headless, one owner-approved call (scripts/a6-claude-pilot.ts); the bundle is compiled deterministically by packages/production/src/scene-compiler.ts",
+    "files": ["facts.json", "provenance.json"],
+    "generated": "agent bundle, compiled scene and lineage are written to docs/wr-01/a6/evidence/pilot/ after the approved call"
+  },
+  "sources": [
+    { "id": "hf-kokoro", "title": "hexgrad/Kokoro-82M model card (Hugging Face)", "url": "https://huggingface.co/hexgrad/Kokoro-82M", "accessed": "2026-12-07" },
+    { "id": "gh-kokoro", "title": "hexgrad/kokoro README (GitHub)", "url": "https://github.com/hexgrad/kokoro", "accessed": "2026-12-07" },
+    { "id": "pypi-kokoro", "title": "kokoro on PyPI (0.9.4)", "url": "https://pypi.org/project/kokoro/", "accessed": "2026-12-07" },
+    { "id": "wr-voice-receipt", "title": "Work Rewired production receipt rr-voice-kokoro (local Kokoro run on the production PC)", "url": null, "accessed": "2026-12-07" }
+  ],
+  "knownDiscrepancies": [
+    "The model card says v1.0 has 8 languages and 54 voices; the GitHub code lists 9 language codes. The video uses the model card figures and attributes them."
+  ],
+  "demo": { "status": "PARTIAL", "what": "The narration itself is a real local Kokoro output (proved by the voice receipt and render log). Terminal and waveform panels are illustrations, labelled on screen.", "claimsDemonstration": false },
+  "assets": [
+    { "receiptId": "rr-voice-kokoro", "kind": "VOICE", "what": "Kokoro-82M voice am_michael, local offline (HF_HUB_OFFLINE=1, .venv-tts)", "license": "Apache-2.0", "note": "synthetic stock voice, not a clone of a real person" },
+    { "receiptId": "rr-music-lumreels", "kind": "MUSIC", "what": "LumReels procedural music", "license": "MIT (code-generated)" },
+    { "receiptId": "rr-sfx-lumreels", "kind": "SFX", "what": "LumReels procedural SFX", "license": "MIT (code-generated)" },
+    { "receiptId": "rr-font-ofl", "kind": "FONT", "what": "Space Grotesk, Manrope, JetBrains Mono", "license": "SIL OFL 1.1" },
+    { "receiptId": "rr-engine-lumreels", "kind": "CODE_ENGINE", "what": "LumReels 355da733 + HyperFrames + GSAP", "license": "MIT / Apache-2.0 / GSAP Standard no-charge license" }
+  ]
+}

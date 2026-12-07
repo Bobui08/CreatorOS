@@ -1,0 +1,101 @@
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { CreativeBundleSchema, type CreativeBundle } from '@wr/contracts';
+import { captionChunks, compileScene, estSpeechSec, jsLiteral, VOICE_OFFSET_SEC } from '../src/scene-compiler.ts';
+import { audioSpecProblems, sceneFileProblems } from '../src/engine-lumreels.ts';
+
+const L = (template: NonNullable<CreativeBundle['beats'][number]['layout']>['template'], heading: string, items: string[] = [], illustration = false, sub = '') => ({ template, heading, sub, items, illustration });
+
+function bundle(over: Partial<CreativeBundle> = {}): CreativeBundle {
+  const spec = [
+    [0, 3, L('title', 'Free AI voiceover on your PC')],
+    [3, 10, L('stat', '82M', [], false, 'parameters, open weights')],
+    [10, 18, L('terminal', 'Install', ['pip install kokoro'], true)],
+    [18, 26, L('waveform', 'Runs offline', [], true, 'generated locally')],
+    [26, 33, L('steps', 'Three steps', ['Install', 'Pick a voice', 'Generate'])],
+    [33, 40, undefined],
+    [40, 45, L('endcard', 'Try it tonight', [], false, 'Apache-2.0')],
+  ] as const;
+  const beats = spec.map(([s, e, layout], i) => ({
+    id: `b${i + 1}`, startSec: s, endSec: e, purpose: 'explain', visual: 'v', motion: '', transition: 'cut',
+    narration: `Line ${i + 1} short.`, caption: `Caption ${i + 1}`, assets: [], sfx: i === 2 ? ['typing', 'not-a-sound'] : [],
+    ...(layout ? { layout } : {}),
+  }));
+  return CreativeBundleSchema.parse({
+    schemaVersion: 'wr.creative-bundle/1', title: 'T', hook: { text: 'h', startSec: 0, endSec: 3 }, audienceHypothesis: 'a', claims: [], claimsDemonstration: false,
+    voice: { speaker: 'am_michael', lines: beats.map((b) => ({ beatId: b.id, text: b.narration })) }, beats, music: { style: 'chill', gain: 0.5 },
+    safeZones: { topPx: 220, bottomPx: 420, sidePx: 60 }, cta: 'c', disclosures: [], assets: [], ...over,
+  });
+}
+
+describe('A6 S6 scene compiler', () => {
+  it('is deterministic and emits exactly the two authored files', () => {
+    const a = compileScene(bundle()), b = compileScene(bundle());
+    expect(a.files.map((f) => f.path)).toEqual(['index.html', 'audio.json']);
+    expect(a).toEqual(b);
+    expect(a.lineage.filesSha256['index.html']).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('places one voice line per beat at beat start + offset, with a Kokoro speaker the engine accepts', () => {
+    const c = compileScene(bundle());
+    const audio = JSON.parse(c.files[1]!.content);
+    expect(audio.voice.lines.map((l: { t: number }) => l.t)).toEqual([0, 3, 10, 18, 26, 33, 40].map((s) => s + VOICE_OFFSET_SEC));
+    expect(audioSpecProblems(audio)).toEqual([]);
+    expect(audio.music).toMatchObject({ style: 'chill', gain: -14 });
+    expect(audio.sfx.some((s: { name: string }) => s.name === 'not-a-sound')).toBe(false);
+    expect(audio.sfx.find((s: { t: number }) => s.t === 10).name).toBe('typing');
+    expect(audio.sfx.every((s: { t: number }) => s.t < 45)).toBe(true);
+  });
+
+  it('records templates, the caption-card fallback and the illustration flag in the lineage', () => {
+    const c = compileScene(bundle());
+    expect(c.lineage.beats.map((x) => x.template)).toEqual(['title', 'stat', 'terminal', 'waveform', 'steps', 'card', 'endcard']);
+    expect(c.lineage.beats.filter((x) => x.illustration).map((x) => x.id)).toEqual(['b3', 'b4']);
+    expect(c.lineage.fitIssues).toEqual([]);
+  });
+
+  it('flags narration estimated to overrun its beat', () => {
+    const b = bundle();
+    const long = 'word '.repeat(20).trim();
+    const c = compileScene({ ...b, voice: { ...b.voice, lines: b.voice.lines.map((l) => (l.beatId === 'b1' ? { ...l, text: long } : l)) } });
+    expect(c.lineage.fitIssues).toEqual([{ beatId: 'b1', estSec: estSpeechSec(long), availSec: 2.8 }]);
+  });
+
+  it('never lets agent text reach the page raw (escaped data, textContent only, restricted lint words absent)', () => {
+    const evil = '</script><img src=x onerror=1> iframe file: eval( open("x")';
+    const b = bundle();
+    const c = compileScene({ ...b, beats: b.beats.map((x, i) => (i === 0 ? { ...x, layout: { ...x.layout!, heading: evil.slice(0, 70) }, caption: evil } : x)) });
+    const html = c.files[0]!.content;
+    expect(html).not.toContain('</script><img');
+    for (const re of [/\biframe\b/i, /\bfile:/i, /\beval\s*\(/, /\bopen\s*\(\s*["'`]/, /Math\.random\s*\(/, /Date\.now\s*\(/, /innerHTML/, /https?:\/\//]) expect(html).not.toMatch(re);
+    expect(html).toContain('data-duration="45"');
+    expect(html).toMatch(/VideoScene|V\.define\(/);
+    expect(html).toContain('./lib/runtime/scene.js');
+    expect(html).toContain('./lib/vendor/gsap.min.js');
+  });
+
+  it('round-trips string values through the escaped literal', () => {
+    const v = { a: 'x"\\</script>\u2028 ü 😀', n: [1.5, true, null], o: { k: '' } };
+    expect(JSON.parse(jsLiteral(v))).toEqual(v);
+    expect(jsLiteral('ab')).toBe('"\\u0061\\u0062"');
+  });
+
+  it('times caption chunks inside the beat by the speech-rate model', () => {
+    const cc = captionChunks('Kokoro is an open weight text to speech model. It runs on your own computer for free.', 10, 18);
+    expect(cc.length).toBeGreaterThan(1);
+    expect(cc[0]!.s).toBeCloseTo(10 + VOICE_OFFSET_SEC, 5);
+    expect(cc.at(-1)!.e).toBeCloseTo(17.95, 5);
+    for (const c of cc) expect(c.text.length).toBeLessThanOrEqual(38 + 20);
+    for (let i = 1; i < cc.length; i++) expect(cc[i]!.s).toBeGreaterThanOrEqual(cc[i - 1]!.s);
+  });
+
+  it('passes the adapter authored-file allowlist', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wr-scene-'));
+    try {
+      for (const f of compileScene(bundle()).files) fs.writeFileSync(path.join(dir, f.path), f.content);
+      expect(sceneFileProblems(dir, dir)).toEqual([]);
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
+});
