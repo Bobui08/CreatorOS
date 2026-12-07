@@ -1,0 +1,337 @@
+{
+  "schemaVersion": "wr.creative-bundle/1",
+  "title": "Windows Clipboard History in 40 Seconds (Win+V)",
+  "hook": {
+    "text": "Copied something, then copied over it? Win+V brings it back.",
+    "startSec": 0,
+    "endSec": 3
+  },
+  "audienceHypothesis": "Windows 10 and 11 users who copy and paste often and may not know clipboard history exists or that it must be turned on first.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "Pressing Windows logo key + V opens clipboard history.",
+      "sourceIds": [
+        "ms-support-clipboard",
+        "ms-support-shortcuts"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "c2",
+      "text": "Clipboard history is not turned on by default; the first time, press Windows logo key + V and select Turn on.",
+      "sourceIds": [
+        "ms-support-clipboard",
+        "ms-support-shortcuts"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "c3",
+      "text": "Clipboard history is limited to 25 copied entries; older items are removed unless pinned.",
+      "sourceIds": [
+        "ms-support-clipboard"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "c4",
+      "text": "You can paste items from clipboard history, not only the most recent copy.",
+      "sourceIds": [
+        "ms-support-clipboard"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "c5",
+      "text": "You can pin items you use all the time.",
+      "sourceIds": [
+        "ms-support-clipboard"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "c6",
+      "text": "Clipboard history is cleared each time you restart the PC, except pinned items.",
+      "sourceIds": [
+        "ms-support-clipboard"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "c7",
+      "text": "Clearing clipboard history (Clear all in the panel, or Settings > System > Clipboard > Clear) removes everything except pinned items.",
+      "sourceIds": [
+        "ms-support-clipboard"
+      ],
+      "kind": "SUPPORTING"
+    }
+  ],
+  "claimsDemonstration": false,
+  "voice": {
+    "speaker": "voice-kokoro",
+    "lines": [
+      {
+        "beatId": "b1-hook",
+        "text": "Copied something, then copied over it? Press Windows key plus V."
+      },
+      {
+        "beatId": "b2-open",
+        "text": "That shortcut opens clipboard history."
+      },
+      {
+        "beatId": "b3-turn-on",
+        "text": "It's not on by default. The first time, press Windows key plus V and select Turn on."
+      },
+      {
+        "beatId": "b4-paste",
+        "text": "After that, you can paste items from your history, not only the most recent copy."
+      },
+      {
+        "beatId": "b5-limit",
+        "text": "It holds up to 25 copied entries. Older items are removed unless pinned."
+      },
+      {
+        "beatId": "b6-pin",
+        "text": "Use something all the time? Pin it."
+      },
+      {
+        "beatId": "b7-restart",
+        "text": "Restarting your PC clears the history, except pinned items."
+      },
+      {
+        "beatId": "b8-clear",
+        "text": "You can also clear it yourself with Clear all in the panel, or in Settings, System, Clipboard. Pinned items stay."
+      },
+      {
+        "beatId": "b9-cta",
+        "text": "Try Windows key plus V next time you copy."
+      }
+    ]
+  },
+  "beats": [
+    {
+      "id": "b1-hook",
+      "startSec": 0,
+      "endSec": 3,
+      "purpose": "Hook: name the problem and the shortcut",
+      "visual": "Large keycap graphic: Win + V on a clean background, with text of the hook above.",
+      "motion": "Keycaps pop in one by one, slight scale settle.",
+      "transition": "Quick cut",
+      "narration": "Copied something, then copied over it? Press Windows key plus V.",
+      "caption": "Win + V",
+      "assets": [
+        "font-space-grotesk",
+        "voice-kokoro",
+        "engine-lumreels"
+      ],
+      "sfx": [
+        "key tap"
+      ]
+    },
+    {
+      "id": "b2-open",
+      "startSec": 3,
+      "endSec": 8,
+      "purpose": "State what the shortcut does",
+      "visual": "Illustrated clipboard history panel with a few placeholder text entries. Label: 'Illustration, not a real screen capture'.",
+      "motion": "Panel slides up from the bottom.",
+      "transition": "Slide",
+      "narration": "That shortcut opens clipboard history.",
+      "caption": "Opens clipboard history",
+      "assets": [
+        "font-manrope",
+        "voice-kokoro"
+      ],
+      "sfx": [
+        "whoosh"
+      ]
+    },
+    {
+      "id": "b3-turn-on",
+      "startSec": 8,
+      "endSec": 15,
+      "purpose": "Explain it must be turned on first",
+      "visual": "Illustrated panel with a 'Turn on' button highlighted. Label: 'Illustration'. Note: 'Off by default'.",
+      "motion": "Highlight ring pulses around the button.",
+      "transition": "Cut",
+      "narration": "It's not on by default. The first time, press Windows key plus V and select Turn on.",
+      "caption": "First time: Win + V, then Turn on",
+      "assets": [
+        "font-manrope",
+        "voice-kokoro"
+      ],
+      "sfx": [
+        "click"
+      ]
+    },
+    {
+      "id": "b4-paste",
+      "startSec": 15,
+      "endSec": 21,
+      "purpose": "Show value: paste older items",
+      "visual": "Illustrated list of entries, with an older entry highlighted and arrow pointing to a document. Label: 'Illustration'.",
+      "motion": "Highlight moves down the list to an older item.",
+      "transition": "Slide",
+      "narration": "After that, you can paste items from your history, not only the most recent copy.",
+      "caption": "Paste older copies too",
+      "assets": [
+        "font-manrope",
+        "voice-kokoro"
+      ],
+      "sfx": [
+        "tick"
+      ]
+    },
+    {
+      "id": "b5-limit",
+      "startSec": 21,
+      "endSec": 28,
+      "purpose": "State the 25-entry limit",
+      "visual": "Illustrated stack of entries with the counter '25 entries max'. The oldest drops off the bottom. Label: 'Illustration'.",
+      "motion": "Oldest card fades and slides out.",
+      "transition": "Cut",
+      "narration": "It holds up to 25 copied entries. Older items are removed unless pinned.",
+      "caption": "Up to 25 entries",
+      "assets": [
+        "font-space-grotesk",
+        "voice-kokoro"
+      ],
+      "sfx": [
+        "soft swipe"
+      ]
+    },
+    {
+      "id": "b6-pin",
+      "startSec": 28,
+      "endSec": 33,
+      "purpose": "Explain pinning",
+      "visual": "Illustrated entry with a pin icon being toggled. Label: 'Illustration'.",
+      "motion": "Pin icon snaps onto the card.",
+      "transition": "Cut",
+      "narration": "Use something all the time? Pin it.",
+      "caption": "Pin what you reuse",
+      "assets": [
+        "font-manrope",
+        "voice-kokoro"
+      ],
+      "sfx": [
+        "pin snap"
+      ]
+    },
+    {
+      "id": "b7-restart",
+      "startSec": 33,
+      "endSec": 39,
+      "purpose": "Explain restart behavior",
+      "visual": "Illustrated list before and after a restart icon; only the pinned card remains.",
+      "motion": "Unpinned cards fade out; pinned card stays.",
+      "transition": "Dissolve",
+      "narration": "Restarting your PC clears the history, except pinned items.",
+      "caption": "Restart clears all but pinned",
+      "assets": [
+        "font-manrope",
+        "voice-kokoro"
+      ],
+      "sfx": [
+        "soft swipe"
+      ]
+    },
+    {
+      "id": "b8-clear",
+      "startSec": 39,
+      "endSec": 46,
+      "purpose": "Show how to clear manually",
+      "visual": "Illustrated 'Clear all' button, then a text path in mono: Settings > System > Clipboard > Clear. Label: 'Illustration'.",
+      "motion": "Text path types on; pinned item remains.",
+      "transition": "Cut",
+      "narration": "You can also clear it yourself with Clear all in the panel, or in Settings, System, Clipboard. Pinned items stay.",
+      "caption": "Clear all keeps pinned items",
+      "assets": [
+        "font-jetbrains-mono",
+        "font-manrope",
+        "voice-kokoro"
+      ],
+      "sfx": [
+        "click"
+      ]
+    },
+    {
+      "id": "b9-cta",
+      "startSec": 46,
+      "endSec": 50,
+      "purpose": "Call to action",
+      "visual": "Win + V keycaps again with the text 'Try it next time you copy'.",
+      "motion": "Keycaps settle with gentle pulse.",
+      "transition": "Fade out",
+      "narration": "Try Windows key plus V next time you copy.",
+      "caption": "Try Win + V",
+      "assets": [
+        "font-space-grotesk",
+        "voice-kokoro",
+        "music-upbeat"
+      ],
+      "sfx": [
+        "key tap"
+      ]
+    }
+  ],
+  "music": {
+    "style": "upbeat, light, under voice",
+    "gain": 0.15
+  },
+  "safeZones": {
+    "topPx": 220,
+    "bottomPx": 420,
+    "sidePx": 64
+  },
+  "cta": "Try Win + V next time you copy.",
+  "disclosures": [
+    "Panels shown are illustrations, not screen recordings.",
+    "Sources: Microsoft Support, accessed 2026-12-04."
+  ],
+  "assets": [
+    {
+      "id": "voice-kokoro",
+      "kind": "VOICE",
+      "description": "Kokoro synthetic narration voice",
+      "receiptId": "rr-voice-kokoro"
+    },
+    {
+      "id": "music-upbeat",
+      "kind": "MUSIC",
+      "description": "Upbeat background music bed",
+      "receiptId": "rr-music-lumreels"
+    },
+    {
+      "id": "sfx-lumreels",
+      "kind": "SFX",
+      "description": "Sound effects: taps, clicks, swipes",
+      "receiptId": "rr-sfx-lumreels"
+    },
+    {
+      "id": "font-space-grotesk",
+      "kind": "FONT",
+      "description": "Headline font",
+      "receiptId": "rr-font-ofl"
+    },
+    {
+      "id": "font-manrope",
+      "kind": "FONT",
+      "description": "Body and caption font",
+      "receiptId": "rr-font-ofl"
+    },
+    {
+      "id": "font-jetbrains-mono",
+      "kind": "FONT",
+      "description": "Monospace font for settings path",
+      "receiptId": "rr-font-ofl"
+    },
+    {
+      "id": "engine-lumreels",
+      "kind": "CODE_ENGINE",
+      "description": "Lumreels rendering engine",
+      "receiptId": "rr-engine-lumreels"
+    }
+  ]
+}
