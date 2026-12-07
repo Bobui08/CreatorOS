@@ -6,9 +6,10 @@ start without the owner's explicit GO.
 ## Open owner steps (from A6)
 
 1. Round 2: watch the pilot MP4 in full. (T12 sign-out/in done and verified 2026-12-07.)
-2. Round 3 (T12 verified): S13 one-paste, `yt-verify`, `yt-analytics-connect`, `yt-analytics-sync`; the agent
-   then imports the outbox and records the first live analytics state (expected INSUFFICIENT_DATA).
-3. Decide the OAuth mode before the upload refresh token expires (about 2026-12-13).
+2. Round 3: DONE 2026-12-07 (S13 installed, lifecycle OK, read-only consent live, sync refused: 403 accessNotConfigured).
+3. Round 4: enable the YouTube Analytics API in the OAuth client's Cloud project, then `yt-analytics-sync` once more; the
+   agent imports the outbox (expected INSUFFICIENT_DATA: one private video).
+4. Decide the OAuth mode before the upload refresh token expires (about 2026-12-13).
 
 ## A7 backlog candidates (not approved)
 

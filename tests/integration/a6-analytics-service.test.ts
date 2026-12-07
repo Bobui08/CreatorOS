@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { runCli } from '@wr/cli';
 import { tmpDir } from '@wr/testing';
 import { newService, seedTwoChannels, WS } from './helpers.ts';
 
@@ -37,5 +38,24 @@ describe('A6 analytics through AppService', () => {
     } finally {
       svc.close();
     }
+  });
+
+  it('CLI: `wr analytics youtube import-outbox <ch>` and `wr analytics youtube <ch>` follow the documented usage; FORBIDDEN stays a status, never 0', async () => {
+    const { svc, dataDir } = newService();
+    seedTwoChannels(svc, svc.ownerPrincipal());
+    svc.close();
+    const ob = tmpDir('wr-outbox-');
+    const forbidden = { ...sync('2026-12-07T10:00:00.000Z', 0), reports: [{ id: 'day', videoId: null, status: 'FORBIDDEN', columns: [], rows: [], reason: 'HTTP_403:accessNotConfigured' }] };
+    fs.writeFileSync(path.join(ob, `youtube-analytics-${WS}-work-rewired-20261207100000.json`), JSON.stringify(forbidden));
+    const out: string[] = [];
+    const io = { out: (s: string) => out.push(s), err: (s: string) => out.push(`ERR ${s}`) };
+    const cli = (...args: string[]) => runCli(['--data', dataDir, '--ws', WS, ...args, '--json'], io);
+    expect(await cli('analytics', 'youtube', 'import-outbox', 'work-rewired', '--dir', ob)).toBe(0);
+    expect(JSON.parse(out[out.length - 1]!).syncs).toHaveLength(1);
+    expect(await cli('analytics', 'youtube', 'work-rewired')).toBe(0);
+    const st = JSON.parse(out[out.length - 1]!);
+    expect(st.state).not.toBe('OK');
+    expect(JSON.stringify(st)).not.toMatch(/"views":0/);
+    await expect(cli('analytics', 'youtube', 'import-outbox', 'no-such-channel', '--dir', ob)).rejects.toThrow(/channel not found/);
   });
 });

@@ -197,7 +197,11 @@ export function importStudioCsv(db: Db, s: Scope, o: { ytChannel: string; csv: s
 }
 
 // ---------- read-only status (dashboard / CLI / MCP) ----------
-export type YoutubeAnalyticsState = 'NOT_CONNECTED' | 'REVOKED' | 'INSUFFICIENT_DATA' | 'STALE' | 'OK';
+const allForbidden = (r: Record<string, unknown>) => {
+  const reps = JSON.parse(String(r.reports_json)) as Array<{ status: string }>;
+  return reps.length > 0 && reps.every((x) => x.status === 'FORBIDDEN');
+};
+export type YoutubeAnalyticsState = 'NOT_CONNECTED' | 'REVOKED' | 'ACCESS_BLOCKED' | 'INSUFFICIENT_DATA' | 'STALE' | 'OK';
 const DAYMS = 86_400_000;
 
 export function youtubeAnalyticsStatus(db: Db, s: Scope, nowIso: string) {
@@ -210,6 +214,12 @@ export function youtubeAnalyticsStatus(db: Db, s: Scope, nowIso: string) {
   let reason: string;
   if (!last && rev) { state = 'REVOKED'; reason = `analytics access revoked ${rev.revoked_at}; API data deleted ${rev.purged_at} (${rev.rows_deleted} values)`; }
   else if (!last) { state = 'NOT_CONNECTED'; reason = 'no analytics sync imported yet (owner: yt-analytics-connect, then yt-analytics-sync)'; }
+  else if (allForbidden(last)) {
+    // Google refused every report of the latest sync: that is an access problem, not missing data, and is shown as such
+    const why = [...new Set((JSON.parse(String(last.reports_json)) as Array<{ reason?: string | null }>).map((x) => x.reason ?? 'HTTP_403'))].join(', ');
+    state = 'ACCESS_BLOCKED';
+    reason = `every report of the latest sync was refused (${why})${/accessNotConfigured/.test(why) ? '; owner: enable the YouTube Analytics API in the OAuth client\'s Google Cloud project, then run yt-analytics-sync again' : ''}`;
+  }
   else if (!api.some(ok)) { state = 'INSUFFICIENT_DATA'; reason = `no report returned rows yet (data settle ${YT_ANALYTICS_SETTLE_DAYS} days; new channels and Shorts may stay below YouTube privacy thresholds)`; }
   else if (Date.parse(nowIso) - Date.parse(String(last.synced_at)) > 7 * DAYMS) { state = 'STALE'; reason = `last sync ${last.synced_at} is older than 7 days`; }
   else { state = 'OK'; reason = 'raw YouTube Analytics values; no derived metrics'; }

@@ -269,11 +269,13 @@ export async function runCli(argv: string[], io: CliIo = { out: (s) => process.s
       case 'budget':
         return show(svc.budget(owner, ws)), 0;
       case 'analytics': {
-        const ch = need(rest[0], 'ch');
-        if (sub === 'youtube') return show(svc.youtubeAnalytics(owner, ws, ch)), 0;
-        if (sub === 'import-outbox') return show(svc.importYoutubeOutbox(owner, ws, ch, String(need(flags.dir as string | undefined, '--dir')))), 0;
-        if (sub === 'import-csv') return show(svc.importYoutubeStudioCsv(owner, ws, ch, String(need(flags.channel as string | undefined, '--channel')), fs.readFileSync(String(need(flags.file as string | undefined, '--file')), 'utf8'))), 0;
-        break;
+        // usage: wr analytics youtube <ch> | wr analytics youtube import-outbox <ch> --dir … | import-csv <ch> --channel … --file …
+        if (sub !== 'youtube') break;
+        const verb = rest[0] === 'import-outbox' || rest[0] === 'import-csv' ? rest[0] : null;
+        const ch = need(verb ? rest[1] : rest[0], 'ch');
+        if (!verb) return show(svc.youtubeAnalytics(owner, ws, ch)), 0;
+        if (verb === 'import-outbox') return show(svc.importYoutubeOutbox(owner, ws, ch, String(need(flags.dir as string | undefined, '--dir')))), 0;
+        return show(svc.importYoutubeStudioCsv(owner, ws, ch, String(need(flags.channel as string | undefined, '--channel')), fs.readFileSync(String(need(flags.file as string | undefined, '--file')), 'utf8'))), 0;
       }
       case 'research':
         return await researchCmd(svc, owner, ws, [sub, ...rest].filter((x): x is string => x !== undefined), flags, show, readJson);

@@ -1,0 +1,82 @@
+{
+  "state": "ACCESS_BLOCKED",
+  "reason": "every report of the latest sync was refused (HTTP_403:accessNotConfigured); owner: enable the YouTube Analytics API in the OAuth client's Google Cloud project, then run yt-analytics-sync again",
+  "youtubeChannelId": "UCrgeI-SKs7KxgWwgr3c4NKw",
+  "lastSync": {
+    "at": "2026-12-07T08:06:56.099Z",
+    "window": "2026-11-07..2026-12-04",
+    "requests": 7,
+    "stoppedEarly": null,
+    "reports": [
+      {
+        "id": "day",
+        "videoId": null,
+        "status": "FORBIDDEN",
+        "rows": 0,
+        "reason": "HTTP_403:accessNotConfigured"
+      },
+      {
+        "id": "video",
+        "videoId": null,
+        "status": "FORBIDDEN",
+        "rows": 0,
+        "reason": "HTTP_403:accessNotConfigured"
+      },
+      {
+        "id": "country",
+        "videoId": null,
+        "status": "FORBIDDEN",
+        "rows": 0,
+        "reason": "HTTP_403:accessNotConfigured"
+      },
+      {
+        "id": "ageGender",
+        "videoId": null,
+        "status": "FORBIDDEN",
+        "rows": 0,
+        "reason": "HTTP_403:accessNotConfigured"
+      },
+      {
+        "id": "trafficSource",
+        "videoId": null,
+        "status": "FORBIDDEN",
+        "rows": 0,
+        "reason": "HTTP_403:accessNotConfigured"
+      },
+      {
+        "id": "device",
+        "videoId": null,
+        "status": "FORBIDDEN",
+        "rows": 0,
+        "reason": "HTTP_403:accessNotConfigured"
+      },
+      {
+        "id": "retention",
+        "videoId": "lX3_A7Sisuw",
+        "status": "FORBIDDEN",
+        "rows": 0,
+        "reason": "HTTP_403:accessNotConfigured"
+      }
+    ]
+  },
+  "authorization": {
+    "checkedAt": "2026-12-07T08:06:56.071Z",
+    "ageDays": 0,
+    "recheckDue": false
+  },
+  "videos": {
+    "window": null,
+    "byVideo": {}
+  },
+  "stored": [],
+  "manualImports": [],
+  "revenue": {
+    "state": "NOT_AVAILABLE",
+    "reason": "monetary analytics scope not requested; no YouTube Partner Program evidence; never estimated"
+  },
+  "definitions": {
+    "views": "YouTube Analytics `views`: since 2025-03-31 every Shorts start or replay counts (not comparable with engagedViews)",
+    "engagedViews": "YouTube Analytics `engagedViews`: the older view definition (kept for Shorts comparisons)"
+  },
+  "revocation": null
+}

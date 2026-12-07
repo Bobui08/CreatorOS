@@ -1,0 +1,14 @@
+{
+  "connected": true,
+  "channelId": "UCrgeI-SKs7KxgWwgr3c4NKw",
+  "channelTitle": "Work Rewired",
+  "scopes": [
+    "https://www.googleapis.com/auth/youtube.readonly",
+    "https://www.googleapis.com/auth/youtube.upload"
+  ],
+  "connectedAt": "2026-12-06T11:19:17.678Z",
+  "googleProjectNumber": "370546205523",
+  "checkedAt": "2026-12-07T07:56:15.828Z",
+  "lastCommand": "yt-verify",
+  "lastExit": 0
+}

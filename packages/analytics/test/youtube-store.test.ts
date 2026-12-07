@@ -42,6 +42,20 @@ describe('A6 YouTube analytics store', () => {
     } finally { done(); }
   });
 
+  it('every report refused (403 accessNotConfigured): ACCESS_BLOCKED with the reason and the owner fix, not INSUFFICIENT_DATA; a later good sync is OK', () => {
+    const { db, done } = store();
+    try {
+      const refused = (id: string) => ({ id, videoId: null, status: 'FORBIDDEN', columns: [], rows: [], reason: 'HTTP_403:accessNotConfigured' });
+      importYoutubeSync(db, S, { ...doc({ syncedAt: '2026-12-07T08:00:00.000Z' }), reports: [refused('day'), refused('video')] }, NOW);
+      const st = youtubeAnalyticsStatus(db, S, NOW);
+      expect(st.state).toBe('ACCESS_BLOCKED');
+      expect(st.reason).toMatch(/accessNotConfigured.*enable the YouTube Analytics API/);
+      expect(st.videos.byVideo).toEqual({});
+      importYoutubeSync(db, S, doc({ dayRows: [['2026-12-04', 3, 2]] }), NOW);
+      expect(youtubeAnalyticsStatus(db, S, NOW).state).toBe('OK');
+    } finally { done(); }
+  });
+
   it('imports raw rows per report; re-import is a no-op; a revised number is updated and counted', () => {
     const { db, done } = store();
     try {

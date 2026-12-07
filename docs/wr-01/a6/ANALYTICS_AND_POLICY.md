@@ -16,7 +16,8 @@ Code: commit `8481540`. Official sources are in `evidence/OFFICIAL_DOCS_2026-12-
 
 ## Policy rules applied
 
-- **Missing data is never zero.** States are NOT_CONNECTED, REVOKED, INSUFFICIENT_DATA (with a settle or privacy-threshold
+- **Missing data is never zero.** States are NOT_CONNECTED, REVOKED, ACCESS_BLOCKED (Google refused every report of the
+  latest sync; the reason and the owner fix are shown), INSUFFICIENT_DATA (with a settle or privacy-threshold
   reason), STALE (more than 7 days since sync) or OK. Empty reports carry `NO_ROWS`. A value the API did not return
   shows as "n/a" with that reason.
 - **Revenue:** always `NOT_AVAILABLE`. The grant has no monetary scope, the channel is not monetized, and no estimate is
@@ -39,5 +40,6 @@ Code: commit `8481540`. Official sources are in `evidence/OFFICIAL_DOCS_2026-12-
 
 | Flag | Status | Why |
 |---|---|---|
-| ANALYTICS_LIVE | NOT_RUN | Needs the S13 publisher release, a separate read-only consent by the owner (`yt-analytics-connect`) and a sync. These are the owner round-3 steps. T12 (fresh Windows token) must be verified first. |
-| Expected first live result | INSUFFICIENT_DATA | The channel has one private video and no public video, and new or small channels sit below YouTube's privacy thresholds. |
+| Read-only consent | LIVE_VERIFIED | 2026-12-07 08:02Z: S13 installed, T12 closed. The token read back `UCrgeI-SKs7KxgWwgr3c4NKw` "Work Rewired" before the typed phrase. Scopes are exactly `youtube.readonly` + `yt-analytics.readonly`, and the output says `uploads: IMPOSSIBLE`. |
+| Live sync | ran, 7 requests, 7 x `HTTP_403 accessNotConfigured` | The YouTube Analytics API is not enabled in the OAuth client's Google Cloud project (only the Data API was enabled in A5). No rows. Imported into an isolated agent store (`.tmp/a6/analytics-data`, not the owner DB v3) as ACCESS_BLOCKED. Evidence: `evidence/live-round3/`. |
+| ANALYTICS_LIVE | PARTIAL (ACCESS_BLOCKED) | The owner enables the API (free) and syncs once more. Even then, the expected state is INSUFFICIENT_DATA: one private video, no public video, below the privacy thresholds. |

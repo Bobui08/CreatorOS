@@ -3,7 +3,7 @@
 import { ResourceView, Section, StateChip, Tag, fmtTime, useApp, useResource } from '../ui.tsx';
 
 interface YtStatus {
-  state: 'NOT_CONNECTED' | 'REVOKED' | 'INSUFFICIENT_DATA' | 'STALE' | 'OK';
+  state: 'NOT_CONNECTED' | 'REVOKED' | 'ACCESS_BLOCKED' | 'INSUFFICIENT_DATA' | 'STALE' | 'OK';
   reason: string;
   youtubeChannelId: string | null;
   lastSync: { at: string; window: string; requests: number; stoppedEarly: string | null; reports: Array<{ id: string; videoId: string | null; status: string; rows: number; reason: string | null }> } | null;

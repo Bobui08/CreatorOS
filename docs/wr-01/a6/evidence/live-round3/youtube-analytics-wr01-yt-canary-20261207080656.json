@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "wr.yt-analytics-sync/1",
+  "channelId": "UCrgeI-SKs7KxgWwgr3c4NKw",
+  "syncedAt": "2026-12-07T08:06:56.099Z",
+  "startDate": "2026-11-07",
+  "endDate": "2026-12-04",
+  "authorizationCheckedAt": "2026-12-07T08:06:56.071Z",
+  "requests": 7,
+  "stoppedEarly": null,
+  "reports": [
+    {
+      "id": "day",
+      "videoId": null,
+      "status": "FORBIDDEN",
+      "columns": [],
+      "rows": [],
+      "reason": "HTTP_403:accessNotConfigured"
+    },
+    {
+      "id": "video",
+      "videoId": null,
+      "status": "FORBIDDEN",
+      "columns": [],
+      "rows": [],
+      "reason": "HTTP_403:accessNotConfigured"
+    },
+    {
+      "id": "country",
+      "videoId": null,
+      "status": "FORBIDDEN",
+      "columns": [],
+      "rows": [],
+      "reason": "HTTP_403:accessNotConfigured"
+    },
+    {
+      "id": "ageGender",
+      "videoId": null,
+      "status": "FORBIDDEN",
+      "columns": [],
+      "rows": [],
+      "reason": "HTTP_403:accessNotConfigured"
+    },
+    {
+      "id": "trafficSource",
+      "videoId": null,
+      "status": "FORBIDDEN",
+      "columns": [],
+      "rows": [],
+      "reason": "HTTP_403:accessNotConfigured"
+    },
+    {
+      "id": "device",
+      "videoId": null,
+      "status": "FORBIDDEN",
+      "columns": [],
+      "rows": [],
+      "reason": "HTTP_403:accessNotConfigured"
+    },
+    {
+      "id": "retention",
+      "videoId": "lX3_A7Sisuw",
+      "status": "FORBIDDEN",
+      "columns": [],
+      "rows": [],
+      "reason": "HTTP_403:accessNotConfigured"
+    }
+  ]
+}
