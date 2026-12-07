@@ -115,6 +115,8 @@ function bundleIssues(b: { beats: Array<z.infer<typeof BeatSchema>>; claims: Arr
   const beatIds = new Set(b.beats.map((x) => x.id));
   for (const v of b.voiceSamples ?? []) if (!beatIds.has(v.beatId)) out.push(`voice sample ${v.outputId}: unknown beat ${v.beatId}`);
   for (const v of b.voiceSamples ?? []) if (!b.beats.find((x) => x.id === v.beatId)?.shots?.some((s) => s.type === 'voice_compare')) out.push(`voice sample ${v.outputId}: beat ${v.beatId} has no voice_compare shot`);
+  // a voice comparison with nothing to play is a silent, misleading shot: fail closed (A6 V2 call 1 omitted voiceSamples)
+  for (const x of b.beats) if (x.shots?.some((s) => s.type === 'voice_compare') && !(b.voiceSamples ?? []).some((v) => v.beatId === x.id)) out.push(`beat ${x.id}: voice_compare shot without voiceSamples`);
   return out;
 }
 

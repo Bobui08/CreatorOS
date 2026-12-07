@@ -23,7 +23,15 @@ import { canonicalJson, sha256Hex } from '@wr/contracts';
 import type { AgentCapability, AgentHealth, AgentInvokeResult, CreativeAgent } from './agents.ts';
 import { minimalEnv, runOwned } from './proc.ts';
 
-export const CLAUDE_CLI_LIMITS = { maxInputChars: 12_000, maxOutputBytes: 24_000, maxTimeoutMs: 180_000 } as const;
+/**
+ * maxInputChars was 12k (A4). A6 raised it to 20k for the one focused revision (previous bundle + problems); the real
+ * bound is the Windows command line (32,767 chars), checked separately on the quoted argv with a margin.
+ */
+export const CLAUDE_CLI_LIMITS = { maxInputChars: 20_000, maxOutputBytes: 24_000, maxTimeoutMs: 180_000, maxCommandLineChars: 30_000 } as const;
+/** Upper bound of the Windows command line node builds for this argv (quotes escaped, backslashes may double). */
+export function claudeCliCommandLineChars(c: ClaudeCliConfig, input: string): number {
+  return [c.exe, ...(c.exeArgs ?? []), ...claudeCliArgv(c, input)].reduce((n, a) => n + a.length + 3 + (a.match(/["\\]/g)?.length ?? 0), 0);
+}
 const FORBIDDEN_ENV = /^(ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN|ANTHROPIC_BASE_URL|CLAUDE_CODE_USE_BEDROCK|CLAUDE_CODE_USE_VERTEX|CLAUDE_CODE_USE_FOUNDRY|AWS_BEARER_TOKEN_BEDROCK)$/i;
 
 export interface ClaudeCliConfig {
@@ -74,7 +82,7 @@ export interface ClaudeCliReceipt {
 }
 
 /**
- * The exact argv for one call. The prompt is the second argument (Windows command lines allow ~32k chars; input <= 12k).
+ * The exact argv for one call. The prompt is the second argument (Windows command lines allow ~32k chars; checked by the gate).
  * `--setting-sources project` (the cwd is an empty temp dir, so no project settings exist) keeps user/local settings
  * (hooks, env blocks, apiKeyHelper, plugins) out; `disableAllHooks` is set on top. `--max-turns 2` leaves room for the
  * structured-output turn; with no tools there is nothing else a second turn can do. It is still one CLI process.
@@ -128,6 +136,8 @@ export function claudeCliGateProblems(c: ClaudeCliConfig, input: string, approva
   if (used >= 1) out.push('approval is single-use and was already consumed');
   if (/^\s*-/.test(input)) out.push('input must not start with "-" (it would be parsed as a CLI option)');
   if (input.length > CLAUDE_CLI_LIMITS.maxInputChars) out.push(`input ${input.length} chars > ${CLAUDE_CLI_LIMITS.maxInputChars}`);
+  const cl = claudeCliCommandLineChars(c, input);
+  if (cl > CLAUDE_CLI_LIMITS.maxCommandLineChars) out.push(`command line ~${cl} chars > ${CLAUDE_CLI_LIMITS.maxCommandLineChars}`);
   if (c.timeoutMs <= 0 || c.timeoutMs > CLAUDE_CLI_LIMITS.maxTimeoutMs) out.push(`timeout ${c.timeoutMs} ms outside (0, ${CLAUDE_CLI_LIMITS.maxTimeoutMs}]`);
   if (!path.isAbsolute(c.exe)) out.push('exe must be an absolute path');
   const argv = claudeCliArgv(c, input);

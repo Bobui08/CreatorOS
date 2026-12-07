@@ -6,7 +6,7 @@ import path from 'node:path';
 import { CreativeBundleSchema, SceneFileSchema, type CreativeBundle } from '@wr/contracts';
 import { compileScene } from '../src/scene-compiler.ts';
 import { compileShotScene, SAMPLE_GAP_SEC, SAMPLE_LEAD_SEC, type SceneCapture } from '../src/scene-shots.ts';
-import { creativePacingQa, shotsOf, visualStorytellingTemplate } from '../src/creative-qa.ts';
+import { creativePacingQa, shotBriefProblems, shotsOf, visualStorytellingTemplate } from '../src/creative-qa.ts';
 import { voiceInsertProblems } from '../src/engine-lumreels.ts';
 
 const FIXTURE = JSON.parse(fs.readFileSync(new URL('../../../tests/production/fixtures/v2-shots-bundle.dev.json', import.meta.url), 'utf8'));
@@ -60,6 +60,25 @@ describe('A6 V2 creative contract (shots)', () => {
     expect(m2).toContain('first shot must start at 0');
     expect(m2).toContain('shot times must increase');
     expect(m2).toContain('has no voice_compare shot');
+  });
+  it('rejects a voice_compare shot with no voiceSamples (silent comparison, A6 V2 call 1)', () => {
+    const { voiceSamples: _v, ...noSamples } = FIXTURE;
+    const r = CreativeBundleSchema.safeParse(noSamples);
+    expect(r.success).toBe(false);
+    expect(r.success ? '' : r.error.issues.map((i) => i.message).join()).toMatch(/voice_compare shot without voiceSamples/);
+  });
+  it('shot brief rules: flags long words, crowded shots, literal identifiers, missing samples and long holds', () => {
+    const beats = structuredClone(FIXTURE.beats);
+    const vcBeat = beats.findIndex((x: { shots: Array<{ type: string }> }) => x.shots.some((s) => s.type === 'voice_compare'));
+    beats[0].shots[0].words = ['No subscription'];
+    beats[1].narration = 'Pick af_heart in 3 steps.';
+    beats[1].shots = [beats[1].shots[0]];
+    const p = shotBriefProblems({ ...FIXTURE, beats, voiceSamples: [] } as CreativeBundle).join('\n');
+    expect(p).toMatch(/"No subscription" is 15 chars > 14/);
+    expect(p).toMatch(/read literally \(af_heart, 3\)/);
+    expect(p).toContain(`${beats[vcBeat].id}: voice_compare needs voiceSamples for both recorded voices (has 0)`);
+    expect(p).toMatch(new RegExp(`${beats[1].id} shot 1 .*on screen [0-9.]+ s > 3.2 s`));
+    expect(shotBriefProblems(bundle()).every((x) => !/voiceSamples|literally|chars >/.test(x))).toBe(true);
   });
   it('scene files: base64 only for assets/*.wav', () => {
     expect(SceneFileSchema.safeParse({ path: 'assets/a.wav', content: 'UklGRg==', encoding: 'base64' }).success).toBe(true);

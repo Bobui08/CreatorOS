@@ -1,0 +1,569 @@
+{
+  "schemaVersion": "wr.creative-bundle/1",
+  "title": "This voice cost $0: Kokoro-82M on your own PC",
+  "hook": {
+    "text": "This voice you're hearing? I made it for $0. No cloud. No subscription.",
+    "startSec": 0,
+    "endSec": 3
+  },
+  "audienceHypothesis": "US adults who make videos or content and want a narration voice without a paid TTS service or subscription, and are comfortable running a short Python install.",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "Kokoro-82M is an open-weight text-to-speech model with 82 million parameters.",
+      "sourceIds": [
+        "hf-kokoro"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "c2",
+      "text": "Kokoro's weights are released under the Apache-2.0 license; the model card says it can be deployed anywhere from production environments to personal projects.",
+      "sourceIds": [
+        "hf-kokoro"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "c3",
+      "text": "The model card lists 8 languages and 54 voices for Kokoro v1.0.",
+      "sourceIds": [
+        "hf-kokoro"
+      ],
+      "kind": "SUPPORTING"
+    },
+    {
+      "id": "c4",
+      "text": "The Python package installs with pip install kokoro and needs Python 3.10, 3.11 or 3.12.",
+      "sourceIds": [
+        "pypi-kokoro",
+        "gh-kokoro"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "c5",
+      "text": "Basic use: create KPipeline(lang_code='a') for American English and pick a voice such as af_heart.",
+      "sourceIds": [
+        "gh-kokoro"
+      ],
+      "kind": "SUPPORTING"
+    },
+    {
+      "id": "c6",
+      "text": "The narration in this video is generated locally with Kokoro (voice af_heart) on one Windows PC, offline, with no paid API.",
+      "sourceIds": [
+        "wr-voice-receipt"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "c7",
+      "text": "A recorded run on this PC made the sentence 'This voice runs on my own computer.' in af_heart (2.8 s of speech) and am_michael (3.3 s), in 39.1 s total including a 27.4 s model load, with network access blocked (0 attempts).",
+      "sourceIds": [
+        "wr-demo-capture"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "c8",
+      "text": "Running Kokoro locally adds no per-use fee and no subscription; it still needs a computer and a one-time model download.",
+      "sourceIds": [
+        "hf-kokoro",
+        "wr-demo-capture"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "c9",
+      "text": "The Kokoro v1.0 model file on this PC is 327 MB, downloaded once from Hugging Face.",
+      "sourceIds": [
+        "wr-demo-capture"
+      ],
+      "kind": "SUPPORTING"
+    }
+  ],
+  "claimsDemonstration": true,
+  "voice": {
+    "speaker": "af_heart",
+    "lines": [
+      {
+        "beatId": "b1-hook",
+        "text": "This voice? Made for zero dollars."
+      },
+      {
+        "beatId": "b2-reveal",
+        "text": "Meet Kokoro: an open-weight text-to-speech model with eighty-two million parameters."
+      },
+      {
+        "beatId": "b3-compare",
+        "text": "Same sentence. Two voices. Listen."
+      },
+      {
+        "beatId": "b4-run",
+        "text": "Recorded run: thirty-nine seconds total, network blocked, zero attempts."
+      },
+      {
+        "beatId": "b5-start",
+        "text": "Step one: pip install kokoro, Python three ten to three twelve. Step two: pick af_heart. Step three: generate."
+      },
+      {
+        "beatId": "b6-payoff",
+        "text": "No extra fee, no subscription. Just a computer and one download."
+      },
+      {
+        "beatId": "b7-cta",
+        "text": "Try it, then tell me what you build."
+      }
+    ]
+  },
+  "beats": [
+    {
+      "id": "b1-hook",
+      "startSec": 0,
+      "endSec": 3,
+      "purpose": "Hook: the narrator voice itself is the result.",
+      "visual": "Big '$0' result card over a pulsing waveform, then 'No cloud / No subscription' slam in.",
+      "motion": "Fast scale-in, word slams on beat.",
+      "transition": "Hard cut on a whoosh.",
+      "narration": "This voice? Made for zero dollars.",
+      "caption": "This voice: $0 extra voice fee",
+      "assets": [
+        "voice-1",
+        "music-1",
+        "sfx-1",
+        "font-1"
+      ],
+      "sfx": [
+        "whoosh",
+        "tick"
+      ],
+      "shots": [
+        {
+          "at": 0,
+          "type": "hook_result",
+          "heading": "This voice: $0",
+          "words": [
+            "No cloud",
+            "No subscription"
+          ],
+          "items": [],
+          "icons": [
+            "mic"
+          ],
+          "strike": false,
+          "camera": "push_in",
+          "illustration": false
+        },
+        {
+          "at": 1.5,
+          "type": "kinetic",
+          "heading": "",
+          "words": [
+            "No cloud",
+            "No sub"
+          ],
+          "items": [],
+          "icons": [
+            "cloud",
+            "card"
+          ],
+          "strike": true,
+          "camera": "still",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b2-reveal",
+      "startSec": 3,
+      "endSec": 10,
+      "purpose": "Reveal what Kokoro is.",
+      "visual": "Chip icon, then big '82M' number, then a checklist of license, languages and voices.",
+      "motion": "Icons pop, numbers count in, checklist ticks one by one.",
+      "transition": "Swipe left.",
+      "narration": "Meet Kokoro: an open-weight text-to-speech model with eighty-two million parameters.",
+      "caption": "Kokoro-82M: open-weight text-to-speech",
+      "assets": [
+        "voice-1",
+        "music-1",
+        "font-1"
+      ],
+      "sfx": [
+        "pop",
+        "tick"
+      ],
+      "shots": [
+        {
+          "at": 0,
+          "type": "icon_scene",
+          "heading": "Meet Kokoro",
+          "words": [],
+          "items": [],
+          "icons": [
+            "chip",
+            "mic"
+          ],
+          "strike": false,
+          "camera": "pull_out",
+          "illustration": false
+        },
+        {
+          "at": 2.5,
+          "type": "kinetic",
+          "heading": "",
+          "words": [
+            "82M",
+            "parameters",
+            "open-weight"
+          ],
+          "items": [],
+          "icons": [],
+          "strike": false,
+          "camera": "tilt_up",
+          "illustration": false
+        },
+        {
+          "at": 5,
+          "type": "checklist",
+          "heading": "On the model card",
+          "words": [],
+          "items": [
+            "Apache-2.0 weights",
+            "8 languages",
+            "54 voices"
+          ],
+          "icons": [
+            "check"
+          ],
+          "strike": false,
+          "camera": "pan_left",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b3-compare",
+      "startSec": 10,
+      "endSec": 20,
+      "purpose": "Real voice comparison using the recorded files.",
+      "visual": "Two waveform cards, af_heart then am_michael, each playing the recorded sentence, then a verdict.",
+      "motion": "Active waveform highlights the playing voice; verdict pops after both.",
+      "transition": "Cut on a tick.",
+      "narration": "Same sentence. Two voices. Listen.",
+      "caption": "Recorded: af_heart, then am_michael",
+      "assets": [
+        "demo-1",
+        "voice-1",
+        "font-1"
+      ],
+      "sfx": [
+        "tick"
+      ],
+      "shots": [
+        {
+          "at": 0,
+          "type": "voice_compare",
+          "heading": "This voice runs on my own computer.",
+          "words": [
+            "Both run locally"
+          ],
+          "items": [],
+          "icons": [
+            "speaker"
+          ],
+          "strike": false,
+          "camera": "still",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b4-run",
+      "startSec": 20,
+      "endSec": 26,
+      "purpose": "Show the real local run, replayed.",
+      "visual": "Terminal replay of the recorded run, then clock and offline icons.",
+      "motion": "Printed lines typed out faster than real time; icons pop.",
+      "transition": "Glitch cut.",
+      "narration": "Recorded run: thirty-nine seconds total, network blocked, zero attempts.",
+      "caption": "Replay of a recorded local run",
+      "assets": [
+        "demo-1",
+        "font-1"
+      ],
+      "sfx": [
+        "type",
+        "pop"
+      ],
+      "shots": [
+        {
+          "at": 0,
+          "type": "terminal_replay",
+          "heading": "",
+          "words": [],
+          "items": [],
+          "icons": [
+            "terminal"
+          ],
+          "strike": false,
+          "camera": "push_in",
+          "illustration": false
+        },
+        {
+          "at": 3,
+          "type": "icon_scene",
+          "heading": "39.1 s, offline",
+          "words": [],
+          "items": [],
+          "icons": [
+            "clock",
+            "wifi_off"
+          ],
+          "strike": false,
+          "camera": "pan_right",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b5-start",
+      "startSec": 26,
+      "endSec": 35,
+      "purpose": "Getting started in 3 short steps.",
+      "visual": "Checklist of the install command and Python versions, then step words, then a generate icon.",
+      "motion": "Each step slams in on the beat.",
+      "transition": "Swipe up.",
+      "narration": "Step one: pip install kokoro, Python three ten to three twelve. Step two: pick af_heart. Step three: generate.",
+      "caption": "pip install kokoro, pick af_heart, generate",
+      "assets": [
+        "voice-1",
+        "font-1",
+        "music-1"
+      ],
+      "sfx": [
+        "tick",
+        "tick",
+        "pop"
+      ],
+      "shots": [
+        {
+          "at": 0,
+          "type": "checklist",
+          "heading": "Get started",
+          "words": [],
+          "items": [
+            "pip install kokoro",
+            "Python 3.10 to 3.12",
+            "voice: af_heart"
+          ],
+          "icons": [
+            "download"
+          ],
+          "strike": false,
+          "camera": "pull_out",
+          "illustration": false
+        },
+        {
+          "at": 3,
+          "type": "kinetic",
+          "heading": "",
+          "words": [
+            "Install",
+            "Pick",
+            "Generate"
+          ],
+          "items": [],
+          "icons": [],
+          "strike": false,
+          "camera": "tilt_up",
+          "illustration": false
+        },
+        {
+          "at": 6,
+          "type": "icon_scene",
+          "heading": "KPipeline, lang 'a'",
+          "words": [],
+          "items": [],
+          "icons": [
+            "terminal",
+            "mic"
+          ],
+          "strike": false,
+          "camera": "push_in",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b6-payoff",
+      "startSec": 35,
+      "endSec": 41,
+      "purpose": "Payoff, with $0 scoped honestly.",
+      "visual": "Split of paid API versus local Kokoro, then PC and one-time download icons.",
+      "motion": "Left side fades out, right side lights up.",
+      "transition": "Swipe left.",
+      "narration": "No extra fee, no subscription. Just a computer and one download.",
+      "caption": "No extra TTS fee. You need a PC.",
+      "assets": [
+        "voice-1",
+        "font-1",
+        "music-1"
+      ],
+      "sfx": [
+        "whoosh",
+        "pop"
+      ],
+      "shots": [
+        {
+          "at": 0,
+          "type": "split",
+          "heading": "",
+          "words": [],
+          "items": [
+            "Paid API",
+            "Local, offline"
+          ],
+          "icons": [
+            "cloud",
+            "pc"
+          ],
+          "strike": false,
+          "camera": "pan_left",
+          "illustration": false
+        },
+        {
+          "at": 3,
+          "type": "icon_scene",
+          "heading": "One-time 327 MB download",
+          "words": [],
+          "items": [],
+          "icons": [
+            "pc",
+            "download"
+          ],
+          "strike": false,
+          "camera": "still",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b7-cta",
+      "startSec": 41,
+      "endSec": 45,
+      "purpose": "Call to action and end card.",
+      "visual": "Kinetic 'Try it', then end card with Work Rewired branding.",
+      "motion": "Word pop, then gentle end card settle.",
+      "transition": "Fade out.",
+      "narration": "Try it, then tell me what you build.",
+      "caption": "Try Kokoro on your own PC",
+      "assets": [
+        "voice-1",
+        "music-1",
+        "font-1",
+        "engine-1"
+      ],
+      "sfx": [
+        "pop"
+      ],
+      "shots": [
+        {
+          "at": 0,
+          "type": "kinetic",
+          "heading": "",
+          "words": [
+            "Try it",
+            "Your PC"
+          ],
+          "items": [],
+          "icons": [
+            "sparkle"
+          ],
+          "strike": false,
+          "camera": "push_in",
+          "illustration": false
+        },
+        {
+          "at": 2,
+          "type": "endcard",
+          "heading": "Work Rewired",
+          "words": [],
+          "items": [
+            "Kokoro-82M, local voice"
+          ],
+          "icons": [
+            "mic"
+          ],
+          "strike": false,
+          "camera": "still",
+          "illustration": false
+        }
+      ]
+    }
+  ],
+  "music": {
+    "style": "upbeat",
+    "gain": 0.35
+  },
+  "safeZones": {
+    "topPx": 220,
+    "bottomPx": 420,
+    "sidePx": 60
+  },
+  "cta": "Try it on your own PC, then tell me what you build.",
+  "disclosures": [
+    "Voice: AI-generated locally with Kokoro (af_heart); $0 = no extra TTS fee or subscription, you need a PC",
+    "Voice samples and terminal: a recorded local run, replayed"
+  ],
+  "assets": [
+    {
+      "id": "voice-1",
+      "kind": "VOICE",
+      "description": "Kokoro-82M voice af_heart, local offline (HF_HUB_OFFLINE=1, .venv-tts)",
+      "receiptId": "rr-voice-kokoro"
+    },
+    {
+      "id": "music-1",
+      "kind": "MUSIC",
+      "description": "LumReels procedural music",
+      "receiptId": "rr-music-lumreels"
+    },
+    {
+      "id": "sfx-1",
+      "kind": "SFX",
+      "description": "LumReels procedural SFX",
+      "receiptId": "rr-sfx-lumreels"
+    },
+    {
+      "id": "font-1",
+      "kind": "FONT",
+      "description": "Space Grotesk, Manrope, JetBrains Mono",
+      "receiptId": "rr-font-ofl"
+    },
+    {
+      "id": "engine-1",
+      "kind": "CODE_ENGINE",
+      "description": "LumReels 355da733 + HyperFrames + GSAP",
+      "receiptId": "rr-engine-lumreels"
+    },
+    {
+      "id": "demo-1",
+      "kind": "DEMO_CAPTURE",
+      "description": "Recorded local Kokoro run: 2 WAVs (af_heart, am_michael) and the printed lines",
+      "receiptId": "demo-capture"
+    }
+  ],
+  "direction": {
+    "story": "Voice is the proof: hear it, meet the model, compare, see the run, get started.",
+    "hook": "The narrator voice is the result: This voice? Made for zero dollars.",
+    "visual": "Bold icons and kinetic words; no paragraphs of text.",
+    "motion": "Shot change every 1.5 to 3 s, slams on the beat.",
+    "camera": "Vary push in, pull out, pans and tilt; still for readability.",
+    "proof": "Recorded WAV samples and a replayed terminal from the real local run.",
+    "voice": "Kokoro af_heart, friendly and clear, generated locally.",
+    "captions": "Short, high-contrast, inside safe zones.",
+    "musicSfx": "Upbeat procedural bed at low gain with ticks and pops.",
+    "payoff": "No extra TTS fee or subscription; you still need a PC and a one-time download."
+  }
+}

@@ -160,6 +160,50 @@ export function measureSceneChanges(ffmpeg: string, mp4: string, threshold: numb
   });
 }
 
+/**
+ * Shot-text rules of the V2 pilot brief (a6-pilot-prompt/2), checked deterministically on the bundle the agent returned.
+ * The agent is told these rules; this is the evidence it followed them (call 1 did not: no voiceSamples). The findings
+ * feed the ONE focused revision call; nothing here edits agent text.
+ */
+export const SHOT_BRIEF_LIMITS_V2 = { headingChars: 40, wordsPerShot: 4, wordChars: 14, itemsPerShot: 3, itemChars: 28, onScreenWords: 10, maxShotHoldSec: 3.2, voiceCompareNarrationWords: 6, verdictWords: [2, 4] as [number, number] } as const;
+const nWords = (s: string) => s.split(/\s+/).filter(Boolean).length;
+export function shotBriefProblems(b: CreativeBundle, L = SHOT_BRIEF_LIMITS_V2): string[] {
+  const out: string[] = [];
+  const all = b.beats.flatMap((x) => (x.shots ?? []).map((s, i) => ({ x, s, i })));
+  if (!all.length) return ['no beat has shots'];
+  if (all[0]!.s.type !== 'hook_result') out.push(`first shot is ${all[0]!.s.type}, not hook_result`);
+  if (all[all.length - 1]!.s.type !== 'endcard') out.push(`last shot is ${all[all.length - 1]!.s.type}, not endcard`);
+  const vc = all.filter((a) => a.s.type === 'voice_compare'), tr = all.filter((a) => a.s.type === 'terminal_replay');
+  if (vc.length !== 1) out.push(`${vc.length} voice_compare shots (exactly 1 required)`);
+  if (tr.length !== 1) out.push(`${tr.length} terminal_replay shots (exactly 1 required)`);
+  for (const { x, s, i } of all) {
+    const at = `${x.id} shot ${i + 1} (${s.type} @${s.at}s)`;
+    if (s.heading.length > L.headingChars) out.push(`${at}: heading ${s.heading.length} chars > ${L.headingChars}`);
+    if (s.words.length > L.wordsPerShot) out.push(`${at}: ${s.words.length} words entries > ${L.wordsPerShot}`);
+    for (const w of s.words) if (w.length > L.wordChars) out.push(`${at}: word "${w}" is ${w.length} chars > ${L.wordChars}`);
+    if (s.items.length > L.itemsPerShot) out.push(`${at}: ${s.items.length} items > ${L.itemsPerShot}`);
+    for (const it of s.items) if (it.length > L.itemChars) out.push(`${at}: item "${it}" is ${it.length} chars > ${L.itemChars}`);
+    const onScreen = nWords(s.heading) + s.words.reduce((n, w) => n + nWords(w), 0) + s.items.reduce((n, w) => n + nWords(w), 0);
+    if (s.type !== 'terminal_replay' && onScreen > L.onScreenWords) out.push(`${at}: ${onScreen} on-screen words > ${L.onScreenWords}`);
+    if (s.type === 'terminal_replay' && (s.heading || s.words.length || s.items.length)) out.push(`${at}: terminal_replay must leave heading, words and items empty`);
+    const next = x.shots![i + 1]?.at ?? x.endSec - x.startSec;
+    if (s.type !== 'voice_compare' && next - s.at > L.maxShotHoldSec + 0.005) out.push(`${at}: on screen ${Math.round((next - s.at) * 100) / 100} s > ${L.maxShotHoldSec} s`);
+    if (s.type === 'voice_compare') {
+      const vw = s.words.reduce((n, w) => n + nWords(w), 0);
+      if (vw < L.verdictWords[0] || vw > L.verdictWords[1]) out.push(`${at}: verdict has ${vw} words (${L.verdictWords[0]}-${L.verdictWords[1]})`);
+      if (nWords(x.narration) > L.voiceCompareNarrationWords) out.push(`${x.id}: voice_compare beat narration has ${nWords(x.narration)} words > ${L.voiceCompareNarrationWords}`);
+      const samples = (b.voiceSamples ?? []).filter((v) => v.beatId === x.id);
+      if (samples.length < 2) out.push(`${x.id}: voice_compare needs voiceSamples for both recorded voices (has ${samples.length})`);
+    }
+  }
+  for (const x of b.beats) {
+    // the TTS reads digits and identifiers literally ("af underscore heart"): the brief asks for spoken words
+    const lit = x.narration.match(/[A-Za-z]+_[A-Za-z_]+|\d+/g);
+    if (lit) out.push(`${x.id}: narration has text the voice will read literally (${[...new Set(lit)].join(', ')}); write it as spoken words`);
+  }
+  return out;
+}
+
 /** The reviewer rubric (never computed). */
 export const VISUAL_STORYTELLING_RUBRIC = [
   { id: 'hook_promise', question: 'Does the first second show the result or promise, not a title card?' },

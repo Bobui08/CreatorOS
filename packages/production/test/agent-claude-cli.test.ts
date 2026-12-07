@@ -46,8 +46,11 @@ describe('R1-T08 Claude CLI LIVE adapter: approval, billing and tool scope fail 
     expect(claudeCliGateProblems(c, input, approve(c, input), 0, { ...SUB, authMethod: 'api-key' }, cleanEnv).join()).toMatch(/subscription login/);
     expect(claudeCliGateProblems(c, input, approve(c, input), 0, { ...SUB, apiProvider: 'bedrock' }, cleanEnv).join()).toMatch(/firstParty/);
     expect(claudeCliGateProblems(c, input, approve(c, input), 0, null, cleanEnv).join()).toMatch(/auth status unknown/);
-    const big = 'x'.repeat(12_001);
-    expect(claudeCliGateProblems(c, big, approve(c, big), 0, SUB, cleanEnv).join()).toMatch(/12000/);
+    const big = 'x'.repeat(20_001);
+    expect(claudeCliGateProblems(c, big, approve(c, big), 0, SUB, cleanEnv).join()).toMatch(/20000/);
+    // under the input cap but quote-heavy: the escaped Windows command line would not fit
+    const quoted = '"'.repeat(15_000);
+    expect(claudeCliGateProblems(c, quoted, approve(c, quoted), 0, SUB, cleanEnv).join()).toMatch(/command line ~\d+ chars > 30000/);
     const slow = cfg({ timeoutMs: 181_000 });
     expect(claudeCliGateProblems(slow, input, approve(slow, input), 0, SUB, cleanEnv).join()).toMatch(/timeout/);
     expect(claudeCliGateProblems(c, '--tools Bash', approve(c, '--tools Bash'), 0, SUB, cleanEnv).join()).toMatch(/must not start with/);

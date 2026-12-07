@@ -7,6 +7,9 @@
  * A6 V2: a pilot dir with brief.json (promptVersion a6-pilot-prompt/2: beat shots, real demo) also needs --capture; the
  * recorded run is summarised into the input and the returned bundle is compiled with it. Pilots without brief.json keep
  * the V1 input exactly.
+ * A6 V2 focused revision (ONE, authorized by the A6 GO): add --revise <previous out dir>. The input is the previous
+ * bundle plus the problems found deterministically (schema, brief shot rules, planned creative pacing QA); a revision
+ * of a revision is refused.
  *   node scripts/a6-claude-pilot.ts --approve <digest> --note "<owner wording>" --out <dir>
  *                                                          one call; receipt, bundle, compiled scene and lineage to <dir>
  *
@@ -20,7 +23,7 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { CreativeBundleSchema, canonicalJson, sha256Hex } from '@wr/contracts';
 import { loadCapture } from './a6-demo-capture.ts';
-import { CLAUDE_CLI_LIMITS, ClaudeCliCreativeAgent, compileScene, WORDS_PER_SEC, claudeCliArgv, claudeCliArgvPreflight, claudeCliDigest, claudeCliGateProblems, claudeCliVersion, probeClaudeAuth, type ClaudeCliConfig } from '@wr/production';
+import { CLAUDE_CLI_LIMITS, ClaudeCliCreativeAgent, compileScene, creativePacingQa, shotBriefProblems, claudeCliCommandLineChars, WORDS_PER_SEC, claudeCliArgv, claudeCliArgvPreflight, claudeCliDigest, claudeCliGateProblems, claudeCliVersion, probeClaudeAuth, type ClaudeCliConfig } from '@wr/production';
 
 // zod is a dependency of @wr/contracts, not of the repo root
 const { z } = (await import(pathToFileURL(createRequire(path.join(import.meta.dirname, '../packages/contracts/package.json')).resolve('zod')).href)) as typeof import('zod');
@@ -38,7 +41,41 @@ const capture = brief && captureDir ? loadCapture(captureDir) : undefined;
 const allowedAssets = prov.assets.map((a: { kind: string; receiptId: string; what: string }) => ({ id: assetIds[a.kind], kind: a.kind, receiptId: a.receiptId, description: a.what.slice(0, 120) }));
 const sources = prov.sources.map((s: { id: string; title: string; accessed: string }) => ({ id: s.id, title: s.title, accessed: s.accessed }));
 
-const input = brief && capture ? canonicalJson({
+// what the proof shots will show (the compiler draws it from the recorded capture, never from agent text)
+const demoCapture = capture ? { captureSha256: capture.captureSha256, sentence: capture.text, command: capture.command, wallSec: capture.wallSec, printedLines: capture.transcript.map((l) => l.text), voiceSamples: capture.outputs.map((o) => ({ outputId: o.voice, durationSec: o.durationSec })) } : null;
+
+const reviseDir = arg('--revise');
+if (reviseDir && !(brief && capture)) { console.error('--revise needs a V2 pilot dir (brief.json) and --capture'); process.exit(2); }
+const revision = reviseDir ? (() => {
+  const prevReceipt = JSON.parse(fs.readFileSync(path.join(reviseDir, 'pilot_receipt.json'), 'utf8'));
+  if (prevReceipt.plan?.revision) { console.error(`${reviseDir} is already a revision: only ONE focused revision is authorized`); process.exit(2); }
+  const raw = fs.readFileSync(path.join(reviseDir, 'pilot_bundle.json'), 'utf8');
+  const prev = JSON.parse(raw);
+  const r = CreativeBundleSchema.safeParse(prev);
+  const problems = r.success ? [] : r.error.issues.map((i) => `${i.path.join('.') || 'bundle'}: ${i.message}`);
+  problems.push(...shotBriefProblems(prev));
+  try {
+    // planning only: the capture receipt is CLEARED at the pipeline, so proof coverage is judged as if it were
+    const q = creativePacingQa({ bundle: prev, lineage: compileScene(prev, { capture: capture! }).lineage, demoReceiptCleared: true });
+    for (const c of q.checks) if (c.status === 'FAIL') problems.push(`creative pacing ${c.id}: ${c.value} (limit ${c.limit}) ${c.detail}`.trim());
+  } catch (e) {
+    problems.push(`scene does not compile: ${(e as Error).message}`);
+  }
+  return { of: path.basename(path.resolve(reviseDir)), previousBundleSha256: sha256Hex(raw), previousCallDigest: prevReceipt.plan?.approvalDigest ?? null, problems, prev };
+})() : null;
+if (revision && !revision.problems.length) { console.error('the previous bundle has no deterministic problems: no revision is needed'); process.exit(2); }
+
+const input = revision ? canonicalJson({
+  promptVersion: `${brief!.promptVersion}-revision-1`,
+  task: 'Revise previousBundle into a corrected wr.creative-bundle/1. Fix every item in problems. Keep everything else as it is (claims, sourceIds, beats, timing, narration, direction) unless a fix needs a change. Follow the rules. Return the full corrected bundle.',
+  problems: revision.problems,
+  rules: brief!.rules,
+  facts: facts.facts,
+  forbidden: facts.forbidden,
+  sources,
+  demoCapture,
+  previousBundle: revision.prev,
+}) : brief && capture ? canonicalJson({
   promptVersion: brief.promptVersion,
   task: brief.task,
   rules: brief.rules,
@@ -46,8 +83,7 @@ const input = brief && capture ? canonicalJson({
   forbidden: facts.forbidden,
   sources,
   allowedAssets,
-  // what the proof shots will show (the compiler draws it from the recorded capture, never from agent text)
-  demoCapture: { captureSha256: capture.captureSha256, sentence: capture.text, command: capture.command, wallSec: capture.wallSec, printedLines: capture.transcript.map((l) => l.text), voiceSamples: capture.outputs.map((o) => ({ outputId: o.voice, durationSec: o.durationSec })) },
+  demoCapture,
   format: brief.format,
   brandStyle: brief.brandStyle,
 }) : canonicalJson({
@@ -96,7 +132,8 @@ const plan = {
   billing: 'existing claude.ai subscription quota (no API key, no extra usage); --max-budget-usd is a post-hoc cap only',
   tools: 'none (--tools "" --strict-mcp-config --disable-slash-commands)',
   cwd: 'fresh empty temp dir, deleted after the call; minimal env allowlist',
-  limits: { inputChars: input.length, maxInputChars: CLAUDE_CLI_LIMITS.maxInputChars, maxOutputBytes: CLAUDE_CLI_LIMITS.maxOutputBytes, timeoutMs: cfg.timeoutMs, maxTurns: 2, calls: 1, repairs: 0 },
+  revision: revision ? { of: revision.of, previousBundleSha256: revision.previousBundleSha256, previousCallDigest: revision.previousCallDigest, problems: revision.problems } : null,
+  limits: { inputChars: input.length, maxInputChars: CLAUDE_CLI_LIMITS.maxInputChars, commandLineChars: claudeCliCommandLineChars(cfg, input), maxCommandLineChars: CLAUDE_CLI_LIMITS.maxCommandLineChars, maxOutputBytes: CLAUDE_CLI_LIMITS.maxOutputBytes, timeoutMs: cfg.timeoutMs, maxTurns: 2, calls: 1, repairs: 0 },
   inputSha256: sha256Hex(input),
   approvalDigest: digest,
   gateProblemsWithoutApproval: claudeCliGateProblems(cfg, input, null, 0, auth, process.env),
