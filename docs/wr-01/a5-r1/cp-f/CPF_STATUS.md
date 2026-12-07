@@ -25,7 +25,7 @@ The budget was $0 extra. This used no API key, made no paid fallback, and publis
 | Result | exit 0, `success`, outcome OK, 21.9 s, 7,552 output bytes (raw output sha256 `ac624ea7…`) |
 | Usage (this task) | input 2, cache creation 4,422, cache read 0, output 3,454; list price $0.052 at list rates, charged to the existing subscription quota (no extra billing). Cumulative quota before and after was not captured: the owner's `/usage` was not recorded |
 | Comparison | The A4 manual run had 213,291 cache-creation tokens, with the default preamble, the project's CLAUDE.md files, tools and MCP servers. Canary 2 had 4,422, about 2 % of that. Conditions differ (cwd, prompt, flags), so this shows the effect of isolation, not a like-for-like benchmark. Since 4,422 is small, the user-level `~/.claude/CLAUDE.md` was most likely not loaded, but that is not proven |
-| Owner approval wording | **Not recorded.** The receipt has no `note` field and the approval was given outside the agent sessions. It is inferred only from the facts that the run needed the typed digest and an ordinary shell. The owner is asked to confirm in chat |
+| Owner approval | The receipt has no `note` field (the approval was typed outside the agent sessions). 2026-12-07 owner confirmation in chat: "Yes, I ran it" |
 
 ## Fallback discovery (no install, no model call)
 

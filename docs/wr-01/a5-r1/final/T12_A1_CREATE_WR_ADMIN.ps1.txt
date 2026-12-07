@@ -1,0 +1,22 @@
+# WR-01.A5 T12 option A, step A1: create the local administrator wr-admin. Nothing else is changed.
+# Run in an elevated, H.0-hardened window (owner account, still an administrator). Password typed here only, twice.
+# Rollback (from the owner account while it is still an admin): Microsoft.PowerShell.LocalAccounts\Remove-LocalUser -Name wr-admin
+& {
+$ErrorActionPreference = 'Stop'
+$id = [Security.Principal.WindowsIdentity]::GetCurrent()
+if (-not ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal.SecurityIdentifier]'S-1-5-32-544')) { throw 'not elevated' }
+if (Microsoft.PowerShell.LocalAccounts\Get-LocalUser -Name 'wr-admin' -ErrorAction SilentlyContinue) { throw 'wr-admin already exists: stop and report' }
+$p1 = Read-Host -AsSecureString 'New wr-admin password (any length, not empty)'
+$p2 = Read-Host -AsSecureString 'Type it again'
+# compare inside the unmanaged BSTRs: no plaintext managed string is ever created
+$same = $p1.Length -eq $p2.Length; $len = $p1.Length
+$b1 = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($p1); $b2 = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($p2)
+try { for ($i = 0; $same -and $i -lt $len; $i++) { if ([Runtime.InteropServices.Marshal]::ReadInt16($b1, 2 * $i) -ne [Runtime.InteropServices.Marshal]::ReadInt16($b2, 2 * $i)) { $same = $false } } }
+finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b1); [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b2) }
+if (-not $same) { throw 'the two passwords differ: nothing was created' }
+if ($len -lt 1) { throw 'empty password (Windows refuses elevation with a blank password): nothing was created' }
+$u = Microsoft.PowerShell.LocalAccounts\New-LocalUser -Name 'wr-admin' -Password $p1 -Description 'WR admin (owner only)' -AccountNeverExpires -PasswordNeverExpires
+Microsoft.PowerShell.LocalAccounts\Add-LocalGroupMember -SID 'S-1-5-32-544' -Member $u
+$p1.Dispose(); $p2.Dispose()
+"T12.A1 OK wr-admin created and added to Administrators. Next: switch user, sign in as wr-admin (A2)."
+}

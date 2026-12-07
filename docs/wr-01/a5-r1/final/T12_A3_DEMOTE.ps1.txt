@@ -1,0 +1,25 @@
+# WR-01.A5 T12 option A, step A3: remove the owner/agent account from Administrators. Profile, files, repos and tools are untouched.
+# Run ONLY after T12.A2 OK, in an elevated PowerShell running AS wr-admin. The target is the agentSid of the protected
+# E:\wr-publisher\deploy-record.json (the account the agent runs as), so no name is typed by hand.
+# Rollback: T12_A3_ROLLBACK.ps1.txt (same wr-admin window).
+& {
+$ErrorActionPreference = 'Stop'
+$id = [Security.Principal.WindowsIdentity]::GetCurrent()
+if ($id.Name.Split('\')[-1] -ne 'wr-admin') { throw 'run A3 from a wr-admin window only' }
+if (-not ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal.SecurityIdentifier]'S-1-5-32-544')) { throw 'not elevated' }
+$wa = Microsoft.PowerShell.LocalAccounts\Get-LocalUser -Name 'wr-admin'
+if (-not $wa.Enabled) { throw 'wr-admin is disabled: stop' }
+$rec = [IO.File]::ReadAllText('E:\wr-publisher\deploy-record.json') | ConvertFrom-Json
+$t = [string]$rec.agentSid
+if ($t -notmatch '^S-1-5-21-\d+-\d+-\d+-\d+$') { throw "unexpected agentSid format: $t" }
+if ($t -eq $id.User.Value -or $t -eq $wa.SID.Value) { throw 'target is wr-admin itself: stop' }
+$u = Microsoft.PowerShell.LocalAccounts\Get-LocalUser -SID $t
+"target account: $($u.Name)"
+$ok = Read-Host "Type the target account name exactly to remove it from Administrators (anything else = cancel)"
+if ($ok -cne $u.Name) { throw 'cancelled: nothing changed' }
+Microsoft.PowerShell.LocalAccounts\Remove-LocalGroupMember -SID 'S-1-5-32-544' -Member $t
+$still = @(([ADSI]'WinNT://./Administrators,group').psbase.Invoke('Members') | ForEach-Object { (New-Object Security.Principal.SecurityIdentifier ([byte[]]$_.GetType().InvokeMember('objectSid', 'GetProperty', $null, $_, $null)), 0).Value })
+if ($still -contains $t) { throw 'target is still in Administrators' }
+if (-not ($still -contains $wa.SID.Value)) { throw 'wr-admin is not in Administrators: run the rollback now' }
+"T12.A3 OK $($u.Name) is no longer an administrator; wr-admin still is. Sign out of $($u.Name) and sign in again."
+}

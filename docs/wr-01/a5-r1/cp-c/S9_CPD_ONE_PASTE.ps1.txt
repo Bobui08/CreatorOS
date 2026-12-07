@@ -1,0 +1,109 @@
+# WR-01.A5 CP-D OWNER ONE-PASTE (S9): H.0, P.0 retire the S7 release, U.1 update to commit a5e3186 (YouTube OAuth),
+# then the publisher launcher (no publisher command is run).
+# Start `powershell.exe -NoProfile` elevated exactly as before (cmd /d block, then powershell.exe). It stops at the first error.
+# It never asks for a password except the Windows credential dialog for wr-publisher.
+. {
+$ErrorActionPreference = 'Stop'
+# H.0 harden THIS elevated shell (unchanged from CP-A A4 / S7 / S8)
+. {
+$sys = [Environment]::SystemDirectory
+if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'not elevated' }
+if ($PSHOME -ne "$sys\WindowsPowerShell\v1.0") { throw "unexpected PSHOME $PSHOME" }
+if (-not ([Environment]::GetCommandLineArgs() | Where-Object { $_ -ieq '-NoProfile' })) { throw 'start the shell with -NoProfile' }
+if (@(Get-ChildItem Env: | Where-Object { $_.Name -match '^(COR_|COMPLUS_)' }).Count) { throw 'CLR profiler/COMPLUS variables are set' }
+$pf = [Environment]::GetFolderPath('ProgramFiles') + '\WindowsPowerShell\Modules'
+foreach ($m in $env:PSModulePath.Split(';') | Where-Object { $_ }) { if ($m.TrimEnd('\') -notin "$PSHOME\Modules", $pf) { throw "module path not admin-only: $m" } }
+$env:PSModulePath = "$PSHOME\Modules"
+$env:PATH = "$sys;$(Split-Path $sys -Parent)"
+$env:PATHEXT = '.COM;.EXE'
+Remove-Item Env:NODE_OPTIONS, Env:NODE_PATH -ErrorAction SilentlyContinue
+$bad = @(Get-Module | Where-Object { $_.Path -and -not $_.Path.StartsWith($PSHOME, [StringComparison]::OrdinalIgnoreCase) -and -not $_.Path.StartsWith("$pf\", [StringComparison]::OrdinalIgnoreCase) })
+if ($bad.Count) { throw "module loaded from a non-admin path: $($bad.Path -join ', ')" }
+foreach ($x in 'icacls.exe','robocopy.exe','cmd.exe') { if ((Get-Command $x -CommandType Application).Source -ne "$sys\$x") { throw "$x does not resolve to System32" } }
+"H.0 OK $sys"
+}
+
+# P.0 the S8 update kept the S7 release as app.prev/runtime.prev, and update-release.ps1 refuses to run while they exist.
+# They are MOVED (not deleted) to .retired-42915b43 in the same admin-only root, only after the deploy record proves the
+# live release is S8 (be4cea9e) and the kept one is S7 (42915b43). After this update S8 becomes the rollback target.
+. {
+$Root = 'E:\wr-publisher'
+$rec = Get-Content -Raw -LiteralPath "$Root\deploy-record.json" | ConvertFrom-Json
+if ($rec.digest -ne 'be4cea9effa155d155a1db9884af09548ebb9287ad730831c54bd6da0641b98e') { throw "live release is not S8: $($rec.digest)" }
+if (-not (Test-Path -LiteralPath "$Root\app.prev") -and -not (Test-Path -LiteralPath "$Root\runtime.prev")) { 'P.0 OK nothing to retire' }
+else {
+  if ($rec.previousDigest -ne '42915b4376ebd431e05fb50c3d1651c965233567d32b420f130275babcc24c3e') { throw "kept release is not S7: $($rec.previousDigest)" }
+  if (Test-Path -LiteralPath "$Root\update-journal.json") { throw 'update-journal.json exists: stop and report' }
+  $ret = "$Root\.retired-42915b43"
+  if (Test-Path -LiteralPath $ret) { throw "$ret already exists: stop and report" }
+  foreach ($d in 'app.prev','runtime.prev') {
+    $p = "$Root\$d"
+    if (-not (Test-Path -LiteralPath $p)) { throw "missing $p" }
+    if ((Get-Item -LiteralPath $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "link: $p" }
+    if ((Get-Acl -LiteralPath $p).GetOwner([Security.Principal.SecurityIdentifier]).Value -ne 'S-1-5-32-544') { throw "$p not admin-owned" }
+  }
+  New-Item -ItemType Directory -Path $ret | Out-Null
+  Move-Item -LiteralPath "$Root\app.prev" -Destination "$ret\app"
+  Move-Item -LiteralPath "$Root\runtime.prev" -Destination "$ret\runtime"
+  "P.0 OK S7 release moved to $ret"
+}
+}
+
+# U.1 release update (journaled; the S8 release stays as app.prev/runtime.prev for rollback)
+. {
+$Root = 'E:\wr-publisher'
+$Rel = 'E:\Downloads\wr-studio\.tmp\wr-release\a5e3186b8a80064fa380200b7fda9fe92ce3e00b'
+$Digest = 'be92e856d3133da2037890edf2200f80d4318f24eed18c05bed26e551d5f8c8b'
+$ScriptSha = '331c0351a3af8ad2a3424445ff615b243afd85501c9a622c90b5ac8dd3656b48'
+# read ONCE from the build, hash-checked in memory, written into the admin-only root
+$bytes = [IO.File]::ReadAllBytes("$Rel\app\scripts\native-boundary\cpc\update-release.ps1")
+$h = -join ([Security.Cryptography.SHA256]::Create().ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') })
+if ($h -ne $ScriptSha) { throw "update-release.ps1 hash mismatch: $h" }
+$tools = "$Root\.tools"
+if (Test-Path -LiteralPath $tools) { if ((Get-Item -LiteralPath $tools -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'link: .tools' } } else { New-Item -ItemType Directory -Path $tools | Out-Null }
+if ((Get-Acl -LiteralPath $tools).GetOwner([Security.Principal.SecurityIdentifier]).Value -ne 'S-1-5-32-544') { throw '.tools not admin-owned' }
+$u = "$tools\update-release.ps1"; [IO.File]::WriteAllBytes($u, $bytes)
+$ps = "$([Environment]::SystemDirectory)\WindowsPowerShell\v1.0\powershell.exe"
+& $ps -NoProfile -ExecutionPolicy Bypass -File $u -Root $Root -Mode Update -Rel $Rel -Digest $Digest -DryRun
+if ($LASTEXITCODE) { throw "dry run failed ($LASTEXITCODE)" }
+& $ps -NoProfile -ExecutionPolicy Bypass -File $u -Root $Root -Mode Update -Rel $Rel -Digest $Digest
+if ($LASTEXITCODE) { throw "update failed ($LASTEXITCODE): run  & $ps -NoProfile -ExecutionPolicy Bypass -File $u -Root $Root -Mode Resume" }
+'U.1 OK'
+}
+
+# U.2 publisher launcher. New in S9: "ask" lines (secret ones are read without echo and never shown or logged) and
+# "openUrl" (the Google consent link is copied to the clipboard for the owner's own browser).
+function global:Invoke-Pub([Parameter(ValueFromRemainingArguments = $true)][string[]]$cmdArgs) {
+  $Root = 'E:\wr-publisher'; $sys = [Environment]::SystemDirectory
+  if (-not ($global:pubSec -is [Security.SecureString])) { $global:pubSec = (Get-Credential -UserName 'wr-publisher' -Message 'wr-publisher').Password }
+  foreach ($a in $cmdArgs) { if ($a -notmatch '^[A-Za-z0-9_.-]{1,80}$') { throw "argument not allowed: $a" } }
+  $psi = New-Object System.Diagnostics.ProcessStartInfo
+  $psi.FileName = "$Root\runtime\node\node.exe"
+  $psi.Arguments = (@("`"$Root\app\apps\cli\src\publisher-entry.ts`"", "`"$Root`"") + $cmdArgs) -join ' '
+  $psi.UserName = 'wr-publisher'; $psi.Domain = '.'; $psi.Password = $global:pubSec
+  $psi.LoadUserProfile = $true; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true; $psi.WorkingDirectory = "$Root\app"
+  $psi.RedirectStandardOutput = $true; $psi.RedirectStandardInput = $true
+  $psi.EnvironmentVariables.Clear()
+  $psi.EnvironmentVariables['SystemRoot'] = (Split-Path $sys -Parent); $psi.EnvironmentVariables['PATH'] = $sys
+  $psi.EnvironmentVariables['TEMP'] = "$Root\data\tmp"; $psi.EnvironmentVariables['TMP'] = "$Root\data\tmp"
+  $p = [Diagnostics.Process]::Start($psi)
+  while ($null -ne ($l = $p.StandardOutput.ReadLine())) {
+    $j = $null; try { $j = $l | ConvertFrom-Json } catch { $j = $null }
+    if ($j -and $j.openUrl) {
+      Set-Clipboard -Value ([string]$j.openUrl)
+      Write-Host "CONSENT LINK COPIED. Open your browser, Ctrl+V into the address bar, Enter. Sign in, pick your TEST channel, allow both YouTube permissions. You have $($j.minutes) minutes." -ForegroundColor Yellow
+      continue
+    }
+    Write-Host $l
+    if ($j -and $j.ask) {
+      if ($j.secret -eq $true) {
+        $s = Read-Host -AsSecureString "Paste $($j.ask) (hidden)"
+        $b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)
+        try { $p.StandardInput.WriteLine([Runtime.InteropServices.Marshal]::PtrToStringBSTR($b)) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b); $s.Dispose() }
+      } else { $p.StandardInput.WriteLine((Read-Host "Paste $($j.ask)")) }
+    } elseif ($l -match '"typeExactly"') { $p.StandardInput.WriteLine((Read-Host 'Type the phrase EXACTLY as shown (anything else = cancel)')) }
+  }
+  $p.WaitForExit(); Write-Host "exit=$($p.ExitCode)"
+}
+"S9 ADMIN PART DONE. Next: Invoke-Pub status, then Invoke-Pub yt-connect wr01 yt-canary"
+}

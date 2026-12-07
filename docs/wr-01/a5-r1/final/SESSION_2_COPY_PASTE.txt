@@ -1,0 +1,36 @@
+========== KHOI 1 (BAN 1 DONG - DE DAN NHAT): copy CA dong ben duoi, dan vao cua so cmd admin, Enter ==========
+cd /d C:\Windows\System32 & set "ComSpec=C:\Windows\System32\cmd.exe" & set "SystemRoot=C:\Windows" & set "windir=C:\Windows" & set "PATH=C:\Windows\System32;C:\Windows" & set "PATHEXT=.COM;.EXE" & set "PSModulePath=C:\Windows\System32\WindowsPowerShell\v1.0\Modules" & set "COR_ENABLE_PROFILING=" & set "COR_PROFILER=" & set "COR_PROFILER_PATH=" & set "COR_PROFILER_PATH_32=" & set "COR_PROFILER_PATH_64=" & set "CORECLR_ENABLE_PROFILING=" & set "NODE_OPTIONS=" & set "NODE_PATH=" & set COR_ & set COMPLUS_ & C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NoLogo
+
+PHIEN 2 (T12) - mo file nay bang Notepad TRONG phien wr-admin, roi copy tung khoi (boi den, Ctrl+C) va dan vao cua so admin (chuot phai).
+Cac khoi giong het OWNER_SESSION_2_T12.md. Moi script deu duoc kiem tra hash truoc khi chay.
+
+========== KHOI 1: dan vao cua so cmd admin (Win+R -> C:\Windows\System32\cmd.exe /d -> Ctrl+Shift+Enter -> Yes) ==========
+cd /d C:\Windows\System32
+set "ComSpec=C:\Windows\System32\cmd.exe"
+set "SystemRoot=C:\Windows"
+set "windir=C:\Windows"
+set "PATH=C:\Windows\System32;C:\Windows"
+set "PATHEXT=.COM;.EXE"
+set "PSModulePath=C:\Windows\System32\WindowsPowerShell\v1.0\Modules"
+set "COR_ENABLE_PROFILING=" & set "COR_PROFILER=" & set "COR_PROFILER_PATH=" & set "COR_PROFILER_PATH_32=" & set "COR_PROFILER_PATH_64=" & set "CORECLR_ENABLE_PROFILING=" & set "NODE_OPTIONS=" & set "NODE_PATH="
+set COR_
+set COMPLUS_
+C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NoLogo
+========== Mong doi: 2 dong "Environment variable ... not defined", roi dau nhac thanh PS C:\Windows\System32> ==========
+
+
+========== KHOI 2 (A2, chi doc, khong thay doi gi) ==========
+$b=[IO.File]::ReadAllBytes('E:\Downloads\wr-studio\docs\wr-01\a5-r1\final\T12_A2_VERIFY.ps1.txt'); $h=-join([Security.Cryptography.SHA256]::Create().ComputeHash($b)|ForEach-Object{$_.ToString('x2')}); "a2=$h"; if ($h -eq 'ec52e698f2fd350d32776582b065dd104cc49062eea0d7ca69d3dafce59d657e') { . ([scriptblock]::Create([Text.Encoding]::UTF8.GetString($b))) } else { 'HASH MISMATCH - DUNG LAI' }
+========== Mong doi: T12.A2 OK ...  Neu khac: DUNG LAI, chua co gi thay doi ==========
+
+
+========== KHOI 3 (A3, chi chay sau khi A2 OK: bo tai khoan cua ban khoi Administrators) ==========
+$b=[IO.File]::ReadAllBytes('E:\Downloads\wr-studio\docs\wr-01\a5-r1\final\T12_A3_DEMOTE.ps1.txt'); $h=-join([Security.Cryptography.SHA256]::Create().ComputeHash($b)|ForEach-Object{$_.ToString('x2')}); "a3=$h"; if ($h -eq 'ed1c75d2adfb2c42aef38baec058d21485c644ad45986c302d4da15d70fb251f') { . ([scriptblock]::Create([Text.Encoding]::UTF8.GetString($b))) } else { 'HASH MISMATCH - DUNG LAI' }
+========== No in ten tai khoan va bat go lai dung ten. Mong doi: T12.A3 OK <ten> is no longer an administrator; wr-admin still is. ==========
+
+
+========== ROLLBACK (chi khi can, tu cua so admin cua wr-admin) ==========
+$b=[IO.File]::ReadAllBytes('E:\Downloads\wr-studio\docs\wr-01\a5-r1\final\T12_A3_ROLLBACK.ps1.txt'); $h=-join([Security.Cryptography.SHA256]::Create().ComputeHash($b)|ForEach-Object{$_.ToString('x2')}); "rb=$h"; if ($h -eq '059399a986a0398440f64dc2f56f71f7a295768d86957a3b87b9d0454b103320') { . ([scriptblock]::Create([Text.Encoding]::UTF8.GetString($b))) } else { 'HASH MISMATCH - DUNG LAI' }
+
+
+SAU KHI XONG: Sign out wr-admin -> dang nhap lai tai khoan cua ban -> mo Claude va viet: XONG PHIEN 2

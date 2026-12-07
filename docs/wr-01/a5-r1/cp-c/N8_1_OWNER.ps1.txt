@@ -1,0 +1,18 @@
+# WR-01.A5 N8.1 OWNER BLOCK: create the protected, empty E:\node_modules placeholder. Nothing else is changed.
+# Run ONLY after the exact owner approval of N8.1, in the same elevated window where S7 (H.0) already ran.
+# Text identical to the N8.1 block in N8_T12_STATUS.md. Undo: cmd /d /c rmdir E:\node_modules (empty folder only).
+. {
+$ErrorActionPreference = 'Stop'
+$p = 'E:\node_modules'
+if (Test-Path -LiteralPath $p) { throw "$p already exists: stop and investigate; do not modify it" }
+$ds = New-Object Security.AccessControl.DirectorySecurity
+$ds.SetSecurityDescriptorSddlForm('O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a9;;;AU)')
+[IO.Directory]::CreateDirectory($p, $ds) | Out-Null
+# CreateDirectory returns an EXISTING folder silently, so verify that this process created it (agent race)
+$it = Get-Item -LiteralPath $p -Force; $a = Get-Acl -LiteralPath $p
+if ($it.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'link' }
+if ($a.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne 'S-1-5-32-544') { throw 'owner is not Administrators: someone else created it; stop' }
+if (-not $a.AreAccessRulesProtected) { throw 'DACL not protected' }
+if (@(Get-ChildItem -LiteralPath $p -Force).Count) { throw 'not empty' }
+"N8.1 OK $($a.Sddl)"
+}

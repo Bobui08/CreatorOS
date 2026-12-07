@@ -1,0 +1,12 @@
+# WR-01.A5 T12 option A rollback: put the owner/agent account back into Administrators.
+# Run in an elevated PowerShell AS wr-admin. Target = agentSid of E:\wr-publisher\deploy-record.json.
+& {
+$ErrorActionPreference = 'Stop'
+$id = [Security.Principal.WindowsIdentity]::GetCurrent()
+if (-not ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal.SecurityIdentifier]'S-1-5-32-544')) { throw 'not elevated' }
+$rec = [IO.File]::ReadAllText('E:\wr-publisher\deploy-record.json') | ConvertFrom-Json
+$t = [string]$rec.agentSid
+if ($t -notmatch '^S-1-5-21-\d+-\d+-\d+-\d+$') { throw "unexpected agentSid format: $t" }
+Microsoft.PowerShell.LocalAccounts\Add-LocalGroupMember -SID 'S-1-5-32-544' -Member $t
+"T12 ROLLBACK OK $((Microsoft.PowerShell.LocalAccounts\Get-LocalUser -SID $t).Name) is an administrator again. Sign out and sign in again."
+}

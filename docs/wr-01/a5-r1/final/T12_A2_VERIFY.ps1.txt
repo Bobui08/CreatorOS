@@ -1,0 +1,16 @@
+# WR-01.A5 T12 option A, step A2: prove that wr-admin can sign in and elevate. Read-only; changes nothing.
+# Run in wr-admin's OWN Windows session: Switch user -> sign in as wr-admin -> Win+R, powershell.exe, Ctrl+Shift+Enter -> Yes.
+# (While the owner account is still an admin, Ctrl+Shift+Enter in the owner's session elevates the owner, not wr-admin.)
+& {
+$ErrorActionPreference = 'Stop'
+$id = [Security.Principal.WindowsIdentity]::GetCurrent()
+$name = $id.Name.Split('\')[-1]
+if ($name -ne 'wr-admin') { throw "this window runs as $name, not wr-admin: A2 not proven" }
+if (-not ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal.SecurityIdentifier]'S-1-5-32-544')) { throw 'wr-admin window is not elevated (Administrators not enabled): A2 not proven' }
+# the integrity label is never in WindowsIdentity.Groups (it has no SE_GROUP_ENABLED bit), so read it from whoami.exe
+$wo = & "$([Environment]::SystemDirectory)\whoami.exe" /groups /fo csv /nh
+if ($LASTEXITCODE) { throw "whoami /groups failed ($LASTEXITCODE): A2 not proven" }
+$high = @($wo -match '"S-1-16-(12288|16384)"').Count -gt 0
+if (-not $high) { throw 'no High integrity level: A2 not proven' }
+"T12.A2 OK wr-admin is an enabled, elevated administrator. A3 may run."
+}

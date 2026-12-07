@@ -41,3 +41,12 @@
   - Owner decisions, each separate: (1) S7 one-paste `cp-c/S7_OWNER_ONE_PASTE.ps1.txt` (SHA-256 in `cp-c/CP_C_HANDOFF.md`); (2) N8.1; (3) key-init; (4) CP-B binding (BIND + PLAYBACK phrases); (5) T12 option A/B/C.
   - After those, a short CP-C closure run re-classifies the PENDING_OWNER items. CP-D, CP-E, CP-F and A6 do not start automatically.
   - Flags unchanged: `A5_SECURITY_GATE = HOLD`, `LIVE_PUBLISHING_READY = NO`, `OAUTH_LIVE = NOT_RUN`, `LIVE_UPLOAD = NOT_RUN`, `EXTRA_COST = $0`, `A6 = NOT_STARTED`.
+
+## A5.FINAL disposition (2026-12-07): PRIVATE_CANARY_ACCEPTED_WITH_LIMITATIONS
+
+- Handoff: `WR-01.A5_FINAL_HANDOFF.md`. Ledger: `final/A5_FINAL_LEDGER.md`. Last code commit `ebfc5d6`, installed release `bec37509…9bd4` (S12).
+- YOUTUBE_PRIVATE_CANARY_VERIFIED = YES (video `lX3_A7Sisuw`, PRIVATE, reconciled). LIVE_PUBLISHING_READY = NO. FACEBOOK_LIVE = BLOCKED. TIKTOK = MANUAL_REQUIRED.
+- CP-F: LIVE_PROVIDER_VERIFIED; creative workflow PARTIAL; failover NOT_RUN.
+- Waiting on the owner: (1) sign out and in (T12 token check); (2) send the handoff to ChatGPT for the one final review; (3) any A6 needs its own GO.
+- OAuth Testing-mode refresh token expires around 2026-12-13.
+- A6: NOT_STARTED.

@@ -1,0 +1,10 @@
+# A5.FINAL C1 release provenance (2026-12-05T18:37:10Z)
+{'app:tracked-match': 821, 'app:node_modules': 38012, 'runtime': 1}
+mismatch/untracked: 0
+
+tracked files not in release: 0 []
+node.exe (91694408, '3331e1ffe19874215472217c5e94f5a0c6d8e18c4ac7111d3937aa0ad5e9b4a5')
+files 38834 links 0 manifest rows 38834
+set-equal-to-manifest True
+recorded digest 42915b4376ebd431e05fb50c3d1651c965233567d32b420f130275babcc24c3e
+sha256(manifest.tsv rows joined + LF) 42915b4376ebd431e05fb50c3d1651c965233567d32b420f130275babcc24c3e
