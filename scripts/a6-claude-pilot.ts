@@ -23,7 +23,7 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { CreativeBundleSchema, canonicalJson, sha256Hex } from '@wr/contracts';
 import { loadCapture } from './a6-demo-capture.ts';
-import { CLAUDE_CLI_LIMITS, ClaudeCliCreativeAgent, compileScene, creativePacingQa, shotBriefProblems, claudeCliCommandLineChars, WORDS_PER_SEC, claudeCliArgv, claudeCliArgvPreflight, claudeCliDigest, claudeCliGateProblems, claudeCliVersion, probeClaudeAuth, type ClaudeCliConfig } from '@wr/production';
+import { briefRules, CLAUDE_CLI_LIMITS, ClaudeCliCreativeAgent, compileScene, creativePacingQa, shotBriefProblems, claudeCliCommandLineChars, WORDS_PER_SEC, claudeCliArgv, claudeCliArgvPreflight, claudeCliDigest, claudeCliGateProblems, claudeCliVersion, probeClaudeAuth, type ClaudeCliConfig } from '@wr/production';
 
 // zod is a dependency of @wr/contracts, not of the repo root
 const { z } = (await import(pathToFileURL(createRequire(path.join(import.meta.dirname, '../packages/contracts/package.json')).resolve('zod')).href)) as typeof import('zod');
@@ -34,7 +34,7 @@ const facts = JSON.parse(fs.readFileSync(path.join(pilotDir, 'facts.json'), 'utf
 const prov = JSON.parse(fs.readFileSync(path.join(pilotDir, 'provenance.json'), 'utf8'));
 const assetIds: Record<string, string> = { VOICE: 'voice-1', MUSIC: 'music-1', SFX: 'sfx-1', FONT: 'font-1', CODE_ENGINE: 'engine-1', DEMO_CAPTURE: 'demo-1' };
 const briefFile = path.join(pilotDir, 'brief.json');
-const brief = fs.existsSync(briefFile) ? (JSON.parse(fs.readFileSync(briefFile, 'utf8')) as { promptVersion: string; task: string; rules: string[]; format: unknown; brandStyle: string }) : null;
+const brief = fs.existsSync(briefFile) ? (JSON.parse(fs.readFileSync(briefFile, 'utf8')) as { promptVersion: string; extends?: string; task: string; rules: string[]; format: unknown; brandStyle: string }) : null;
 const captureDir = arg('--capture');
 if (brief && !captureDir) { console.error(`${path.basename(pilotDir)} has brief.json: --capture <demo capture dir> is required`); process.exit(2); }
 const capture = brief && captureDir ? loadCapture(captureDir) : undefined;
@@ -69,7 +69,7 @@ const input = revision ? canonicalJson({
   promptVersion: `${brief!.promptVersion}-revision-1`,
   task: 'Revise previousBundle into a corrected wr.creative-bundle/1. Fix every item in problems. Keep everything else as it is (claims, sourceIds, beats, timing, narration, direction) unless a fix needs a change. Follow the rules. Return the full corrected bundle.',
   problems: revision.problems,
-  rules: brief!.rules,
+  rules: briefRules(brief!),
   facts: facts.facts,
   forbidden: facts.forbidden,
   sources,
@@ -78,7 +78,7 @@ const input = revision ? canonicalJson({
 }) : brief && capture ? canonicalJson({
   promptVersion: brief.promptVersion,
   task: brief.task,
-  rules: brief.rules,
+  rules: briefRules(brief),
   facts: facts.facts,
   forbidden: facts.forbidden,
   sources,

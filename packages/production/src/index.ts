@@ -63,6 +63,8 @@ export * from './scene-compiler.ts';
 export * from './scene-shots.ts';
 export * from './creative-qa.ts';
 export * from './agent-claude-cli.ts';
+export * from './agent-antigravity-cli.ts';
+export * from './creative-standards.ts';
 export * from './scene.ts';
 
 export * from './engine-lumreels.ts';

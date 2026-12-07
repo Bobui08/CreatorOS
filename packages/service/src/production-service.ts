@@ -25,6 +25,10 @@ import {
 type R = Record<string, string | number | null>;
 export type EngineFactory = () => Promise<EngineAdapter>;
 export const PRODUCTION_AGENT_PROMPT_VERSION = 'production-script-prompt/1';
+/** The exact text a creative agent receives for a request's SCRIPT stage (exported so an owner can approve its digest first). */
+export function productionAgentInput(req: Pick<ProductionRequest, 'contentKey' | 'claimIds' | 'language' | 'brandStyle' | 'format'>): string {
+  return canonicalJson({ promptVersion: PRODUCTION_AGENT_PROMPT_VERSION, task: 'Write a wr.creative-bundle/1 JSON for a 30-60 s 9:16 short. Output JSON only. Claims need sources; do not invent data.', contentKey: req.contentKey, claimIds: req.claimIds, language: req.language, brandStyle: req.brandStyle, format: req.format });
+}
 const STAGES = PRODUCTION_STAGES;
 const slug = (st: ProductionStage) => st.toLowerCase().replace('_', '-');
 const PILOT_KEY = 'production.pilot_channels';
@@ -1178,7 +1182,7 @@ export class ProductionService {
    * before any call; no available provider => WAITING_AGENT.
    */
   async agentScript(s: Scope, req: ProductionRequest, signal?: AbortSignal): Promise<{ status: string; bundle: CreativeBundle | null; provider: string | null; reason: string; calls: number }> {
-    const input = canonicalJson({ promptVersion: PRODUCTION_AGENT_PROMPT_VERSION, task: 'Write a wr.creative-bundle/1 JSON for a 30-60 s 9:16 short. Output JSON only. Claims need sources; do not invent data.', contentKey: req.contentKey, claimIds: req.claimIds, language: req.language, brandStyle: req.brandStyle, format: req.format });
+    const input = productionAgentInput(req);
     if (input.length > 24_000) return { status: 'INPUT_OVER_CAP', bundle: null, provider: null, reason: 'input over cap', calls: 0 };
     const inputDigest = sha256Hex(input);
     const agents = this.o.agents ?? [];
