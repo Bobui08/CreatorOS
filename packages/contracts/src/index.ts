@@ -7,5 +7,6 @@ export * from './research.ts';
 export * from './planner.ts';
 export * from './production.ts';
 export * from './publishing-a5.ts';
+export * from './analytics.ts';
 
 export const CONTRACTS_VERSION = '1.0.0';

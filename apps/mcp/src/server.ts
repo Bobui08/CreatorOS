@@ -107,6 +107,9 @@ export function buildMcp(svc: AppService): McpServer {
     return { candidateId: c.candidateId, revision: c.revision, digest: c.digest, note: 'PROPOSED — owner review only; not a calendar or approval' };
   }));
 
+  // ---- WR-01.A6 analytics: read-only. Raw YouTube values with their definitions, or a state + reason (never invented).
+  server.registerTool('analytics.youtube.status', { description: 'Real YouTube analytics for a channel (read-only): NOT_CONNECTED / INSUFFICIENT_DATA / STALE / REVOKED / OK, raw per-video values, sync and authorization dates. Revenue is NOT_AVAILABLE.', inputSchema: { channelId: Id } }, (a) => wrap(() => svc.youtubeAnalytics(p, ws, a.channelId)));
+
   // ---- WR-01.A3 planner: an agent may propose a draft plan version and read status/diff; only the owner approves.
   const PL = svc.planner;
   server.registerTool('planner.snapshots.list', { description: 'Pinned research snapshots for a channel (read-only).', inputSchema: { channelId: Id } }, (a) => wrap(() => PL.listSnapshots(p, ws, a.channelId).slice(0, 50)));

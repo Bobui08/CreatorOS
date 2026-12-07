@@ -24,9 +24,13 @@ export const YOUTUBE_SCOPES = {
   upload: 'https://www.googleapis.com/auth/youtube.upload',
   /** channels.list mine=true (identity) and videos.list of our own private video (readback). Read-only. */
   readonly: 'https://www.googleapis.com/auth/youtube.readonly',
+  /** A6: YouTube Analytics API reports.query (non-monetary). Read-only; requested ONLY by the separate analytics grant. */
+  analytics: 'https://www.googleapis.com/auth/yt-analytics.readonly',
 } as const;
 /** The exact scope set the canary may request. Broader scopes (youtube, youtube.force-ssl, youtubepartner) are refused. */
 export const YOUTUBE_CANARY_SCOPES: readonly string[] = [YOUTUBE_SCOPES.upload, YOUTUBE_SCOPES.readonly];
+/** A6: the separate analytics grant (no upload scope: an analytics token can never publish). */
+export const YOUTUBE_ANALYTICS_SCOPES: readonly string[] = [YOUTUBE_SCOPES.analytics, YOUTUBE_SCOPES.readonly];
 export const GOOGLE_AUTH_ENDPOINT = 'https://accounts.google.com/o/oauth2/v2/auth';
 export const GOOGLE_TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';
 
@@ -34,8 +38,8 @@ const b64url = (b: Buffer) => b.toString('base64').replace(/\+/g, '-').replace(/
 export function pkceChallenge(verifier: string): string {
   return b64url(createHash('sha256').update(verifier, 'ascii').digest());
 }
-export function scopeProblems(scopes: readonly string[]): string[] {
-  const want = new Set(YOUTUBE_CANARY_SCOPES);
+export function scopeProblems(scopes: readonly string[], wanted: readonly string[] = YOUTUBE_CANARY_SCOPES): string[] {
+  const want = new Set(wanted);
   const out: string[] = [];
   for (const s of scopes) if (!want.has(s)) out.push(`SCOPE_NOT_ALLOWED:${s}`);
   for (const s of want) if (!scopes.includes(s)) out.push(`SCOPE_MISSING:${s}`);
@@ -48,7 +52,7 @@ export interface AuthRequest {
   redirectUri: string;
 }
 /** Builds the consent URL. The verifier/state stay in memory of the publisher process; nothing is persisted or logged. */
-export function buildAuthRequest(o: { clientId: string; port: number; rand?: (n: number) => Buffer }): AuthRequest {
+export function buildAuthRequest(o: { clientId: string; port: number; rand?: (n: number) => Buffer; scopes?: readonly string[] }): AuthRequest {
   if (!/^[A-Za-z0-9._-]{8,200}$/.test(o.clientId)) throw new Error('CLIENT_ID_INVALID');
   if (!Number.isInteger(o.port) || o.port < 1024 || o.port > 65535) throw new Error('LOOPBACK_PORT_INVALID');
   const rand = o.rand ?? randomBytes;
@@ -59,7 +63,7 @@ export function buildAuthRequest(o: { clientId: string; port: number; rand?: (n:
     client_id: o.clientId,
     redirect_uri: redirectUri,
     response_type: 'code',
-    scope: YOUTUBE_CANARY_SCOPES.join(' '),
+    scope: (o.scopes ?? YOUTUBE_CANARY_SCOPES).join(' '),
     code_challenge: pkceChallenge(codeVerifier),
     code_challenge_method: 'S256',
     state,
@@ -69,7 +73,7 @@ export function buildAuthRequest(o: { clientId: string; port: number; rand?: (n:
   return { url: `${GOOGLE_AUTH_ENDPOINT}?${q.toString()}`, state, codeVerifier, redirectUri };
 }
 /** Validates the loopback callback: exact host/port, state equality (CSRF), no error, one code. */
-export function parseLoopbackCallback(rawUrl: string, req: Pick<AuthRequest, 'state' | 'redirectUri'>): { code: string } | { error: string } {
+export function parseLoopbackCallback(rawUrl: string, req: Pick<AuthRequest, 'state' | 'redirectUri'>, wanted: readonly string[] = YOUTUBE_CANARY_SCOPES): { code: string } | { error: string } {
   let u: URL;
   try {
     u = new URL(rawUrl, req.redirectUri);
@@ -85,7 +89,7 @@ export function parseLoopbackCallback(rawUrl: string, req: Pick<AuthRequest, 'st
   if (codes.length !== 1 || !codes[0] || codes[0].length > 2048) return { error: 'CODE_INVALID' };
   const scope = u.searchParams.get('scope');
   if (scope !== null) {
-    const p = scopeProblems(scope.split(' ').filter(Boolean));
+    const p = scopeProblems(scope.split(' ').filter(Boolean), wanted);
     if (p.length) return { error: `GRANTED_SCOPES_WRONG:${p.join(',')}`.slice(0, 200) };
   }
   return { code: codes[0] };
@@ -108,6 +112,8 @@ const ALLOW: ReadonlyArray<{ host: string; paths: RegExp }> = [
   { host: 'youtube.googleapis.com', paths: /^\/(?:youtube\/v3\/(?:channels|videos|playlistItems)|upload\/youtube\/v3\/videos)$/ },
   // /revoke: CP-D disconnect (token revocation); no bearer is ever sent to it
   { host: 'oauth2.googleapis.com', paths: /^\/(?:token|revoke)$/ },
+  // A6: YouTube Analytics API v2 reports.query only (GET, read-only)
+  { host: 'youtubeanalytics.googleapis.com', paths: /^\/v2\/reports$/ },
 ];
 export function urlProblems(raw: string): string[] {
   let u: URL;

@@ -27,7 +27,7 @@ export function probeSchemaVersion(file: string): number {
 }
 import { discoverProviders, providerCircuit, reconnectProvider, resolvePermission } from '@wr/agents';
 import { getIntent, isA5Intent, listIntents, reconcileIntent, SimPlatform, regateIntent, setIntentState } from '@wr/publishing';
-import { listSnapshots } from '@wr/analytics';
+import { applyYoutubeRevocation, importStudioCsv, importYoutubeSync, listSnapshots, openAnalyticsStore, youtubeAnalyticsStatus } from '@wr/analytics';
 import { DEFAULT_SCENARIO, executeJob, planDag, runContext, slotUtc, latestRelease, type Scenario } from './workflow.ts';
 import { ResearchService } from './research-service.ts';
 import { PlannerService, type StrategyProvider } from './planner-service.ts';
@@ -101,7 +101,15 @@ export class AppService {
     this.publishingA5 = new PublishingA5Service(this.db, this.clock, { authority: this.authority, keychain: this.keychain, dataDir: this.dataDir, rightsSource: (s, id) => this.production.a5RightsSnapshot(s, id) });
   }
   close() {
+    this.ytStore?.close();
+    this.ytStore = null;
     this.db.close();
+  }
+  /** A6: real YouTube analytics live in their own file (<dataDir>/analytics.db); opened on first use. */
+  private ytStore: Db | null = null;
+  private yt(): Db {
+    this.ytStore ??= openAnalyticsStore(path.join(this.dataDir, 'analytics.db'));
+    return this.ytStore;
   }
   /** Only trusted owner entrypoints (CLI with key file, authenticated HTTP session) obtain this. */
   ownerPrincipal(sessionId = 'owner'): Principal {
@@ -483,6 +491,38 @@ export class AppService {
   }
   analytics(_p: Principal, ws: string, ch: string) {
     return listSnapshots(this.db, this.sc(ws, ch));
+  }
+  /** A6 read-only: state (NOT_CONNECTED / INSUFFICIENT_DATA / STALE / REVOKED / OK), raw per-video values, reasons. */
+  youtubeAnalytics(_p: Principal, ws: string, ch: string) {
+    return youtubeAnalyticsStatus(this.yt(), this.sc(ws, ch), this.clock.nowIso());
+  }
+  /**
+   * A6 owner: imports the publisher's outbox files for this scope (revocations first, then syncs in time order). Files
+   * are read, never deleted; an already imported sync is a no-op.
+   */
+  importYoutubeOutbox(p: Principal, ws: string, ch: string, dir: string) {
+    requireOwner(p, 'analytics import');
+    const s = this.sc(ws, ch);
+    const files = fs.readdirSync(dir).filter((f) => f.startsWith(`youtube-analytics-`) && f.endsWith('.json')).sort();
+    const rev = files.filter((f) => f.startsWith(`youtube-analytics-revocation-${ws}-${ch}-`));
+    const syncs = files.filter((f) => new RegExp(`^youtube-analytics-${ws}-${ch}-\\d{14}\\.json$`).test(f));
+    const read = (f: string) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as unknown;
+    const out = { revocations: rev.map((f) => ({ file: f, ...applyYoutubeRevocation(this.yt(), s, read(f), this.clock.nowIso()) })), syncs: [] as Array<Record<string, unknown>> };
+    for (const f of syncs) {
+      try {
+        out.syncs.push({ file: f, ...importYoutubeSync(this.yt(), s, read(f), this.clock.nowIso()) });
+      } catch (e) {
+        out.syncs.push({ file: f, refused: (e as Error).message.slice(0, 200) });
+      }
+    }
+    this.log(p, { ws, ch }, 'analytics.youtube.import', 'outbox', { revocations: out.revocations.length, syncs: out.syncs.length });
+    return out;
+  }
+  importYoutubeStudioCsv(p: Principal, ws: string, ch: string, ytChannel: string, csv: string) {
+    requireOwner(p, 'analytics CSV import');
+    const r = importStudioCsv(this.yt(), this.sc(ws, ch), { ytChannel, csv, nowIso: this.clock.nowIso() });
+    this.log(p, { ws, ch }, 'analytics.youtube.csv', r.runId, { inserted: r.inserted, revised: r.revised });
+    return r;
   }
   auditLog(_p: Principal, ws = this.workspaceId, limit = 200) {
     return this.db.all('SELECT seq, channel_id, actor, action, target, detail_json, correlation_id, created_at FROM audit_events WHERE workspace_id = ? ORDER BY seq DESC LIMIT ?', [ws, Math.min(1000, Math.max(1, limit))]);

@@ -341,3 +341,23 @@ export function runCanaryStatus(d: Omit<CanaryDeps, 'readLine'>, s: Scope, appro
   d.out({ ok: rb.status !== 'NOT_FOUND' && privacyOk, step: S, attempt: last.attempt, remoteId, status: rb.status, privacy: rb.privacy, markerMatches: rb.marker === marker, ...(reconciledNow ? { reconciled: 'HELD attempt closed by id readback' } : {}), ...('detail' in rb && rb.detail ? { detail: rb.detail } : {}), ...(privacyOk ? {} : { alert: 'NOT_PRIVATE: check YouTube Studio now' }), studio: `https://studio.youtube.com/video/${remoteId}/edit` });
   return rb.status !== 'NOT_FOUND' && privacyOk ? 0 : 1;
 }
+
+/**
+ * A6 S1: the video ids this publisher scope has PROVEN it uploaded (an UPLOADED result or a RECONCILED receipt). Used
+ * only to pick which of our own videos the analytics sync reads retention for. Never a video of another channel.
+ */
+export function ownUploadedVideoIds(db: Db, s: Scope): string[] {
+  const rows = db.all<{ k: string; b: string }>(`SELECT kind AS k, body_json AS b FROM receipts WHERE workspace_id = ? AND channel_id = ? AND kind IN ('CANARY_UPLOAD_RESULT','CANARY_UPLOAD_RECONCILED') ORDER BY created_at`, [s.ws, s.ch]);
+  const out: string[] = [];
+  for (const r of rows) {
+    let b: { outcome?: unknown; remoteId?: unknown };
+    try {
+      b = JSON.parse(r.b) as typeof b;
+    } catch {
+      continue;
+    }
+    const ok = r.k === 'CANARY_UPLOAD_RECONCILED' || b.outcome === 'UPLOADED';
+    if (ok && typeof b.remoteId === 'string' && /^[A-Za-z0-9_-]{11}$/.test(b.remoteId) && !out.includes(b.remoteId)) out.push(b.remoteId);
+  }
+  return out;
+}

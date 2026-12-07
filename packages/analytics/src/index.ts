@@ -63,3 +63,4 @@ export function mockSnapshots(s: Scope, args: { platform: Platform; accountId: s
     mk(4, 'viewer_share', 'MOCK share of views by age/gender (separate report, not joinable with country)', null, 'NOT_AVAILABLE_IN_FIXTURE', 'ageGender', 'age25-34'),
   ];
 }
+export * from './youtube-store.ts';

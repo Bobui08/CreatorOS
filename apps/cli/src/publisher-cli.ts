@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AtomicSealedFs, DpapiCodec, initPublisherKey, loadPublisherAuthority, publisherKeyState, rotatePublisherKey, SealedFileKeychain, systemClock, renameRetry, type OwnerAuthority, type Principal } from '@wr/core';
-import { anchorPublisherScope, preparePublisherCanaryDb, refreshAccess, runCanaryStatus, runCanaryUpload, SyncLiveTransport, connectionRef, connectionSummary, getCanaryBinding, nodeFetch, parseConnection, ytConnect, ytDisconnect, ytVerify, type OauthIo, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
+import { ANALYTICS_PROFILE, analyticsConnectionRef, ownUploadedVideoIds, readMyChannel, runAnalyticsSync, UPLOAD_PROFILE, YOUTUBE_ANALYTICS_SCOPES, anchorPublisherScope, preparePublisherCanaryDb, refreshAccess, runCanaryStatus, runCanaryUpload, SyncLiveTransport, connectionRef, connectionSummary, getCanaryBinding, nodeFetch, parseConnection, ytConnect, ytDisconnect, ytVerify, type OauthIo, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
 import { createLineReader } from './line-reader.ts';
 import { migrate, openDb, scope, type Db, type Scope } from '@wr/storage';
 
@@ -235,7 +235,10 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
     }
     case 'yt-connect':
     case 'yt-verify':
-    case 'yt-disconnect': {
+    case 'yt-disconnect':
+    case 'yt-analytics-connect':
+    case 'yt-analytics-verify':
+    case 'yt-analytics-disconnect': {
       // CP-D: one YouTube channel per scope; tokens live only in the DPAPI vault of wr-publisher (vault\youtube)
       const [ws = '', ch = ''] = a;
       if (!ID.test(ws) || !ID.test(ch)) {
@@ -269,14 +272,76 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
         nonce: () => randomBytes(4).toString('hex'),
       };
       try {
-        const code = cmd === 'yt-connect' ? await ytConnect(io, ws, ch) : cmd === 'yt-verify' ? await ytVerify(io, ws, ch) : await ytDisconnect(io, ws, ch);
+        // A6: the analytics grant is a separate sealed record with read-only scopes (ANALYTICS_PROFILE)
+        const prof = cmd.startsWith('yt-analytics-') ? ANALYTICS_PROFILE : UPLOAD_PROFILE;
+        const before = prof.kind === 'analytics' ? io.vault.get(prof.ref(ws, ch)) : null;
+        const verb = cmd.endsWith('-connect') ? 'connect' : cmd.endsWith('-verify') ? 'verify' : 'disconnect';
+        const code = verb === 'connect' ? await ytConnect(io, ws, ch, prof) : verb === 'verify' ? await ytVerify(io, ws, ch, prof) : await ytDisconnect(io, ws, ch, prof);
         // non-secret status for the agent side (channel id/title, scopes, dates); never a token or the client secret
-        const raw = io.vault.get(connectionRef(ws, ch));
-        writeOutbox(root, `youtube-connection-${ws}-${ch}.json`, raw ? { connected: true, ...connectionSummary(parseConnection(raw)), checkedAt: systemClock.nowIso(), lastCommand: cmd, lastExit: code } : { connected: false, checkedAt: systemClock.nowIso(), lastCommand: cmd, lastExit: code });
+        const raw = io.vault.get(prof.ref(ws, ch));
+        const name = prof.kind === 'analytics' ? `youtube-analytics-connection-${ws}-${ch}.json` : `youtube-connection-${ws}-${ch}.json`;
+        writeOutbox(root, name, raw ? { connected: true, ...connectionSummary(parseConnection(raw)), checkedAt: systemClock.nowIso(), lastCommand: cmd, lastExit: code } : { connected: false, checkedAt: systemClock.nowIso(), lastCommand: cmd, lastExit: code });
+        // Developer Policies III.D.2: revoked in our client => the agent side deletes API analytics data (within 7 days)
+        if (prof.kind === 'analytics' && verb === 'disconnect' && before && !raw) {
+          let yc = '';
+          try { yc = parseConnection(before).channelId; } catch { yc = ''; }
+          if (/^UC[A-Za-z0-9_-]{22}$/.test(yc)) writeOutbox(root, `youtube-analytics-revocation-${ws}-${ch}-${Date.now()}.json`, { schemaVersion: 'wr.yt-analytics-revocation/1', channelId: yc, revokedAt: systemClock.nowIso(), revoke: 'OWNER_DISCONNECT' });
+        }
         return code;
       } finally {
         process.stdin.pause();
       }
+    }
+    case 'yt-analytics-sync': {
+      // A6 S1: read-only YouTube Analytics sync with the separate analytics grant; sanitized raw values to the outbox
+      const [ws = '', ch = '', daysArg = '28'] = a;
+      const days = Number(daysArg);
+      if (!ID.test(ws) || !ID.test(ch) || !Number.isInteger(days) || days < 1 || days > 90) {
+        out({ ok: false, step: cmd, reason: 'ARGS_INVALID', usage: `${cmd} <ws> <ch> [days 1-90]` });
+        return 2;
+      }
+      if (rep.problems.length) {
+        out({ ok: false, step: cmd, reason: 'PUBLISHER_NOT_ENABLED', problems: rep.problems });
+        return 2;
+      }
+      const vault = new SealedFileKeychain(path.join(root, 'vault', 'youtube'), new DpapiCodec('vault/1'), new AtomicSealedFs());
+      const araw = vault.get(analyticsConnectionRef(ws, ch));
+      if (!araw) {
+        out({ ok: false, step: cmd, reason: 'ANALYTICS_NOT_CONNECTED', fix: `yt-analytics-connect ${ws} ${ch}` });
+        return 2;
+      }
+      const conn = parseConnection(araw);
+      const upRaw = vault.get(connectionRef(ws, ch));
+      if (upRaw && parseConnection(upRaw).channelId !== conn.channelId) {
+        out({ ok: false, step: cmd, reason: 'CHANNEL_MISMATCH_WITH_UPLOAD_CONNECTION' });
+        return 1;
+      }
+      let token: string;
+      try {
+        token = (await refreshAccess(nodeFetch, conn, YOUTUBE_ANALYTICS_SCOPES)).accessToken;
+        const me = await readMyChannel(nodeFetch, token);
+        if (me.channelId !== conn.channelId) {
+          out({ ok: false, step: cmd, reason: 'CHANNEL_MISMATCH', bound: conn.channelId, tokenChannel: me.channelId });
+          return 1;
+        }
+      } catch (e) {
+        const m = (e as Error).message;
+        out({ ok: false, step: cmd, reason: m, fix: m === 'REFRESH_REVOKED_OR_EXPIRED' ? `yt-analytics-disconnect ${ws} ${ch}, then yt-analytics-connect ${ws} ${ch}` : `yt-analytics-verify ${ws} ${ch}` });
+        return 1;
+      }
+      const checkedAt = systemClock.nowIso();
+      const db = openDb(path.join(data, 'publisher.db'));
+      let videoIds: string[];
+      try {
+        migrate(db);
+        videoIds = ownUploadedVideoIds(db, scope(ws, ch));
+      } finally {
+        db.close();
+      }
+      const doc = await runAnalyticsSync({ fetch: nodeFetch, accessToken: token, channelId: conn.channelId, nowIso: systemClock.nowIso(), videoIds, days, authorizationCheckedAt: checkedAt });
+      writeOutbox(root, `youtube-analytics-${ws}-${ch}-${doc.syncedAt.replace(/[^0-9]/g, '').slice(0, 14)}.json`, doc);
+      out({ ok: true, step: cmd, window: `${doc.startDate}..${doc.endDate}`, requests: doc.requests, stoppedEarly: doc.stoppedEarly, reports: doc.reports.map((r) => `${r.id}${r.videoId ? ':' + r.videoId : ''}=${r.status}${r.rows.length ? `(${r.rows.length})` : ''}`) });
+      return doc.stoppedEarly ? 1 : 0;
     }
     case 'yt-canary-upload':
     case 'yt-canary-status': {
@@ -343,7 +408,7 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
       return 0;
     }
     default:
-      out({ ok: false, reason: 'UNKNOWN_COMMAND', commands: ['status', 'key-init', 'key-rotate <currentKeyId>', 'dpapi-probe', 'scope-init <ws> <ch>', 'bind-canary <ws> <ch> <approvalId> <sha256> <assetRightsDigest>', 'record-playback <ws> <ch> <approvalId> <sha256>', 'inbox-reject <requestId>', 'yt-connect <ws> <ch>', 'yt-verify <ws> <ch>', 'yt-disconnect <ws> <ch>', 'yt-canary-upload <ws> <ch> <approvalId>', 'yt-canary-status <ws> <ch> <approvalId>'] });
+      out({ ok: false, reason: 'UNKNOWN_COMMAND', commands: ['status', 'key-init', 'key-rotate <currentKeyId>', 'dpapi-probe', 'scope-init <ws> <ch>', 'bind-canary <ws> <ch> <approvalId> <sha256> <assetRightsDigest>', 'record-playback <ws> <ch> <approvalId> <sha256>', 'inbox-reject <requestId>', 'yt-connect <ws> <ch>', 'yt-verify <ws> <ch>', 'yt-disconnect <ws> <ch>', 'yt-canary-upload <ws> <ch> <approvalId>', 'yt-canary-status <ws> <ch> <approvalId>', 'yt-analytics-connect <ws> <ch>', 'yt-analytics-verify <ws> <ch>', 'yt-analytics-disconnect <ws> <ch>', 'yt-analytics-sync <ws> <ch> [days]'] });
       return 2;
   }
 }

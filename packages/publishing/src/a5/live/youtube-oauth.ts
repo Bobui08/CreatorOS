@@ -1,6 +1,6 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { buildAuthRequest, executeLive, GOOGLE_TOKEN_ENDPOINT, LIVE_LIMITS, refreshBody, scopeProblems, tokenExchangeBody, urlProblems, YOUTUBE_CANARY_SCOPES, type AuthRequest, type FetchLike, parseLoopbackCallback } from './youtube-live.ts';
+import { buildAuthRequest, executeLive, GOOGLE_TOKEN_ENDPOINT, LIVE_LIMITS, refreshBody, scopeProblems, tokenExchangeBody, urlProblems, YOUTUBE_ANALYTICS_SCOPES, YOUTUBE_CANARY_SCOPES, type AuthRequest, type FetchLike, parseLoopbackCallback } from './youtube-live.ts';
 
 /**
  * WR-01.A5 CP-D: installed-app OAuth for ONE YouTube channel, run only inside the publisher process (wr-publisher).
@@ -83,7 +83,7 @@ export interface TokenSet {
   expiresIn: number;
   scopes: string[];
 }
-function readTokens(r: { status: number; body: unknown }, what: 'EXCHANGE' | 'REFRESH'): TokenSet {
+function readTokens(r: { status: number; body: unknown }, what: 'EXCHANGE' | 'REFRESH', wanted: readonly string[] = YOUTUBE_CANARY_SCOPES): TokenSet {
   if (r.status !== 200) {
     const code = errCode(r.body);
     if (what === 'REFRESH' && code === 'invalid_grant') throw new Error('REFRESH_REVOKED_OR_EXPIRED');
@@ -95,18 +95,18 @@ function readTokens(r: { status: number; body: unknown }, what: 'EXCHANGE' | 'RE
   if (b['token_type'] !== undefined && String(b['token_type']).toLowerCase() !== 'bearer') throw new Error(`TOKEN_${what}_NOT_BEARER`);
   const rt = b['refresh_token'];
   const scopes = typeof b['scope'] === 'string' ? b['scope'].split(' ').filter(Boolean) : [];
-  const sp = scopeProblems(scopes);
+  const sp = scopeProblems(scopes, wanted);
   if (sp.length) throw new Error(`GRANTED_SCOPES_WRONG:${sp.join(',')}`.slice(0, 200));
   return { accessToken: at, refreshToken: typeof rt === 'string' && /^[\x21-\x7e]{10,4096}$/.test(rt) ? rt : null, expiresIn: Number(b['expires_in'] ?? 0), scopes };
 }
-export async function exchangeCode(fetch: FetchLike, o: { clientId: string; clientSecret: string; code: string; codeVerifier: string; redirectUri: string }): Promise<TokenSet & { refreshToken: string }> {
-  const t = readTokens(await postForm(fetch, GOOGLE_TOKEN_ENDPOINT, tokenExchangeBody(o)), 'EXCHANGE');
+export async function exchangeCode(fetch: FetchLike, o: { clientId: string; clientSecret: string; code: string; codeVerifier: string; redirectUri: string }, wanted: readonly string[] = YOUTUBE_CANARY_SCOPES): Promise<TokenSet & { refreshToken: string }> {
+  const t = readTokens(await postForm(fetch, GOOGLE_TOKEN_ENDPOINT, tokenExchangeBody(o)), 'EXCHANGE', wanted);
   // prompt=consent is always sent, so Google returns a refresh token; without one the connection could not survive
   if (!t.refreshToken) throw new Error('REFRESH_TOKEN_MISSING');
   return { ...t, refreshToken: t.refreshToken };
 }
-export async function refreshAccess(fetch: FetchLike, c: Pick<YoutubeConnection, 'clientId' | 'clientSecret' | 'refreshToken'>): Promise<TokenSet> {
-  return readTokens(await postForm(fetch, GOOGLE_TOKEN_ENDPOINT, refreshBody(c)), 'REFRESH');
+export async function refreshAccess(fetch: FetchLike, c: Pick<YoutubeConnection, 'clientId' | 'clientSecret' | 'refreshToken'>, wanted: readonly string[] = YOUTUBE_CANARY_SCOPES): Promise<TokenSet> {
+  return readTokens(await postForm(fetch, GOOGLE_TOKEN_ENDPOINT, refreshBody(c)), 'REFRESH', wanted);
 }
 /** Best effort: Google answers 200 when revoked, 400 invalid_token when it already was. Returns a short outcome. */
 export async function revokeToken(fetch: FetchLike, token: string): Promise<'REVOKED' | 'ALREADY_INVALID' | `FAILED:${string}`> {
@@ -140,7 +140,7 @@ export async function readMyChannel(fetch: FetchLike, accessToken: string): Prom
  * first callback with the right state (or a consent error from Google); callbacks with a wrong origin/state get 400 and
  * are ignored, so a stray or forged request can neither finish nor block the flow. Always call close().
  */
-export async function startLoopbackConsent(o: { clientId: string; timeoutMs?: number; rand?: (n: number) => Buffer }): Promise<{ request: AuthRequest; url: string; code: Promise<{ code: string } | { error: string }>; close(): void }> {
+export async function startLoopbackConsent(o: { clientId: string; timeoutMs?: number; rand?: (n: number) => Buffer; scopes?: readonly string[] }): Promise<{ request: AuthRequest; url: string; code: Promise<{ code: string } | { error: string }>; close(): void }> {
   const server = http.createServer();
   await new Promise<void>((res, rej) => {
     server.once('error', rej);
@@ -149,7 +149,7 @@ export async function startLoopbackConsent(o: { clientId: string; timeoutMs?: nu
   const port = (server.address() as AddressInfo).port;
   let request: AuthRequest;
   try {
-    request = buildAuthRequest({ clientId: o.clientId, port, ...(o.rand ? { rand: o.rand } : {}) });
+    request = buildAuthRequest({ clientId: o.clientId, port, ...(o.rand ? { rand: o.rand } : {}), ...(o.scopes ? { scopes: o.scopes } : {}) });
   } catch (e) {
     server.close();
     throw e;
@@ -166,7 +166,7 @@ export async function startLoopbackConsent(o: { clientId: string; timeoutMs?: nu
         res.end(text);
       };
       if (req.method !== 'GET' || (req.url ?? '').length > 4096) return done(400, 'Bad request.');
-      const r = parseLoopbackCallback(req.url ?? '/', request);
+      const r = parseLoopbackCallback(req.url ?? '/', request, o.scopes ?? YOUTUBE_CANARY_SCOPES);
       if ('code' in r) {
         done(200, 'WR publisher: consent received. You can close this tab and go back to the admin window.');
         resolve(r);
@@ -210,12 +210,17 @@ export interface OauthIo {
   consentTimeoutMs?: number;
 }
 export const connectionRef = (ws: string, ch: string) => `wr/${ws}/${ch}/youtube/oauth`;
+/** A6: the analytics grant is a SEPARATE sealed record (own refresh token, read-only scopes). */
+export const analyticsConnectionRef = (ws: string, ch: string) => `wr/${ws}/${ch}/youtube/analytics`;
+export interface OauthProfile { kind: 'upload' | 'analytics'; scopes: readonly string[]; ref(ws: string, ch: string): string; cmd: { connect: string; verify: string; disconnect: string } }
+export const UPLOAD_PROFILE: OauthProfile = { kind: 'upload', scopes: YOUTUBE_CANARY_SCOPES, ref: connectionRef, cmd: { connect: 'yt-connect', verify: 'yt-verify', disconnect: 'yt-disconnect' } };
+export const ANALYTICS_PROFILE: OauthProfile = { kind: 'analytics', scopes: YOUTUBE_ANALYTICS_SCOPES, ref: analyticsConnectionRef, cmd: { connect: 'yt-analytics-connect', verify: 'yt-analytics-verify', disconnect: 'yt-analytics-disconnect' } };
 const fail = (io: OauthIo, step: string, reason: string, extra: Record<string, unknown> = {}) => {
   io.out({ ok: false, step, reason: reason.slice(0, 200), ...extra });
   return 1;
 };
-function loadConnection(io: OauthIo, ws: string, ch: string): YoutubeConnection | null {
-  const raw = io.vault.get(connectionRef(ws, ch));
+function loadConnection(io: OauthIo, ws: string, ch: string, p: OauthProfile = UPLOAD_PROFILE): YoutubeConnection | null {
+  const raw = io.vault.get(p.ref(ws, ch));
   return raw === null ? null : parseConnection(raw);
 }
 
@@ -224,23 +229,33 @@ function loadConnection(io: OauthIo, ws: string, ch: string): YoutubeConnection 
  * the token belongs to is read back and shown; only after the owner types CONNECT <channelId> <nonce> is anything stored.
  * On any failure after the token exchange the refresh token is revoked, so no orphan grant is left behind.
  */
-export async function ytConnect(io: OauthIo, ws: string, ch: string): Promise<number> {
-  const S = 'yt-connect';
-  const existing = loadConnection(io, ws, ch);
-  if (existing) return fail(io, S, 'ALREADY_CONNECTED', { ...connectionSummary(existing), fix: `yt-disconnect ${ws} ${ch}` });
-  const clientId = (await io.ask('GOOGLE_CLIENT_ID', false)).trim();
+export async function ytConnect(io: OauthIo, ws: string, ch: string, p: OauthProfile = UPLOAD_PROFILE): Promise<number> {
+  const S = p.cmd.connect;
+  const existing = loadConnection(io, ws, ch, p);
+  if (existing) return fail(io, S, 'ALREADY_CONNECTED', { ...connectionSummary(existing), fix: `${p.cmd.disconnect} ${ws} ${ch}` });
+  // A6: the analytics grant reuses the upload connection's OAuth client (same Google project) and must be for the SAME
+  // channel; without an upload connection the owner types the client id/secret as for yt-connect.
+  let bound: YoutubeConnection | null = null;
+  if (p.kind === 'analytics') {
+    try {
+      bound = loadConnection(io, ws, ch, UPLOAD_PROFILE);
+    } catch (e) {
+      return fail(io, S, (e as Error).message);
+    }
+  }
+  const clientId = bound ? bound.clientId : (await io.ask('GOOGLE_CLIENT_ID', false)).trim();
   if (!CLIENT_ID_RE.test(clientId)) return fail(io, S, 'CLIENT_ID_INVALID', { expected: '<digits>-<id>.apps.googleusercontent.com' });
-  const clientSecret = (await io.ask('GOOGLE_CLIENT_SECRET', true)).trim();
+  const clientSecret = bound ? bound.clientSecret : (await io.ask('GOOGLE_CLIENT_SECRET', true)).trim();
   if (!CLIENT_SECRET_RE.test(clientSecret)) return fail(io, S, 'CLIENT_SECRET_INVALID');
   let consent;
   try {
-    consent = await startLoopbackConsent({ clientId, ...(io.consentTimeoutMs ? { timeoutMs: io.consentTimeoutMs } : {}) });
+    consent = await startLoopbackConsent({ clientId, scopes: p.scopes, ...(io.consentTimeoutMs ? { timeoutMs: io.consentTimeoutMs } : {}) });
   } catch (e) {
     return fail(io, S, `LOOPBACK_FAILED:${(e as Error).message}`);
   }
   let got: { code: string } | { error: string };
   try {
-    io.out({ step: 'consent', openUrl: consent.url, minutes: Math.round((io.consentTimeoutMs ?? CONSENT_TIMEOUT_MS) / 60_000), scopes: YOUTUBE_CANARY_SCOPES });
+    io.out({ step: 'consent', openUrl: consent.url, minutes: Math.round((io.consentTimeoutMs ?? CONSENT_TIMEOUT_MS) / 60_000), scopes: p.scopes });
     got = await consent.code;
   } finally {
     consent.close();
@@ -248,7 +263,7 @@ export async function ytConnect(io: OauthIo, ws: string, ch: string): Promise<nu
   if ('error' in got) return fail(io, S, got.error);
   let tokens: TokenSet & { refreshToken: string };
   try {
-    tokens = await exchangeCode(io.fetch, { clientId, clientSecret, code: got.code, codeVerifier: consent.request.codeVerifier, redirectUri: consent.request.redirectUri });
+    tokens = await exchangeCode(io.fetch, { clientId, clientSecret, code: got.code, codeVerifier: consent.request.codeVerifier, redirectUri: consent.request.redirectUri }, p.scopes);
   } catch (e) {
     return fail(io, S, (e as Error).message);
   }
@@ -259,35 +274,36 @@ export async function ytConnect(io: OauthIo, ws: string, ch: string): Promise<nu
   } catch (e) {
     return abandon((e as Error).message);
   }
+  if (bound && me.channelId !== bound.channelId) return abandon('CHANNEL_MISMATCH', { bound: bound.channelId, tokenChannel: me.channelId });
   const phrase = `CONNECT ${me.channelId} ${io.nonce()}`;
   io.out({ step: 'channel', channelId: me.channelId, channelTitle: me.title, customUrl: me.customUrl, scopes: tokens.scopes, typeExactly: phrase, check: 'the channel id and name must be YOUR test channel; anything else: type anything to cancel' });
   if ((await io.readLine()).trim() !== phrase) return abandon('OWNER_CONFIRMATION_MISMATCH');
   const rec: YoutubeConnection = { v: 1, clientId, clientSecret, refreshToken: tokens.refreshToken, channelId: me.channelId, channelTitle: me.title, scopes: tokens.scopes, connectedAt: io.nowIso() };
-  io.vault.set(connectionRef(ws, ch), JSON.stringify(rec));
-  io.out({ ok: true, step: S, workspaceId: ws, channelId: ch, youtube: connectionSummary(rec), uploads: 'NOT_AUTHORIZED (CP-E needs its own approval)' });
+  io.vault.set(p.ref(ws, ch), JSON.stringify(rec));
+  io.out({ ok: true, step: S, workspaceId: ws, channelId: ch, youtube: connectionSummary(rec), uploads: p.kind === 'analytics' ? 'IMPOSSIBLE (read-only analytics grant)' : 'NOT_AUTHORIZED (CP-E needs its own approval)' });
   return 0;
 }
 
 /** yt-verify: read-only. Refreshes an access token and checks the token still belongs to the bound channel. */
-export async function ytVerify(io: OauthIo, ws: string, ch: string): Promise<number> {
-  const S = 'yt-verify';
+export async function ytVerify(io: OauthIo, ws: string, ch: string, p: OauthProfile = UPLOAD_PROFILE): Promise<number> {
+  const S = p.cmd.verify;
   let rec: YoutubeConnection | null;
   try {
-    rec = loadConnection(io, ws, ch);
+    rec = loadConnection(io, ws, ch, p);
   } catch (e) {
     return fail(io, S, (e as Error).message);
   }
-  if (!rec) return fail(io, S, 'NOT_CONNECTED', { fix: `yt-connect ${ws} ${ch}` });
+  if (!rec) return fail(io, S, 'NOT_CONNECTED', { fix: `${p.cmd.connect} ${ws} ${ch}` });
   let t: TokenSet;
   try {
-    t = await refreshAccess(io.fetch, rec);
+    t = await refreshAccess(io.fetch, rec, p.scopes);
   } catch (e) {
     const m = (e as Error).message;
-    return fail(io, S, m, m === 'REFRESH_REVOKED_OR_EXPIRED' ? { fix: `yt-disconnect ${ws} ${ch}, then yt-connect ${ws} ${ch} (an app in Testing status gets 7-day refresh tokens)` } : {});
+    return fail(io, S, m, m === 'REFRESH_REVOKED_OR_EXPIRED' ? { fix: `${p.cmd.disconnect} ${ws} ${ch}, then ${p.cmd.connect} ${ws} ${ch} (an app in Testing status gets 7-day refresh tokens)` } : {});
   }
   if (t.refreshToken && t.refreshToken !== rec.refreshToken) {
     rec = { ...rec, refreshToken: t.refreshToken };
-    io.vault.set(connectionRef(ws, ch), JSON.stringify(rec));
+    io.vault.set(p.ref(ws, ch), JSON.stringify(rec));
   }
   let me;
   try {
@@ -302,12 +318,12 @@ export async function ytVerify(io: OauthIo, ws: string, ch: string): Promise<num
 }
 
 /** yt-disconnect: revokes the grant at Google (best effort, reported) and deletes the sealed record. */
-export async function ytDisconnect(io: OauthIo, ws: string, ch: string): Promise<number> {
-  const S = 'yt-disconnect';
+export async function ytDisconnect(io: OauthIo, ws: string, ch: string, p: OauthProfile = UPLOAD_PROFILE): Promise<number> {
+  const S = p.cmd.disconnect;
   let rec: YoutubeConnection | null = null;
   let unreadable = false;
   try {
-    rec = loadConnection(io, ws, ch);
+    rec = loadConnection(io, ws, ch, p);
   } catch {
     unreadable = true;
   }
@@ -316,7 +332,7 @@ export async function ytDisconnect(io: OauthIo, ws: string, ch: string): Promise
     return 0;
   }
   const revoke = rec ? await revokeToken(io.fetch, rec.refreshToken) : 'SKIPPED_RECORD_UNREADABLE';
-  io.vault.delete(connectionRef(ws, ch));
+  io.vault.delete(p.ref(ws, ch));
   io.out({ ok: true, step: S, workspaceId: ws, channelId: ch, state: 'DISCONNECTED', revoke, ...(rec ? { youtubeChannelId: rec.channelId } : {}) });
   return 0;
 }
