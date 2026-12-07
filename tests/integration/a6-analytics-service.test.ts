@@ -59,3 +59,32 @@ describe('A6 analytics through AppService', () => {
     await expect(cli('analytics', 'youtube', 'import-outbox', 'no-such-channel', '--dir', ob)).rejects.toThrow(/channel not found/);
   });
 });
+
+describe('A6 analytics policy maintenance without a manual import', () => {
+  it('with publisherOutboxDir, a status read applies the revocation file (audit-logged) and reports it; without it, nothing is read', () => {
+    const ob = tmpDir('wr-outbox-');
+    const { svc, dataDir } = newService();
+    try {
+      const owner = svc.ownerPrincipal();
+      seedTwoChannels(svc, owner);
+      fs.writeFileSync(path.join(ob, `youtube-analytics-${WS}-work-rewired-20261207100000.json`), JSON.stringify(sync('2026-12-07T10:00:00.000Z', 3)));
+      svc.importYoutubeOutbox(owner, WS, 'work-rewired', ob);
+      expect(svc.youtubeAnalytics(owner, WS, 'work-rewired').maintenance.outbox).toBe('NOT_CONFIGURED');
+      svc.close();
+      fs.writeFileSync(path.join(ob, `youtube-analytics-revocation-${WS}-work-rewired-1.json`), JSON.stringify({ schemaVersion: 'wr.yt-analytics-revocation/1', channelId: CH, revokedAt: '2026-12-07T11:00:00.000Z', revoke: 'OWNER_DISCONNECT' }));
+      fs.writeFileSync(path.join(ob, `youtube-analytics-revocation-${WS}-bep-nha-fixture-1.json`), JSON.stringify({ schemaVersion: 'wr.yt-analytics-revocation/1', channelId: CH, revokedAt: '2026-12-07T11:00:00.000Z', revoke: 'OWNER_DISCONNECT' }));
+      const svc2 = newService({ dataDir, publisherOutboxDir: ob }).svc;
+      try {
+        const o2 = svc2.ownerPrincipal();
+        const st = svc2.youtubeAnalytics(o2, WS, 'work-rewired');
+        expect(st.maintenance.outbox).toBe('READ');
+        expect(st.maintenance.revocationsApplied).toHaveLength(1);
+        expect(st.state).toBe('REVOKED');
+        expect(svc2.youtubeAnalytics(o2, WS, 'work-rewired').maintenance.revocationsApplied).toHaveLength(0); // idempotent
+        expect(JSON.stringify(svc2.auditLog(o2, WS, 50))).toMatch(/analytics\.youtube\.policy_purge/);
+      } finally { svc2.close(); }
+      const missing = newService({ dataDir, publisherOutboxDir: path.join(ob, 'nope') }).svc;
+      try { expect(missing.youtubeAnalytics(missing.ownerPrincipal(), WS, 'work-rewired').maintenance.outbox).toMatch(/^UNREADABLE:ENOENT/); } finally { missing.close(); }
+    } catch (e) { try { svc.close(); } catch { /* already closed */ } throw e; }
+  });
+});

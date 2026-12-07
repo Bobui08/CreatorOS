@@ -3,11 +3,15 @@
 import { ResourceView, Section, StateChip, Tag, fmtTime, useApp, useResource } from '../ui.tsx';
 
 interface YtStatus {
-  state: 'NOT_CONNECTED' | 'REVOKED' | 'ACCESS_BLOCKED' | 'INSUFFICIENT_DATA' | 'STALE' | 'OK';
+  state: 'NOT_CONNECTED' | 'REVOKED' | 'AUTHORIZATION_EXPIRED' | 'ACCESS_BLOCKED' | 'INSUFFICIENT_DATA' | 'STALE' | 'OK';
   reason: string;
+  analyticsLive?: string;
+  dataStatus?: string;
+  dataReason?: string;
+  freshness?: { state: string | null; lastSyncAgeDays: number | null; staleAfterDays: number };
   youtubeChannelId: string | null;
   lastSync: { at: string; window: string; requests: number; stoppedEarly: string | null; reports: Array<{ id: string; videoId: string | null; status: string; rows: number; reason: string | null }> } | null;
-  authorization: { checkedAt: string | null; ageDays: number | null; recheckDue: boolean | null };
+  authorization: { checkedAt: string | null; ageDays: number | null; recheckDue: boolean | null; state?: string | null; maxDays?: number };
   videos: { window: string | null; byVideo: Record<string, Record<string, number>> };
   stored: Array<{ report: string; n: number; latest: string }>;
   manualImports: Array<{ id: string; days: string; values: number }>;
@@ -36,9 +40,12 @@ export function AnalyticsView() {
               <Section title="Sync" testId="yt-sync">
                 <div className="kv">
                   <span>YouTube channel</span><span className="mono">{a.youtubeChannelId ?? '—'}</span>
+                  <span>Analytics API</span><span data-testid="yt-live"><Tag tone={a.analyticsLive === 'VERIFIED' ? 'info' : 'warn'}>{a.analyticsLive ?? '—'}</Tag></span>
+                  <span>Data</span><span data-testid="yt-data"><Tag tone={a.dataStatus === 'AVAILABLE' ? 'info' : 'warn'}>{a.dataStatus ?? '—'}</Tag> <span className="small">{a.dataReason ?? ''}</span></span>
+                  <span>Freshness</span><span>{a.freshness?.state ?? '—'}{a.freshness?.lastSyncAgeDays != null ? ` (${a.freshness.lastSyncAgeDays} d)` : ''}</span>
                   <span>Last sync</span><span>{a.lastSync ? `${fmtTime(a.lastSync.at)} · window ${a.lastSync.window} · ${a.lastSync.requests} requests` : '—'}</span>
                   <span>Stopped early</span><span>{a.lastSync?.stoppedEarly ?? 'no'}</span>
-                  <span>Authorization checked</span><span>{a.authorization.checkedAt ? `${fmtTime(a.authorization.checkedAt)} (${a.authorization.ageDays} d)` : '—'} {a.authorization.recheckDue && <Tag tone="warn">re-check due (30 days)</Tag>}</span>
+                  <span>Authorization checked</span><span>{a.authorization.checkedAt ? `${fmtTime(a.authorization.checkedAt)} (${a.authorization.ageDays} d)` : '—'} {a.authorization.recheckDue && <Tag tone="warn">{a.authorization.state === 'EXPIRED' ? `expired (${a.authorization.maxDays ?? 30} days): API data deleted` : `re-check due before ${a.authorization.maxDays ?? 30} days`}</Tag>}</span>
                   <span>Revenue</span><span><Tag tone="muted">{a.revenue.state}</Tag> <span className="small">{a.revenue.reason}</span></span>
                 </div>
               </Section>

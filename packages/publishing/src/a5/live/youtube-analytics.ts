@@ -66,7 +66,7 @@ export interface AnalyticsSyncInput {
   authorizationCheckedAt: string;
 }
 
-function parseReport(spec: YtReportSpec, videoId: string | null, status: number, body: unknown): YtReportResult {
+function parseReport(spec: YtReportSpec, videoId: string | null, status: number, body: unknown, paging: { pages: number; morePossible: boolean; note: string | null } | null = null): YtReportResult {
   const base = { id: spec.id, videoId, columns: [] as string[], rows: [] as Array<Array<number | string>>, reason: null as string | null };
   if (status === 401 || status === 403) return { ...base, status: 'FORBIDDEN', reason: `HTTP_${status}:${errReason(body)}` };
   if (status !== 200) return { ...base, status: 'ERROR', reason: `HTTP_${status}:${errReason(body)}` };
@@ -82,9 +82,10 @@ function parseReport(spec: YtReportSpec, videoId: string | null, status: number,
     if (cells.some((c) => c === null)) { dropped++; continue; }
     rows.push(cells as Array<number | string>);
   }
-  const truncated = raw.length > YT_ANALYTICS_LIMITS.maxRowsPerReport;
-  const note = [dropped ? `${dropped} invalid rows dropped` : '', truncated ? `truncated at ${YT_ANALYTICS_LIMITS.maxRowsPerReport}` : ''].filter(Boolean).join('; ') || null;
-  return { ...base, columns: cols, rows, status: rows.length ? 'OK' : 'EMPTY', reason: rows.length ? note : (note ?? 'NO_ROWS (no data yet, or below YouTube privacy thresholds)') };
+  const truncated = raw.length > YT_ANALYTICS_LIMITS.maxRowsPerReport || (paging?.morePossible ?? false);
+  const note = [dropped ? `${dropped} invalid rows dropped` : '', truncated ? `truncated at ${Math.min(raw.length, YT_ANALYTICS_LIMITS.maxRowsPerReport)} rows (more may exist)` : '', paging?.note ?? ''].filter(Boolean).join('; ').slice(0, 160) || null;
+  const extra = paging ? { pages: paging.pages, truncated } : {};
+  return { ...base, ...extra, columns: cols, rows, status: rows.length ? 'OK' : 'EMPTY', reason: rows.length ? note : (note ?? 'NO_ROWS (no data yet, or below YouTube privacy thresholds)') };
 }
 
 export async function runAnalyticsSync(x: AnalyticsSyncInput): Promise<YtAnalyticsSync> {
@@ -107,16 +108,39 @@ export async function runAnalyticsSync(x: AnalyticsSyncInput): Promise<YtAnalyti
     if (j.spec.sort) query['sort'] = j.spec.sort;
     if (j.spec.maxResults) query['maxResults'] = String(j.spec.maxResults);
     if (j.videoId) query['filters'] = `video==${j.videoId}`;
-    requests++;
-    const r = await executeLive({ method: 'GET', op: 'youtubeAnalytics.reports.query', url: YT_ANALYTICS_ENDPOINT, query }, { fetch: x.fetch, accessToken: x.accessToken });
-    if (r.kind !== 'RESPONSE') { reports.push({ ...skip(j, r.reason.slice(0, 160)), status: 'ERROR' }); continue; }
-    const reason = errReason(r.body);
-    if (r.status === 429 || /quota|rateLimit/i.test(reason)) {
-      stoppedEarly = `RATE_LIMITED:${r.status}:${reason}`.slice(0, 160);
-      reports.push({ ...skip(j, stoppedEarly), status: 'RATE_LIMITED' });
-      continue;
+    // page 1 decides the report's status; later pages (startIndex, 1-based) only add rows and never retry
+    let first: { status: number; body: unknown } | null = null;
+    const rows: unknown[] = [];
+    let pages = 0;
+    let morePossible = false;
+    let pageNote: string | null = null;
+    for (;;) {
+      if (pages > 0) query['startIndex'] = String(rows.length + 1);
+      requests++;
+      const r = await executeLive({ method: 'GET', op: 'youtubeAnalytics.reports.query', url: YT_ANALYTICS_ENDPOINT, query }, { fetch: x.fetch, accessToken: x.accessToken });
+      const reason = r.kind === 'RESPONSE' ? errReason(r.body) : r.reason;
+      if (r.kind === 'RESPONSE' && (r.status === 429 || /quota|rateLimit/i.test(reason))) stoppedEarly = `RATE_LIMITED:${r.status}:${reason}`.slice(0, 160);
+      if (pages === 0) {
+        if (r.kind !== 'RESPONSE') { reports.push({ ...skip(j, r.reason.slice(0, 160)), status: 'ERROR' }); break; }
+        if (stoppedEarly) { reports.push({ ...skip(j, stoppedEarly), status: 'RATE_LIMITED' }); break; }
+        first = { status: r.status, body: r.body };
+      } else if (r.kind !== 'RESPONSE' || r.status !== 200) {
+        morePossible = true;
+        pageNote = `page ${pages + 1} not read (${r.kind === 'RESPONSE' ? `HTTP_${r.status}:${reason}` : reason})`.slice(0, 100);
+        break;
+      }
+      pages++;
+      const b = (r.body ?? {}) as { rows?: unknown };
+      const got = Array.isArray(b.rows) ? b.rows : [];
+      rows.push(...got);
+      if (!first || first.status !== 200 || !j.spec.paged || !j.spec.maxResults || got.length < j.spec.maxResults) break;
+      // a full page: more rows may exist; follow only inside every bound
+      if (pages >= YT_ANALYTICS_LIMITS.maxPagesPerReport || rows.length >= YT_ANALYTICS_LIMITS.maxRowsPerReport) { morePossible = true; break; }
+      if (requests >= YT_ANALYTICS_LIMITS.maxRequestsPerSync) { morePossible = true; pageNote = 'next page NOT_RUN: request cap'; break; }
     }
-    reports.push(parseReport(j.spec, j.videoId, r.status, r.body));
+    if (!first) continue;
+    const body = first.status === 200 ? { ...(first.body as object), rows } : first.body;
+    reports.push(parseReport(j.spec, j.videoId, first.status, body, j.spec.paged ? { pages, morePossible, note: pageNote } : null));
   }
   return YtAnalyticsSyncSchema.parse({
     schemaVersion: YT_ANALYTICS_SYNC_SCHEMA,

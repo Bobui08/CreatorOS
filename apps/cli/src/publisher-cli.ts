@@ -243,9 +243,10 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
     case 'yt-analytics-verify':
     case 'yt-analytics-disconnect': {
       // CP-D: one YouTube channel per scope; tokens live only in the DPAPI vault of wr-publisher (vault\youtube)
-      const [ws = '', ch = ''] = a;
-      if (!ID.test(ws) || !ID.test(ch)) {
-        out({ ok: false, step: cmd, reason: 'ARGS_INVALID', usage: `${cmd} <ws> <ch>` });
+      const [ws = '', ch = '', flag] = a;
+      const renew = flag === '--renew' && cmd.endsWith('-connect');
+      if (!ID.test(ws) || !ID.test(ch) || (flag !== undefined && !renew) || a.length > 3) {
+        out({ ok: false, step: cmd, reason: 'ARGS_INVALID', usage: `${cmd} <ws> <ch>${cmd.endsWith('-connect') ? ' [--renew]' : ''}` });
         return 2;
       }
       if (rep.problems.length) {
@@ -279,7 +280,7 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
         const prof = cmd.startsWith('yt-analytics-') ? ANALYTICS_PROFILE : UPLOAD_PROFILE;
         const before = prof.kind === 'analytics' ? io.vault.get(prof.ref(ws, ch)) : null;
         const verb = cmd.endsWith('-connect') ? 'connect' : cmd.endsWith('-verify') ? 'verify' : 'disconnect';
-        const code = verb === 'connect' ? await ytConnect(io, ws, ch, prof) : verb === 'verify' ? await ytVerify(io, ws, ch, prof) : await ytDisconnect(io, ws, ch, prof);
+        const code = verb === 'connect' ? await ytConnect(io, ws, ch, prof, { renew }) : verb === 'verify' ? await ytVerify(io, ws, ch, prof) : await ytDisconnect(io, ws, ch, prof);
         // non-secret status for the agent side (channel id/title, scopes, dates); never a token or the client secret
         const raw = io.vault.get(prof.ref(ws, ch));
         const name = prof.kind === 'analytics' ? `youtube-analytics-connection-${ws}-${ch}.json` : `youtube-connection-${ws}-${ch}.json`;
@@ -329,7 +330,7 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
         }
       } catch (e) {
         const m = (e as Error).message;
-        out({ ok: false, step: cmd, reason: m, fix: m === 'REFRESH_REVOKED_OR_EXPIRED' ? `yt-analytics-disconnect ${ws} ${ch}, then yt-analytics-connect ${ws} ${ch}` : `yt-analytics-verify ${ws} ${ch}` });
+        out({ ok: false, step: cmd, reason: m, fix: m === 'REFRESH_REVOKED_OR_EXPIRED' ? `yt-analytics-connect ${ws} ${ch} --renew (keeps stored analytics; disconnect only to stop analytics and purge)` : `yt-analytics-verify ${ws} ${ch}` });
         return 1;
       }
       const checkedAt = systemClock.nowIso();
@@ -411,7 +412,7 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
       return 0;
     }
     default:
-      out({ ok: false, reason: 'UNKNOWN_COMMAND', commands: ['status', 'key-init', 'key-rotate <currentKeyId>', 'dpapi-probe', 'scope-init <ws> <ch>', 'bind-canary <ws> <ch> <approvalId> <sha256> <assetRightsDigest>', 'record-playback <ws> <ch> <approvalId> <sha256>', 'inbox-reject <requestId>', 'yt-connect <ws> <ch>', 'yt-verify <ws> <ch>', 'yt-disconnect <ws> <ch>', 'yt-canary-upload <ws> <ch> <approvalId>', 'yt-canary-status <ws> <ch> <approvalId>', 'yt-analytics-connect <ws> <ch>', 'yt-analytics-verify <ws> <ch>', 'yt-analytics-disconnect <ws> <ch>', 'yt-analytics-sync <ws> <ch> [days]'] });
+      out({ ok: false, reason: 'UNKNOWN_COMMAND', commands: ['status', 'key-init', 'key-rotate <currentKeyId>', 'dpapi-probe', 'scope-init <ws> <ch>', 'bind-canary <ws> <ch> <approvalId> <sha256> <assetRightsDigest>', 'record-playback <ws> <ch> <approvalId> <sha256>', 'inbox-reject <requestId>', 'yt-connect <ws> <ch> [--renew]', 'yt-verify <ws> <ch>', 'yt-disconnect <ws> <ch>', 'yt-canary-upload <ws> <ch> <approvalId>', 'yt-canary-status <ws> <ch> <approvalId>', 'yt-analytics-connect <ws> <ch> [--renew]', 'yt-analytics-verify <ws> <ch>', 'yt-analytics-disconnect <ws> <ch>', 'yt-analytics-sync <ws> <ch> [days]'] });
       return 2;
   }
 }

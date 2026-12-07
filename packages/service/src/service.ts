@@ -27,7 +27,7 @@ export function probeSchemaVersion(file: string): number {
 }
 import { discoverProviders, providerCircuit, reconnectProvider, resolvePermission } from '@wr/agents';
 import { getIntent, isA5Intent, listIntents, reconcileIntent, SimPlatform, regateIntent, setIntentState } from '@wr/publishing';
-import { applyYoutubeRevocation, importStudioCsv, importYoutubeSync, listSnapshots, openAnalyticsStore, youtubeAnalyticsStatus } from '@wr/analytics';
+import { applyYoutubeRevocation, enforceYoutubeRetention, importStudioCsv, importYoutubeSync, listSnapshots, openAnalyticsStore, youtubeAnalyticsStatus } from '@wr/analytics';
 import { DEFAULT_SCENARIO, executeJob, planDag, runContext, slotUtc, latestRelease, type Scenario } from './workflow.ts';
 import { ResearchService } from './research-service.ts';
 import { PlannerService, type StrategyProvider } from './planner-service.ts';
@@ -52,6 +52,12 @@ export interface ServiceOptions {
   productionEngine?: EngineFactory | null;
   /** A4 creative agents (FIXTURE only; LIVE refused before any call). */
   creativeAgents?: readonly CreativeAgent[];
+  /**
+   * A6: the publisher's outbox directory (read-only here). When set (or $WR_PUBLISHER_OUTBOX), every analytics status
+   * read first applies the publisher's revocation files for that scope, so a disconnect purges API data without a manual
+   * import-outbox. Syncs are still imported only by the owner.
+   */
+  publisherOutboxDir?: string | null;
 }
 
 const DEFAULT_WS = 'ws-main';
@@ -93,6 +99,7 @@ export class AppService {
     this.store = new ArtifactStore(path.join(this.dataDir, 'artifacts'));
     this.authority = o.withOwnerAuthority ? OwnerAuthority.loadOrCreate(this.dataDir) : null;
     this.workspaceId = o.workspaceId ?? DEFAULT_WS;
+    this.publisherOutboxDir = o.publisherOutboxDir === undefined ? (process.env.WR_PUBLISHER_OUTBOX || null) : o.publisherOutboxDir;
     this.keychain = o.keychain ?? new FakeKeychain();
     if (!workspaceExists(this.db, this.workspaceId)) createWorkspace(this.db, this.clock, this.workspaceId, 'Main workspace');
     this.research = new ResearchService(this.db, this.clock, this.store);
@@ -107,6 +114,7 @@ export class AppService {
   }
   /** A6: real YouTube analytics live in their own file (<dataDir>/analytics.db); opened on first use. */
   private ytStore: Db | null = null;
+  private readonly publisherOutboxDir: string | null;
   private yt(): Db {
     this.ytStore ??= openAnalyticsStore(path.join(this.dataDir, 'analytics.db'));
     return this.ytStore;
@@ -493,8 +501,39 @@ export class AppService {
     return listSnapshots(this.db, this.sc(ws, ch));
   }
   /** A6 read-only: state (NOT_CONNECTED / INSUFFICIENT_DATA / STALE / REVOKED / OK), raw per-video values, reasons. */
-  youtubeAnalytics(_p: Principal, ws: string, ch: string) {
-    return youtubeAnalyticsStatus(this.yt(), this.sc(ws, ch), this.clock.nowIso());
+  youtubeAnalytics(p: Principal, ws: string, ch: string) {
+    const maintenance = this.maintainYoutubeAnalytics(p, ws, ch);
+    return { ...youtubeAnalyticsStatus(this.yt(), this.sc(ws, ch), this.clock.nowIso()), maintenance };
+  }
+  /**
+   * A6 policy maintenance before any analytics read (no network, idempotent): (1) revocation files the publisher wrote
+   * for this scope are applied (III.D.2, deletion well inside 7 days); (2) API data whose authorization was not
+   * re-checked for 30 days is deleted (III.E.4.b). Deletions are audit-logged; nothing is imported here.
+   */
+  private maintainYoutubeAnalytics(p: Principal, ws: string, ch: string) {
+    const s = this.sc(ws, ch);
+    const now = this.clock.nowIso();
+    let outbox: string = 'NOT_CONFIGURED';
+    const revocations: Array<{ file: string; rowsDeleted: number; runsDeleted: number }> = [];
+    if (this.publisherOutboxDir) {
+      try {
+        const files = fs.readdirSync(this.publisherOutboxDir).filter((f) => f.startsWith(`youtube-analytics-revocation-${ws}-${ch}-`) && f.endsWith('.json')).sort();
+        for (const f of files) {
+          try {
+            revocations.push({ file: f, ...applyYoutubeRevocation(this.yt(), s, JSON.parse(fs.readFileSync(path.join(this.publisherOutboxDir, f), 'utf8')) as unknown, now) });
+          } catch (e) {
+            revocations.push({ file: f, rowsDeleted: 0, runsDeleted: 0, ...{ refused: (e as Error).message.slice(0, 160) } });
+          }
+        }
+        outbox = 'READ';
+      } catch (e) {
+        outbox = `UNREADABLE:${(e as NodeJS.ErrnoException).code ?? 'ERROR'}`;
+      }
+    }
+    const retention = enforceYoutubeRetention(this.yt(), s, now);
+    const deleted = revocations.reduce((a, r) => a + r.rowsDeleted + r.runsDeleted, 0) + retention.reduce((a, r) => a + r.rowsDeleted + r.runsDeleted, 0);
+    if (deleted > 0 || retention.length) this.log(p, { ws, ch }, 'analytics.youtube.policy_purge', 'analytics.db', { revocations: revocations.filter((r) => r.rowsDeleted + r.runsDeleted > 0).length, retentionPurges: retention.length, deleted });
+    return { outbox, revocationsApplied: revocations.filter((r) => r.rowsDeleted + r.runsDeleted > 0), retentionPurges: retention };
   }
   /**
    * A6 owner: imports the publisher's outbox files for this scope (revocations first, then syncs in time order). Files

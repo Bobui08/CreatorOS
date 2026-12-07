@@ -228,11 +228,21 @@ function loadConnection(io: OauthIo, ws: string, ch: string, p: OauthProfile = U
  * yt-connect: client id/secret typed in the trusted window, consent in the owner's browser (loopback), then the channel
  * the token belongs to is read back and shown; only after the owner types CONNECT <channelId> <nonce> is anything stored.
  * On any failure after the token exchange the refresh token is revoked, so no orphan grant is left behind.
+ *
+ * A6 `renew` (weekly re-consent in Testing mode): an EXISTING connection is replaced in place by a fresh consent of the
+ * SAME channel with the same OAuth client, confirmed with RENEW <channelId> <nonce>. Nothing is revoked (a Google revoke
+ * can end the whole grant, including the new token) and no revocation file is written, so stored analytics survive.
  */
-export async function ytConnect(io: OauthIo, ws: string, ch: string, p: OauthProfile = UPLOAD_PROFILE): Promise<number> {
-  const S = p.cmd.connect;
-  const existing = loadConnection(io, ws, ch, p);
-  if (existing) return fail(io, S, 'ALREADY_CONNECTED', { ...connectionSummary(existing), fix: `${p.cmd.disconnect} ${ws} ${ch}` });
+export async function ytConnect(io: OauthIo, ws: string, ch: string, p: OauthProfile = UPLOAD_PROFILE, o: { renew?: boolean } = {}): Promise<number> {
+  const S = o.renew ? `${p.cmd.connect} --renew` : p.cmd.connect;
+  let existing: YoutubeConnection | null;
+  try {
+    existing = loadConnection(io, ws, ch, p);
+  } catch (e) {
+    return fail(io, S, (e as Error).message);
+  }
+  if (existing && !o.renew) return fail(io, S, 'ALREADY_CONNECTED', { ...connectionSummary(existing), fix: `${p.cmd.disconnect} ${ws} ${ch}`, renew: `${p.cmd.connect} ${ws} ${ch} --renew (re-consent in place; keeps stored data)` });
+  if (!existing && o.renew) return fail(io, S, 'NOT_CONNECTED', { fix: `${p.cmd.connect} ${ws} ${ch}` });
   // A6: the analytics grant reuses the upload connection's OAuth client (same Google project) and must be for the SAME
   // channel; without an upload connection the owner types the client id/secret as for yt-connect.
   let bound: YoutubeConnection | null = null;
@@ -243,9 +253,10 @@ export async function ytConnect(io: OauthIo, ws: string, ch: string, p: OauthPro
       return fail(io, S, (e as Error).message);
     }
   }
-  const clientId = bound ? bound.clientId : (await io.ask('GOOGLE_CLIENT_ID', false)).trim();
+  if (existing && bound && existing.channelId !== bound.channelId) return fail(io, S, 'CHANNEL_MISMATCH_WITH_UPLOAD_CONNECTION', { bound: bound.channelId, analytics: existing.channelId });
+  const clientId = existing ? existing.clientId : bound ? bound.clientId : (await io.ask('GOOGLE_CLIENT_ID', false)).trim();
   if (!CLIENT_ID_RE.test(clientId)) return fail(io, S, 'CLIENT_ID_INVALID', { expected: '<digits>-<id>.apps.googleusercontent.com' });
-  const clientSecret = bound ? bound.clientSecret : (await io.ask('GOOGLE_CLIENT_SECRET', true)).trim();
+  const clientSecret = existing ? existing.clientSecret : bound ? bound.clientSecret : (await io.ask('GOOGLE_CLIENT_SECRET', true)).trim();
   if (!CLIENT_SECRET_RE.test(clientSecret)) return fail(io, S, 'CLIENT_SECRET_INVALID');
   let consent;
   try {
@@ -267,7 +278,7 @@ export async function ytConnect(io: OauthIo, ws: string, ch: string, p: OauthPro
   } catch (e) {
     return fail(io, S, (e as Error).message);
   }
-  const abandon = async (reason: string, extra: Record<string, unknown> = {}) => fail(io, S, reason, { ...extra, revoke: await revokeToken(io.fetch, tokens.refreshToken) });
+  const abandon = async (reason: string, extra: Record<string, unknown> = {}) => fail(io, S, reason, { ...extra, revoke: existing ? 'SKIPPED (renew: the existing grant stays in use)' : await revokeToken(io.fetch, tokens.refreshToken) });
   let me;
   try {
     me = await readMyChannel(io.fetch, tokens.accessToken);
@@ -275,12 +286,13 @@ export async function ytConnect(io: OauthIo, ws: string, ch: string, p: OauthPro
     return abandon((e as Error).message);
   }
   if (bound && me.channelId !== bound.channelId) return abandon('CHANNEL_MISMATCH', { bound: bound.channelId, tokenChannel: me.channelId });
-  const phrase = `CONNECT ${me.channelId} ${io.nonce()}`;
+  if (existing && me.channelId !== existing.channelId) return abandon('CHANNEL_MISMATCH', { bound: existing.channelId, tokenChannel: me.channelId });
+  const phrase = `${existing ? 'RENEW' : 'CONNECT'} ${me.channelId} ${io.nonce()}`;
   io.out({ step: 'channel', channelId: me.channelId, channelTitle: me.title, customUrl: me.customUrl, scopes: tokens.scopes, typeExactly: phrase, check: 'the channel id and name must be YOUR test channel; anything else: type anything to cancel' });
   if ((await io.readLine()).trim() !== phrase) return abandon('OWNER_CONFIRMATION_MISMATCH');
   const rec: YoutubeConnection = { v: 1, clientId, clientSecret, refreshToken: tokens.refreshToken, channelId: me.channelId, channelTitle: me.title, scopes: tokens.scopes, connectedAt: io.nowIso() };
   io.vault.set(p.ref(ws, ch), JSON.stringify(rec));
-  io.out({ ok: true, step: S, workspaceId: ws, channelId: ch, youtube: connectionSummary(rec), uploads: p.kind === 'analytics' ? 'IMPOSSIBLE (read-only analytics grant)' : 'NOT_AUTHORIZED (CP-E needs its own approval)' });
+  io.out({ ok: true, step: S, workspaceId: ws, channelId: ch, youtube: connectionSummary(rec), ...(existing ? { previousGrant: 'REPLACED_NOT_REVOKED', previousConnectedAt: existing.connectedAt } : {}), uploads: p.kind === 'analytics' ? 'IMPOSSIBLE (read-only analytics grant)' : 'NOT_AUTHORIZED (CP-E needs its own approval)' });
   return 0;
 }
 
@@ -299,7 +311,7 @@ export async function ytVerify(io: OauthIo, ws: string, ch: string, p: OauthProf
     t = await refreshAccess(io.fetch, rec, p.scopes);
   } catch (e) {
     const m = (e as Error).message;
-    return fail(io, S, m, m === 'REFRESH_REVOKED_OR_EXPIRED' ? { fix: `${p.cmd.disconnect} ${ws} ${ch}, then ${p.cmd.connect} ${ws} ${ch} (an app in Testing status gets 7-day refresh tokens)` } : {});
+    return fail(io, S, m, m === 'REFRESH_REVOKED_OR_EXPIRED' ? { fix: `${p.cmd.connect} ${ws} ${ch} --renew (re-consent in place; an app in Testing status gets 7-day refresh tokens)` } : {});
   }
   if (t.refreshToken && t.refreshToken !== rec.refreshToken) {
     rec = { ...rec, refreshToken: t.refreshToken };

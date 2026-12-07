@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { scope } from '@wr/storage';
-import { applyYoutubeRevocation, importStudioCsv, importYoutubeSync, openAnalyticsStore, youtubeAnalyticsStatus } from '../src/index.ts';
+import { applyYoutubeRevocation, enforceYoutubeRetention, importStudioCsv, importYoutubeSync, openAnalyticsStore, youtubeAnalyticsStatus } from '../src/index.ts';
 
 const CH = 'UCabcdefghijklmnopqrstuv';
 const OTHER = 'UCzzzzzzzzzzzzzzzzzzzzzz';
@@ -105,6 +105,45 @@ describe('A6 YouTube analytics store', () => {
       const v = db.all<{ metric: string; value: number }>(`SELECT metric, value FROM yt_values ORDER BY metric`);
       expect(v).toEqual([{ metric: 'averageViewDuration', value: 3723 }, { metric: 'views', value: 1234 }]);
       expect(() => importStudioCsv(db, S, { ytChannel: CH, csv: 'Views\n1\n', nowIso: NOW })).toThrow(/no Date column/);
+    } finally { done(); }
+  });
+});
+
+describe('A6 analytics status split and 30-day authorization retention', () => {
+  const at = (days: number) => new Date(Date.parse(NOW) + days * 86_400_000).toISOString();
+  it('a working API with only channel totals is VERIFIED + INSUFFICIENT_DATA; per-video rows make the data AVAILABLE', () => {
+    const { db, done } = store();
+    try {
+      importYoutubeSync(db, S, doc({ dayRows: [['2026-12-04', 0, 0]] }), NOW);
+      const a = youtubeAnalyticsStatus(db, S, NOW);
+      expect(a).toMatchObject({ analyticsLive: 'VERIFIED', dataStatus: 'INSUFFICIENT_DATA', freshness: { state: 'FRESH', lastSyncAgeDays: 0 }, authorization: { state: 'OK', recheckDue: false } });
+      expect(a.dataReason).toMatch(/channel totals are not per-video evidence/);
+      importYoutubeSync(db, S, doc({ syncedAt: at(1), video: [['lX3_A7Sisuw', 5]] }), at(1));
+      expect(youtubeAnalyticsStatus(db, S, at(1))).toMatchObject({ analyticsLive: 'VERIFIED', dataStatus: 'AVAILABLE' });
+      expect(youtubeAnalyticsStatus(db, S, at(9)).freshness.state).toBe('STALE');
+      expect(youtubeAnalyticsStatus(db, S, at(27)).authorization).toMatchObject({ state: 'RECHECK_DUE', recheckDue: true });
+    } finally { done(); }
+  });
+
+  it('30 days without an authorization re-check: AUTHORIZATION_EXPIRED, API values deleted once (CSV kept), stale syncs refused, a fresh sync restores', () => {
+    const { db, done } = store();
+    try {
+      importYoutubeSync(db, S, doc({ video: [['lX3_A7Sisuw', 5]] }), NOW);
+      importStudioCsv(db, S, { ytChannel: CH, csv: 'Date,Views\n2026-12-01,4\n', nowIso: NOW });
+      expect(enforceYoutubeRetention(db, S, at(29))).toEqual([]);
+      expect(youtubeAnalyticsStatus(db, S, at(30))).toMatchObject({ state: 'AUTHORIZATION_EXPIRED', analyticsLive: 'AUTHORIZATION_EXPIRED', authorization: { state: 'EXPIRED' } });
+      const p = enforceYoutubeRetention(db, S, at(30));
+      expect(p).toHaveLength(1);
+      expect(p[0]!.rowsDeleted).toBeGreaterThan(0);
+      expect(enforceYoutubeRetention(db, S, at(31))).toEqual([]); // idempotent
+      const st = youtubeAnalyticsStatus(db, S, at(30));
+      expect(st.state).toBe('AUTHORIZATION_EXPIRED');
+      expect(st.reason).toMatch(/III\.E\.4\.b/);
+      expect(st.manualImports).toHaveLength(1);
+      expect(db.get<{ n: number }>("SELECT COUNT(*) AS n FROM yt_values WHERE source='API'")!.n).toBe(0);
+      expect(() => importYoutubeSync(db, S, doc({ syncedAt: NOW, video: [['lX3_A7Sisuw', 9]] }), at(30))).toThrow(/30\+ days ago/);
+      importYoutubeSync(db, S, doc({ syncedAt: at(30), video: [['lX3_A7Sisuw', 9]] }), at(30));
+      expect(youtubeAnalyticsStatus(db, S, at(30))).toMatchObject({ state: 'OK', dataStatus: 'AVAILABLE', authorization: { state: 'OK' } });
     } finally { done(); }
   });
 });

@@ -6,10 +6,10 @@ import type { Principal } from '@wr/core';
 
 export const WS = 'ws-main';
 
-export function newService(opts: { dataDir?: string; clock?: FakeClock; withOwnerAuthority?: boolean; allowSchemaUpgrade?: boolean } = {}) {
+export function newService(opts: { dataDir?: string; clock?: FakeClock; withOwnerAuthority?: boolean; allowSchemaUpgrade?: boolean; publisherOutboxDir?: string | null } = {}) {
   const dataDir = opts.dataDir ?? tmpDir();
   const clock = opts.clock ?? new FakeClock('2026-12-07T12:00:00.000Z');
-  const svc = new AppService({ dataDir, clock, withOwnerAuthority: opts.withOwnerAuthority ?? true, allowSchemaUpgrade: opts.allowSchemaUpgrade });
+  const svc = new AppService({ dataDir, clock, withOwnerAuthority: opts.withOwnerAuthority ?? true, allowSchemaUpgrade: opts.allowSchemaUpgrade, publisherOutboxDir: opts.publisherOutboxDir ?? null });
   return { svc, clock, dataDir };
 }
 

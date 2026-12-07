@@ -12,7 +12,14 @@ import { IsoInstant } from './schemas.ts';
 export const YT_ANALYTICS_SYNC_SCHEMA = 'wr.yt-analytics-sync/1' as const;
 /** Data are "typically 48 to 72 hours" late; a sync only asks for days that should be settled. */
 export const YT_ANALYTICS_SETTLE_DAYS = 3;
-export const YT_ANALYTICS_LIMITS = { maxDays: 90, maxRowsPerReport: 500, maxRetentionVideos: 10, maxRequestsPerSync: 20 } as const;
+export const YT_ANALYTICS_LIMITS = { maxDays: 90, maxRowsPerReport: 500, maxRetentionVideos: 10, maxRequestsPerSync: 20, maxPagesPerReport: 3 } as const;
+/**
+ * Developer Policies III.E.4.b: authorized analytics may be kept longer than 30 days only while the client re-checks the
+ * authorization at least every 30 days. `warnDays` shows RECHECK_DUE early; at `maxDays` the agent side deletes the
+ * API-sourced values (AUTHORIZATION_EXPIRED). The same 30 days also covers a revocation made in Google's own settings
+ * (III.D.2), which the publisher cannot tell apart from an expired refresh token.
+ */
+export const YT_AUTHORIZATION_RECHECK = { warnDays: 25, maxDays: 30 } as const;
 
 const CORE = ['views', 'engagedViews', 'estimatedMinutesWatched', 'averageViewDuration', 'averageViewPercentage', 'likes', 'comments', 'shares', 'subscribersGained', 'subscribersLost'] as const;
 export type YtReportId = 'day' | 'video' | 'country' | 'ageGender' | 'trafficSource' | 'device' | 'retention';
@@ -25,12 +32,14 @@ export interface YtReportSpec {
   maxResults?: number;
   /** one query per video id with filters=video==<id> */
   perVideo?: boolean;
+  /** follow startIndex pages while a page is full (bounded by maxPagesPerReport, maxRowsPerReport and the request cap) */
+  paged?: boolean;
   /** the metric_snapshots dimension the rows land in */
   dimension: 'day' | 'video' | 'country' | 'ageGender' | 'trafficSource' | 'device' | 'elapsedRatio';
 }
 export const YT_REPORTS: readonly YtReportSpec[] = [
   { id: 'day', dimensions: 'day', metrics: CORE, sort: 'day', dimension: 'day' },
-  { id: 'video', dimensions: 'video', metrics: CORE, sort: '-views', maxResults: 200, dimension: 'video' },
+  { id: 'video', dimensions: 'video', metrics: CORE, sort: '-views', maxResults: 200, paged: true, dimension: 'video' },
   { id: 'country', dimensions: 'country', metrics: ['views', 'engagedViews', 'estimatedMinutesWatched', 'averageViewDuration'], sort: '-views', maxResults: 250, dimension: 'country' },
   { id: 'ageGender', dimensions: 'ageGroup,gender', metrics: ['viewerPercentage'], dimension: 'ageGender' },
   { id: 'trafficSource', dimensions: 'insightTrafficSourceType', metrics: ['views', 'engagedViews', 'estimatedMinutesWatched'], dimension: 'trafficSource' },
@@ -62,6 +71,9 @@ export const YtReportResultSchema = z
     columns: z.array(z.string().regex(/^[A-Za-z]{1,40}$/)).max(16),
     rows: z.array(z.array(Cell).max(16)).max(YT_ANALYTICS_LIMITS.maxRowsPerReport),
     reason: z.string().max(160).nullable(),
+    /** A6 additive: pages fetched (startIndex paging) and whether more rows may exist than were kept */
+    pages: z.number().int().min(0).max(YT_ANALYTICS_LIMITS.maxPagesPerReport).optional(),
+    truncated: z.boolean().optional(),
   })
   .strict();
 export type YtReportResult = z.infer<typeof YtReportResultSchema>;

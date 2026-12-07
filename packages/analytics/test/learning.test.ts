@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { LEARNING_DEFAULTS, learnFromVideos, type LearningVideo } from '../src/index.ts';
+import { LEARNING_DEFAULTS, allocateSlots, learnFromVideos, type LearningVideo } from '../src/index.ts';
 
 const v = (videoId: string, arm: string, avp: number | undefined, o: Partial<LearningVideo> = {}): LearningVideo => ({ videoId, arm, ageDays: 10, values: { views: 500, ...(avp === undefined ? {} : { averageViewPercentage: avp }) }, source: 'FIXTURE', ...o });
 
@@ -32,5 +32,48 @@ describe('A6 S5 learning rules (FIXTURE inputs: validates the engine, never live
     expect(r.evidence).toBe('REAL');
     expect(r.config.minVideosPerArm).toBe(1);
     expect(r.arms.map((a) => a.decision)).toEqual(['NO_CLEAR_DIFFERENCE', 'DEPRIORITIZE']);
+  });
+});
+
+describe('A6 §8 learning hardening: similar videos only, exploration slots, association not causation', () => {
+  const c = (format: string) => ({ cohort: { format, lengthBucket: '30-60s', audience: 'us-office' } });
+  it('arms are compared only with videos of the same cohort; a thin cohort is no baseline', () => {
+    const vids = [
+      v('s1', 'tools', 80, c('short')), v('s2', 'tools', 82, c('short')), v('s3', 'tools', 81, c('short')),
+      v('s4', 'workflow', 40, c('short')), v('s5', 'workflow', 42, c('short')), v('s6', 'workflow', 44, c('short')),
+      // long videos have a far lower average view percentage; mixing them would make every short arm look good
+      v('l1', 'tools', 30, c('long')), v('l2', 'tools', 28, c('long')),
+    ];
+    const r = learnFromVideos(vids);
+    expect(r.cohorts.map((x) => [x.cohort, x.counted, x.usable])).toEqual([['long|30-60s|us-office', 2, false], ['short|30-60s|us-office', 6, true]]);
+    const short = r.arms.filter((a) => a.cohort.startsWith('short'));
+    expect(Object.fromEntries(short.map((a) => [a.arm, a.decision]))).toEqual({ tools: 'KEEP_MORE', workflow: 'DEPRIORITIZE' });
+    const long = r.arms.find((a) => a.cohort.startsWith('long'))!;
+    expect(long).toMatchObject({ decision: 'INSUFFICIENT_DATA' });
+    expect(long.reason).toMatch(/2\/3 settled videos/);
+  });
+
+  it('decisions are association only, with the caveat; no causal wording', () => {
+    const r = learnFromVideos([v('a1', 'tools', 80), v('a2', 'tools', 90), v('a3', 'tools', 85), v('b1', 'x', 40), v('b2', 'x', 45), v('b3', 'x', 50)]);
+    expect(r.interpretation).toBe('ASSOCIATION_ONLY');
+    expect(r.caveat).toMatch(/not causation/);
+    const text = JSON.stringify(r.arms.map((a) => a.reason));
+    expect(text).toMatch(/associated with/);
+    expect(text).not.toMatch(/\b(causes?|because|drives?|leads to)\b/i);
+  });
+
+  it('exploration slots: always kept (>= 1 of 2+), never starve a weak or new arm; no data means all exploration', () => {
+    const vids = [v('a1', 'tools', 80), v('a2', 'tools', 90), v('a3', 'tools', 85), v('b1', 'weak', 40), v('b2', 'weak', 45), v('b3', 'weak', 50)];
+    const r = learnFromVideos(vids);
+    const a = allocateSlots(r, 10, ['new-pillar']);
+    expect(a.exploit.length + a.explore.length).toBe(10);
+    expect(a.explore.length).toBe(2);
+    expect(a.explore).toEqual(['new-pillar', 'weak']);
+    expect(a.exploit.every((x) => x === 'tools')).toBe(true);
+    expect(allocateSlots(r, 2).explore).toHaveLength(1);
+    const none = allocateSlots(learnFromVideos([v('n', 'x', 70, { ageDays: 1 })]), 4, ['p1', 'p2']);
+    expect(none.exploit).toEqual([]);
+    expect(none.explore).toEqual(['p1', 'p2', 'x', 'p1']);
+    expect(none.note).toMatch(/all 4 slots are exploration/);
   });
 });

@@ -1,15 +1,21 @@
 /**
- * WR-01.A6 S5: transparent feedback-loop rules over the owner's OWN per-video values. Pure, deterministic, no I/O.
+ * WR-01.A6 S5 / §8: transparent feedback-loop rules over the owner's OWN per-video values. Pure, deterministic, no I/O.
  *
  * - Every threshold is in LEARNING_DEFAULTS and can be overridden per call; the result echoes the thresholds used.
  * - A video counts only when it is settled (>= minAgeDays) and has >= minViews; others are listed as excluded, with why.
+ * - Similar videos only: an arm is compared with the median of the counted videos of its own COHORT (format, length
+ *   bucket, audience). Videos without a cohort share the cohort `unspecified`. A cohort needs >= minCohortVideos counted
+ *   videos to be a baseline at all; arms are never compared across cohorts.
  * - An arm (pillar, hook style, ...) gets a decision only with >= minVideosPerArm counted videos; else INSUFFICIENT_DATA.
- * - The decision compares the arm's median of ONE raw YouTube metric against the median of all counted videos. The
- *   median is an internal decision statistic, not a new metric shown as YouTube data (raw values stay listed per video).
+ * - The decision compares the arm's median of ONE raw YouTube metric against its cohort's median. The median is an
+ *   internal decision statistic, not a new metric shown as YouTube data (raw values stay listed per video).
+ * - Association, never causation: every decision is labelled ASSOCIATION_ONLY with the confounders it cannot rule out.
+ * - Exploration: `allocateSlots` always keeps explorationShare of the slots (at least one when there are >= 2 slots)
+ *   for arms without a clear result, so a DEPRIORITIZE or INSUFFICIENT_DATA arm is never starved forever.
  * - Missing values are never zero: a video without the metric is excluded (reason METRIC_MISSING).
  * - Any FIXTURE input makes the whole result FIXTURE evidence (never REAL), so a test can never pass for live learning.
  */
-export const LEARNING_VERSION = 'wr.learning/1';
+export const LEARNING_VERSION = 'wr.learning/2';
 export interface LearningConfig {
   /** Raw metric compared (YouTube Analytics column). */
   metric: 'averageViewPercentage' | 'views' | 'engagedViews' | 'averageViewDuration';
@@ -18,6 +24,10 @@ export interface LearningConfig {
   minVideosPerArm: number;
   /** Relative difference of medians needed for KEEP_MORE / DEPRIORITIZE. Below it: NO_CLEAR_DIFFERENCE. */
   minRelativeDiff: number;
+  /** A cohort with fewer counted videos is no baseline (its arms stay INSUFFICIENT_DATA). */
+  minCohortVideos: number;
+  /** Share of planned slots reserved for exploration (arms without a clear result). */
+  explorationShare: number;
 }
 export const LEARNING_DEFAULTS: Readonly<LearningConfig> = Object.freeze({
   metric: 'averageViewPercentage',
@@ -25,22 +35,37 @@ export const LEARNING_DEFAULTS: Readonly<LearningConfig> = Object.freeze({
   minViews: 100,
   minVideosPerArm: 3,
   minRelativeDiff: 0.2,
+  minCohortVideos: 3,
+  explorationShare: 0.2,
 });
 
+/** What makes two videos comparable. Topic arms are compared only inside one cohort. */
+export interface LearningCohort {
+  format: string;
+  lengthBucket?: string;
+  audience?: string;
+}
 export interface LearningVideo {
   videoId: string;
   arm: string;
   ageDays: number;
   values: Partial<Record<'views' | 'engagedViews' | 'averageViewPercentage' | 'averageViewDuration', number>>;
   source: 'API' | 'MANUAL_IMPORT' | 'FIXTURE';
+  cohort?: LearningCohort;
 }
 export type ArmDecision = 'KEEP_MORE' | 'DEPRIORITIZE' | 'NO_CLEAR_DIFFERENCE' | 'INSUFFICIENT_DATA';
+export const LEARNING_CAVEAT =
+  'Association only, not causation: a difference can come from topic, timing, audience mix, recommendation luck or chance. Small samples; a decision changes slot weights only, never a claim about why.';
 export interface LearningResult {
   version: typeof LEARNING_VERSION;
   evidence: 'REAL' | 'FIXTURE' | 'NONE';
+  interpretation: 'ASSOCIATION_ONLY';
+  caveat: string;
   config: Readonly<LearningConfig>;
+  /** all counted videos (kept for compatibility; decisions use the cohort baselines) */
   baseline: { counted: number; median: number | null };
-  arms: Array<{ arm: string; counted: number; median: number | null; relativeDiff: number | null; decision: ArmDecision; reason: string; videos: Array<{ videoId: string; value: number }> }>;
+  cohorts: Array<{ cohort: string; counted: number; median: number | null; usable: boolean }>;
+  arms: Array<{ arm: string; cohort: string; counted: number; median: number | null; relativeDiff: number | null; decision: ArmDecision; reason: string; videos: Array<{ videoId: string; value: number }> }>;
   excluded: Array<{ videoId: string; reason: 'NOT_SETTLED' | 'BELOW_MIN_VIEWS' | 'METRIC_MISSING' }>;
 }
 
@@ -51,32 +76,61 @@ const median = (xs: number[]): number | null => {
   return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
 };
 const r4 = (x: number) => Math.round(x * 10_000) / 10_000;
+export const cohortKey = (c: LearningCohort | undefined): string => (c ? [c.format, c.lengthBucket ?? '*', c.audience ?? '*'].join('|') : 'unspecified');
 
 export function learnFromVideos(videos: readonly LearningVideo[], override: Partial<LearningConfig> = {}): LearningResult {
   const config = Object.freeze({ ...LEARNING_DEFAULTS, ...override });
   const excluded: LearningResult['excluded'] = [];
-  const counted: Array<{ v: LearningVideo; value: number }> = [];
+  const counted: Array<{ v: LearningVideo; value: number; cohort: string }> = [];
   for (const v of [...videos].sort((a, b) => a.videoId.localeCompare(b.videoId))) {
     const value = v.values[config.metric];
     const views = v.values.views;
     if (!(v.ageDays >= config.minAgeDays)) excluded.push({ videoId: v.videoId, reason: 'NOT_SETTLED' });
     else if (typeof views !== 'number' || views < config.minViews) excluded.push({ videoId: v.videoId, reason: 'BELOW_MIN_VIEWS' });
     else if (typeof value !== 'number' || !Number.isFinite(value)) excluded.push({ videoId: v.videoId, reason: 'METRIC_MISSING' });
-    else counted.push({ v, value });
+    else counted.push({ v, value, cohort: cohortKey(v.cohort) });
   }
-  const base = median(counted.map((c) => c.value));
-  const armNames = [...new Set(videos.map((v) => v.arm))].sort();
-  const arms = armNames.map((arm) => {
-    const mine = counted.filter((c) => c.v.arm === arm);
+  const cohortNames = [...new Set(videos.map((v) => cohortKey(v.cohort)))].sort();
+  const cohorts = cohortNames.map((cohort) => {
+    const xs = counted.filter((c) => c.cohort === cohort).map((c) => c.value);
+    const m = median(xs);
+    return { cohort, counted: xs.length, median: m, usable: xs.length >= config.minCohortVideos && m !== null && m !== 0 };
+  });
+  const pairs = [...new Set(videos.map((v) => `${cohortKey(v.cohort)}\u0000${v.arm}`))].sort().map((k) => k.split('\u0000') as [string, string]);
+  const arms = pairs.map(([cohort, arm]) => {
+    const base = cohorts.find((c) => c.cohort === cohort)!;
+    const mine = counted.filter((c) => c.v.arm === arm && c.cohort === cohort);
     const m = median(mine.map((c) => c.value));
     const vids = mine.map((c) => ({ videoId: c.v.videoId, value: c.value }));
-    if (mine.length < config.minVideosPerArm || m === null || base === null || base === 0) {
-      return { arm, counted: mine.length, median: m, relativeDiff: null, decision: 'INSUFFICIENT_DATA' as const, reason: `${mine.length}/${config.minVideosPerArm} settled videos with >= ${config.minViews} views and ${config.metric}`, videos: vids };
+    if (mine.length < config.minVideosPerArm || m === null || !base.usable || base.median === null) {
+      const why = mine.length < config.minVideosPerArm
+        ? `${mine.length}/${config.minVideosPerArm} settled videos with >= ${config.minViews} views and ${config.metric} in cohort ${cohort}`
+        : `cohort ${cohort} has ${base.counted}/${config.minCohortVideos} comparable videos; no baseline`;
+      return { arm, cohort, counted: mine.length, median: m, relativeDiff: null, decision: 'INSUFFICIENT_DATA' as const, reason: why, videos: vids };
     }
-    const d = r4((m - base) / base);
+    const d = r4((m - base.median) / base.median);
     const decision: ArmDecision = d >= config.minRelativeDiff ? 'KEEP_MORE' : d <= -config.minRelativeDiff ? 'DEPRIORITIZE' : 'NO_CLEAR_DIFFERENCE';
-    return { arm, counted: mine.length, median: m, relativeDiff: d, decision, reason: `median ${config.metric} ${m} vs all ${base} (${(d * 100).toFixed(1)}%, threshold ${(config.minRelativeDiff * 100).toFixed(0)}%)`, videos: vids };
+    return { arm, cohort, counted: mine.length, median: m, relativeDiff: d, decision, reason: `associated with median ${config.metric} ${m} vs ${base.median} for similar videos (cohort ${cohort}; ${(d * 100).toFixed(1)}%, threshold ${(config.minRelativeDiff * 100).toFixed(0)}%); association only`, videos: vids };
   });
   const evidence = videos.length === 0 ? 'NONE' : videos.some((v) => v.source === 'FIXTURE') ? 'FIXTURE' : 'REAL';
-  return { version: LEARNING_VERSION, evidence, config, baseline: { counted: counted.length, median: base }, arms, excluded };
+  return { version: LEARNING_VERSION, evidence, interpretation: 'ASSOCIATION_ONLY', caveat: LEARNING_CAVEAT, config, baseline: { counted: counted.length, median: median(counted.map((c) => c.value)) }, cohorts, arms, excluded };
+}
+
+/**
+ * Splits `slots` planned videos into exploit and explore. Exploit slots go to KEEP_MORE arms first, then
+ * NO_CLEAR_DIFFERENCE; explore slots (explorationShare, at least 1 when slots >= 2) rotate over arms without a clear
+ * result (INSUFFICIENT_DATA, NO_CLEAR_DIFFERENCE, DEPRIORITIZE) and any `newArms` the owner wants tried. Deterministic.
+ */
+export function allocateSlots(r: LearningResult, slots: number, newArms: readonly string[] = []): { exploit: string[]; explore: string[]; note: string } {
+  const n = Math.max(0, Math.floor(slots));
+  const explore = n >= 2 ? Math.max(1, Math.round(n * r.config.explorationShare)) : 0;
+  const exploitN = n - explore;
+  const order = (d: ArmDecision) => ({ KEEP_MORE: 0, NO_CLEAR_DIFFERENCE: 1, INSUFFICIENT_DATA: 2, DEPRIORITIZE: 3 })[d];
+  const ranked = [...r.arms].sort((a, b) => order(a.decision) - order(b.decision) || a.arm.localeCompare(b.arm));
+  const exploitPool = ranked.filter((a) => a.decision === 'KEEP_MORE' || a.decision === 'NO_CLEAR_DIFFERENCE').map((a) => a.arm);
+  const explorePool = [...new Set([...newArms, ...ranked.filter((a) => a.decision !== 'KEEP_MORE').map((a) => a.arm)])];
+  const fill = (pool: string[], k: number) => (pool.length ? Array.from({ length: k }, (_, i) => pool[i % pool.length]!) : []);
+  const exploit = fill(exploitPool, exploitN);
+  const exp = fill(explorePool.length ? explorePool : exploitPool, explore + (exploitPool.length ? 0 : exploitN));
+  return { exploit, explore: exp, note: exploitPool.length ? `${exploit.length} exploit / ${exp.length} explore (${Math.round(r.config.explorationShare * 100)}% exploration)` : `no arm has a usable result yet: all ${exp.length} slots are exploration` };
 }
