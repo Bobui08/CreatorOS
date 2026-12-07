@@ -50,3 +50,9 @@
 - Waiting on the owner: (1) sign out and in (T12 token check); (2) send the handoff to ChatGPT for the one final review; (3) any A6 needs its own GO.
 - OAuth Testing-mode refresh token expires around 2026-12-13.
 - A6: NOT_STARTED.
+
+## External review (2026-12-07): A5 ACCEPTED WITHIN VERIFIED SCOPE
+
+- ChatGPT verdict PRIVATE_CANARY_ACCEPTED_WITH_LIMITATIONS; disposition and CR-A5F-01..10 in `final/A5_EXTERNAL_REVIEW_DISPOSITION.md`.
+- A5 is closed: no A5.R2, no checkpoint reviews. Keep the private video. No rollback of the running publisher just for a PASS.
+- Next: WR-01.A6 (Analytics, Autonomous Content Intelligence & Live Workflow Validation, unified execution). NOT_STARTED until its Full Execution Prompt arrives.
