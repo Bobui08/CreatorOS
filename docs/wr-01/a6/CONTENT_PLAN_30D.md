@@ -1,5 +1,12 @@
 # WR-01.A6: 30-day Shorts plan (2026-12-14 to 2027-01-12)
 
+
+> **Owner decisions at A6 closure (2026-12-08):** W1-1 Win+V is dropped (no new Win+V video; the A5 private canary
+> stays) and is to be replaced by a new AI Automation or Free AI Tools topic after data and demo-feasibility checks.
+> Cadence about 3 Shorts/week and 13 slots/30 days accepted; slot contents are NOT approved. Research the split
+> AI Automation 5 / Free AI Tools 5 / Smarter Workflows 3 (strategic proposal, not verified US demand; posting times
+> not verified). Plan finalization is A7 (CR-A7-04).
+
 | Flag | Value |
 |---|---|
 | PLAN_STATUS | **PROPOSED**. Owner approval required. Nothing is scheduled, nothing is approved. |
