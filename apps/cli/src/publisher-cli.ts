@@ -4,8 +4,8 @@
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AtomicSealedFs, DpapiCodec, initPublisherKey, loadPublisherAuthority, publisherKeyState, rotatePublisherKey, SealedFileKeychain, systemClock, renameRetry, type OwnerAuthority, type Principal } from '@wr/core';
-import { ANALYTICS_PROFILE, analyticsConnectionRef, ownUploadedVideoIds, readMyChannel, runAnalyticsSync, UPLOAD_PROFILE, YOUTUBE_ANALYTICS_SCOPES, anchorPublisherScope, preparePublisherCanaryDb, refreshAccess, runCanaryStatus, runCanaryUpload, SyncLiveTransport, connectionRef, connectionSummary, getCanaryBinding, nodeFetch, parseConnection, ytConnect, ytDisconnect, ytVerify, type OauthIo, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, preparePlanImport, readInboxJsonFile, sealPlanImport, type PlanImportPrep, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport } from '@wr/publishing';
+import { AtomicSealedFs, DpapiCodec, initPublisherKey, loadPublisherAuthority, publisherKeyState, rotatePublisherKey, SealedFileKeychain, systemClock, renameRetry, type Keychain, type OwnerAuthority, type Principal } from '@wr/core';
+import { ANALYTICS_PROFILE, analyticsConnectionRef, ownUploadedVideoIds, readMyChannel, runAnalyticsSync, UPLOAD_PROFILE, YOUTUBE_ANALYTICS_SCOPES, anchorPublisherScope, preparePublisherCanaryDb, refreshAccess, runCanaryStatus, runCanaryUpload, SyncLiveTransport, connectionRef, connectionSummary, getCanaryBinding, nodeFetch, parseConnection, ytConnect, ytDisconnect, ytVerify, oauthLifecycle, type OauthIo, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, preparePlanImport, readInboxJsonFile, sealPlanImport, type PlanImportPrep, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport, getActiveSlotBinding, prepareSlotBatch, prepareSlotBinding, revokeSlotBatch, revokeSlotBinding, runSlotStatus, runSlotUpload, sealSlotBatch, sealSlotBinding, slotCredentialRef, type SlotBindingPrep } from '@wr/publishing';
 import { createLineReader } from './line-reader.ts';
 import { redactDeep, redactSecrets } from './redact.ts';
 export { redactSecrets };
@@ -46,6 +46,50 @@ async function confirmPlayback(db: Db, authority: OwnerAuthority, owner: Princip
   const rec = recordHumanPlayback(db, systemClock, authority, owner, s, sha, `CP-B ${approvalId}: owner typed the playback confirmation in the elevated window at ${systemClock.nowIso()}`);
   // a record already present for this key is returned unchanged: report it only if it verifies under the current key
   return humanPlaybackProblems(authority, s, rec, sha).length ? 'EXISTING_RECORD_INVALID' : 'RECORDED';
+}
+
+/** A7 S5: the upload connection of one scope (DPAPI vault) as a pinned live transport plus a keychain view for one plan account. */
+async function openYouTubeUpload(root: string, ws: string, ch: string, accountId: string | null): Promise<{ ok: false; reason: string; fix: string } | { ok: true; channelId: string; transport: SyncLiveTransport; keychain: Keychain; freshenToken: () => Promise<string | null>; lifecycle: ReturnType<typeof oauthLifecycle> }> {
+  const vault = new SealedFileKeychain(path.join(root, 'vault', 'youtube'), new DpapiCodec('vault/1'), new AtomicSealedFs());
+  const credRef = connectionRef(ws, ch);
+  const raw = vault.get(credRef);
+  if (!raw) return { ok: false, reason: 'YOUTUBE_NOT_CONNECTED', fix: `yt-connect ${ws} ${ch}` };
+  const conn = parseConnection(raw);
+  // A7 S6: a Testing-status refresh token past its 7-day life is refused locally (no network call, no retry storm)
+  const lifecycle = oauthLifecycle(conn.connectedAt, systemClock.nowIso());
+  const renew = `yt-connect ${ws} ${ch} --renew`;
+  if (lifecycle.state === 'RECONNECT_REQUIRED') return { ok: false, reason: `RECONNECT_REQUIRED: ${lifecycle.reason}`, fix: renew };
+  let accessToken: string;
+  try {
+    accessToken = (await refreshAccess(nodeFetch, conn)).accessToken;
+  } catch (e) {
+    const m = (e as Error).message.slice(0, 160);
+    return { ok: false, reason: m, fix: m === 'REFRESH_REVOKED_OR_EXPIRED' ? renew : `yt-verify ${ws} ${ch}` };
+  }
+  // the plan account's credential ref maps onto the ONE vault connection of this scope; any other ref has no token
+  const planRef = accountId ? slotCredentialRef(scope(ws, ch), accountId) : null;
+  const tokenFor = (ref: string) => (ref === planRef || ref === credRef ? accessToken : null);
+  const transport = new SyncLiveTransport({ mode: 'live', tokenFor, appRoot: path.join(root, 'app') });
+  const keychain: Keychain = {
+    kind: 'os',
+    listRefs: () => (planRef ? [planRef] : []),
+    get: (ref: string) => (ref === planRef ? 'connected' : null),
+    set: () => {
+      throw new Error('READ_ONLY');
+    },
+    delete: () => {
+      throw new Error('READ_ONLY');
+    },
+  };
+  const freshenToken = async (): Promise<string | null> => {
+    try {
+      accessToken = (await refreshAccess(nodeFetch, conn)).accessToken;
+      return null;
+    } catch (e) {
+      return (e as Error).message.slice(0, 120);
+    }
+  };
+  return { ok: true, channelId: conn.channelId, transport, keychain, freshenToken, lifecycle };
 }
 
 export async function runPublisherCli(root: string, argv: string[]): Promise<number> {
@@ -454,6 +498,203 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
         process.stdin.pause();
       }
     }
+    case 'slot-bind': {
+      // A7 S5: bind ONE slot of an imported plan to ONE exact master (inbox SLOT_RELEASE, untrusted). The owner types the
+      // plan id, slot id and master sha here; playback and binding are two separate typed phrases. Authorizes no upload.
+      const [ws = '', ch = '', planId = '', slotId = '', sha = ''] = a;
+      if (!ID.test(ws) || !ID.test(ch) || !ID.test(planId) || !ID.test(slotId) || !/^[a-f0-9]{64}$/.test(sha) || a.length !== 5) {
+        out({ ok: false, step: cmd, reason: 'ARGS_INVALID', usage: 'slot-bind <ws> <ch> <planId> <slotId> <masterSha256>' });
+        return 2;
+      }
+      if (rep.problems.length) {
+        out({ ok: false, step: cmd, reason: 'PUBLISHER_NOT_ENABLED', problems: rep.problems });
+        return 2;
+      }
+      const s = scope(ws, ch);
+      const authority = loadPublisherAuthority(data, keyCodec);
+      const db = openDb(path.join(data, 'publisher.db'));
+      try {
+        preparePublisherCanaryDb(db, systemClock);
+        if (!publisherScopeExists(db, s)) {
+          out({ ok: false, step: cmd, reason: 'SCOPE_NOT_INITIALIZED', fix: `scope-init ${ws} ${ch}` });
+          return 2;
+        }
+        const yt = await openYouTubeUpload(root, ws, ch, null);
+        if (!yt.ok) {
+          out({ ok: false, step: cmd, reason: yt.reason, fix: yt.fix });
+          return 2;
+        }
+        const spool = new PublisherSpool(path.join(data, 'spool'));
+        const ledger = new InboxLedger(path.join(data, 'inbox-state'));
+        const scan = scanInbox({
+          inboxDir: path.join(root, 'inbox'), ledger, spool, nowIso: systemClock.nowIso(), offerUnfinished: true,
+          select: (r) => {
+            const sub = (r.payload as { submission?: { planId?: unknown; slotId?: unknown; manifest?: { master?: { sha256?: unknown } } } }).submission;
+            return r.kind === 'SLOT_RELEASE' && r.workspaceId === ws && r.channelId === ch && sub?.planId === planId && sub?.slotId === slotId && sub?.manifest?.master?.sha256 === sha;
+          },
+        });
+        out({ step: 'inbox', offered: scan.accepted.map((r) => r.requestId), rejected: scan.rejected, flooded: scan.flooded });
+        const owner = authority.mintOwner('owner-console');
+        let prep: SlotBindingPrep | null = null;
+        let reqId = '';
+        let facts = { expected: { planId, slotId, artifactSha256: sha }, spoolMaster: null as { sha256: string; bytes: number } | null, connectedChannelId: yt.channelId };
+        for (const sub of scan.accepted) {
+          if (sub.kind !== 'SLOT_RELEASE') continue;
+          facts = { ...facts, spoolMaster: sub.media.sha256 === sha ? { sha256: sub.media.sha256, bytes: sub.media.bytes } : null };
+          const tryPrep = () => prepareSlotBinding(db, authority, systemClock, s, sub.payload.submission, facts);
+          try {
+            prep = tryPrep();
+          } catch (e) {
+            const details = ((e as { details?: unknown }).details as string[] | undefined) ?? [];
+            if (details.length === 1 && details[0] === 'HUMAN_PLAYBACK_PENDING_OWNER') {
+              // playback is a SEPARATE explicit statement about this exact master (never implied by the bind phrase)
+              const pPhrase = `PLAYBACK ${slotId} ${sha.slice(0, 16)} ${randomBytes(4).toString('hex')}`;
+              out({ step: 'playback', statement: `I watched and listened to the whole master ${sha} for slot ${slotId}.`, typeExactly: pPhrase });
+              if ((await readLine()).trim() !== pPhrase) {
+                out({ ok: false, step: cmd, reason: 'PLAYBACK_NOT_CONFIRMED', requestKeptForRetry: sub.requestId });
+                return 1;
+              }
+              recordHumanPlayback(db, systemClock, authority, owner, s, sha, `slot ${planId}/${slotId}: owner typed the playback confirmation in the elevated window at ${systemClock.nowIso()}`);
+              try {
+                prep = tryPrep();
+              } catch (e2) {
+                out({ ok: false, step: cmd, reason: (e2 as Error).message.slice(0, 400), requestKeptForRetry: sub.requestId });
+                return 1;
+              }
+            } else {
+              const msg = (e as Error).message.slice(0, 400);
+              ledger.markDone(sub.requestId, 'REJECTED', { reason: msg.slice(0, 200), nowIso: systemClock.nowIso() });
+              out({ step: 'inbox', rejectedRequest: sub.requestId, reason: msg });
+              continue;
+            }
+          }
+          reqId = sub.requestId;
+          break;
+        }
+        if (!prep) {
+          out({ ok: false, step: cmd, reason: 'NO_VALID_SLOT_RELEASE_SUBMISSION' });
+          return 1;
+        }
+        const { rights: _r, ...shown } = prep.subject;
+        out({ step: 'subject', subject: { ...shown, rightsReceipts: prep.subject.rights.receipts.length }, typeExactly: prep.phrase });
+        const typed = await readLine();
+        if (typed.trim() !== prep.phrase) {
+          out({ ok: false, step: cmd, reason: 'OWNER_CONFIRMATION_MISMATCH', requestKeptForRetry: reqId });
+          return 1;
+        }
+        let b;
+        try {
+          b = sealSlotBinding(db, systemClock, authority, owner, s, prep, typed, facts);
+        } catch (e) {
+          out({ ok: false, step: cmd, reason: (e as Error).message.slice(0, 300) });
+          return 1;
+        }
+        ledger.markDone(reqId, 'DONE', { nowIso: systemClock.nowIso() });
+        const res = { ok: true, step: cmd, planId, slotId, artifactSha256: sha, metadataDigest: b.metadataDigest, rightsDigest: b.rightsDigest, channelId: b.destination.channelId, validUntil: b.validUntil, keyId: b.keyId, authorizesUpload: false, next: `Invoke-Pub slot-upload ${ws} ${ch} ${planId} ${slotId}` };
+        writeOutbox(root, `slot-binding-${ws}-${ch}-${planId}-${slotId}.json`, res);
+        out(res);
+        return 0;
+      } finally {
+        db.close();
+        process.stdin.pause();
+      }
+    }
+    case 'slot-upload':
+    case 'slot-status':
+    case 'slot-revoke': {
+      // slot-upload: ONE private upload of a bound slot through the general dispatcher (owner phrase, or a sealed batch id
+      // as 5th argument); slot-status: read-only status + reconcile; slot-revoke: blocks the binding (fail-safe)
+      const [ws = '', ch = '', planId = '', slotId = '', batchId] = a;
+      const argsOk = ID.test(ws) && ID.test(ch) && ID.test(planId) && ID.test(slotId) && (cmd === 'slot-upload' ? a.length === 4 || (a.length === 5 && /^sb-[a-f0-9]{12}$/.test(batchId ?? '')) : a.length === 4);
+      if (!argsOk) {
+        out({ ok: false, step: cmd, reason: 'ARGS_INVALID', usage: `${cmd} <ws> <ch> <planId> <slotId>${cmd === 'slot-upload' ? ' [batchId]' : ''}` });
+        return 2;
+      }
+      if (rep.problems.length) {
+        out({ ok: false, step: cmd, reason: 'PUBLISHER_NOT_ENABLED', problems: rep.problems });
+        return 2;
+      }
+      const s = scope(ws, ch);
+      const authority = loadPublisherAuthority(data, keyCodec);
+      const db = openDb(path.join(data, 'publisher.db'));
+      try {
+        preparePublisherCanaryDb(db, systemClock);
+        if (cmd === 'slot-revoke') {
+          const done = revokeSlotBinding(db, systemClock, authority.mintOwner('owner-console'), s, planId, slotId, 'owner revoked in the elevated window');
+          out({ ok: true, step: cmd, planId, slotId, revoked: done, note: done ? 'binding revoked; it can never upload' : 'no active binding' });
+          return 0;
+        }
+        const bound = getActiveSlotBinding(db, s, planId, slotId);
+        const yt = await openYouTubeUpload(root, ws, ch, bound?.destination.accountId ?? null);
+        if (!yt.ok) {
+          out({ ok: false, step: cmd, reason: yt.reason, fix: yt.fix });
+          return 2;
+        }
+        out({ step: 'oauth', lifecycle: yt.lifecycle });
+        const deps = { db, clock: systemClock, authority, spool: new PublisherSpool(path.join(data, 'spool')), transport: yt.transport, keychain: yt.keychain, connectedChannelId: yt.channelId, out, readLine, freshenToken: yt.freshenToken };
+        return cmd === 'slot-upload' ? await runSlotUpload(deps, s, planId, slotId, batchId ? { batchId } : {}) : runSlotStatus(deps, s, planId, slotId);
+      } finally {
+        db.close();
+        process.stdin.pause();
+      }
+    }
+    case 'slot-batch':
+    case 'slot-batch-revoke': {
+      // A7-31 bounded batch contract (owner phrase): listed slots of ONE imported plan, max uploads, days. Each slot still
+      // needs its own sealed binding (exact master + playback). Never blanket authority; revocable.
+      const [ws = '', ch = '', first = '', ...rest] = a;
+      if (rep.problems.length) {
+        out({ ok: false, step: cmd, reason: 'PUBLISHER_NOT_ENABLED', problems: rep.problems });
+        return 2;
+      }
+      const s = scope(ws, ch);
+      if (cmd === 'slot-batch-revoke') {
+        if (!ID.test(ws) || !ID.test(ch) || !/^sb-[a-f0-9]{12}$/.test(first) || rest.length) {
+          out({ ok: false, step: cmd, reason: 'ARGS_INVALID', usage: 'slot-batch-revoke <ws> <ch> <batchId>' });
+          return 2;
+        }
+        const authority = loadPublisherAuthority(data, keyCodec);
+        const db = openDb(path.join(data, 'publisher.db'));
+        try {
+          preparePublisherCanaryDb(db, systemClock);
+          revokeSlotBatch(db, systemClock, authority.mintOwner('owner-console'), s, first, 'owner revoked in the elevated window');
+          out({ ok: true, step: cmd, batchId: first, revoked: true });
+          return 0;
+        } finally {
+          db.close();
+        }
+      }
+      const [maxS = '', daysS = '', ...slotIds] = rest;
+      if (!ID.test(ws) || !ID.test(ch) || !ID.test(first) || !/^[0-9]{1,2}$/.test(maxS) || !/^[0-9]{1,2}$/.test(daysS) || !slotIds.length || slotIds.some((x) => !ID.test(x))) {
+        out({ ok: false, step: cmd, reason: 'ARGS_INVALID', usage: 'slot-batch <ws> <ch> <authorizationId> <maxUploads> <days> <slotId> [slotId...]' });
+        return 2;
+      }
+      const authority = loadPublisherAuthority(data, keyCodec);
+      const db = openDb(path.join(data, 'publisher.db'));
+      try {
+        preparePublisherCanaryDb(db, systemClock);
+        let prep;
+        try {
+          prep = prepareSlotBatch(db, authority, systemClock, s, { authorizationId: first, slotIds, maxUploads: Number(maxS), days: Number(daysS) });
+        } catch (e) {
+          out({ ok: false, step: cmd, reason: (e as Error).message.slice(0, 400) });
+          return 1;
+        }
+        out({ step: 'subject', subject: prep.subject, typeExactly: prep.phrase });
+        const typed = await readLine();
+        try {
+          const b = sealSlotBatch(db, systemClock, authority, authority.mintOwner('owner-console'), s, prep, typed);
+          out({ ok: true, step: cmd, batchId: b.batchId, slots: b.slotIds, maxUploads: b.maxUploads, validUntil: b.validUntil });
+          return 0;
+        } catch (e) {
+          out({ ok: false, step: cmd, reason: (e as Error).message.slice(0, 200) });
+          return 1;
+        }
+      } finally {
+        db.close();
+        process.stdin.pause();
+      }
+    }
     case 'inbox-reject': {
       // owner purge: finish one ACCEPTED-but-unfinished request as REJECTED (frees its pending slot)
       const id = a[0] ?? '';
@@ -466,7 +707,7 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
       return 0;
     }
     default:
-      out({ ok: false, reason: 'UNKNOWN_COMMAND', commands: ['status', 'key-init', 'key-rotate <currentKeyId>', 'dpapi-probe', 'scope-init <ws> <ch>', 'bind-canary <ws> <ch> <approvalId> <sha256> <assetRightsDigest>', 'record-playback <ws> <ch> <approvalId> <sha256>', 'inbox-reject <requestId>', 'import-plan <ws> <ch> <planDigest>', 'yt-connect <ws> <ch> [--renew]', 'yt-verify <ws> <ch>', 'yt-disconnect <ws> <ch>', 'yt-canary-upload <ws> <ch> <approvalId>', 'yt-canary-status <ws> <ch> <approvalId>', 'yt-analytics-connect <ws> <ch> [--renew]', 'yt-analytics-verify <ws> <ch>', 'yt-analytics-disconnect <ws> <ch>', 'yt-analytics-sync <ws> <ch> [days]'] });
+      out({ ok: false, reason: 'UNKNOWN_COMMAND', commands: ['status', 'key-init', 'key-rotate <currentKeyId>', 'dpapi-probe', 'scope-init <ws> <ch>', 'bind-canary <ws> <ch> <approvalId> <sha256> <assetRightsDigest>', 'record-playback <ws> <ch> <approvalId> <sha256>', 'inbox-reject <requestId>', 'import-plan <ws> <ch> <planDigest>', 'yt-connect <ws> <ch> [--renew]', 'yt-verify <ws> <ch>', 'yt-disconnect <ws> <ch>', 'yt-canary-upload <ws> <ch> <approvalId>', 'yt-canary-status <ws> <ch> <approvalId>', 'yt-analytics-connect <ws> <ch> [--renew]', 'yt-analytics-verify <ws> <ch>', 'yt-analytics-disconnect <ws> <ch>', 'yt-analytics-sync <ws> <ch> [days]', 'slot-bind <ws> <ch> <planId> <slotId> <masterSha256>', 'slot-upload <ws> <ch> <planId> <slotId> [batchId]', 'slot-status <ws> <ch> <planId> <slotId>', 'slot-revoke <ws> <ch> <planId> <slotId>', 'slot-batch <ws> <ch> <authorizationId> <maxUploads> <days> <slotId...>', 'slot-batch-revoke <ws> <ch> <batchId>'] });
       return 2;
   }
 }

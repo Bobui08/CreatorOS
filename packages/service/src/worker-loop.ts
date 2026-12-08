@@ -10,6 +10,8 @@ export interface WorkerOpts {
   idleExitMs?: number;
   /** Interval of the periodic reconcile pass (R-09). Default 60 s. */
   reconcileEveryMs?: number;
+  /** A7 S6: interval of the Analytics retention/revocation maintenance pass (also run at startup). Default 6 h. */
+  analyticsMaintenanceEveryMs?: number;
   only?: Scope;
   signal?: AbortSignal;
   log?: (m: string) => void;
@@ -44,6 +46,20 @@ export async function runWorker(svc: AppService, o: WorkerOpts): Promise<{ execu
       o.log?.(`render ownership reconcile failed: ${(e as Error).message}`);
     }
   }
+  // A7 S6 (CR-A7-06): Analytics retention/revocation is enforced at startup and on a bounded cadence, not only on reads
+  const maintain = (who: string) => {
+    try {
+      const r = svc.maintainAllYoutubeAnalytics(systemPrincipal(who));
+      const purged = r.reduce((a, x) => a + x.purged, 0);
+      const problems = r.flatMap((x) => x.problems.map((m) => `${x.ws}/${x.ch}: ${m}`));
+      if (purged || problems.length) o.log?.(`analytics maintenance: purged ${purged}${problems.length ? `; problems: ${problems.slice(0, 3).join(' | ')}` : ''}`);
+    } catch (e) {
+      o.log?.(`analytics maintenance failed: ${(e as Error).message}`);
+    }
+  };
+  maintain('worker-startup');
+  const maintainEveryMs = o.analyticsMaintenanceEveryMs ?? 6 * 3_600_000;
+  let lastMaintain = now();
   // R-09: held destinations are re-checked periodically, not only at startup (e.g. a HELD readback window that passes
   // while this worker is running, or a lease that expired on another worker).
   const reconcileEveryMs = o.reconcileEveryMs ?? 60_000;
@@ -57,6 +73,10 @@ export async function runWorker(svc: AppService, o: WorkerOpts): Promise<{ execu
       } catch (e) {
         o.log?.(`periodic reconcile failed: ${(e as Error).message}`);
       }
+    }
+    if (now() - lastMaintain >= maintainEveryMs) {
+      lastMaintain = now();
+      maintain('worker-periodic');
     }
     const c = svc.claim(o.workerId, leaseMs, o.only);
     if (!c) {

@@ -61,6 +61,7 @@ const USAGE = `wr — WR Studio (SIMULATION MODE; live publishing and live agent
   wr publish manifests <ch> | diff <ch> <fromDigest> <toDigest> | queue <ch> | dry-run <ch> <approvalId>
   wr publish playback <ch> <masterSha256> --statement "..." | playback-status <ch> <masterSha256>   (owner, exact master)
   wr publish approve <ch> --file <release-approval-scope.json> [--ttl-hours N] | revoke <ch> <approvalId> --reason "..."
+  wr publish slot-release <ch> <manifestDigest> --plan-id P --plan-version N --plan-digest D --auth-id A --slot-id S --master <mp4> --inbox <dir>   (A7, untrusted)
   wr publish manual-export <ch> <manifestDigest> --out <dir> | record-manual <ch> <intentId> --url <post url> (OWNER_REPORTED)
   wr pause | resume | emergency-stop [--reason "..."] | emergency-clear
   wr export <outDir> [--deactivate-source] | import <bundleDir> <newDataDir> | activate [--evidence <text>] [--reclaim]
@@ -251,6 +252,11 @@ export async function runCli(argv: string[], io: CliIo = { out: (s) => process.s
         if (sub === 'queue') return show(PA.queue(owner, ws, ch)), 0;
         if (sub === 'dry-run') return show(PA.dryRun(owner, ws, ch, need(rest[1], 'approvalId'))), 0;
         if (sub === 'manual-export') return show(PA.manualExport(owner, ws, ch, need(rest[1], 'manifestDigest'), String(need(flags.out as string | undefined, '--out')))), 0;
+        if (sub === 'slot-release') {
+          // A7 S5: UNTRUSTED inbox submission for one plan slot (the publisher verifies; approves nothing)
+          const ver = Number(need(flags['plan-version'] as string | undefined, '--plan-version'));
+          return show(PA.slotRelease(owner, ws, ch, need(rest[1], 'manifestDigest'), { authorizationId: String(need(flags['auth-id'] as string | undefined, '--auth-id')), planId: String(need(flags['plan-id'] as string | undefined, '--plan-id')), planVersion: ver, planDigest: String(need(flags['plan-digest'] as string | undefined, '--plan-digest')), slotId: String(need(flags['slot-id'] as string | undefined, '--slot-id')) }, String(need(flags.master as string | undefined, '--master')), String(need(flags.inbox as string | undefined, '--inbox')))), 0;
+        }
         if (sub === 'record-manual') return show(PA.recordManual(owner, ws, ch, need(rest[1], 'intentId'), { postUrl: flags.url ? String(flags.url) : undefined, remotePostId: flags['post-id'] ? String(flags['post-id']) : undefined, note: flags.note ? String(flags.note) : undefined })), 0;
         if (sub === 'preview') return show(svc.publishPreview(owner, ws, ch, need(rest[1], 'runId'))), 0;
         if (sub === 'reconcile') return show(svc.reconcile(owner, ws, ch, need(rest[1], 'intentId'))), 0;

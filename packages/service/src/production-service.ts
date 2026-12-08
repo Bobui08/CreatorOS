@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  AppError, AssetReceiptInputSchema, CreativeBundleSchema, Id, PRODUCTION_STAGES, ProductionRequestSchema, ProductionStageSchema, bundleTotalSec, canonicalJson, digest, sha256Hex,
+  AppError, AssetReceiptInputSchema, CREATIVE_BUNDLE_EXAMPLE, CREATIVE_BUNDLE_RULES, CreativeBundleSchema, CreativeProfileSchema, Id, redact, type CreativeProfile, PRODUCTION_STAGES, ProductionRequestSchema, ProductionStageSchema, bundleTotalSec, canonicalJson, digest, sha256Hex,
   type AssetReceipt, type CreativeBundle, type JobState, type ProductionRequest, type ProductionStage, type ReleaseState,
 } from '@wr/contracts';
 import {
@@ -24,10 +24,39 @@ import {
 
 type R = Record<string, string | number | null>;
 export type EngineFactory = () => Promise<EngineAdapter>;
-export const PRODUCTION_AGENT_PROMPT_VERSION = 'production-script-prompt/1';
+/**
+ * A7 S4: prompt v2 states the cross-field bundle rules and carries a valid example (CR-A7-03: the A6 agy canary returned
+ * INVALID_OUTPUT on a 396-char v1 input that never mentioned them), plus the channel's versioned creative profile (S3).
+ */
+export const PRODUCTION_AGENT_PROMPT_VERSION = 'production-script-prompt/2';
+/** Creative-profile settings key: one profile per (workspace, channel); never shared across channels. */
+export const creativeProfileKey = (ch: string) => `production.creative_profile:${ch}`;
+export type ProfileRef = { profile: CreativeProfile; digest: string } | null;
 /** The exact text a creative agent receives for a request's SCRIPT stage (exported so an owner can approve its digest first). */
-export function productionAgentInput(req: Pick<ProductionRequest, 'contentKey' | 'claimIds' | 'language' | 'brandStyle' | 'format'>): string {
-  return canonicalJson({ promptVersion: PRODUCTION_AGENT_PROMPT_VERSION, task: 'Write a wr.creative-bundle/1 JSON for a 30-60 s 9:16 short. Output JSON only. Claims need sources; do not invent data.', contentKey: req.contentKey, claimIds: req.claimIds, language: req.language, brandStyle: req.brandStyle, format: req.format });
+export function productionAgentInput(req: Pick<ProductionRequest, 'contentKey' | 'claimIds' | 'language' | 'brandStyle' | 'format'>, profile: ProfileRef = null): string {
+  const p = profile?.profile;
+  return canonicalJson({
+    promptVersion: PRODUCTION_AGENT_PROMPT_VERSION,
+    task: 'Write a wr.creative-bundle/1 JSON for a 30-60 s 9:16 short. Output JSON only. Claims need sources; do not invent data.',
+    rules: CREATIVE_BUNDLE_RULES,
+    example: CREATIVE_BUNDLE_EXAMPLE,
+    contentKey: req.contentKey, claimIds: req.claimIds, language: req.language, brandStyle: req.brandStyle, format: req.format,
+    creativeProfile: p ? { id: p.profileId, revision: p.revision, digest: profile!.digest, positioning: p.positioning, audience: p.audience, tagline: p.tagline, formats: p.formats, hookRules: p.hookRules, visualRules: p.visualRules, audioRules: p.audioRules, brand: p.brand, captions: p.captions } : null,
+  });
+}
+/** A7 S4: bounded, redacted diagnostics of a rejected agent output (kept for review; never treated as a bundle). */
+export function invalidOutputDiagnostics(text: string): { kind: 'TOO_LONG' | 'JSON_PARSE' | 'SCHEMA'; issues: Array<{ path: string; code: string; message: string }>; chars: number; sha256: string; excerpt: string } {
+  const base = { chars: text.length, sha256: sha256Hex(text), excerpt: redact(text.slice(0, 4000)) };
+  if (text.length > 24_000) return { kind: 'TOO_LONG', issues: [], ...base };
+  let v: unknown;
+  try {
+    v = JSON.parse(text);
+  } catch (e) {
+    return { kind: 'JSON_PARSE', issues: [{ path: '', code: 'json', message: redact((e as Error).message).slice(0, 200) }], ...base };
+  }
+  const r = CreativeBundleSchema.safeParse(v);
+  const issues = r.success ? [] : r.error.issues.slice(0, 25).map((i) => ({ path: i.path.join('.').slice(0, 120), code: String(i.code), message: redact(i.message).slice(0, 200) }));
+  return { kind: 'SCHEMA', issues, ...base };
 }
 const STAGES = PRODUCTION_STAGES;
 const slug = (st: ProductionStage) => st.toLowerCase().replace('_', '-');
@@ -899,7 +928,10 @@ export class ProductionService {
           bundle = out.bundle;
           source = `AGENT_FIXTURE:${out.provider}`;
         }
-        return { kind: 'ACCEPT', files: [{ abs: this.writeJson(dir, 'bundle.json', bundle), artifactKind: 'script' }], detail: { source, totalSec: bundleTotalSec(bundle), beats: bundle.beats.length, claimsDemonstration: bundle.claimsDemonstration } };
+        // A7 S3: trace which creative profile (id/revision/digest) the job ran under, for every source
+        const prof = this.creativeProfile(s);
+        const creativeProfile = prof ? { id: prof.profile.profileId, revision: prof.profile.revision, digest: prof.digest } : null;
+        return { kind: 'ACCEPT', files: [{ abs: this.writeJson(dir, 'bundle.json', bundle), artifactKind: 'script' }], detail: { source, totalSec: bundleTotalSec(bundle), beats: bundle.beats.length, claimsDemonstration: bundle.claimsDemonstration, creativeProfile, promptVersion: PRODUCTION_AGENT_PROMPT_VERSION } };
       }
       case 'STORYBOARD': {
         const bundle = this.bundleOf(s, req);
@@ -1182,7 +1214,7 @@ export class ProductionService {
    * before any call; no available provider => WAITING_AGENT.
    */
   async agentScript(s: Scope, req: ProductionRequest, signal?: AbortSignal): Promise<{ status: string; bundle: CreativeBundle | null; provider: string | null; reason: string; calls: number }> {
-    const input = productionAgentInput(req);
+    const input = productionAgentInput(req, this.creativeProfile(s));
     if (input.length > 24_000) return { status: 'INPUT_OVER_CAP', bundle: null, provider: null, reason: 'input over cap', calls: 0 };
     const inputDigest = sha256Hex(input);
     const agents = this.o.agents ?? [];
@@ -1246,7 +1278,8 @@ export class ProductionService {
           }
         }
         if (!bundle) {
-          record(a, 'INVALID_OUTPUT', attempt, input.length, out.text.length, null, Date.now() - t0);
+          // A7 S4: keep WHY it was rejected (field/rule issues + a bounded redacted excerpt) instead of discarding it
+          record(a, 'INVALID_OUTPUT', attempt, input.length, out.text.length, { diagnostics: invalidOutputDiagnostics(out.text) }, Date.now() - t0);
           continue; // one repair at most (per digest, across providers)
         }
         record(a, 'OK', attempt, input.length, out.text.length, bundle, Date.now() - t0);
@@ -1255,6 +1288,33 @@ export class ProductionService {
       if (used >= budget) return { status: 'NO_VALID_OUTPUT', bundle: null, provider: a.id, reason: 'call+repair budget for this input digest is spent', calls };
     }
     return { status: 'WAITING_AGENT', bundle: null, provider: null, reason: agents.length ? 'no available provider (FIXTURE unavailable, quota or transient; a LIVE agent needs a single-use owner approval of the exact command)' : 'no creative agent configured (supply a DEV_AGENT_AUTHORED bundle, or an owner-approved LIVE agent)', calls };
+  }
+
+  // ---------------- A7 S3: versioned creative profile per (workspace, channel) ----------------
+  /** Owner-only: set (or replace with a higher revision) the channel's creative profile. Audited; never cross-channel. */
+  setCreativeProfile(p: Principal, ws: string, ch: string, raw: unknown): { digest: string; revision: number } {
+    requireOwner(p, 'setting the creative profile');
+    const s = scope(ws, ch);
+    const profile = CreativeProfileSchema.parse(raw);
+    const cur = this.creativeProfile(s);
+    if (cur && profile.revision <= cur.profile.revision && digest(profile) !== cur.digest) throw new AppError('CONFLICT', `revision must increase (current ${cur.profile.revision})`);
+    const d = digest(profile);
+    this.db.run('INSERT INTO settings(workspace_id, key, value_json, updated_at) VALUES (?,?,?,?) ON CONFLICT(workspace_id, key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at', [ws, creativeProfileKey(ch), JSON.stringify(profile), this.clock.nowIso()]);
+    this.log(p, s, 'production.creative_profile.set', profile.profileId, { profileId: profile.profileId, revision: profile.revision, digest: d });
+    return { digest: d, revision: profile.revision };
+  }
+  /** The channel's creative profile and its digest, or null (then jobs run without one, as before A7). */
+  /** Read view for Dashboard/CLI/MCP (any principal; read-only, channel-checked). */
+  creativeProfileView(_p: Principal, ws: string, ch: string) {
+    const r = this.creativeProfile(this.sc(ws, ch));
+    return r ? { state: 'SET' as const, digest: r.digest, profile: r.profile, promptVersion: PRODUCTION_AGENT_PROMPT_VERSION } : { state: 'NOT_SET' as const, digest: null, profile: null, promptVersion: PRODUCTION_AGENT_PROMPT_VERSION };
+  }
+  creativeProfile(s: Scope): ProfileRef {
+    const v = this.db.get<{ v: string }>('SELECT value_json AS v FROM settings WHERE workspace_id = ? AND key = ?', [s.ws, creativeProfileKey(s.ch)])?.v;
+    if (!v) return null;
+    const r = CreativeProfileSchema.safeParse(JSON.parse(v));
+    if (!r.success) throw new AppError('VALIDATION_FAILED', 'stored creative profile is invalid');
+    return { profile: r.data, digest: digest(r.data) };
   }
 
   isOwnerPrincipal(p: Principal) {

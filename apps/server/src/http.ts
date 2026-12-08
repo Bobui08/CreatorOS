@@ -285,6 +285,8 @@ export async function buildHttp(svc: AppService, o: HttpOptions): Promise<Fastif
     const q = z.object({ requestId: Id.optional() }).strict().parse(req.query);
     return ok(reply, PR.artifacts(reader(req), ws, chParam(req), q.requestId));
   });
+  app.get('/api/channels/:ch/production/creative-profile', async (req, reply) => ok(reply, PR.creativeProfileView(reader(req), ws, chParam(req))));
+  app.post('/api/channels/:ch/production/creative-profile', { bodyLimit: 64 * 1024 }, async (req, reply) => ok(reply, PR.setCreativeProfile(mutation(req), ws, chParam(req), req.body)));
   app.get('/api/production/doctor', async (req, reply) => ok(reply, await PR.doctor(reader(req))));
   /**
    * SAFE MEDIA ROUTE: authenticated session, channel-scoped lookup by artifact id (no path parameters), realpath

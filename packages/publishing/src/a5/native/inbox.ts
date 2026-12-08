@@ -60,11 +60,17 @@ const BindingPayloadSchema = z.strictObject({
   media: MediaSchema.optional(),
 });
 /** kind -> payload schema. Frozen: request content can never add or swap a handler. */
-export const INBOX_KIND_SCHEMAS = Object.freeze({ PUBLISH_CANARY: CanaryPayloadSchema, BINDING_SUBMISSION: BindingPayloadSchema });
+/** A7 S5: a plan-slot release submission (wr.slot-release/1, untrusted) plus its master, ingested like canary media. */
+const SlotReleasePayloadSchema = z.strictObject({
+  submission: z.record(z.string(), z.unknown()),
+  submissionSha256: Sha256,
+  media: MediaSchema,
+});
+export const INBOX_KIND_SCHEMAS = Object.freeze({ PUBLISH_CANARY: CanaryPayloadSchema, BINDING_SUBMISSION: BindingPayloadSchema, SLOT_RELEASE: SlotReleasePayloadSchema });
 const EnvelopeSchema = z.strictObject({
   schema: z.literal('wr.inbox.request/1'),
   requestId: z.string().regex(REQUEST_ID_RE),
-  kind: z.enum(['PUBLISH_CANARY', 'BINDING_SUBMISSION']),
+  kind: z.enum(['PUBLISH_CANARY', 'BINDING_SUBMISSION', 'SLOT_RELEASE']),
   workspaceId: Id,
   channelId: Id,
   createdAt: IsoInstant,
@@ -72,10 +78,12 @@ const EnvelopeSchema = z.strictObject({
 });
 export type CanaryPayload = z.infer<typeof CanaryPayloadSchema>;
 export type BindingPayload = z.infer<typeof BindingPayloadSchema>;
+export type SlotReleasePayload = z.infer<typeof SlotReleasePayloadSchema>;
 type Envelope = Omit<z.infer<typeof EnvelopeSchema>, 'kind' | 'payload'> & { fileName: string; requestDigest: string };
 export type AcceptedRequest =
   | (Envelope & { kind: 'PUBLISH_CANARY'; payload: CanaryPayload; media: SpoolRef })
-  | (Envelope & { kind: 'BINDING_SUBMISSION'; payload: BindingPayload; media: SpoolRef | null });
+  | (Envelope & { kind: 'BINDING_SUBMISSION'; payload: BindingPayload; media: SpoolRef | null })
+  | (Envelope & { kind: 'SLOT_RELEASE'; payload: SlotReleasePayload; media: SpoolRef });
 export interface ScanReport {
   accepted: AcceptedRequest[];
   rejected: { name: string; reason: string }[];
@@ -447,6 +455,12 @@ export function scanInbox(opts: { inboxDir: string; ledger: InboxLedger; spool: 
         media = m;
       }
       acc = { ...base, kind, payload: b, media };
+    } else if (kind === 'SLOT_RELEASE') {
+      const r = pay.data as SlotReleasePayload;
+      if (!digestOk(r.submission, r.submissionSha256)) return reject('SUBMISSION_DIGEST_MISMATCH', id);
+      const media = ingestMedia(inbox, r.media, spool, lim);
+      if (typeof media === 'string') return reject(media, id);
+      acc = { ...base, kind, payload: r, media };
     } else {
       const c = pay.data as CanaryPayload;
       const media = ingestMedia(inbox, c.media, spool, lim);

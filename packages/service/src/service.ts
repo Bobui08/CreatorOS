@@ -522,6 +522,23 @@ export class AppService {
     return { ...st, ...(maintenance.problems.length ? { reason: `${st.reason}; POLICY MAINTENANCE PROBLEM: ${maintenance.problems[0]}` } : {}), maintenance };
   }
   /**
+   * A7 S6 (CR-A7-06): the same policy maintenance for EVERY channel, run by the worker at startup and on a bounded cadence
+   * while the host is running, so retention/revocation deadlines hold even when nobody opens Analytics. Nothing runs while
+   * the host is off: the purge then happens at the next start (documented owner obligation, no false promise).
+   */
+  maintainAllYoutubeAnalytics(p: Principal): Array<{ ws: string; ch: string; purged: number; problems: string[] }> {
+    const chans = this.db.all<{ ws: string; ch: string }>('SELECT workspace_id AS ws, id AS ch FROM channels ORDER BY workspace_id, id');
+    return chans.map(({ ws, ch }) => {
+      try {
+        const m = this.maintainYoutubeAnalytics(p, ws, ch);
+        const purged = m.retentionPurges.reduce((a, r) => a + r.rowsDeleted + r.runsDeleted, 0) + m.revocationsApplied.reduce((a, r) => a + r.rowsDeleted + r.runsDeleted, 0);
+        return { ws, ch, purged, problems: m.problems };
+      } catch (e) {
+        return { ws, ch, purged: 0, problems: [`MAINTENANCE_FAILED:${(e as Error).message.slice(0, 160)}`] };
+      }
+    });
+  }
+  /**
    * A6 policy maintenance before any analytics read (no network, idempotent): (1) revocation files the publisher wrote
    * for this scope are applied (III.D.2, deletion well inside 7 days); (2) API data whose authorization was not
    * re-checked for 30 days is deleted (III.E.4.b). Deletions are audit-logged; nothing is imported here.

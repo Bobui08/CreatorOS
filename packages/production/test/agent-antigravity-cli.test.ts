@@ -10,6 +10,7 @@ const FAKE = `
 const fs = require('fs'); const a = process.argv.slice(2); const p = a[a.indexOf('-p') + 1] || '';
 fs.writeFileSync(process.env.TEMP + '/agy-fake-last.json', JSON.stringify({ argv: a, cwd: process.cwd(), files: fs.readdirSync('.'), keys: Object.keys(process.env) }));
 if (p.includes('MODE:quota')) { console.log(JSON.stringify({ status: 'ERROR', error: 'RESOURCE_EXHAUSTED: weekly quota reached' })); process.exit(1); }
+if (p.includes('MODE:hang')) { setTimeout(() => {}, 60000); return; }
 if (p.includes('MODE:tool')) { process.stderr.write('permission request soft-denied: run_command'); console.log(JSON.stringify({ status: 'SUCCESS', structured_output: { ok: true } })); process.exit(0); }
 console.log(JSON.stringify({ status: 'SUCCESS', response: '{"ok":true}', structured_output: { ok: true, echo: p.length }, usage: { input_tokens: 10, output_tokens: 5, thinking_tokens: 3, cache_read_tokens: 0 } }));
 `;
@@ -76,5 +77,18 @@ describe('A6 Antigravity CLI fallback adapter', () => {
     const ta = new AntigravityCliCreativeAgent(t.c, t.approve('MODE:tool'), { PATH: process.env.PATH, TEMP: process.env.TEMP, SystemRoot: process.env.SystemRoot });
     expect(await ta.invoke('MODE:tool', { maxOutputChars: 24_000 })).toMatchObject({ outcome: 'OK', text: '<invalid>' });
     expect(ta.receipts[0]!.outcome).toBe('POLICY_VIOLATION');
+  });
+
+  it('A7 S4: cancellation kills the owned process tree mid-call: TRANSIENT, approval consumed, never re-run', async () => {
+    const h = rig();
+    const ha = new AntigravityCliCreativeAgent(h.c, h.approve('MODE:hang'), { PATH: process.env.PATH, TEMP: process.env.TEMP, SystemRoot: process.env.SystemRoot });
+    const ac = new AbortController();
+    const t0 = Date.now();
+    setTimeout(() => ac.abort(), 400);
+    const r = await ha.invoke('MODE:hang', { maxOutputChars: 24_000, signal: ac.signal });
+    expect(r.outcome).toBe('TRANSIENT');
+    expect(Date.now() - t0).toBeLessThan(20_000);
+    expect(ha.receipts[0]).toMatchObject({ outcome: 'TRANSIENT', timedOut: false, reason: 'cancelled' });
+    await expect(ha.invoke('MODE:hang', { maxOutputChars: 24_000 })).rejects.toThrow(/single-use/);
   });
 });

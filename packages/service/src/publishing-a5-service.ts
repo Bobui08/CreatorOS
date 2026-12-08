@@ -5,7 +5,7 @@ import { audit, correlationId, getAuthorization, isOwner, requireOwner, type Clo
 import { scope, type Db, type Scope } from '@wr/storage';
 import {
   a5DispatchProblems, approveRelease, buildTikTokManualPackage, FixtureTransport, metaScheduleUtc, scheduleProblems, CAPABILITY_RECORDS, CAPABILITY_VERSION, diffManifests, FacebookAdapter, getHumanPlayback, getReleaseApproval, listIntents,
-  listReleaseApprovals, projectA5, PublisherSpool, recordHumanPlayback, revokeReleaseApproval, rightsAttestation, setIntentState, getIntent, TikTokAdapter, validateManifest, YouTubeAdapter, type A5RightsProvider, type A5RightsSnapshot, type ChannelPolicy,
+  listReleaseApprovals, projectA5, PublisherSpool, recordHumanPlayback, revokeReleaseApproval, rightsAttestation, setIntentState, getIntent, TikTokAdapter, validateManifest, writeSlotReleaseRequest, YouTubeAdapter, type A5RightsProvider, type A5RightsSnapshot, type ChannelPolicy,
 } from '@wr/publishing';
 
 /**
@@ -88,6 +88,23 @@ export class PublishingA5Service {
     this.put(s, 'A5_METADATA_MANIFEST', `manifest:${ws}:${ch}:${d}`, { manifest: m, digest: d, proposedBy: p.kind, problems });
     this.log(p, s, 'publish.manifest.propose', d, { problems: problems.length });
     return { digest: d, problems, proposedBy: p.kind, label: 'FIXTURE metadata (no remote effect)' };
+  }
+  /**
+   * A7 S5 (studio side): write the UNTRUSTED SLOT_RELEASE inbox request for one plan slot. The manifest must be stored in
+   * this channel and pass the current policy; rights come from the A4 store (never the caller). Approves nothing: the
+   * protected publisher re-verifies everything and asks the owner for playback + bind phrases (`Invoke-Pub slot-bind`).
+   */
+  slotRelease(p: Principal, ws: string, ch: string, manifestDigest: string, x: { authorizationId: string; planId: string; planVersion: number; planDigest: string; slotId: string }, masterPath: string, inboxDir: string) {
+    const s = this.sc(ws, ch);
+    const m = this.manifest(p, ws, ch, manifestDigest);
+    const pol = this.policy(p, ws, ch);
+    const problems = pol ? validateManifest(m, pol) : ['CHANNEL_POLICY_NOT_SET'];
+    if (problems.length) throw new AppError('VALIDATION_FAILED', `manifest fails the current channel policy: ${problems.slice(0, 8).join(', ')}`);
+    const rights = this.rightsSource?.(s, m.master.contentId) ?? null;
+    if (!rights) throw new AppError('VALIDATION_FAILED', `no rights snapshot for content ${m.master.contentId}`);
+    const r = writeSlotReleaseRequest(inboxDir, { workspaceId: ws, channelId: ch, ...x, manifest: m, rights }, masterPath, this.clock.nowIso());
+    this.log(p, s, 'publish.slot_release.submit', r.requestId, { planId: x.planId, slotId: x.slotId, manifestDigest, masterSha256: r.masterSha256 });
+    return { ...r, label: 'UNTRUSTED submission: the publisher verifies it; nothing is approved or uploaded' };
   }
   manifest(_p: Principal, ws: string, ch: string, d: string): MetadataManifest {
     const s = this.sc(ws, ch);

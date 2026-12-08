@@ -149,6 +149,78 @@ export const CreativeBundleSchema = z
 export type CreativeBundle = z.infer<typeof CreativeBundleSchema>;
 export const bundleTotalSec = (b: Pick<CreativeBundle, 'beats'>) => b.beats[b.beats.length - 1]?.endSec ?? 0;
 
+// ---------------- WR-01.A7 S3/S4: reusable creative standards + the agent-facing bundle contract ----------------
+/**
+ * The cross-field rules of CreativeBundleSchema in plain words (A7 S4, CR-A7-03). JSON Schema cannot express them, so the
+ * agent input states them; the SAME CreativeBundleSchema still validates the output. Keep in sync with bundleIssues.
+ */
+export const CREATIVE_BUNDLE_RULES: readonly string[] = Object.freeze([
+  'Output exactly one JSON object with schemaVersion "wr.creative-bundle/1" and no other text. Unknown fields are rejected.',
+  'beats: 1-30 items; the first beat starts at 0; each beat starts exactly where the previous one ends (no gap, no overlap); endSec > startSec; beat ids unique.',
+  'Total duration (last beat endSec) is between 30 and 60 seconds.',
+  'hook.startSec is 0 and hook.endSec is at most 3.',
+  'Every id in beats[].assets must be an id listed in assets[]. Use an empty assets[] and empty beats[].assets if you have no receipted asset.',
+  'claims: an ESSENTIAL claim needs at least one sourceId from the given claimIds; never invent data, numbers or sources.',
+  'shots (optional, 1-6 per beat): the first shot has at = 0; shot times strictly increase; every shot starts before the beat ends (at < endSec - startSec).',
+  'voice_compare and terminal_replay shots show only real recorded data; a voice_compare shot requires voiceSamples for that beat. Do not use them unless the request lists such recordings.',
+  'voice.lines reference existing beat ids; narration is American English, natural pace.',
+  'Text limits: title <= 120, hook.text <= 200, beat.visual <= 600, narration <= 600, caption <= 200, cta <= 200 characters.',
+]);
+
+/** A minimal VALID bundle (checked by a unit test with CreativeBundleSchema), shown to the agent as the shape to follow. */
+export const CREATIVE_BUNDLE_EXAMPLE = Object.freeze({
+  schemaVersion: CREATIVE_BUNDLE_SCHEMA,
+  title: 'Example: the result first, then how',
+  hook: { text: 'This 40-second video cost $0 to render.', startSec: 0, endSec: 2.5 },
+  audienceHypothesis: 'Independent creators who pay for AI subscriptions.',
+  claims: [],
+  claimsDemonstration: false,
+  voice: { speaker: 'narrator', lines: [{ beatId: 'b1', text: 'This 40-second video cost zero dollars to render.' }, { beatId: 'b2', text: 'Here is the exact workflow.' }, { beatId: 'b3', text: 'Try it on your next short.' }] },
+  beats: [
+    { id: 'b1', startSec: 0, endSec: 8, purpose: 'proof-led hook', visual: 'Finished result on screen first', motion: 'push in', transition: 'cut', narration: 'This 40-second video cost zero dollars to render.', caption: '$0 to render', assets: [], sfx: ['whoosh'],
+      shots: [{ at: 0, type: 'hook_result', heading: '$0 render', words: ['$0', 'render'], items: [], icons: ['coin'], strike: false, camera: 'push_in', illustration: true }] },
+    { id: 'b2', startSec: 8, endSec: 30, purpose: 'show the workflow', visual: 'Three steps as cards', motion: 'cards slide in', transition: 'cut', narration: 'Here is the exact workflow.', caption: '3 steps', assets: [], sfx: [] },
+    { id: 'b3', startSec: 30, endSec: 40, purpose: 'payoff and CTA', visual: 'End card with the takeaway', motion: 'still', transition: 'none', narration: 'Try it on your next short.', caption: 'Try it', assets: [], sfx: [] },
+  ],
+  music: { style: 'minimal electronic', gain: 0.2 },
+  safeZones: { topPx: 220, bottomPx: 420, sidePx: 60 },
+  cta: 'Follow for honest AI cost tests.',
+  disclosures: [],
+  assets: [],
+});
+
+/**
+ * Versioned creative profile of one workspace/channel (multi-niche: nothing Work Rewired specific lives in core code).
+ * Concise standards only; source ids point at the research registry. Fonts are marked unverified until checked
+ * against the installed engine.
+ */
+export const CREATIVE_PROFILE_SCHEMA = 'wr.creative-profile/1' as const;
+const Hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
+export const CreativeProfileSchema = z
+  .object({
+    schemaVersion: z.literal(CREATIVE_PROFILE_SCHEMA),
+    profileId: Id,
+    revision: z.number().int().positive(),
+    positioning: Text(300).min(1),
+    audience: Text(300).min(1),
+    language: z.literal('en-US'),
+    tagline: Text(120),
+    pillars: z.array(z.object({ id: Id, label: Text(60).min(1), category: Text(80).min(1) }).strict()).min(1).max(8),
+    formats: z.array(z.object({ id: z.string().regex(/^[A-Z]$/), name: Text(60).min(1), rules: Text(300).min(1) }).strict()).min(1).max(8),
+    hookRules: z.array(Text(200).min(1)).max(8),
+    visualRules: z.array(Text(200).min(1)).max(8),
+    audioRules: z.array(Text(200).min(1)).max(8),
+    brand: z.object({ background: Hex, accent: Hex, text: Hex, fonts: z.array(Text(60)).max(3), fontsVerified: z.boolean() }).strict(),
+    captions: z.object({ note: Text(200), wpmTarget: z.tuple([z.number().int().min(80).max(260), z.number().int().min(80).max(260)]) }).strict(),
+    sourceIds: z.array(Text(120)).max(40),
+  })
+  .strict()
+  .superRefine((p, ctx) => {
+    if (p.captions.wpmTarget[0] > p.captions.wpmTarget[1]) ctx.addIssue({ code: 'custom', message: 'wpmTarget must be [low, high]' });
+    if (canonicalJson(p).length > 6000) ctx.addIssue({ code: 'custom', message: 'creative profile exceeds 6000 chars (keep it concise)' });
+  });
+export type CreativeProfile = z.infer<typeof CreativeProfileSchema>;
+
 /** Authored scene files (DEV_AGENT_AUTHORED/FIXTURE in A4): written into the stage attempt dir, never executed by WR. */
 export const SceneFileSchema = z
   .object({ path: RelPath, content: z.string().max(400_000), /** A6 V2: base64 only for binary media under assets/. */ encoding: z.enum(['utf8', 'base64']).optional() })

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "wr.creative-profile/1",
+  "profileId": "wr-creative",
+  "revision": 1,
+  "positioning": "Practical AI & Automation, sub-niche Cost-Saving AI & Creator Workflows. Real tests, real results, honest costs: every claim is shown on screen with its source or measured on our own hardware.",
+  "audience": "US independent creators, freelancers and solopreneurs, beginner to intermediate. Age 25-44 is a HYPOTHESIS (not measured on any YouTube surface).",
+  "language": "en-US",
+  "tagline": "Work smarter. Create better.",
+  "pillars": [
+    { "id": "p01", "label": "Save Money", "category": "free-local-ai" },
+    { "id": "p02", "label": "Create Better", "category": "real-experiments" },
+    { "id": "p03", "label": "Work Smarter", "category": "workflow-automation" },
+    { "id": "p04", "label": "Under the Hood", "category": "real-experiments" }
+  ],
+  "formats": [
+    { "id": "A", "name": "Cost Shock", "rules": "Open on a verified, dated price or limit card, never a guess. Separate license cost from subscription, hardware and time; never say unqualified 'free' or '$0 production'." },
+    { "id": "E", "name": "Tool Battle", "rules": "Same input, settings and measure for every tool; all tool names on screen. Disclose paid or affiliate access and state where the losing tool wins." },
+    { "id": "F", "name": "Impossible-Looking Result", "rules": "Frame 0 is the finished artifact; reveal how it was made by 0.5-1 s. Say 'made with code' only if no non-code assets are composited." },
+    { "id": "B", "name": "Real Workflow Experiment", "rules": "Real run on named hardware and plan with visible readouts, no simulated output. Report the measured result, including failures and setup time." }
+  ],
+  "hookRules": [
+    "Evidence first: the proof object is on screen at frame 0.",
+    "Proof inside 0-3 s; hand off to the full demo by 5 s.",
+    "No logo intro or channel bumper.",
+    "One target viewer and one clear takeaway per video.",
+    "End on a specific CTA, never a generic 'subscribe'.",
+    "Never use: '100% free', 'completely unlimited', 'saves 80% of tokens', or any view forecast from competitor outlier ratios.",
+    "Never use the rejected Trends claims: '7.9% Claude name noise', '92.1% AI share', 'Claude Code = 25% share'.",
+    "Google Trends is a relative index within one export: not volume, share or Shorts Feed demand; never chain windows."
+  ],
+  "visualRules": [
+    "Background carbon black, electric-lime accent on at most 10% of the screen, off-white text; coral for errors, amber for cautions.",
+    "Keep captions inside x 72-936, y 1110-1305 px on 1080x1920 (adjustable test target).",
+    "Captions: 3-6 words, max 2 lines and 28 chars per line, hold 0.55-2.0 s; no word-by-word bouncing, auto emojis or all-caps.",
+    "Show prices, limits and policy text with the source and retrieval date on screen.",
+    "YPP: the Feb 2027 thresholds apply only from 2027-02-01; show both dates.",
+    "Never copy or show competitor media; reference competitors by name only."
+  ],
+  "audioRules": [
+    "Voice: local Kokoro-82M (Apache-2.0); no free-tier voice whose terms forbid commercial use.",
+    "Scene timing follows the measured voice duration; no forced time-stretch.",
+    "Every SFX is bound to a visible on-screen event; test target 1.5-2.5 events per 10 s.",
+    "Duck music under voice, test target -20 to -24 dB.",
+    "Mix to -14 LUFS integrated, <= -1.5 dBTP; measure with ebur128.",
+    "Disclose AI-assisted script (human-verified) and synthetic voice; affiliate or sponsor only when real and disclosed."
+  ],
+  "brand": {
+    "background": "#101113",
+    "accent": "#C7F94E",
+    "text": "#F5F5F0",
+    "fonts": ["Space Grotesk", "Manrope", "JetBrains Mono"],
+    "fontsVerified": false
+  },
+  "captions": {
+    "note": "Manrope 700 46 px, one lime emphasis token per chunk. Shorts WPM is an adjustable test target; competitor WPM is approximate and raw audio NOT VERIFIED.",
+    "wpmTarget": [170, 195]
+  },
+  "sourceIds": ["A3-EV-0001", "A3-EV-0004", "A3-EV-0007", "A3-EV-0010", "A3-EV-0012", "A3-EV-0017", "A3-EV-0018", "A3-EV-0019", "A2-EV-0013", "A2-EV-0159", "W01.A-R1", "W01.A-R2", "W01.A-R3", "W01.C", "W01.F"]
+}

@@ -80,6 +80,8 @@ const T = {
   a5m202: 'tests/integration/a5-m202.test.ts',
   cpc: 'packages/publishing/test/cpc-security.test.ts',
   cpcin: 'packages/publishing/test/cpc-inbox.test.ts',
+  a7slot: 'packages/publishing/test/a7-slot-dispatch.test.ts',
+  a7ops: 'tests/integration/a7-ops.test.ts',
 } as const;
 
 interface Mutant {
@@ -358,6 +360,20 @@ export const MUTANTS: Mutant[] = [
   { id: 'M78', guard: 'a2-network', file: 'packages/research/src/fetch.ts', search: "if (g[0] === 0x2001 && g[1] === 0) return true;", replace: '', desc: 'Teredo 2001::/32 no longer blocked (R2-06)', tests: [T.rfx] },
   { id: 'M79', guard: 'a2-network', file: 'packages/research/src/fetch.ts', search: "const bad = list.find((a) => isBlockedIp(a.address));", replace: 'const bad = undefined;', desc: 'DNS answers not checked (rebinding to loopback) (R2-07)', tests: [T.rfx] },
   { id: 'M80', guard: 'a2-owner', file: 'packages/service/src/research-service.ts', search: "requireOwner(p, 'research import');", replace: '', desc: 'non-owner may preview/stage an import', tests: [T.research, T.rif] },
+  { id: 'M247', guard: 'a7-slot', file: 'packages/publishing/src/a5/native/slot-release.ts', search: "if (!authority?.keyId || authority.keyId !== b.keyId || !authority.verify(sealInput(body), seal)) out.push('SLOT_BINDING_SEAL_INVALID');", replace: "if (false) out.push('SLOT_BINDING_SEAL_INVALID');", desc: 'a forged slot binding row passes the native gate (A7 S5)', tests: [T.a7slot] },
+  { id: 'M248', guard: 'a7-slot', file: 'packages/publishing/src/a5/native/slot-release.ts', search: "if (has(db, s, bindRevokeKey(s, b.planId, b.slotId, b.artifact.sha256))) out.push('SLOT_BINDING_REVOKED');", replace: "if (false) out.push('SLOT_BINDING_REVOKED');", desc: 'a revoked slot binding still passes the native gate (A7 S5)', tests: [T.a7slot] },
+  { id: 'M249', guard: 'a7-slot', file: 'packages/publishing/src/a5/native/slot-release.ts', search: "if (Date.parse(b.slotDeadlineUtc) <= nowMs) out.push('SLOT_MISSED_HOLD');", replace: "if (false) out.push('SLOT_MISSED_HOLD');", desc: 'a missed slot is uploaded late instead of HELD (A7 S5)', tests: [T.a7slot] },
+  { id: 'M250', guard: 'a7-slot', file: 'packages/publishing/src/a5/native/slot-release.ts', search: "if (all.some((b) => b.planId === x.planId && b.slotId === x.slotId && !b.revoked)) p.push('SLOT_ALREADY_BOUND');", replace: "if (false) p.push('SLOT_ALREADY_BOUND');", desc: 'one slot bound twice (A7 S5)', tests: [T.a7slot] },
+  { id: 'M251', guard: 'a7-slot', file: 'packages/publishing/src/a5/native/slot-release.ts', search: "if (all.some((b) => b.artifact.sha256 === m.master.sha256 && !(b.planId === x.planId && b.slotId === x.slotId))) p.push('ARTIFACT_ALREADY_BOUND_TO_OTHER_SLOT');", replace: "if (false) p.push('ARTIFACT_ALREADY_BOUND_TO_OTHER_SLOT');", desc: 'a master replayed under another slot id (A7 S5)', tests: [T.a7slot] },
+  { id: 'M252', guard: 'a7-slot', file: 'packages/publishing/src/a5/native/slot-release.ts', search: "if (yt.privacyStatus !== 'private' || yt.publishAtUtc !== null) p.push('METADATA_NOT_PRIVATE_UNSCHEDULED');", replace: "if (false) p.push('METADATA_NOT_PRIVATE_UNSCHEDULED');", desc: 'a scheduled slot release is bound (A7 S5)', tests: [T.a7slot] },
+  { id: 'M253', guard: 'a7-slot', file: 'packages/publishing/src/a5/native/slot-release.ts', search: "if (!x.slotIds.includes(b.slotId)) out.push('SLOT_NOT_IN_BATCH');", replace: "if (false) out.push('SLOT_NOT_IN_BATCH');", desc: 'a batch contract uploads a slot it does not list (A7-31)', tests: [T.a7slot] },
+  { id: 'M254', guard: 'a7-slot', file: 'packages/publishing/src/a5/native/slot-release.ts', search: "if (batchUses(db, s, batchId) >= x.maxUploads) out.push('BATCH_EXHAUSTED');", replace: "if (false) out.push('BATCH_EXHAUSTED');", desc: 'a batch contract exceeds maxUploads (A7-31)', tests: [T.a7slot] },
+  { id: 'M255', guard: 'a7-slot', file: 'packages/publishing/src/a5/native/slot-release.ts', search: "if (!f.spoolMaster || f.spoolMaster.sha256 !== m.master.sha256 || f.spoolMaster.bytes !== m.master.bytes) p.push('ARTIFACT_NOT_IN_SPOOL');", replace: "if (false) p.push('ARTIFACT_NOT_IN_SPOOL');", desc: 'a slot binds a master the publisher spool never verified (A7 S5)', tests: [T.a7slot] },
+  { id: 'M256', guard: 'a7-slot', file: 'packages/publishing/src/a5/native/inbox.ts', search: "if (!digestOk(r.submission, r.submissionSha256)) return reject('SUBMISSION_DIGEST_MISMATCH', id);", replace: "", desc: 'a SLOT_RELEASE whose submission digest does not match is accepted (A7 S5)', tests: [T.a7slot] },
+  { id: 'M257', guard: 'a7-slot', file: 'packages/publishing/src/a5/native/slot-release.ts', search: "[s.ws, s.ch, m.master.sha256])) p.push('ARTIFACT_IS_A_CANARY');", replace: "[s.ws, s.ch, m.master.sha256])) void 0;", desc: 'a canary master (A5 lX3_A7Sisuw lineage) can be bound to a plan slot (A7 S5)', tests: [T.a7slot] },
+  { id: 'M258', guard: 'a7-ops', file: 'packages/service/src/worker-loop.ts', search: "  maintain('worker-startup');", replace: '', desc: 'the worker no longer enforces Analytics retention at startup (A7 S6, CR-A7-06)', tests: [T.a7ops] },
+  { id: 'M259', guard: 'a7-ops', file: 'packages/service/src/worker-loop.ts', search: "      maintain('worker-periodic');", replace: '', desc: 'a long-running worker never re-runs Analytics retention (A7 S6)', tests: [T.a7ops] },
+  { id: 'M260', guard: 'a7-slot', file: 'packages/publishing/src/a5/native/slot-release.ts', search: "if (slot.readiness !== undefined ? slot.readiness !== 'READY' : !!body.a3) p.push('SLOT_NOT_READY');", replace: "if (body.a3 && slot.readiness !== 'READY') p.push('SLOT_NOT_READY');", desc: 'a HOLD slot of a plan without an A3 block can be bound (A7 review)', tests: [T.a7slot] },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------

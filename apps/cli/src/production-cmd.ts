@@ -8,6 +8,7 @@ import type { AppService, EngineFactory } from '@wr/service';
 export const PRODUCTION_USAGE = `Production (A4; owner key; SIMULATION / NO LIVE PUBLISHING; LIVE agents disabled; nothing here publishes):
   wr production doctor [--engine lumreels|fake]            engine checks (NOT_AVAILABLE until engine-lumreels.ts exists)
   wr production pilot <ch> on|off                          flag an account-less channel as an isolated pilot
+  wr production profile <ch> [--file <wr.creative-profile/1 json>]   show / set (owner, revision must increase) the channel creative profile
   wr production receipt add <ch> --file <json> | receipt list <ch>   asset/rights receipts (append-only)
   wr production rights event <ch> --file <json> | rights list <ch>    revoke/supersede/expire a receipt (append-only, owner)
      json: {eventId, targetReceiptId, action: REVOKE|SUPERSEDE|EXPIRE, effectiveAt: ISO-UTC, replacementReceiptId?, reason}
@@ -106,6 +107,11 @@ export async function productionCmd(
       const on = need(a2, 'on|off');
       if (on !== 'on' && on !== 'off') throw new AppError('VALIDATION_FAILED', 'pilot <ch> on|off');
       return show(PR.setPilotChannel(owner, ws, need(a1, 'ch'), on === 'on')), 0;
+    }
+    case 'profile': {
+      const ch = need(a1, 'ch');
+      if (typeof flags.file === 'string') return show(PR.setCreativeProfile(owner, ws, ch, readJson(flags.file))), 0;
+      return show(PR.creativeProfileView(owner, ws, ch)), 0;
     }
     case 'receipt':
       if (a1 === 'add') return show(PR.addAssetReceipt(owner, ws, need(a2, 'ch'), readJson(flags.file))), 0;

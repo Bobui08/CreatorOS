@@ -15,4 +15,6 @@ export * from './native/scope-anchor.ts';
 export * from './native/plan-import.ts';
 export * from './native/private-canary.ts';
 export * from './native/inbox.ts';
+export * from './native/slot-release.ts';
+export * from './slot-submit.ts';
 export * from './native/startup.ts';

@@ -25,10 +25,12 @@ export const MCP_TOOLS = [
   // A6 (read-only: YouTube Analytics status and raw rows from the agent analytics store; no connect, sync, import or
   // revoke tool)
   'analytics.youtube.status',
+  // A7 (read-only: the channel's creative profile and digest; setting it is owner-only via CLI/dashboard)
+  'production.creative_profile.get',
 ] as const;
 /** The only MCP tools whose names may contain "publish": each is read or propose. */
 export const MCP_PUBLISHING_READ_PROPOSE = ['publishing.capabilities', 'publishing.queue', 'publishing.manifests.list', 'publishing.manifest.propose'] as const;
-export const FORBIDDEN_MCP_CAPABILITIES = ['plan.approve', 'plan.revoke', 'plan.reject', 'planner.snapshot.create', 'publish', 'publish.reconcile', 'jobs.retry', 'jobs.cancel', 'emergency', 'budget', 'secrets', 'channel.create', 'host.activate', 'production.start', 'production.approve', 'production.cancel', 'production.retry', 'production.publish', 'production.request.create', 'production.pilot.flag', 'publishing.approve', 'publishing.playback', 'publishing.revoke', 'publishing.dispatch', 'publishing.manual.record', 'publishing.policy.set', 'publishing.credentials'] as const;
+export const FORBIDDEN_MCP_CAPABILITIES = ['plan.approve', 'plan.revoke', 'plan.reject', 'planner.snapshot.create', 'publish', 'publish.reconcile', 'jobs.retry', 'jobs.cancel', 'emergency', 'budget', 'secrets', 'channel.create', 'host.activate', 'production.start', 'production.approve', 'production.cancel', 'production.retry', 'production.publish', 'production.request.create', 'production.pilot.flag', 'publishing.approve', 'publishing.playback', 'publishing.revoke', 'publishing.dispatch', 'publishing.manual.record', 'publishing.policy.set', 'publishing.credentials', 'production.creative_profile.set', 'publishing.slot.bind', 'publishing.slot.upload'] as const;
 
 export function buildMcp(svc: AppService): McpServer {
   if (svc.hasOwnerAuthority) throw new AppError('FORBIDDEN', 'MCP must run without owner authority');
@@ -139,6 +141,7 @@ export function buildMcp(svc: AppService): McpServer {
     const brief = (x: ReturnType<typeof PR.status>) => ({ requestId: x.requestId, mode: x.mode, status: x.status, heldReasons: x.heldReasons, label: x.label, release: x.release, stages: x.stages.map((st) => ({ stage: st.stage, state: st.job?.state ?? null, reason: st.job?.reason ?? null, accepted: !!st.accepted })) });
     return a.requestId ? brief(PR.status(p, ws, a.channelId, a.requestId)) : PR.listRequests(p, ws, a.channelId).slice(0, 50).map(brief);
   }));
+  server.registerTool('production.creative_profile.get', { description: 'The channel creative profile (versioned standards every production job receives) and its digest (read-only; only the owner can set it).', inputSchema: { channelId: Id } }, (a) => wrap(() => PR.creativeProfileView(p, ws, a.channelId)));
   server.registerTool('production.artifacts.list', {
     description: 'Production artifact metadata (id, kind, sha256, bytes, label) for a channel/request (read-only; no file contents).',
     inputSchema: { channelId: Id, requestId: Id.optional() },
