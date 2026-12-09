@@ -1,0 +1,133 @@
+{
+  "music": {
+    "style": "chill",
+    "gain": -22,
+    "seed": 4600619
+  },
+  "sfx": [
+    {
+      "t": 0.35,
+      "name": "pop",
+      "gain": -15
+    },
+    {
+      "t": 3,
+      "name": "swoosh",
+      "gain": -15
+    },
+    {
+      "t": 3.35,
+      "name": "pop",
+      "gain": -15
+    },
+    {
+      "t": 7.5,
+      "name": "whoosh",
+      "gain": -15
+    },
+    {
+      "t": 7.95,
+      "name": "tick",
+      "gain": -14
+    },
+    {
+      "t": 8.65,
+      "name": "tick",
+      "gain": -14
+    },
+    {
+      "t": 12,
+      "name": "swoosh",
+      "gain": -15
+    },
+    {
+      "t": 12.45,
+      "name": "tick",
+      "gain": -14
+    },
+    {
+      "t": 13.15,
+      "name": "tick",
+      "gain": -14
+    },
+    {
+      "t": 13.85,
+      "name": "tick",
+      "gain": -14
+    },
+    {
+      "t": 20,
+      "name": "whoosh",
+      "gain": -15
+    },
+    {
+      "t": 20.35,
+      "name": "pop",
+      "gain": -15
+    },
+    {
+      "t": 28,
+      "name": "swoosh",
+      "gain": -15
+    },
+    {
+      "t": 33,
+      "name": "whoosh",
+      "gain": -15
+    },
+    {
+      "t": 33.35,
+      "name": "pop",
+      "gain": -15
+    },
+    {
+      "t": 38,
+      "name": "swoosh",
+      "gain": -15
+    },
+    {
+      "t": 47,
+      "name": "whoosh",
+      "gain": -15
+    },
+    {
+      "t": 47.4,
+      "name": "success",
+      "gain": -14
+    }
+  ],
+  "voice": {
+    "speaker": "am_michael",
+    "engine": "kokoro",
+    "lines": [
+      {
+        "t": 0.15,
+        "text": "This chart animation was built with code. Here is the scene that drew it."
+      },
+      {
+        "t": 3.15,
+        "text": "It is an H T M L and JavaScript scene. A local engine called LumReels renders it, with HyperFrames and F F mpeg, on this computer."
+      },
+      {
+        "t": 12.15,
+        "text": "The engine is M I T and Apache licensed. It has no license fee and no per-render fee."
+      },
+      {
+        "t": 20.15,
+        "text": "The narration is synthesized locally too, with the open-weight Kokoro eighty-two M voice model. Apache two point oh."
+      },
+      {
+        "t": 28.15,
+        "text": "The honest catch: no license fee is not no cost. You still pay for hardware and your time. For scale, After Effects shows twenty-two ninety-nine a month, annual plan, billed monthly."
+      },
+      {
+        "t": 38.15,
+        "text": "Stick with your editor if you hand-key motion. Try scene code if you redraw the same chart from new data again and again."
+      },
+      {
+        "t": 47.15,
+        "text": "Follow for honest creator tool tests."
+      }
+    ]
+  }
+}

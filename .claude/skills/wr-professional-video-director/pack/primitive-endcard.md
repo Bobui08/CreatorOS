@@ -1,0 +1,1 @@
+endcard: the closing line. Up to 4 big words of 14 characters, items[0] as a pill, items[1] as a sub line. Use it only in the close, after the payoff has been shown, for 4-6 s at most. Never a subscribe request, never comment-to-get-the-link, never the payoff itself.

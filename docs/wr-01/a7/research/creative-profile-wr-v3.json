@@ -1,0 +1,161 @@
+{
+  "schemaVersion": "wr.creative-profile/1",
+  "profileId": "wr-creative",
+  "revision": 3,
+  "positioning": "Practical AI & Automation: cost savings, creator workflows and automation, shown with real tests and honest costs. Not a channel only about Claude Code, tokens, context or TTS. Every claim shown with its source or measured.",
+  "audience": "US independent creators, freelancers and solopreneurs, age 25-44, beginner to intermediate technical familiarity. This is a HYPOTHESIS (owner decision 2026-12-08), not measured on any YouTube surface.",
+  "language": "en-US",
+  "tagline": "Work smarter. Create better.",
+  "pillars": [
+    {
+      "id": "p01",
+      "label": "Save Money",
+      "category": "free-local-ai"
+    },
+    {
+      "id": "p02",
+      "label": "Create Better",
+      "category": "real-experiments"
+    },
+    {
+      "id": "p03",
+      "label": "Work Smarter",
+      "category": "workflow-automation"
+    },
+    {
+      "id": "p04",
+      "label": "Under the Hood",
+      "category": "real-experiments"
+    }
+  ],
+  "formats": [
+    {
+      "id": "A",
+      "name": "Cost Shock",
+      "rules": "Open on a verified, dated bill, limit or price card, never a guess; reveal the mechanism and the tested fix. Separate license, subscription, hardware and time; never unqualified 'free' or '$0 production'."
+    },
+    {
+      "id": "E",
+      "name": "Tool Battle",
+      "rules": "Identical inputs, settings and measure; all tool names on screen; end on a decision matrix ('Use X when..., pay for Y only when...'). Disclose paid/affiliate access; an affiliate never picks the winner."
+    },
+    {
+      "id": "F",
+      "name": "Impossible-Looking Result",
+      "rules": "Frame 0 is the finished artifact; unpack the exact stack by 0.5-1 s. Say 'made with code' only if no non-code assets are composited."
+    },
+    {
+      "id": "B",
+      "name": "Real Workflow Experiment",
+      "rules": "One standardized workload under a visible constraint on named hardware and plan; unedited readouts, no simulated output. Report the measured result, failures and setup time."
+    }
+  ],
+  "hookRules": [
+    "Frame 0 carries meaning: headline, A/B badge or proof artifact at >= 85% opacity at t=0; never a black fade-in.",
+    "Zero throat-clearing: no 'Hey guys', 'Welcome back', 'In today's video', logo intro or channel bumper.",
+    "Hook 0-3 s, at most 12-16 spoken words; proof on screen inside 3 s.",
+    "Hook families: cost contrast, impossible result, blind A/B, contradiction, before/after, real experiment, hidden mechanism, specific problem.",
+    "One target viewer and one clear takeaway per video.",
+    "Frames 0-15 work as a vertical poster: <= 5 bold words >= 72 px plus the proof or A-vs-B split, no footnotes.",
+    "Titles 48-65 chars (hard max 75): mechanism or tool contrast + measurable constraint. No ALL-CAPS, fake income or '100% FREE'.",
+    "End on a specific bridge or loop line (<= 4-6 s), never a generic 'like and subscribe'."
+  ],
+  "structureRules": [
+    "5-beat spine for a 48-56 s Short: HOOK 0-3 s, SETUP 3-12 s, EVIDENCE/TURN 12-34 s, VERDICT 34-46 s, CLOSE 46-52 s.",
+    "SETUP states the exact pain point, plan tier or fairness rule of the test.",
+    "EVIDENCE: a new visual state every 2.0-3.5 s; include the 'honest catch' (license, hardware floor or cost) around 24-32 s.",
+    "VERDICT is a decision rule: 'Stick with X if..., upgrade to Y if...'.",
+    "Tool names are never withheld for retention bait; never 'comment PROMPT to get the link'.",
+    "Clusters: 3-5 Shorts per workflow cluster; bridge to the cluster long-form only once it is published."
+  ],
+  "scriptRules": [
+    "Grade 6-8 spoken English; at most 18 words per breath group; active verbs, concrete nouns.",
+    "Banned jargon: 'unlocking paradigms', 'revolutionary synergy', 'game-changer'.",
+    "On-screen cards carry the data; the voice explains why. Only the caption bar mirrors key phrases verbatim.",
+    "Spell acronyms, versions and prices for TTS with a 'say' text (e.g. 'N eight N', 'twenty-two ninety-nine a month').",
+    "No personalized financial, trading, medical or legal advice."
+  ],
+  "evidenceRules": [
+    "Every material claim is anchored by a proof primitive: receipt card, split battle grid, mechanism meter or verdict matrix.",
+    "Receipts show 'SOURCE: domain/path - VERIFIED <date> - <billing basis>'; prices with billing basis and retrieval date.",
+    "Never: '100% free', 'zero-cost production', 'completely unlimited', 'saves 80% of tokens', 'saves 10 hours a week', 'replaces every paid tool'.",
+    "Never use rejected stats: '7.9% Claude name noise', '92.1% AI share', 'Claude Code = 25% share', '37.57 noise-adjusted demand'.",
+    "No plan-price or savings-percentage claim unless measured on the owner's own plan (Team) and dated; no view forecast from outlier ratios.",
+    "Google Trends is a relative index within one export: not volume, share or Shorts demand; never chain windows.",
+    "Charts start axes at 0. YPP: Feb 2027 thresholds apply only from 2027-02-01; show both dates.",
+    "Never copy or show competitor media; name competitors only. Separate license fee from subscription, hardware and time."
+  ],
+  "visualRules": [
+    "Carbon black canvas 75-85% of the frame; lime accent <= 12% of frame area; off-white text; coral = limits/errors; amber = caveats.",
+    "Text on a lime pill uses carbon-black ink. No rainbow or purple-blue AI gradients, no pure #FFFFFF full-screen backgrounds.",
+    "Shorts safe stage x 72-936, y 192-1460 on 1080x1920; nothing meaningful at y >= 1460.",
+    "Captions burned in, band y 1110-1305: 3-6 words (<= 32 chars), max 2 lines, surface #181A1E card with a 6 px lime bar.",
+    "At most one highlighted token per caption chunk (lime = metric, coral = cost trap); no karaoke bouncing, auto emojis or all-caps.",
+    "Fonts: Space Grotesk 700 headlines, Barlow Condensed 700 numerals, Manrope captions, JetBrains Mono code, IBM Plex Mono citations.",
+    "Font floor 36 px for data text, 22 px for citations; 30 fps; motion is a pure function of t.",
+    "Entrances 0.30-0.45 s outCubic; counters 0.8-1.4 s then hold >= 1.2 s; max 3 moving elements; no >4 Hz flicker or spinning."
+  ],
+  "audioRules": [
+    "Voice: local Kokoro-82M (Apache-2.0), am_michael or af_heart; edge_tts is preview only; no free tier whose terms forbid commercial use.",
+    "Shorts pace 170-195 WPM with 0.25-0.40 s pauses before reveals; scene timing follows the measured voice; no forced time-stretch.",
+    "Music styles: news/tense for P01/P04 cost and mechanism; upbeat/chill for P02/P03; gain 0.10-0.16 (about -22 to -18 dB under voice).",
+    "Zero music during blind audio comparisons.",
+    "SFX: 3-8 functional cues per Short, each bound to a visible event; >= 2.5 s apart except deliberate A->B snaps; no slapstick.",
+    "Master to -14 LUFS (+/-0.5 LU) integrated, <= -1.5 dBTP, AAC 192 kbps 48 kHz stereo; verify with ebur128.",
+    "Disclose AI-assisted script (human-verified) and synthetic voice; affiliate or sponsor only when real and disclosed above the fold."
+  ],
+  "brand": {
+    "background": "#101113",
+    "accent": "#C7F94E",
+    "text": "#F5F5F0",
+    "fonts": [
+      "Space Grotesk",
+      "Barlow Condensed",
+      "Manrope",
+      "JetBrains Mono",
+      "IBM Plex Mono"
+    ],
+    "fontsVerified": false,
+    "palette": {
+      "surface": "#181A1E",
+      "border": "#2A2E35",
+      "muted": "#9CA3AF",
+      "coral": "#FF5A5F",
+      "amber": "#F59E0B"
+    }
+  },
+  "captions": {
+    "note": "Manrope 600-800, 40-52 px (min 36 px). Rev 3: caption band 1110-1305 px, as in the A7 step 8 renders. WPM band pending listening QA and retention data.",
+    "wpmTarget": [
+      170,
+      195
+    ],
+    "band": {
+      "top": 1110,
+      "bottom": 1305
+    }
+  },
+  "sourceIds": [
+    "WR-BIBLE-v1.0.0",
+    "A3-EV-0001",
+    "A3-EV-0004",
+    "A3-EV-0007",
+    "A3-EV-0010",
+    "A3-EV-0012",
+    "A3-EV-0017",
+    "A3-EV-0018",
+    "A3-EV-0019",
+    "A2-EV-0013",
+    "A2-EV-0159",
+    "W01.A-R1",
+    "W01.A-R2",
+    "W01.A-R3",
+    "W01.C",
+    "W01.F"
+  ],
+  "sourceDoc": {
+    "title": "WORK REWIRED - MASTER CREATIVE PRODUCTION BIBLE",
+    "version": "v1.0.0",
+    "sha256": "feb86cc9ecae1f52669e29ee1922c77a4c313d932185b4b23184037f30778ead"
+  }
+}

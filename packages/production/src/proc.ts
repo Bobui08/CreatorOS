@@ -65,9 +65,14 @@ export interface OwnedRun {
  * Spawn `cmd args` with a controlled cwd and env (default: minimalEnv()). The child is OWNED: on `signal` abort,
  * `cancel()` or timeout its whole process tree is killed. stdout/stderr are tail-bounded.
  */
-export function runOwned(cmd: string, args: readonly string[], o: { cwd: string; env?: Record<string, string>; timeoutMs: number; signal?: AbortSignal; maxTail?: number }): OwnedRun {
+export function runOwned(cmd: string, args: readonly string[], o: { cwd: string; env?: Record<string, string>; timeoutMs: number; signal?: AbortSignal; maxTail?: number; stdin?: string }): OwnedRun {
   const t0 = Date.now();
-  const child = spawn(cmd, [...args], { cwd: o.cwd, env: o.env ?? minimalEnv(), shell: false, windowsHide: true, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(cmd, [...args], { cwd: o.cwd, env: o.env ?? minimalEnv(), shell: false, windowsHide: true, detached: process.platform !== 'win32', stdio: [o.stdin === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] });
+  if (o.stdin !== undefined) {
+    // the prompt goes in on stdin (never argv); a child that exits early must not crash this process with EPIPE
+    child.stdin!.on('error', () => {});
+    child.stdin!.end(o.stdin, 'utf8');
+  }
   const max = o.maxTail ?? 16_000;
   let stdout = '';
   let stderr = '';

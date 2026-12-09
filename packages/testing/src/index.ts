@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import type { BrandProfile, ChannelInput } from '@wr/contracts';
 
 /** Pilot channel profile (spec §1). Account IDs are UNVERIFIED placeholders; no real binding exists. */
@@ -61,4 +62,24 @@ export function rmDir(d: string): void {
     /* a killed child may still hold a handle on Windows */
   }
 }
+/** A real RGBA PNG of w x h with valid CRCs and zlib data (one flat colour). */
+export function makePng(w: number, h: number): Buffer {
+  const chunk = (t: string, d: Buffer) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(d.length);
+    const td = Buffer.concat([Buffer.from(t, 'latin1'), d]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(zlib.crc32(td));
+    return Buffer.concat([len, td, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 6;
+  const raw = Buffer.alloc((w * 4 + 1) * h, 0x22);
+  for (let y = 0; y < h; y++) raw[y * (w * 4 + 1)] = 0;
+  return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+
 export * from './research-fixtures.ts';

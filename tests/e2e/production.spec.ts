@@ -126,6 +126,8 @@ test.describe.serial('Production (A4) view (real backend, FakeEngine FIXTURE, si
     await expect(detail.getByTestId('production-stage-REVIEW_READY')).toContainText('ACCEPTED');
     await expect(detail.getByTestId('production-release')).toContainText('HUMAN_PLAYBACK_PENDING');
     await expect(detail.getByTestId('production-qa')).toContainText('TECH_QA');
+    await expect(detail.getByTestId('production-creative-gate')).toContainText(/Creative gate: .*not creative approval/);
+    await expect(page.getByTestId('production-profile')).toContainText('Creative profile:');
     await expect(detail.getByTestId('production-master-label')).toHaveText('FIXTURE');
     await expect(detail.getByTestId('production-receipt-row')).toHaveCount(9);
     await expect(detail.getByTestId('production-receipts')).toContainText('rc-music');

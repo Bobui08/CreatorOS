@@ -1,0 +1,12 @@
+{
+  "receiptId": "rr-voice-kokoro",
+  "kind": "VOICE",
+  "source": "Kokoro-82M (hexgrad) via kokoro 0.9.4, local offline, voice am_michael",
+  "license": "Apache-2.0",
+  "licenseUrl": "https://huggingface.co/hexgrad/Kokoro-82M",
+  "attribution": "",
+  "restrictions": "synthetic voice; disclose as synthesized",
+  "fileSha256": null,
+  "verifiedBy": "FILE_LICENSE",
+  "status": "CLEARED"
+}

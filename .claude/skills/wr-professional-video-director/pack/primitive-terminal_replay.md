@@ -1,0 +1,1 @@
+terminal_replay: replays a real recorded command and its printed lines, labelled as a faster replay of a real run. Leave heading, words and items empty; the compiler fills it from the DEMO_CAPTURE. Use it only when that capture is listed. As proof it may hold up to 6.5 s. Never write output yourself.

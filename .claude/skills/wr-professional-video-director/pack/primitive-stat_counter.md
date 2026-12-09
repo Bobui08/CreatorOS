@@ -1,0 +1,1 @@
+stat_counter: one number counts up from stat.from (default 0) in about 1 s, then holds, with the heading as a kicker and the cited source. Give value, decimals 0-2, prefix (4 characters), unit (14) and factIds; a claim must cite those facts too. One number per shot; never a made-up one.

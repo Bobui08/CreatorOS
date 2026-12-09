@@ -1,0 +1,9 @@
+WR-01.A7 source reconciliation (written by scripts/a7/package-review.mjs)
+tested source tree: 420 files, totalSha256 9abb98a749828d09c604ef6571181f8392c0ef4eff87fec6dca88b87a7724edc (evidence/content-hash-final.json = this inventory, re-derived at packaging)
+git HEAD of the checkout: 404d85004bf5128889c65a3df332ea72a16fbaf7; 58 path(s) under packages/apps/tests/scripts differ from HEAD (uncommitted A7 work).
+The tests, the e2e run and every mutant ran on the WORKING TREE identified by totalSha256, not on HEAD. HEAD is only the
+last local commit (the S15 publisher release); it does not contain the A7 changes after it. Nothing was committed or pushed.
+in the ZIP: 420 of 420 inventory files (byte-identical; check each against MANIFEST.sha256).
+not in the ZIP: 0 inventory file(s); their sha256 is in SOURCE_INVENTORY.sha256:
+  docs/skill file not packaged: docs/wr-01/a7/evidence/video01-fail-r1/contact_sheet.jpg  (binary media)
+In the ZIP but not in the inventory (not test inputs): docs/wr-01/a7/** and .claude/skills/wr-professional-video-director/**.

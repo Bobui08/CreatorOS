@@ -1,3 +1,65 @@
+# WR-01.A7 content plan: 13 YouTube Shorts in 30 days (revision 2)
+
+**Status: PROPOSAL v2, waiting for the owner's single approval.** Nothing is scheduled or uploaded. Approving the plan does not authorize any upload: each video still needs owner playback and its own exact upload phrase.
+
+- Machine-readable plan: `plan-a7-v2.json`. The validator passed (`plan-a7-v2.validation.json`, exit 0).
+- Canonical SHA-256: **`ac4375ac543098795de858d5487e261f75ad754d0afc73c524b1234cb5154e7c`**.
+- v1 (`plan-a7-proposal.json`, `95402db8…5014`) was not approved and is superseded. Its sections below are kept as history. Where v1 and v2 differ, v2 wins.
+
+## R2.1 Owner decisions applied (2026-12-08)
+
+| Decision | Applied |
+|---|---|
+| Start | Mon 2026-12-14. 13 Shorts in 30 days, about 3 per week. 09:00 vs 19:00 America/New_York is a test, not a proven best time |
+| Keep 01–08, 11, 13 | Kept, with the changes below. VIDEO_01 opens on Mon 12-14 |
+| 02 | Retitled "Why Long AI Chats Hit Usage Limits Faster". Team plan plus a real measured test. No $20 claim and no savings percentage. Stays **HOLD** until the test exists |
+| 03 | Make vs n8n stays **HOLD** until there is pricing evidence and a $0 demo |
+| 07 | High priority. Needs the official Skills docs plus a controlled comparison. **HOLD** until the docs are captured and the live runs are approved |
+| 08 | Kept **READY**. Limited to document caching in Projects, so it does not overlap 02 (chat length) or 04 (connectors) |
+| 09 | Replaced with "How I Turn One Idea Into a Video With AI", using the real WR-01 + LumReels workflow. **HOLD** until a real A7 production run is screen-captured |
+| 10 | YPP 2027 moved to the backlog. Replaced with "Stop Doing These 3 Tasks Manually". **HOLD** until the 3 tasks come from the owner's real routine and each demo runs at $0 |
+| 12 | Hardware verified 2026-12-08: **a laptop** (Notebook chassis), i5-11400H, GTX 1650 4 GB, 23.8 GB RAM. Replaced with a local AI document workflow. **HOLD** because no local LLM/OCR runtime is installed (install is an owner action) |
+| 13 | Uses the existing WR-01 Node.js agent guardrails, with no n8n install. Now **READY**. Provider responses in the demo are fixtures and are labelled on screen |
+| Replacement topics | Treated as strategic proposals. Market evidence, claims and demo are checked per slot before READY |
+| No Kokoro V3, no new Win+V | Kept. A6-F1 (Kokoro limits) left the plan |
+| Audience | US independent creators, freelancers and solopreneurs, 25–44, beginner to intermediate. This is a hypothesis. Practical AI, cost, creator workflows and automation, not only Claude Code, tokens or TTS (P03 now has 5 slots) |
+| Monetization | Active = NONE on every slot. Potential routes are listed per slot as hypotheses. No affiliate signup, no links |
+
+## R2.2 Slot table (v2)
+
+| # | Slot id | Date (ET) | Time | Title | Pillar | Fmt | Len | Readiness | Potential monetization (inactive) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | a7-01-w3-s01 | Mon 12-14 | 09:00 | This Animation Was Built With Code, Not an AI Video Generator | P02 | F | 50 s | READY | template, digital product, AI Skill; YPP later |
+| 2 | a7-02-w3-s03 | Wed 12-16 | 19:00 | Why Long AI Chats Hit Usage Limits Faster | P01 | A | 54 s | **HOLD** | AI Skill; YPP later |
+| 3 | a7-03-w3-s04 | Fri 12-18 | 09:00 | Make vs n8n Cloud vs self-hosted n8n | P03 | E | 56 s | **HOLD** | SaaS affiliate (disclosed, never picks the winner), template |
+| 4 | a7-04-w3-s07 | Mon 12-21 | 19:00 | Tool connectors fill context before you type | P04 | B | 48 s | READY | AI Skill, template |
+| 5 | a7-05-w3-s15 | Wed 12-23 | 09:00 | Free-tier voice terms vs an Apache-2.0 local voice | P01 | A | 50 s | READY | SaaS affiliate (disclosed), digital product |
+| 6 | a7-06-w3-s13 | Sat 12-26 | 19:00 | 6-row CSV → animated 9:16 chart | P02 | F | 46 s | READY | template, digital product |
+| 7 | a7-07-w3-s10 | Mon 12-28 | 09:00 | EXPLORATION, high priority: one skill file vs re-prompting | P03 | B | 50 s | **HOLD** | AI Skill, skill pack |
+| 8 | a7-08-w3-s21 | Wed 12-30 | 19:00 | Why Pasting the Same Doc Every Chat Burns Your AI Plan | P04 | A | 48 s | READY | AI Skill; YPP later |
+| 9 | a7-09-x-idea2video | Sat 01-02 | 09:00 | EXPLORATION: How I Turn One Idea Into a Video With AI | P03 | B | 52 s | **HOLD** | template, digital product, AI Skill |
+| 10 | a7-10-x-3tasks | Mon 01-04 | 19:00 | Stop Doing These 3 Tasks Manually | P03 | B | 54 s | **HOLD** | template; affiliate only for a tool actually used |
+| 11 | a7-11-w3-s28 | Wed 01-06 | 09:00 | EXPLORATION: same voice, two mixes, loudness measured | P02 | B | 46 s | READY | digital product (mix preset); YPP later |
+| 12 | a7-12-x-localdocs | Fri 01-08 | 19:00 | Local AI on a 4 GB GPU Laptop: A Real Document Workflow | P01 | B | 48 s | **HOLD** | template, digital product |
+| 13 | a7-13-w3-s19 | Mon 01-11 | 09:00 | How I Stop My AI Agents From Looping: 3 Hard Limits | P03 | B | 50 s | READY | template, AI Skill |
+
+Totals: 7 READY, 6 HOLD. 3 exploration slots (07, 09, 11). Pillars: P01 3, P02 3, P03 5, P04 2. Times: 7 at 09:00, 6 at 19:00. A HOLD slot not cleared 3 days before its date is swapped with the next READY slot or left empty. The reasons for each slot are in `readinessReasons` in the JSON.
+
+**What clears each HOLD (all owner actions or owner-approved live runs; none is done by the agent alone):** 02 = an approved Team-plan usage test. 03 = Make/n8n pricing evidence plus accounts. 07 = official Skills docs captured plus 2 approved controlled runs. 09 = screen capture of a real A7 production. 10 = the owner names 3 real tasks. 12 = an approved local runtime install.
+
+## R2.3 Backlog additions (not in the 13, not rendered in A7)
+
+| Item | Note |
+|---|---|
+| YPP 2027 (old a7-10, W3-S25) | Separate backlog item. Re-check the 4 YouTube Help pages within 7 days of any use. New thresholds apply only from 2027-02-01 |
+| A6-F1 Kokoro limits (old a7-09) | Backlog, to keep the channel from becoming TTS-only |
+| **LF-1 (long-form outline, 5–8 min): "From One Idea to a Finished Short: My $0-Extra AI Video Pipeline"** | Cluster: 01, 06, 09. Beats: (1) the finished result first, (2) idea and evidence check, (3) script with an AI assistant plus human claim check, (4) code-rendered scenes (LumReels), (5) local voice and loudness QA, (6) owner playback and private upload, (7) real costs split into license, subscription, hardware and time. CTA: workflow template (potential, inactive) |
+| **LF-2 (long-form outline, 5–8 min): "Why Your AI Plan Runs Out: Chat Length, Connectors and Caching, Measured"** | Cluster: 02, 04, 08. Beats: (1) the usage meter at the limit, (2) what counts toward usage (official docs, dated), (3) long chat vs fresh chat, measured on the Team plan, (4) connectors' context cost, (5) Projects caching, (6) a checklist viewers can apply. No savings percentage unless measured. CTA: a context-hygiene AI Skill (potential, inactive) |
+
+---
+
+# History: v1 proposal (superseded where it differs from v2)
+
 # WR-01.A7 content plan proposal: 13 YouTube Shorts in 30 days
 
 **Status: PROPOSAL ONLY.** Nothing here is approved, scheduled or uploaded.

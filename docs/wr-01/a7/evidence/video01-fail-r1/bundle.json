@@ -1,0 +1,369 @@
+{
+  "schemaVersion": "wr.creative-bundle/1",
+  "title": "This Animation Was Built With Code, Not an AI Video Generator",
+  "hook": {
+    "text": "This chart animation was built with code. Here is the scene that drew it.",
+    "startSec": 0,
+    "endSec": 3
+  },
+  "audienceHypothesis": "Hypothesis, not measured: US independent creators, freelancers and solopreneurs, age 25-44, beginner to intermediate technical level, who want crisp charts without a subscription editor.",
+  "claims": [
+    {
+      "id": "c-engine",
+      "text": "The animation is an HTML/JavaScript scene rendered locally by LumReels 0.1.0 (MIT) with HyperFrames 0.9.102 (Apache-2.0) and FFmpeg; the engine has no license or per-render fee.",
+      "sourceIds": [
+        "f-engine"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "c-voice",
+      "text": "The narration is synthesized locally with the open-weight Kokoro-82M voice model (Apache-2.0).",
+      "sourceIds": [
+        "f-voice"
+      ],
+      "kind": "ESSENTIAL"
+    },
+    {
+      "id": "c-adobe",
+      "text": "Adobe After Effects single-app US plan is shown at US$22.99/mo (annual plan, billed monthly), retrieved 2026-12-07. The month-to-month price was not captured.",
+      "sourceIds": [
+        "f-adobe"
+      ],
+      "kind": "SUPPORTING"
+    }
+  ],
+  "claimsDemonstration": true,
+  "voice": {
+    "speaker": "Kokoro-82M am_michael (local, synthetic)",
+    "lines": [
+      {
+        "beatId": "b1",
+        "text": "This chart animation was built with code. Here is the scene that drew it."
+      },
+      {
+        "beatId": "b2",
+        "text": "It is an H T M L and JavaScript scene. A local engine called LumReels renders it, with HyperFrames and F F mpeg, on this computer."
+      },
+      {
+        "beatId": "b3",
+        "text": "The engine is M I T and Apache licensed. It has no license fee and no per-render fee."
+      },
+      {
+        "beatId": "b4",
+        "text": "The narration is synthesized locally too, with the open-weight Kokoro eighty-two M voice model. Apache two point oh."
+      },
+      {
+        "beatId": "b5",
+        "text": "The honest catch: no license fee is not no cost. You still pay for hardware and your time. For scale, After Effects shows twenty-two ninety-nine a month, annual plan, billed monthly."
+      },
+      {
+        "beatId": "b6",
+        "text": "Stick with your editor if you hand-key motion. Try scene code if you redraw the same chart from new data again and again."
+      },
+      {
+        "beatId": "b7",
+        "text": "Follow for honest creator tool tests."
+      }
+    ]
+  },
+  "beats": [
+    {
+      "id": "b1",
+      "startSec": 0,
+      "endSec": 3,
+      "purpose": "Proof-led hook: finished chart, then split to source",
+      "visual": "Frame 0 is the finished crisp bar chart animation on carbon black, axis starting at 0. At 0.5 s the frame splits: chart on top, scene code below in JetBrains Mono. Poster text: BUILT WITH CODE.",
+      "motion": "Split slides in 0.35 s outCubic at 0.5 s; one lime highlight on the word code.",
+      "transition": "cut",
+      "narration": "This chart animation was built with code. Here is the scene that drew it.",
+      "caption": "Built with code",
+      "assets": [],
+      "sfx": [
+        "soft snap at split"
+      ],
+      "shots": [
+        {
+          "at": 0,
+          "type": "hook_result",
+          "heading": "Built with code",
+          "words": [
+            "Built",
+            "with",
+            "code"
+          ],
+          "items": [],
+          "icons": [
+            "terminal"
+          ],
+          "strike": false,
+          "camera": "still",
+          "illustration": false
+        },
+        {
+          "at": 0.5,
+          "type": "split",
+          "heading": "Chart / scene source",
+          "words": [],
+          "items": [
+            "Finished chart",
+            "Scene code"
+          ],
+          "icons": [],
+          "strike": false,
+          "camera": "still",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "startSec": 3,
+      "endSec": 12,
+      "purpose": "Setup: what the stack is and where it runs",
+      "visual": "Three stacked cards: HTML/JavaScript scene, LumReels 0.1.0 + HyperFrames 0.9.102, FFmpeg. A local-render badge shows the render happens on this computer.",
+      "motion": "Cards enter one at a time every ~2.5 s, 0.35 s outCubic.",
+      "transition": "cut",
+      "narration": "It is an HTML and JavaScript scene. A local engine called LumReels renders it, with HyperFrames and FFmpeg, on this computer.",
+      "caption": "Scene code, local render",
+      "assets": [],
+      "sfx": [
+        "card tick"
+      ],
+      "shots": [
+        {
+          "at": 0,
+          "type": "icon_scene",
+          "heading": "HTML + JavaScript scene",
+          "words": [],
+          "items": [
+            "HTML/JavaScript scene",
+            "LumReels 0.1.0",
+            "HyperFrames 0.9.102",
+            "FFmpeg"
+          ],
+          "icons": [
+            "terminal",
+            "pc"
+          ],
+          "strike": false,
+          "camera": "push_in",
+          "illustration": false
+        },
+        {
+          "at": 4.5,
+          "type": "checklist",
+          "heading": "Rendered locally",
+          "words": [],
+          "items": [
+            "Runs on this PC",
+            "No cloud render"
+          ],
+          "icons": [
+            "pc",
+            "check"
+          ],
+          "strike": false,
+          "camera": "still",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b3",
+      "startSec": 12,
+      "endSec": 20,
+      "purpose": "Evidence: engine licenses and no per-render fee",
+      "visual": "Receipt card in IBM Plex Mono: SOURCE: LumReels license docs (HEAD 355da733) - VERIFIED 2026-12-08. Lines: LumReels MIT, HyperFrames Apache-2.0, no license or per-render fee.",
+      "motion": "Receipt slides up 0.4 s; lime tick on the fee line.",
+      "transition": "cut",
+      "narration": "The engine is M I T and Apache licensed. It has no license fee and no per-render fee.",
+      "caption": "No license or render fee",
+      "assets": [],
+      "sfx": [
+        "receipt stamp"
+      ],
+      "shots": [
+        {
+          "at": 0,
+          "type": "checklist",
+          "heading": "Engine license",
+          "words": [],
+          "items": [
+            "LumReels MIT",
+            "HyperFrames Apache-2.0",
+            "No per-render fee"
+          ],
+          "icons": [
+            "check",
+            "lock"
+          ],
+          "strike": false,
+          "camera": "still",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b4",
+      "startSec": 20,
+      "endSec": 28,
+      "purpose": "Evidence: voice is also local and disclosed as synthetic",
+      "visual": "Waveform card labeled Synthetic voice. Receipt: Kokoro-82M, Apache-2.0, open-weight, synthesized locally - VERIFIED 2026-12-07.",
+      "motion": "Waveform draws in 0.4 s then holds.",
+      "transition": "cut",
+      "narration": "The narration is synthesized locally too, with the open-weight Kokoro eighty-two M voice model. Apache two point oh.",
+      "caption": "Local synthetic voice",
+      "assets": [],
+      "sfx": [],
+      "shots": [
+        {
+          "at": 0,
+          "type": "icon_scene",
+          "heading": "Synthetic voice, local",
+          "words": [],
+          "items": [
+            "Kokoro-82M",
+            "Apache-2.0",
+            "Open-weight"
+          ],
+          "icons": [
+            "mic",
+            "chip"
+          ],
+          "strike": false,
+          "camera": "still",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b5",
+      "startSec": 28,
+      "endSec": 38,
+      "purpose": "Honest catch: separate license fee from hardware, time and subscription",
+      "visual": "Amber caveat card: No license fee is not no cost. Rows: Hardware, Your time. Below, receipt: After Effects single-app US plan US$22.99/mo, annual plan billed monthly, VERIFIED 2026-12-07; month-to-month not captured.",
+      "motion": "Amber card enters 0.35 s; price counter holds 1.2 s or more.",
+      "transition": "cut",
+      "narration": "The honest catch: no license fee is not no cost. You still pay for hardware and your time. For scale, After Effects shows twenty-two ninety-nine a month, annual plan, billed monthly.",
+      "caption": "Hardware and time still cost",
+      "assets": [],
+      "sfx": [
+        "low tick at catch"
+      ],
+      "shots": [
+        {
+          "at": 0,
+          "type": "split",
+          "heading": "The honest catch",
+          "words": [],
+          "items": [
+            "License fee: none",
+            "Hardware: yours",
+            "Time: yours"
+          ],
+          "icons": [
+            "clock",
+            "pc"
+          ],
+          "strike": false,
+          "camera": "still",
+          "illustration": false
+        },
+        {
+          "at": 5,
+          "type": "icon_scene",
+          "heading": "After Effects $22.99/mo",
+          "words": [],
+          "items": [
+            "Annual plan, billed monthly",
+            "Month-to-month not captured"
+          ],
+          "icons": [
+            "card"
+          ],
+          "strike": false,
+          "camera": "still",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b6",
+      "startSec": 38,
+      "endSec": 47,
+      "purpose": "Verdict as decision rule",
+      "visual": "Two-column decision card: Stick with your editor if you hand-key motion. Try scene code if you redraw the same chart from new data.",
+      "motion": "Columns enter left then right, 0.35 s outCubic.",
+      "transition": "cut",
+      "narration": "Stick with your editor if you hand-key motion. Try scene code if you redraw the same chart from new data again and again.",
+      "caption": "Pick by your workflow",
+      "assets": [],
+      "sfx": [
+        "soft snap"
+      ],
+      "shots": [
+        {
+          "at": 0,
+          "type": "split",
+          "heading": "Which fits?",
+          "words": [],
+          "items": [
+            "Hand-keyed motion: your editor",
+            "Same chart, new data: scene code"
+          ],
+          "icons": [],
+          "strike": false,
+          "camera": "still",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b7",
+      "startSec": 47,
+      "endSec": 53,
+      "purpose": "Close with follow line and disclosures",
+      "visual": "End card: Work Rewired, Work smarter. Create better. Small disclosure line: AI-assisted script, human-verified; synthetic voice.",
+      "motion": "Fade-in 0.4 s, hold.",
+      "transition": "none",
+      "narration": "Follow for honest creator tool tests.",
+      "caption": "Honest creator tool tests",
+      "assets": [],
+      "sfx": [],
+      "shots": [
+        {
+          "at": 0,
+          "type": "endcard",
+          "heading": "Work smarter. Create better.",
+          "words": [],
+          "items": [
+            "AI-assisted script, human-verified",
+            "Synthetic voice"
+          ],
+          "icons": [],
+          "strike": false,
+          "camera": "still",
+          "illustration": false
+        }
+      ]
+    }
+  ],
+  "music": {
+    "style": "upbeat chill, light electronic",
+    "gain": 0.12
+  },
+  "safeZones": {
+    "topPx": 192,
+    "bottomPx": 460,
+    "sidePx": 72
+  },
+  "cta": "Follow for honest creator tool tests.",
+  "disclosures": [
+    "AI-assisted script, human-verified",
+    "Synthetic voice: Kokoro-82M, generated locally",
+    "Rendered locally with LumReels, HyperFrames and FFmpeg",
+    "Adobe price: annual plan billed monthly, retrieved 2026-12-07"
+  ],
+  "assets": []
+}

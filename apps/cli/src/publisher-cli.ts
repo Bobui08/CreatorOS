@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AtomicSealedFs, DpapiCodec, initPublisherKey, loadPublisherAuthority, publisherKeyState, rotatePublisherKey, SealedFileKeychain, systemClock, renameRetry, type Keychain, type OwnerAuthority, type Principal } from '@wr/core';
-import { ANALYTICS_PROFILE, analyticsConnectionRef, ownUploadedVideoIds, readMyChannel, runAnalyticsSync, UPLOAD_PROFILE, YOUTUBE_ANALYTICS_SCOPES, anchorPublisherScope, preparePublisherCanaryDb, refreshAccess, runCanaryStatus, runCanaryUpload, SyncLiveTransport, connectionRef, connectionSummary, getCanaryBinding, nodeFetch, parseConnection, ytConnect, ytDisconnect, ytVerify, oauthLifecycle, type OauthIo, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, preparePlanImport, readInboxJsonFile, sealPlanImport, type PlanImportPrep, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport, getActiveSlotBinding, prepareSlotBatch, prepareSlotBinding, revokeSlotBatch, revokeSlotBinding, runSlotStatus, runSlotUpload, sealSlotBatch, sealSlotBinding, slotCredentialRef, type SlotBindingPrep } from '@wr/publishing';
+import { ANALYTICS_PROFILE, analyticsConnectionRef, ownUploadedVideoIds, readMyChannel, runAnalyticsSync, UPLOAD_PROFILE, YOUTUBE_ANALYTICS_SCOPES, anchorPublisherScope, preparePublisherCanaryDb, refreshAccess, runCanaryStatus, runCanaryUpload, SyncLiveTransport, connectionRef, connectionSummary, getCanaryBinding, nodeFetch, parseConnection, ytConnect, ytDisconnect, ytVerify, oauthLifecycle, type OauthIo, InboxLedger, PublisherSpool, hardProblems, humanPlaybackProblems, nodeGlobalPaths, prepareCanaryBinding, preparePlanImport, readInboxJsonFile, sealPlanImport, type PlanImportPrep, publisherScopeExists, recordHumanPlayback, scanInbox, sealCanaryBinding, startupProblems, windowsProbes, type StartupReport, getActiveSlotBinding, prepareSlotBatch, prepareSlotBinding, revokeSlotBatch, revokeSlotBinding, runSlotStatus, runSlotUpload, slotVideoRecord, observeSlotPublicState, persistSlotVideoRecord, sealSlotBatch, sealSlotBinding, slotCredentialRef, type SlotBindingPrep } from '@wr/publishing';
 import { createLineReader } from './line-reader.ts';
 import { redactDeep, redactSecrets } from './redact.ts';
 export { redactSecrets };
@@ -27,6 +27,11 @@ function check(root: string): StartupReport {
     { root, record: readRecord(root), env: { ...process.env }, execPath: process.execPath, cwd: process.cwd(), globalPaths: nodeGlobalPaths(), keyState: publisherKeyState(path.join(root, 'data')) },
     windowsProbes(process.env['SystemRoot'] ?? 'C:\\Windows'),
   );
+}
+/** A7 re-review: the connection status for the studio, without the OAuth client's project number. */
+function outboxConnection(c: Parameters<typeof connectionSummary>[0]) {
+  const { googleProjectNumber: _omit, ...rest } = connectionSummary(c);
+  return rest;
 }
 function writeOutbox(root: string, name: string, body: unknown) {
   const f = path.join(root, 'outbox', name);
@@ -382,7 +387,7 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
         // non-secret status for the agent side (channel id/title, scopes, dates); never a token or the client secret
         const raw = io.vault.get(prof.ref(ws, ch));
         const name = prof.kind === 'analytics' ? `youtube-analytics-connection-${ws}-${ch}.json` : `youtube-connection-${ws}-${ch}.json`;
-        writeOutbox(root, name, raw ? { connected: true, ...connectionSummary(parseConnection(raw)), checkedAt: systemClock.nowIso(), lastCommand: cmd, lastExit: code } : { connected: false, checkedAt: systemClock.nowIso(), lastCommand: cmd, lastExit: code });
+        writeOutbox(root, name, raw ? { connected: true, ...outboxConnection(parseConnection(raw)), scope: { workspaceId: ws, channelId: ch }, checkedAt: systemClock.nowIso(), lastCommand: cmd, lastExit: code } : { connected: false, scope: { workspaceId: ws, channelId: ch }, checkedAt: systemClock.nowIso(), lastCommand: cmd, lastExit: code });
         // Developer Policies III.D.2: revoked in our client => the agent side deletes API analytics data (within 7 days)
         if (prof.kind === 'analytics' && verb === 'disconnect' && before && !raw) {
           let yc = '';
@@ -632,7 +637,23 @@ export async function runPublisherCli(root: string, argv: string[]): Promise<num
         }
         out({ step: 'oauth', lifecycle: yt.lifecycle });
         const deps = { db, clock: systemClock, authority, spool: new PublisherSpool(path.join(data, 'spool')), transport: yt.transport, keychain: yt.keychain, connectedChannelId: yt.channelId, out, readLine, freshenToken: yt.freshenToken };
-        return cmd === 'slot-upload' ? await runSlotUpload(deps, s, planId, slotId, batchId ? { batchId } : {}) : runSlotStatus(deps, s, planId, slotId);
+        const code = cmd === 'slot-upload' ? await runSlotUpload(deps, s, planId, slotId, batchId ? { batchId } : {}) : runSlotStatus(deps, s, planId, slotId);
+        // A7-24: which slot this video belongs to, for the studio's learning view. Only for a VERIFIED (PUBLISHED) upload; every
+        // label comes from the sealed slot binding. F06: slot-status also reads the video's privacy once (read-only); only an
+        // observed `public` sets publicAt. F04: an existing record is replaced only when its identity matches exactly, keeping
+        // the first uploadedAt and the first public observation; a conflicting or unreadable record is kept and reported.
+        const obs = cmd === 'slot-status' && code === 0 ? observeSlotPublicState(deps, s, planId, slotId) : undefined;
+        if (obs) out(obs.ok ? { step: 'slot-public-check', privacy: obs.privacy, public: obs.privacy === 'public' } : { step: 'slot-public-check', ok: false, reason: obs.reason });
+        const rec = slotVideoRecord(db, s, planId, slotId, systemClock.nowIso(), obs);
+        if (rec) {
+          const w = persistSlotVideoRecord(path.join(root, 'outbox'), s, planId, slotId, rec);
+          if (w.action === 'CONFLICT') {
+            out({ ok: false, step: 'slot-record', reason: w.reason, note: 'the existing record was kept; nothing was overwritten' });
+            // the upload itself stands (never retried); a non-zero exit makes the owner resolve the record by hand
+            return code === 0 ? 3 : code;
+          }
+        }
+        return code;
       } finally {
         db.close();
         process.stdin.pause();

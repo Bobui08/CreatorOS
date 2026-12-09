@@ -1,7 +1,7 @@
 /**
  * WR-01.A4 production FIXTURES (tests, stress, e2e). No real render, no network, no model.
  */
-import type { CreativeBundle } from '@wr/contracts';
+import type { CreativeBundle, CreativeProfile } from '@wr/contracts';
 import type { Principal } from '@wr/core';
 import type { AppService } from '@wr/service';
 import { WORK_REWIRED } from '@wr/testing';
@@ -67,4 +67,34 @@ export async function drainProduction(svc: AppService, clock: { advance(ms: numb
     log.push(`${String(c.payload.stage)}#${c.fence}:${r}`);
   }
   return log;
+}
+
+/** A7: a minimal valid creative profile (wr.creative-profile/1). */
+export function fxProfile(over: Partial<CreativeProfile> = {}): CreativeProfile {
+  return {
+    schemaVersion: 'wr.creative-profile/1', profileId: 'wr-creative', revision: 1,
+    positioning: 'Practical AI & Automation / Cost-Saving AI & Creator Workflows', audience: 'Independent creators, freelancers and solopreneurs (US, adult)', language: 'en-US',
+    tagline: 'Real Tests. Real Results. Honest Costs.',
+    pillars: [{ id: 'p01', label: 'Save Money', category: 'ai-tools' }, { id: 'p04', label: 'Under the Hood', category: 'ai-tools' }],
+    formats: [{ id: 'A', name: 'Cost Shock', rules: 'Open on the measured cost; show the receipt early.' }, { id: 'F', name: 'Impossible-Looking Result', rules: 'Show the finished result in the first 2 seconds, then how.' }],
+    hookRules: ['Evidence-first opening; proof within 0-3 s', 'No logo intro'], visualRules: ['One subject change every 1.5-3 s when it helps'], audioRules: ['Natural measured voice duration; duck music under voice'],
+    brand: { background: '#101113', accent: '#C7F94E', text: '#F5F5F0', fonts: ['Inter'], fontsVerified: false },
+    captions: { note: 'Adjustable test target, not a retention guarantee', wpmTarget: [150, 175] }, sourceIds: ['A3-CREATIVE-BIBLE'], ...over,
+  };
+}
+
+/** A7: an agent-style bundle with shots that passes the pre-render gate's hard rules (no real-capture shot types, so no DEMO_CAPTURE). */
+export function fxShotBundle(over: Partial<CreativeBundle> = {}): CreativeBundle {
+  const b = fxBundle();
+  const kinds = [
+    { type: 'hook_result', heading: 'Old laptop, real AI', words: ['Runs', 'offline'], items: [], icons: ['pc', 'chip'], camera: 'push_in' },
+    { type: 'icon_scene', heading: 'No cloud bill', words: ['Local'], items: ['Runs on the laptop'], icons: ['cloud', 'coin'], camera: 'pull_out' },
+    { type: 'checklist', heading: 'What you need', words: [], items: ['8 GB RAM', 'A 3B model', 'Ten minutes'], icons: [], camera: 'pan_left' },
+    { type: 'endcard', heading: 'Follow', words: ['Next', 'test'], items: ['Follow for the next test'], icons: [], camera: 'still' },
+  ] as const;
+  return {
+    ...b,
+    beats: b.beats.map((x, i) => ({ ...x, shots: [{ at: 0, ...kinds[i]!, words: [...kinds[i]!.words], items: [...kinds[i]!.items], icons: [...kinds[i]!.icons], strike: false, illustration: false }] })),
+    ...over,
+  } as CreativeBundle;
 }

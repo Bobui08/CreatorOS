@@ -1,0 +1,1 @@
+Catch, about 26-34 s. Name one honest limit: licence, hardware floor, setup time, failure rate, or the paid plan the workflow still needs. Show it on a receipt_card, stat_counter or data_chart from a brief fact. Pause about 0.3 s in the voice before the reveal. State it plainly and say who it affects.

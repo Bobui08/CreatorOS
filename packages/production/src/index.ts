@@ -61,6 +61,8 @@ export * from './fake-engine.ts';
 export * from './agents.ts';
 export * from './scene-compiler.ts';
 export * from './scene-shots.ts';
+export * from './scene-inputs.ts';
+export * from './director-pack.ts';
 export * from './creative-qa.ts';
 export * from './agent-claude-cli.ts';
 export * from './agent-antigravity-cli.ts';

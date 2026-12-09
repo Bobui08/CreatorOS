@@ -1,0 +1,80 @@
+[mutation 16:11:46] heavy-suite lease 1ac51d52-3ff5-42c3-a119-f90a7cf06bcb
+[mutation 16:11:46] baseline: 5 test files in an unmutated copy
+[mutation 16:12:42] baseline: PASS (78/78 passed, 26s)
+[mutation 16:13:15] M289 KILLED   (1/74, 32s) A7 P0-3 brand canvas and caption band creative QA checks the brand canvas instead of rewarding palette variety
+[mutation 16:13:17] M295 KILLED   (2/74, 33s) A7 P0-4 pre-render creative gate blocks the VIDEO_01 shape: one text card per beat (no shots), mostly cards, a run of one shot type
+[mutation 16:13:49] M296 KILLED   (3/74, 34s) A7 P0-4 pre-render creative gate blocks the VIDEO_01 shape: one text card per beat (no shots), mostly cards, a run of one shot type
+[mutation 16:13:52] M297 KILLED   (4/74, 35s) A7 P0-4 pre-render creative gate passes the A6 V2 shot scene (proof backed by a cleared demo receipt) and records guideline notes
+[mutation 16:15:09] M298 KILLED   (5/74, 79s) A7 P0-4 pre-render creative gate a caption-display miss that the pacing QA only warns about is a hard failure before the render
+[mutation 16:15:20] M299 KILLED   (6/74, 88s) A7 P0-4 pre-render creative gate words: the guideline exempts checklist/endcard (role exception), the hard ceiling does not
+[mutation 16:16:38] M300 KILLED   (7/74, 89s) A7 P0-4 pre-render creative gate words: the guideline exempts checklist/endcard (role exception), the hard ceiling does not
+[mutation 16:16:45] M302 KILLED   (8/74, 84s) post-render creative QA (A7 P0-5) a blank shot is a final FAIL; a clean render only reaches "human playback required"; no review is NOT_MEASURED
+[mutation 16:18:04] M305 KILLED   (9/74, 85s) post-render creative QA (A7 P0-5) samples every shot (midpoint) plus the hook, each cut and the last frame
+[mutation 16:18:09] M308 KILLED   (10/74, 83s) post-render creative QA (A7 P0-5) a blank shot is a final FAIL; a clean render only reaches "human playback required"; no review is NOT_MEASURED
+[mutation 16:19:24] M388 KILLED   (11/74, 75s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:19:29] M335 KILLED   (12/74, 85s) A7 P1 compile: every primitive data primitives change inside the shot (events); a zoom on a picture is not an event (A5); the hero opens the hook
+[mutation 16:20:38] M389 KILLED   (13/74, 73s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:20:43] M390 KILLED   (14/74, 73s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:21:58] M391 KILLED   (15/74, 80s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:22:07] M393 KILLED   (16/74, 83s) A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason
+[mutation 16:22:37] M394 KILLED   (17/74, 39s) A7-24 learning from real slot-mapped videos pillar decisions from REAL values: KEEP_MORE / DEPRIORITIZE vs the cohort, unmapped videos are listed and never counted
+[mutation 16:22:44] M395 KILLED   (18/74, 37s) A7-24 learning from real slot-mapped videos settle rule from the PUBLIC date only: public 3 days ago or not public yet is NOT_SETTLED; CLI is read-only
+[mutation 16:23:13] M396 KILLED   (19/74, 36s) A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never "connected")
+[mutation 16:23:20] M397 KILLED   (20/74, 36s) A7-24 learning from real slot-mapped videos a later plan proposal (e.g. via MCP) cannot re-label videos: labels and version come from the sealed binding record
+[mutation 16:23:50] M398 KILLED   (21/74, 36s) A7-24 learning from real slot-mapped videos a later plan proposal (e.g. via MCP) cannot re-label videos: labels and version come from the sealed binding record
+[mutation 16:23:56] M399 KILLED   (22/74, 35s) A7-24 learning from real slot-mapped videos settle rule from the PUBLIC date only: public 3 days ago or not public yet is NOT_SETTLED; CLI is read-only
+[mutation 16:24:26] M400 KILLED   (23/74, 36s) A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason
+[mutation 16:24:32] M401 KILLED   (24/74, 36s) A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason
+[mutation 16:25:01] M402 KILLED   (25/74, 35s) A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason
+[mutation 16:25:08] M403 KILLED   (26/74, 35s) A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never "connected")
+[mutation 16:25:37] M404 KILLED   (27/74, 35s) A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never "connected")
+[mutation 16:25:43] M405 KILLED   (28/74, 35s) A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason
+[mutation 16:26:30] M407 KILLED   (29/74, 52s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) bound slot -> owner phrase -> ONE private upload via the general dispatcher, read back; never twice; global flag stays false
+[mutation 16:26:35] M408 KILLED   (30/74, 52s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) bound slot -> owner phrase -> ONE private upload via the general dispatcher, read back; never twice; global flag stays false
+[mutation 16:26:59] M409 KILLED   (31/74, 29s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:27:05] M410 KILLED   (32/74, 29s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:27:28] M411 KILLED   (33/74, 28s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:27:33] M412 KILLED   (34/74, 28s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:27:56] M413 KILLED   (35/74, 28s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:28:02] M414 KILLED   (36/74, 28s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:28:25] M415 KILLED   (37/74, 29s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:28:31] M418 KILLED   (38/74, 29s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:28:54] M419 KILLED   (39/74, 29s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:29:00] M420 KILLED   (40/74, 29s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:29:22] M421 KILLED   (41/74, 28s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:29:28] M422 KILLED   (42/74, 28s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:29:54] M423 KILLED   (43/74, 31s) A7 01b4 hero code_swarm: a 3D point swarm whose five on-screen lines are the code that runs a code_swarm shot PLANNED shorter than its word needs fails the gate (re-review); the timing is read from heroes.js
+[mutation 16:30:04] M424 KILLED   (44/74, 35s) A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason
+[mutation 16:30:29] M425 KILLED   (45/74, 35s) A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never "connected")
+[mutation 16:30:40] M426 KILLED   (46/74, 36s) A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason
+[mutation 16:31:05] M427 KILLED   (47/74, 35s) A7-24 learning from real slot-mapped videos F01 fail closed: stale, policy-problem, authorization-expired or access-blocked analytics never drive KEEP_MORE / DEPRIORITIZE
+[mutation 16:31:16] M428 KILLED   (48/74, 35s) A7-24 learning from real slot-mapped videos F01 fail closed: stale, policy-problem, authorization-expired or access-blocked analytics never drive KEEP_MORE / DEPRIORITIZE
+[mutation 16:31:40] M429 KILLED   (49/74, 35s) A7-24 learning from real slot-mapped videos F01 fail closed: stale, policy-problem, authorization-expired or access-blocked analytics never drive KEEP_MORE / DEPRIORITIZE
+[mutation 16:31:52] M430 KILLED   (50/74, 35s) A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never "connected")
+[mutation 16:32:16] M431 KILLED   (51/74, 36s) A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never "connected")
+[mutation 16:32:28] M432 KILLED   (52/74, 36s) A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never "connected")
+[mutation 16:32:45] M433 KILLED   (53/74, 28s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:32:57] M434 KILLED   (54/74, 29s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:33:15] M435 KILLED   (55/74, 29s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:33:27] M436 KILLED   (56/74, 29s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:33:43] M437 KILLED   (57/74, 29s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:34:20] M438 KILLED   (58/74, 53s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement
+[mutation 16:34:37] M439 KILLED   (59/74, 54s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement
+[mutation 16:35:15] M440 KILLED   (60/74, 55s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement
+[mutation 16:35:31] M441 KILLED   (61/74, 54s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement
+[mutation 16:36:09] M442 KILLED   (62/74, 53s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement
+[mutation 16:36:26] M443 KILLED   (63/74, 54s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement
+[mutation 16:36:47] M444 KILLED   (64/74, 38s) A7-24 learning from real slot-mapped videos F06 a public date counts only with its readback basis; a bare publicAt is refused, never trusted
+[mutation 16:36:53] M445 INVALID  (65/74, 27s) typecheck failed: packages/publishing/src/a5/native/slot-release.ts(684,85): error TS2345: Argument of type '{} | null' is not assignable to parameter of type 'string'. | Type 'null' is not assignable to type 'string'.
+[mutation 16:37:18] M446 KILLED   (66/74, 31s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:37:25] M447 KILLED   (67/74, 31s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:37:49] M448 KILLED   (68/74, 30s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:37:55] M449 KILLED   (69/74, 30s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:38:18] M450 KILLED   (70/74, 29s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:38:25] M451 KILLED   (71/74, 30s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:38:47] M452 KILLED   (72/74, 29s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:38:55] M453 KILLED   (73/74, 29s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 16:39:19] M454 KILLED   (74/74, 31s) A7-24 learning from real slot-mapped videos F06 a public date counts only with its readback basis; a bare publicAt is refused, never trusted
+[mutation 16:39:19] A1: selected 74 executed 74 killed 73 survived 0 invalid 1 timeout 0 infra 0
+[mutation 16:39:19] integrity: OK
+[mutation 16:39:19] wrote .tmp\a7-01b\mut-closeout2\a7-closeout2.json and .md

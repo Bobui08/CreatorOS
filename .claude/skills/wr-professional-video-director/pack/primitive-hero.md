@@ -1,0 +1,1 @@
+hero: a reviewed code-drawn composition by id (code_swarm, particle_assemble, code_to_motion or wireframe_globe), optional hero.text up to 12 letters, digits, spaces or $%.+-. It fills the shot; give it 3 s or more. Use it at frame 0 for the promise or in the close for the payoff, at most twice. Never describe a new effect.

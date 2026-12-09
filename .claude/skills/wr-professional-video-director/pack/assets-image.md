@@ -1,0 +1,1 @@
+Licensed images are listed as IMAGE artefacts with receipts. Show them only by artefactId in image shots; never ask for or describe an image that is not listed. Use them for real-world context, never as proof of a tool's output. Credits come from the receipt. Never logos, competitor media, or recognisable people without approval.

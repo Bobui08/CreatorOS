@@ -1,0 +1,1 @@
+Hook, 0-3 s. Frame 0 shows the title's promise at 85% opacity or more: a hero, the real result, a dated receipt or an A-versus-B split. No title card, logo, greeting or fade from black. Show at most 5 bold words and speak about 7. Name the tool or the number now, not later. The subject fills at least 40% of the frame. Use hook_result only as a fallback.

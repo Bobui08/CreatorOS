@@ -1,0 +1,1 @@
+voice_compare: plays real recorded voice samples, lighting each card as it plays, then shows the verdict words. Use it only when the request lists voiceSamples for that beat. Words: a 2-4 word verdict. Keep that beat's narration to 6 words. Music is zero during samples. Never for a voice that was not recorded.

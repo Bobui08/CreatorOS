@@ -1,0 +1,1 @@
+Verdict, about 34-46 s. Give a decision rule, not a summary: stick with X if this, switch to Y if that. Use one verdict_matrix: the two options as columns, 2-4 criteria as rows marked yes, no or partial. Base every row on evidence already shown. Give it 3 s or more. Add no new claims.

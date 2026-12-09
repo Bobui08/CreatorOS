@@ -5,6 +5,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { buildHttp } from '@wr/server';
 import { runCli } from '@wr/cli';
 import { buildMcp, MCP_TOOLS, MCP_PUBLISHING_READ_PROPOSE, FORBIDDEN_MCP_CAPABILITIES } from '@wr/mcp';
+import { FakeClock } from '@wr/core';
 import { AppService } from '@wr/service';
 import { fixturePlan } from '@wr/planner';
 import { WORK_REWIRED, tmpDir } from '@wr/testing';
@@ -138,16 +139,19 @@ describe('A1-T16 interfaces share one service; A1-T06 transport trust', () => {
     const dataDir = tmpDir();
     const out: string[] = [];
     const io = { out: (s: string) => out.push(s), err: (s: string) => out.push(`ERR ${s}`) };
-    expect(await runCli(['--data', dataDir, 'channel', 'create-sample', '--json'], io)).toBe(0);
-    expect(await runCli(['--data', dataDir, 'plan', 'propose', 'work-rewired', 'p1', '--fixture', '--start', '2026-12-08', '--days', '2', '--json'], io)).toBe(0);
-    await expect(runCli(['--data', dataDir, 'run', 'work-rewired', 'p1', '--simulate'], io)).rejects.toMatchObject({ code: 'APPROVAL_REQUIRED' });
-    expect(await runCli(['--data', dataDir, 'plan', 'approve', 'work-rewired', 'p1', '1', '--json'], io)).toBe(0);
-    await expect(runCli(['--data', dataDir, 'run', 'work-rewired', 'p1', '--live'], io)).rejects.toMatchObject({ code: 'LIVE_DISABLED' });
-    expect(await runCli(['--data', dataDir, 'run', 'work-rewired', 'p1', '--simulate', '--json'], io)).toBe(0);
-    expect(await runCli(['--data', dataDir, 'jobs', 'list', 'work-rewired'], io)).toBe(0);
+    // A7-37 real-clock audit: the plan starts 2026-12-08, so the CLI runs on a fixed clock (with the real clock the
+    // authorization expired and this test failed once the plan window passed)
+    const opts = { clock: new FakeClock('2026-12-07T12:00:00.000Z') };
+    expect(await runCli(['--data', dataDir, 'channel', 'create-sample', '--json'], io, opts)).toBe(0);
+    expect(await runCli(['--data', dataDir, 'plan', 'propose', 'work-rewired', 'p1', '--fixture', '--start', '2026-12-08', '--days', '2', '--json'], io, opts)).toBe(0);
+    await expect(runCli(['--data', dataDir, 'run', 'work-rewired', 'p1', '--simulate'], io, opts)).rejects.toMatchObject({ code: 'APPROVAL_REQUIRED' });
+    expect(await runCli(['--data', dataDir, 'plan', 'approve', 'work-rewired', 'p1', '1', '--json'], io, opts)).toBe(0);
+    await expect(runCli(['--data', dataDir, 'run', 'work-rewired', 'p1', '--live'], io, opts)).rejects.toMatchObject({ code: 'LIVE_DISABLED' });
+    expect(await runCli(['--data', dataDir, 'run', 'work-rewired', 'p1', '--simulate', '--json'], io, opts)).toBe(0);
+    expect(await runCli(['--data', dataDir, 'jobs', 'list', 'work-rewired'], io, opts)).toBe(0);
     expect(out.join('\n')).toContain('QUEUED');
-    expect(await runCli(['--data', dataDir, 'bogus'], io)).toBe(2);
-    expect(await runCli(['--data', dataDir, 'doctor', '--json'], io)).toBeTypeOf('number');
+    expect(await runCli(['--data', dataDir, 'bogus'], io, opts)).toBe(2);
+    expect(await runCli(['--data', dataDir, 'doctor', '--json'], io, opts)).toBeTypeOf('number');
     const doctor = JSON.parse(out.filter((l) => l.startsWith('[{')).pop()!);
     expect(doctor.find((c: { check: string }) => c.check === 'live publishing').detail).toBe('DISABLED');
   });

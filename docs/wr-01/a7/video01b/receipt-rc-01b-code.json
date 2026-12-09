@@ -1,0 +1,12 @@
+{
+  "receiptId": "rc-01b-code",
+  "kind": "CODE_ENGINE",
+  "source": "WR repo file packages/production/assets/hero/heroes.js (reviewed hero compositions)",
+  "license": "WR original (owner code)",
+  "licenseUrl": null,
+  "attribution": "",
+  "restrictions": "Shown verbatim; every code_view line is checked against the hashed file",
+  "fileSha256": "275f48863c07679b19354aea027ce67d776221d3f27c7177901e9a235b9e417b",
+  "verifiedBy": "OWNER_ATTESTATION",
+  "status": "CLEARED"
+}

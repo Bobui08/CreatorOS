@@ -41,7 +41,26 @@ export const BeatLayoutSchema = z
  * text is never interpreted. `voice_compare` and `terminal_replay` show only REAL recorded data (a DEMO_CAPTURE passed to
  * the compiler), never agent text pretending to be output.
  */
-export const SHOT_TYPES = ['hook_result', 'kinetic', 'icon_scene', 'voice_compare', 'terminal_replay', 'split', 'checklist', 'endcard'] as const;
+export const SHOT_TYPES = [
+  'hook_result', 'kinetic', 'icon_scene', 'voice_compare', 'terminal_replay', 'split', 'checklist', 'endcard',
+  // A7 P1 typed primitives: each carries its own payload (SHOT_PAYLOAD), drawn from facts, hashed files or reviewed recipes
+  'data_chart', 'code_view', 'screen_capture', 'receipt_card', 'verdict_matrix', 'stat_counter', 'image', 'hero',
+] as const;
+export type ShotType = (typeof SHOT_TYPES)[number];
+/** A7 P1 (amendment A2): reviewed, deterministic hero compositions (no agent-written JS). */
+export const HERO_IDS = ['particle_assemble', 'code_to_motion', 'wireframe_globe', 'code_swarm'] as const;
+export const CODE_LANGS = ['js', 'ts', 'html', 'css', 'py', 'ps1', 'json', 'text'] as const;
+/** A7 P1: the payload field each typed primitive needs (null = the A6 text/icon fields only). */
+export const SHOT_PAYLOAD = {
+  hook_result: null, kinetic: null, icon_scene: null, voice_compare: null, terminal_replay: null, split: null, checklist: null, endcard: null,
+  data_chart: 'chart', code_view: 'code', screen_capture: 'media', receipt_card: 'rows', verdict_matrix: 'matrix', stat_counter: 'stat', image: 'media', hero: 'hero',
+} as const satisfies Record<ShotType, string | null>;
+export const SHOT_PAYLOAD_KEYS = ['chart', 'code', 'media', 'rows', 'matrix', 'stat', 'hero'] as const;
+const Num = z.number().finite();
+const FactIds = z.array(Id).min(1).max(3);
+const Mark = z.enum(['yes', 'no', 'partial']);
+/** One line of real code: printable characters and spaces only (no tabs or control characters). */
+const CodeLine = z.string().max(44).regex(/^[\x20-\x7E]*$/);
 export const SHOT_ICONS = ['cloud', 'pc', 'coin', 'lock', 'wifi_off', 'mic', 'speaker', 'check', 'cross', 'download', 'terminal', 'chip', 'card', 'clock', 'folder', 'sparkle'] as const;
 export const SHOT_CAMERAS = ['still', 'push_in', 'pull_out', 'pan_left', 'pan_right', 'tilt_up'] as const;
 export const ShotSchema = z
@@ -59,6 +78,21 @@ export const ShotSchema = z
     camera: z.enum(SHOT_CAMERAS),
     /** true => an "Illustration" label is shown (not a recording). Forced false for real-capture shots. */
     illustration: z.boolean(),
+    // ---- A7 P1 payloads: exactly the one SHOT_PAYLOAD[type] names (checked in bundleIssues) ----
+    /** data_chart: brief facts as a bar or line chart (every point traceable to the cited fact ids). */
+    chart: z.object({ kind: z.enum(['bar', 'line']), unit: Text(12), points: z.array(z.object({ label: Text(16).min(1), value: Num }).strict()).min(2).max(6), factIds: FactIds, highlight: z.number().int().min(0).max(5).optional() }).strict().optional(),
+    /** code_view: lines copied verbatim from a hashed CODE_FILE brief artefact (verified against the file before render). */
+    code: z.object({ artefactId: Id, lang: z.enum(CODE_LANGS), lines: z.array(CodeLine).min(2).max(10), highlight: z.array(z.number().int().min(0).max(9)).max(4) }).strict().optional(),
+    /** screen_capture / image: a hashed brief artefact with a CLEARED rights receipt; focus/zoom move the camera inside it. */
+    media: z.object({ artefactId: Id, focus: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).strict().optional(), zoom: z.number().min(1).max(2.5).optional() }).strict().optional(),
+    /** receipt_card: label/value rows (a price, a time, a size), each value from a cited fact. */
+    rows: z.array(z.object({ label: Text(28).min(1), value: Text(24).min(1), factId: Id }).strict()).min(2).max(5).optional(),
+    /** verdict_matrix: two options compared on 2-4 criteria (yes / no / partial). */
+    matrix: z.object({ cols: z.tuple([Text(14).min(1), Text(14).min(1)]), rows: z.array(z.object({ label: Text(24).min(1), marks: z.tuple([Mark, Mark]) }).strict()).min(2).max(4) }).strict().optional(),
+    /** stat_counter: one measured number counting up from `from` (default 0). */
+    stat: z.object({ value: Num, from: Num.optional(), decimals: z.number().int().min(0).max(2), prefix: Text(4), unit: Text(14), factIds: FactIds }).strict().optional(),
+    /** hero: a reviewed composition (HERO_IDS); `text` is what it assembles into (hero recipes only, never agent JS). */
+    hero: z.object({ id: z.enum(HERO_IDS), text: z.string().max(12).regex(/^[A-Za-z0-9 $%.+-]*$/).optional() }).strict().optional(),
   })
   .strict();
 export type Shot = z.infer<typeof ShotSchema>;
@@ -117,6 +151,20 @@ function bundleIssues(b: { beats: Array<z.infer<typeof BeatSchema>>; claims: Arr
   for (const v of b.voiceSamples ?? []) if (!b.beats.find((x) => x.id === v.beatId)?.shots?.some((s) => s.type === 'voice_compare')) out.push(`voice sample ${v.outputId}: beat ${v.beatId} has no voice_compare shot`);
   // a voice comparison with nothing to play is a silent, misleading shot: fail closed (A6 V2 call 1 omitted voiceSamples)
   for (const x of b.beats) if (x.shots?.some((s) => s.type === 'voice_compare') && !(b.voiceSamples ?? []).some((v) => v.beatId === x.id)) out.push(`beat ${x.id}: voice_compare shot without voiceSamples`);
+  // A7 P1: a typed primitive carries exactly its own payload; numbers cite facts the claims already cite
+  const cited = new Set(b.claims.flatMap((c) => c.sourceIds));
+  for (const x of b.beats) {
+    for (const [j, s] of (x.shots ?? []).entries()) {
+      const want = (SHOT_PAYLOAD as Record<string, string | null>)[s.type] ?? null;
+      const rec = s as Record<string, unknown>;
+      if (want && rec[want] === undefined) out.push(`beat ${x.id} shot ${j + 1}: ${s.type} needs "${want}"`);
+      for (const k of SHOT_PAYLOAD_KEYS) if (k !== want && rec[k] !== undefined) out.push(`beat ${x.id} shot ${j + 1}: "${k}" is not allowed on ${s.type}`);
+      const facts = [...(s.chart?.factIds ?? []), ...(s.stat?.factIds ?? []), ...(s.rows ?? []).map((r) => r.factId)];
+      for (const f of facts) if (!cited.has(f)) out.push(`beat ${x.id} shot ${j + 1}: fact ${f} is not cited by any claim`);
+      if (s.code) for (const h of s.code.highlight) if (h >= s.code.lines.length) out.push(`beat ${x.id} shot ${j + 1}: highlight ${h} is past the last code line`);
+      if (s.chart?.highlight !== undefined && s.chart.highlight >= s.chart.points.length) out.push(`beat ${x.id} shot ${j + 1}: chart highlight ${s.chart.highlight} is past the last point`);
+    }
+  }
   return out;
 }
 
@@ -129,7 +177,8 @@ export const CreativeBundleSchema = z
     claims: z.array(z.object({ id: Id, text: Text(400).min(1), sourceIds: z.array(Text(120)).max(10), kind: z.enum(['ESSENTIAL', 'SUPPORTING']) }).strict()).max(20),
     /** True when the script claims a demonstration (RELEASE_READY then needs a DEMO_CAPTURE receipt). */
     claimsDemonstration: z.boolean(),
-    voice: z.object({ speaker: Text(60), lines: z.array(z.object({ beatId: Id, text: Text(600) }).strict()).max(40) }).strict(),
+    // A7 P0-2: `text` is the DISPLAY narration (captions); optional `say` is what the TTS speaks (acronyms spelled, numbers as words)
+    voice: z.object({ speaker: Text(60), lines: z.array(z.object({ beatId: Id, text: Text(600), say: Text(600).optional() }).strict()).max(40) }).strict(),
     beats: z.array(BeatSchema).min(1).max(30),
     music: z.object({ style: Text(60), gain: z.number().min(0).max(1) }).strict(),
     safeZones: z.object({ topPx: z.number().int().min(0).max(600), bottomPx: z.number().int().min(0).max(800), sidePx: z.number().int().min(0).max(300) }).strict(),
@@ -154,6 +203,10 @@ export const bundleTotalSec = (b: Pick<CreativeBundle, 'beats'>) => b.beats[b.be
  * The cross-field rules of CreativeBundleSchema in plain words (A7 S4, CR-A7-03). JSON Schema cannot express them, so the
  * agent input states them; the SAME CreativeBundleSchema still validates the output. Keep in sync with bundleIssues.
  */
+/** A7 P0-7: kinds of demonstrable artefact a brief can name. */
+export const BRIEF_ARTEFACT_KINDS = ['DEMO_CAPTURE', 'SCREEN_RECORDING', 'DATA_SERIES', 'CODE_FILE', 'BEFORE_AFTER', 'RENDERED_ANIMATION', 'IMAGE'] as const;
+/** A7 P1: a licensed still (A3 priority 3-4) illustrates; it is never something the short can demonstrate (P0-7). */
+export const DEMONSTRABLE_ARTEFACT_KINDS: ReadonlySet<string> = new Set(BRIEF_ARTEFACT_KINDS.filter((k) => k !== 'IMAGE'));
 export const CREATIVE_BUNDLE_RULES: readonly string[] = Object.freeze([
   'Output exactly one JSON object with schemaVersion "wr.creative-bundle/1" and no other text. Unknown fields are rejected.',
   'beats: 1-30 items; the first beat starts at 0; each beat starts exactly where the previous one ends (no gap, no overlap); endSec > startSec; beat ids unique.',
@@ -163,7 +216,9 @@ export const CREATIVE_BUNDLE_RULES: readonly string[] = Object.freeze([
   'claims: an ESSENTIAL claim needs at least one sourceId from the given claimIds; never invent data, numbers or sources.',
   'shots (optional, 1-6 per beat): the first shot has at = 0; shot times strictly increase; every shot starts before the beat ends (at < endSec - startSec).',
   'voice_compare and terminal_replay shots show only real recorded data; a voice_compare shot requires voiceSamples for that beat. Do not use them unless the request lists such recordings.',
+  'Typed shots carry exactly their own payload: data_chart.chart, code_view.code, screen_capture.media, image.media, receipt_card.rows, verdict_matrix.matrix, stat_counter.stat, hero.hero; other shot types carry none. Every factId in chart, stat or rows also appears in some claim sourceIds. code.lines are copied verbatim from a brief CODE_FILE artefact and media.artefactId names a brief artefact: never invent code, numbers or recordings.',
   'voice.lines reference existing beat ids; narration is American English, natural pace.',
+  'voice.speaker is exactly one local Kokoro voice id such as am_michael or af_heart, with no other text.',
   'Text limits: title <= 120, hook.text <= 200, beat.visual <= 600, narration <= 600, caption <= 200, cta <= 200 characters.',
 ]);
 
@@ -175,7 +230,7 @@ export const CREATIVE_BUNDLE_EXAMPLE = Object.freeze({
   audienceHypothesis: 'Independent creators who pay for AI subscriptions.',
   claims: [],
   claimsDemonstration: false,
-  voice: { speaker: 'narrator', lines: [{ beatId: 'b1', text: 'This 40-second video cost zero dollars to render.' }, { beatId: 'b2', text: 'Here is the exact workflow.' }, { beatId: 'b3', text: 'Try it on your next short.' }] },
+  voice: { speaker: 'am_michael', lines: [{ beatId: 'b1', text: 'This 40-second video cost zero dollars to render.' }, { beatId: 'b2', text: 'Here is the exact workflow.' }, { beatId: 'b3', text: 'Try it on your next short.' }] },
   beats: [
     { id: 'b1', startSec: 0, endSec: 8, purpose: 'proof-led hook', visual: 'Finished result on screen first', motion: 'push in', transition: 'cut', narration: 'This 40-second video cost zero dollars to render.', caption: '$0 to render', assets: [], sfx: ['whoosh'],
       shots: [{ at: 0, type: 'hook_result', heading: '$0 render', words: ['$0', 'render'], items: [], icons: ['coin'], strike: false, camera: 'push_in', illustration: true }] },
@@ -210,14 +265,25 @@ export const CreativeProfileSchema = z
     hookRules: z.array(Text(200).min(1)).max(8),
     visualRules: z.array(Text(200).min(1)).max(8),
     audioRules: z.array(Text(200).min(1)).max(8),
-    brand: z.object({ background: Hex, accent: Hex, text: Hex, fonts: z.array(Text(60)).max(3), fontsVerified: z.boolean() }).strict(),
-    captions: z.object({ note: Text(200), wpmTarget: z.tuple([z.number().int().min(80).max(260), z.number().int().min(80).max(260)]) }).strict(),
+    /** A7 rev 2 (optional): the beat spine, copy rules and claim/evidence rules inherited from the owner's Creative Production Bible. */
+    structureRules: z.array(Text(200).min(1)).max(8).optional(),
+    scriptRules: z.array(Text(200).min(1)).max(8).optional(),
+    evidenceRules: z.array(Text(200).min(1)).max(8).optional(),
+    brand: z.object({ background: Hex, accent: Hex, text: Hex, fonts: z.array(Text(60)).max(5), fontsVerified: z.boolean(), /** A7 rev 2: extra named tokens (e.g. surface, coral). */ palette: z.record(z.string().regex(/^[a-z][a-zA-Z0-9-]{0,31}$/), Hex).optional() }).strict()
+      .refine((b) => Object.keys(b.palette ?? {}).length <= 10, 'at most 10 extra palette tokens'),
+    captions: z.object({
+      note: Text(200), wpmTarget: z.tuple([z.number().int().min(80).max(260), z.number().int().min(80).max(260)]),
+      /** A7 P0-2: burned-in caption band on the 1080x1920 frame (px). Absent = the compiler's safe-zone default. */
+      band: z.object({ top: z.number().int().min(900).max(1500), bottom: z.number().int().min(1000).max(1700) }).strict().refine((b) => b.bottom - b.top >= 120 && b.bottom - b.top <= 400, 'caption band 120-400 px tall').optional(),
+    }).strict(),
     sourceIds: z.array(Text(120)).max(40),
+    /** A7 rev 2: the source document this profile condenses (hash only; the document itself stays local). */
+    sourceDoc: z.object({ title: Text(120).min(1), version: Text(40).min(1), sha256: z.string().regex(/^[0-9a-f]{64}$/) }).strict().optional(),
   })
   .strict()
   .superRefine((p, ctx) => {
     if (p.captions.wpmTarget[0] > p.captions.wpmTarget[1]) ctx.addIssue({ code: 'custom', message: 'wpmTarget must be [low, high]' });
-    if (canonicalJson(p).length > 6000) ctx.addIssue({ code: 'custom', message: 'creative profile exceeds 6000 chars (keep it concise)' });
+    if (canonicalJson(p).length > 9000) ctx.addIssue({ code: 'custom', message: 'creative profile exceeds 9000 chars (keep it concise)' });
   });
 export type CreativeProfile = z.infer<typeof CreativeProfileSchema>;
 
@@ -258,9 +324,39 @@ export const ProductionRequestSchema = z
       .strict()
       .optional(),
     quality: z.enum(['draft', 'looks', 'delivery']).default('draft'),
+    /**
+     * A7: the owner-reviewed brief a creative agent writes from (topic, packaging, dated facts with sources, forbidden
+     * wording). Optional; when present, every claimId is a fact id and agent bundles may only cite these fact ids.
+     */
+    brief: z
+      .object({
+        topic: Text(300).min(1),
+        title: Text(120).optional(),
+        hookConcept: Text(300).optional(),
+        facts: z.array(z.object({ id: Id, text: Text(400).min(1), source: Text(300).min(1), retrievedAt: Text(40).min(1) }).strict()).min(1).max(20),
+        forbidden: z.array(Text(200).min(1)).max(20),
+        /**
+         * A7 P0-7 (RCA F8): what the short can SHOW: a recorded demo, a data series, a code file, a before/after or a
+         * rendered animation (source + optional sha256). A brief with only licence or price facts has nothing to show and
+         * is HELD before any agent call. A7 P1: `receiptId` names the CLEARED rights receipt for the hashed file; a shot
+         * may show the artefact only through it (code_view, screen_capture, image).
+         */
+        /** A7 P1: the creative-profile format this short follows (selects the director-pack format snippet). */
+        formatId: z.enum(['A', 'B', 'E', 'F']).optional(),
+        artefacts: z.array(z.object({ id: Id, kind: z.enum(BRIEF_ARTEFACT_KINDS), description: Text(300).min(1), source: Text(300).min(1), sha256: z.string().regex(/^[0-9a-f]{64}$/).optional(), receiptId: Id.optional() }).strict()).max(8).optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict()
   .superRefine((r, ctx) => {
+    if (r.brief) {
+      const ids = new Set(r.brief.facts.map((f) => f.id));
+      if (ids.size !== r.brief.facts.length) ctx.addIssue({ code: 'custom', message: 'brief fact ids must be unique' });
+      for (const c of r.claimIds) if (!ids.has(c)) ctx.addIssue({ code: 'custom', message: `claimId ${c} is not a brief fact id` });
+      const aids = (r.brief.artefacts ?? []).map((a) => a.id);
+      if (new Set(aids).size !== aids.length) ctx.addIssue({ code: 'custom', message: 'brief artefact ids must be unique' });
+    }
     if (r.mode === 'PLANNER') {
       if (!r.planRef) ctx.addIssue({ code: 'custom', message: 'PLANNER mode requires planRef' });
       if (r.pilotAuth) ctx.addIssue({ code: 'custom', message: 'PLANNER mode cannot carry pilotAuth' });

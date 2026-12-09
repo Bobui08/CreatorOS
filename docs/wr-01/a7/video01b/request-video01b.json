@@ -1,0 +1,143 @@
+{
+  "schemaVersion": "wr.production-request/1",
+  "requestId": "a7-01-video01b",
+  "channelId": "work-rewired",
+  "mode": "PLANNER",
+  "planRef": {
+    "planId": "a7-plan",
+    "version": 2,
+    "slotId": "a7-01-w3-s01",
+    "authorizationId": "auth-8mwfrxdynzcq"
+  },
+  "contentKey": "work-rewired:a7-01-w3-s01",
+  "claimIds": [
+    "f-code",
+    "f-frames",
+    "f-stages",
+    "f-offline",
+    "f-repeat",
+    "f-script",
+    "f-engine",
+    "f-voice"
+  ],
+  "language": "en-US",
+  "format": {
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "targetSec": [
+      30,
+      60
+    ]
+  },
+  "brandStyle": "Work Rewired: carbon black, electric lime accent, off-white text; clear, practical, no hype",
+  "receipts": {
+    "rights": [
+      "rr-voice-kokoro",
+      "rr-music-lumreels",
+      "rr-sfx-lumreels",
+      "rr-font-ofl",
+      "rr-engine-lumreels"
+    ]
+  },
+  "budget": {
+    "maxModelCalls": 0,
+    "maxRenderMin": 20,
+    "maxDiskMB": 800
+  },
+  "enginePin": {
+    "name": "lumreels",
+    "head": "355da7331bab9d9f02ae70cec415de9a3de0766d",
+    "version": "0.1.0"
+  },
+  "quality": "looks",
+  "brief": {
+    "topic": "Benchmark 01b (Format F), 35-45 s: open on the actual animation, then its source code, a frame of a real local render, and the practical result.",
+    "title": "This Animation Was Built With Code, Not an AI Video Generator",
+    "hookConcept": "Frame 0 is the code_to_motion hero itself: the four lines that draw it light up as the ring, dash, bars and glow appear. Proof in 0-3 s, no logo intro.",
+    "formatId": "F",
+    "facts": [
+      {
+        "id": "f-code",
+        "text": "The opening animation is drawn by four lines in heroes.js: a ring (radius 150), a dash spinning at 260, five bars and a glow. The lines on screen are the lines that run.",
+        "source": "heroes.js sha256 275f48863c07679b; test p1-primitives (hero code)",
+        "retrievedAt": "2026-12-08"
+      },
+      {
+        "id": "f-frames",
+        "text": "A 37 s Short of these shots rendered locally at 1080x1920, 30 fps: 1,110 frames.",
+        "source": "local run p1-2026-12-08T1552 (A7 step 8 feasibility, FIXTURE script, $0), ffprobe",
+        "retrievedAt": "2026-12-08"
+      },
+      {
+        "id": "f-stages",
+        "text": "Stage times of that run: voice and scene build 56.6 s, checks 2.2 s, render 154.0 s, technical QA 6.2 s.",
+        "source": "local run p1-2026-12-08T1552 (A7 step 8 feasibility, FIXTURE script, $0), stage log",
+        "retrievedAt": "2026-12-08"
+      },
+      {
+        "id": "f-offline",
+        "text": "No AI model runs during the render: the scene is HTML and JavaScript drawn in a local browser, offline; the scene check bans randomness, the clock and network calls.",
+        "source": "LumReels scene lint; RENDER offlineGuard ENFORCED (p1-2026-12-08T1552)",
+        "retrievedAt": "2026-12-08"
+      },
+      {
+        "id": "f-repeat",
+        "text": "Rendered twice from one request: 624 of 1,110 frames bit-identical, the other 486 within encoder noise (lowest PSNR 55.5 dB).",
+        "source": "local runs p1-2026-12-08T1547 and T1552, ffmpeg framemd5 and psnr",
+        "retrievedAt": "2026-12-08"
+      },
+      {
+        "id": "f-script",
+        "text": "The script is drafted by Claude in one owner-approved call from these facts; every number on screen must cite one.",
+        "source": "request a7-01-video01b, SCRIPT stage rules",
+        "retrievedAt": "2026-12-08"
+      },
+      {
+        "id": "f-engine",
+        "text": "Rendered locally by LumReels 0.1.0 (MIT) with HyperFrames 0.9.102 (Apache-2.0) and FFmpeg.",
+        "source": "Local engine license files, docs/wr-01/a4/LUMREELS_CAPABILITY_AND_LICENSE.md (LumReels HEAD 355da733)",
+        "retrievedAt": "2026-12-08"
+      },
+      {
+        "id": "f-voice",
+        "text": "The narration is synthesized locally with the open-weight Kokoro-82M voice model (Apache-2.0).",
+        "source": "https://huggingface.co/hexgrad/Kokoro-82M (A3-EV-0019)",
+        "retrievedAt": "2026-12-07"
+      }
+    ],
+    "forbidden": [
+      "100% free",
+      "zero-cost production",
+      "made 100% with code",
+      "free forever",
+      "any LumReels v0.3.0 feature",
+      "any claim about what AI video generators cannot do",
+      "replaces After Effects",
+      "bit-identical every time",
+      "no AI was used",
+      "AI-free",
+      "any price or subscription cost",
+      "renders in seconds"
+    ],
+    "artefacts": [
+      {
+        "id": "a-code",
+        "kind": "CODE_FILE",
+        "description": "heroes.js: the reviewed hero compositions; code_to_motion draws the opening animation from its four composition lines",
+        "source": "packages/production/assets/hero/heroes.js",
+        "sha256": "275f48863c07679b19354aea027ce67d776221d3f27c7177901e9a235b9e417b",
+        "receiptId": "rc-01b-code"
+      },
+      {
+        "id": "a-render",
+        "kind": "RENDERED_ANIMATION",
+        "description": "Frame at 2.5 s of a local WR render of the same code_to_motion shot (crop 1080x760: heading, the four lines, ring and bars)",
+        "source": "master.mp4 sha256 c717a066b09ebd78 @ 2.5s",
+        "sha256": "fcaea756cf59f1d7c2d25253d4f00eeca92be674759830c452f0621b31eb35fc",
+        "receiptId": "rc-01b-render"
+      }
+    ]
+  }
+}

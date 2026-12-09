@@ -1,0 +1,1 @@
+split: two panels, top versus bottom. items[0] is the top text and items[1] the bottom, each up to 28 characters; optional icons and a heading up to 40. Use it for identical-input comparisons, before and after, and fairness rules. Name both tools. Two labels prove nothing, so follow it with real proof.

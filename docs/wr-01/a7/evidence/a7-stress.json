@@ -1,0 +1,64 @@
+{
+  "lane": "A7 F07 bounded stress (fixture only)",
+  "seeds": [
+    {
+      "seed": 11,
+      "slots": 8,
+      "bindRefused": 8,
+      "revoked": 2,
+      "listed": 4,
+      "unlisted": 2,
+      "maxUploads": 3,
+      "fault": "quota",
+      "attempts": 24,
+      "attemptsOk": 2,
+      "remoteVideos": 2,
+      "published": 2,
+      "intentStates": {
+        "PUBLISHED": 2,
+        "BLOCKED": 1
+      },
+      "insertCalls": 3,
+      "statusReuploads": 0
+    },
+    {
+      "seed": 23,
+      "slots": 8,
+      "bindRefused": 8,
+      "revoked": 2,
+      "listed": 4,
+      "unlisted": 2,
+      "maxUploads": 3,
+      "fault": "ambiguous-after-upload",
+      "attempts": 24,
+      "attemptsOk": 2,
+      "remoteVideos": 3,
+      "published": 3,
+      "intentStates": {
+        "PUBLISHED": 3
+      },
+      "insertCalls": 3,
+      "statusReuploads": 0
+    },
+    {
+      "seed": 37,
+      "slots": 8,
+      "bindRefused": 8,
+      "revoked": 2,
+      "listed": 4,
+      "unlisted": 2,
+      "maxUploads": 3,
+      "fault": "not-sent",
+      "attempts": 24,
+      "attemptsOk": 2,
+      "remoteVideos": 2,
+      "published": 2,
+      "intentStates": {
+        "RECONCILE_REQUIRED": 1,
+        "PUBLISHED": 2
+      },
+      "insertCalls": 3,
+      "statusReuploads": 0
+    }
+  ]
+}

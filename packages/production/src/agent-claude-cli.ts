@@ -24,13 +24,14 @@ import type { AgentCapability, AgentHealth, AgentInvokeResult, CreativeAgent } f
 import { minimalEnv, runOwned } from './proc.ts';
 
 /**
- * maxInputChars was 12k (A4). A6 raised it to 20k for the one focused revision (previous bundle + problems); the real
- * bound is the Windows command line (32,767 chars), checked separately on the quoted argv with a margin.
+ * maxInputChars was 12k (A4) and 20k (A6) while the input travelled in argv, bounded by the Windows command line (32,767
+ * chars). A7 step 9: the input goes to the CLI on stdin (`-p` with no prompt argument), so the command line holds only the
+ * fixed options and the input cap is the production SCRIPT cap (24k). The command line is still checked with a margin.
  */
-export const CLAUDE_CLI_LIMITS = { maxInputChars: 20_000, maxOutputBytes: 24_000, maxTimeoutMs: 180_000, maxCommandLineChars: 30_000 } as const;
-/** Upper bound of the Windows command line node builds for this argv (quotes escaped, backslashes may double). */
-export function claudeCliCommandLineChars(c: ClaudeCliConfig, input: string): number {
-  return [c.exe, ...(c.exeArgs ?? []), ...claudeCliArgv(c, input)].reduce((n, a) => n + a.length + 3 + (a.match(/["\\]/g)?.length ?? 0), 0);
+export const CLAUDE_CLI_LIMITS = { maxInputChars: 24_000, maxOutputBytes: 24_000, maxTimeoutMs: 180_000, maxCommandLineChars: 30_000 } as const;
+/** Upper bound of the Windows command line node builds for this argv (quotes escaped, backslashes may double). The input is not on it. */
+export function claudeCliCommandLineChars(c: ClaudeCliConfig): number {
+  return [c.exe, ...(c.exeArgs ?? []), ...claudeCliArgv(c)].reduce((n, a) => n + a.length + 3 + (a.match(/["\\]/g)?.length ?? 0), 0);
 }
 const FORBIDDEN_ENV = /^(ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN|ANTHROPIC_BASE_URL|CLAUDE_CODE_USE_BEDROCK|CLAUDE_CODE_USE_VERTEX|CLAUDE_CODE_USE_FOUNDRY|AWS_BEARER_TOKEN_BEDROCK)$/i;
 
@@ -82,15 +83,20 @@ export interface ClaudeCliReceipt {
 }
 
 /**
- * The exact argv for one call. The prompt is the second argument (Windows command lines allow ~32k chars; checked by the gate).
+ * The exact argv for one call (the prompt goes in on stdin, never in argv).
  * `--setting-sources project` (the cwd is an empty temp dir, so no project settings exist) keeps user/local settings
- * (hooks, env blocks, apiKeyHelper, plugins) out; `disableAllHooks` is set on top. `--max-turns 2` leaves room for the
- * structured-output turn; with no tools there is nothing else a second turn can do. It is still one CLI process.
+ * (hooks, env blocks, apiKeyHelper, plugins) out; `disableAllHooks` is set on top. The only tool is the CLI's own
+ * structured-output tool. `--max-turns 4` (A7 01b2): with 2 turns, one failed schema validation inside the call ended it with
+ * error_max_turns and no bundle (the single approved call was spent). 4 turns allow up to two in-call schema retries; spend
+ * stays capped by --max-budget-usd. It is still one CLI process and one approval.
  */
 export const CLAUDE_CLI_SETTINGS = '{"disableAllHooks":true}';
-export function claudeCliArgv(c: ClaudeCliConfig, input: string): string[] {
+/** Turns inside the one CLI call: the structured-output answer plus up to two schema retries. */
+export const CLAUDE_CLI_MAX_TURNS = 4;
+/** The fixed CLI options. The input is never in argv: it is written to the CLI's stdin (`-p` reads the prompt from stdin). */
+export function claudeCliArgv(c: ClaudeCliConfig): string[] {
   return [
-    '-p', input,
+    '-p',
     '--model', c.model,
     '--system-prompt', c.systemPrompt,
     '--tools', '',
@@ -99,7 +105,7 @@ export function claudeCliArgv(c: ClaudeCliConfig, input: string): string[] {
     '--settings', CLAUDE_CLI_SETTINGS,
     '--disable-slash-commands',
     '--no-session-persistence',
-    '--max-turns', '2',
+    '--max-turns', String(CLAUDE_CLI_MAX_TURNS),
     '--output-format', 'json',
     '--json-schema', c.jsonSchema,
     '--max-budget-usd', String(c.maxBudgetUsd),
@@ -121,9 +127,9 @@ export function claudeExeSha256(exe: string): string {
     return 'missing';
   }
 }
-/** Digest the owner approves: resolved executable path + file sha256, full argv (input included) and timeout. */
+/** Digest the owner approves: resolved executable path + file sha256, the full argv, the sha256 of the stdin input, and the timeout. */
 export function claudeCliDigest(c: ClaudeCliConfig, input: string): string {
-  return sha256Hex(canonicalJson({ exe: path.resolve(c.exe).toLowerCase(), exeSha256: claudeExeSha256(c.exe), exeArgs: c.exeArgs ?? [], argv: claudeCliArgv(c, input), timeoutMs: c.timeoutMs }));
+  return sha256Hex(canonicalJson({ exe: path.resolve(c.exe).toLowerCase(), exeSha256: claudeExeSha256(c.exe), exeArgs: c.exeArgs ?? [], argv: claudeCliArgv(c), stdinSha256: sha256Hex(input), timeoutMs: c.timeoutMs }));
 }
 export const claudeCliConsumedMarker = (c: ClaudeCliConfig, digest: string) => path.join(c.consumedDir, `${digest}.consumed`);
 
@@ -136,11 +142,11 @@ export function claudeCliGateProblems(c: ClaudeCliConfig, input: string, approva
   if (used >= 1) out.push('approval is single-use and was already consumed');
   if (/^\s*-/.test(input)) out.push('input must not start with "-" (it would be parsed as a CLI option)');
   if (input.length > CLAUDE_CLI_LIMITS.maxInputChars) out.push(`input ${input.length} chars > ${CLAUDE_CLI_LIMITS.maxInputChars}`);
-  const cl = claudeCliCommandLineChars(c, input);
+  const cl = claudeCliCommandLineChars(c);
   if (cl > CLAUDE_CLI_LIMITS.maxCommandLineChars) out.push(`command line ~${cl} chars > ${CLAUDE_CLI_LIMITS.maxCommandLineChars}`);
   if (c.timeoutMs <= 0 || c.timeoutMs > CLAUDE_CLI_LIMITS.maxTimeoutMs) out.push(`timeout ${c.timeoutMs} ms outside (0, ${CLAUDE_CLI_LIMITS.maxTimeoutMs}]`);
   if (!path.isAbsolute(c.exe)) out.push('exe must be an absolute path');
-  const argv = claudeCliArgv(c, input);
+  const argv = claudeCliArgv(c);
   const ti = argv.indexOf('--tools');
   if (ti < 0 || argv[ti + 1] !== '') out.push('tools must be empty');
   if (!auth) out.push('auth status unknown');
@@ -164,7 +170,7 @@ export function claudeCliArgvPreflight(c: ClaudeCliConfig, input: string): { ok:
   try {
     const env: Record<string, string> = { HOME: empty, USERPROFILE: empty, APPDATA: empty, LOCALAPPDATA: empty, TEMP: empty, TMP: empty };
     for (const k of ['PATH', 'Path', 'SystemRoot', 'SYSTEMROOT', 'WINDIR', 'COMSPEC', 'PATHEXT']) if (process.env[k]) env[k] = process.env[k]!;
-    const r = spawnSync(c.exe, [...(c.exeArgs ?? []), ...claudeCliArgv(c, input)], { cwd: empty, env, encoding: 'utf8', windowsHide: true, timeout: 60_000 });
+    const r = spawnSync(c.exe, [...(c.exeArgs ?? []), ...claudeCliArgv(c)], { input, cwd: empty, env, encoding: 'utf8', windowsHide: true, timeout: 60_000 });
     let j: Record<string, unknown> | null = null;
     try { j = JSON.parse(r.stdout || '') as Record<string, unknown>; } catch { /* not an envelope */ }
     if (j && j.type === 'result' && (j.total_cost_usd === 0 || j.total_cost_usd === undefined)) return { ok: true, detail: `argv accepted (no credentials: ${String(j.result ?? j.subtype ?? '').slice(0, 80)})` };
@@ -261,7 +267,7 @@ export class ClaudeCliCreativeAgent implements CreativeAgent {
     const base = {
       provider: 'claude-code-cli' as const, cliVersion: null, model: this.c.model, digest: claudeCliDigest(this.c, input), inputSha256: sha256Hex(input), inputChars: input.length,
       auth: { authMethod: auth?.authMethod ?? null, apiProvider: auth?.apiProvider ?? null, subscriptionType: auth?.subscriptionType ?? null },
-      argv: claudeCliArgv(this.c, input).map((a) => (a === input ? `<input sha256 ${sha256Hex(input).slice(0, 16)}…>` : a)),
+      argv: [...claudeCliArgv(this.c), `<stdin: input sha256 ${sha256Hex(input).slice(0, 16)}…>`],
       startedAt,
     };
     const noUsage = { inputTokens: null, outputTokens: null, cacheCreationTokens: null, cacheReadTokens: null, listPriceUsd: null, costBasis: null };
@@ -283,7 +289,7 @@ export class ClaudeCliCreativeAgent implements CreativeAgent {
     try {
       fs.mkdirSync(this.c.scratchRoot, { recursive: true });
       cwd = fs.mkdtempSync(path.join(this.c.scratchRoot, 'claude-cli-'));
-      r = await runOwned(this.c.exe, [...(this.c.exeArgs ?? []), ...claudeCliArgv(this.c, input)], { cwd, env: minimalEnv(this.env), timeoutMs: this.c.timeoutMs, signal: caps.signal, maxTail: 64_000 }).done;
+      r = await runOwned(this.c.exe, [...(this.c.exeArgs ?? []), ...claudeCliArgv(this.c)], { stdin: input, cwd, env: minimalEnv(this.env), timeoutMs: this.c.timeoutMs, signal: caps.signal, maxTail: 64_000 }).done;
     } catch (e) {
       // the approval is spent: record a TRANSIENT receipt (never 'refused before dispatch') and fail over
       this.receipts.push({ ...base, durationMs: 0, exitCode: null, timedOut: false, outcome: 'TRANSIENT', reason: `dispatch failed after the approval was consumed: ${(e as Error).message}`.slice(0, 500), outputSha256: null, outputBytes: 0, usage: noUsage, cliSubtype: null });

@@ -8,7 +8,7 @@
  * LumReels restricted-lint pattern or close a tag) and is inserted with textContent only, never innerHTML.
  */
 import { bundleTotalSec, canonicalJson, sha256Hex, type CreativeBundle } from '@wr/contracts';
-import { compileShotScene, type SceneCapture, type ShotLineage } from './scene-shots.ts';
+import { compileShotScene, type SceneCapture, type SceneInputs, type SceneStyle, type ShotLineage } from './scene-shots.ts';
 
 export const SCENE_COMPILER_VERSION = 'wr.scene-compiler/1' as const;
 /** LumReels engine/audio/music.mjs MUSIC_STYLES at 355da733 (re-checked by the engine's own audio validation). */
@@ -20,6 +20,24 @@ const SFX_OK = new Set(['whoosh', 'swoosh', 'swipe', 'pop', 'bubble', 'click', '
 export const VOICE_OFFSET_SEC = 0.15;
 export const WORDS_PER_SEC = 2.6;
 const CAPTION_MAX_CHARS = 38;
+/** Words a caption chunk should not end on (it reads as a dangling fragment). */
+const WEAK_END = /^(a|an|the|to|of|and|or|but|not|no|by|with|for|in|on|at|from|is|are|was|were|your|my|our|this|that|its)$/i;
+/** A7 RCA F5: a caption stays at most this long after its speech ends (VIDEO_01 / fixtures kept captions for seconds of silence). */
+export const CAPTION_TAIL_SEC = 0.3;
+/** A7 RCA F5: a one-word chunk ("code.", "time.") is merged into a neighbour up to this length (two caption lines). */
+const CAPTION_MERGE_CHARS = 48;
+/** A7 P0-2: per beat, the DISPLAY text (captions) and the SPOKEN text (`say`, else the display text) of its voice lines. */
+export function narrationByBeat(b: CreativeBundle): { display: Map<string, string>; spoken: Map<string, string> } {
+  const display = new Map<string, string>();
+  const spoken = new Map<string, string>();
+  for (const l of b.voice.lines) {
+    display.set(l.beatId, [display.get(l.beatId), l.text].filter(Boolean).join(' '));
+    spoken.set(l.beatId, [spoken.get(l.beatId), l.say || l.text].filter(Boolean).join(' '));
+  }
+  return { display, spoken };
+}
+/** audio.json voice line: `say` only when it differs from the display text (LumReels speaks `say || text`). */
+export const voiceLineOut = (t: number, text: string, say: string | undefined) => (say && say !== text ? { t, text, say } : { t, text });
 
 export interface SceneFitIssue { beatId: string; estSec: number; availSec: number }
 export interface CompiledScene {
@@ -34,6 +52,8 @@ export interface CompiledScene {
     voiceLines: Array<{ beatId: string; t: number }>;
     /** Estimated narration that may not fit its beat (TTS length is only known at render; QA re-checks real overlap). */
     fitIssues: SceneFitIssue[];
+    /** A7: set when the bundle's free-text speaker was normalised to the one Kokoro voice id it names (text unchanged). */
+    voiceSpeaker?: { given: string; used: string };
     /**
      * Beat timing source. PLANNED = the bundle's own times. MEASURED_TTS = beats lengthened (never shortened) so each voice
      * line, at its measured TTS length, ends before the next beat; the bundle text is unchanged.
@@ -45,6 +65,10 @@ export interface CompiledScene {
     captions?: Array<{ s: number; e: number; text: string }>;
     voiceInserts?: Array<{ t: number; voice: string; durSec: number; src: string }>;
     capture?: { captureSha256: string; outputs: Array<{ voice: string; sha256: string; durationSec: number }> } | null;
+    /** A7: the hero compositions file inlined into the page (present only when a hero shot is used). */
+    heroSource?: { file: string; sha256: string };
+    /** A7 P0-3: the profile look applied (brand canvas, caption band actually used, stage scale). Absent = A6 defaults. */
+    style?: { brand: boolean; captionBand: { top: number; bottom: number } | null; stageH: number; fit: 'PER_SHOT' | 'NONE' };
   };
 }
 
@@ -65,9 +89,28 @@ export function captionChunks(text: string, start: number, end: number, speechSe
   let cur: string[] = [];
   for (const x of w) {
     const next = [...cur, x].join(' ');
-    if (cur.length && (next.length > CAPTION_MAX_CHARS || /[.!?]$/.test(cur[cur.length - 1]!))) { chunks.push(cur); cur = [x]; } else cur.push(x);
+    if (cur.length && (next.length > CAPTION_MAX_CHARS || /[.!?]$/.test(cur[cur.length - 1]!))) {
+      // A7 step 6: a full chunk breaks after its last comma, or before trailing weak words ("drawn by code, not" | "by an AI")
+      let cut = cur.length;
+      if (!/[.!?]$/.test(cur[cur.length - 1]!)) {
+        const comma = cur.findLastIndex((y, k) => k >= 1 && k < cur.length - 1 && /[,;:]$/.test(y));
+        if (comma >= 1) cut = comma + 1;
+        else while (cut > 2 && WEAK_END.test(cur[cut - 1]!.replace(/[^A-Za-z']/g, ''))) cut--;
+      }
+      const rest = cur.slice(cut);
+      chunks.push(cur.slice(0, cut));
+      if (rest.length && [...rest, x].join(' ').length > CAPTION_MAX_CHARS) { chunks.push(rest); cur = [x]; } else cur = [...rest, x];
+    } else cur.push(x);
   }
   if (cur.length) chunks.push(cur);
+  // A7 RCA F5: no orphan one-word chunk: merge it into the previous chunk (or the next one) when the result still fits
+  for (let k = 0; k < chunks.length && chunks.length > 1; k++) {
+    if (chunks[k]!.length !== 1) continue;
+    const prev = k > 0 ? chunks[k - 1]! : null;
+    const nxt = k + 1 < chunks.length ? chunks[k + 1]! : null;
+    if (prev && [...prev, ...chunks[k]!].join(' ').length <= CAPTION_MERGE_CHARS) { prev.push(...chunks[k]!); chunks.splice(k, 1); k--; }
+    else if (nxt && [...chunks[k]!, ...nxt].join(' ').length <= CAPTION_MERGE_CHARS) { nxt.unshift(...chunks[k]!); chunks.splice(k, 1); k--; }
+  }
   const t0 = start + VOICE_OFFSET_SEC;
   const limit = end - 0.05;
   let n = 0;
@@ -109,11 +152,21 @@ export function retimeBundle(b: CreativeBundle, lineage: CompiledScene['lineage'
 
 function musicDb(g: number) { return Math.max(-24, Math.min(-8, Math.round(-24 + 20 * g))); }
 
-export function compileScene(b: CreativeBundle, opts: { measuredVoiceSec?: Record<string, number>; capture?: SceneCapture } = {}): CompiledScene {
+/**
+ * A7: the local Kokoro voice id for a bundle speaker. A bare id is kept; free text that names exactly ONE id (e.g.
+ * "Kokoro-82M am_michael (local)") maps to that id; anything else is returned unchanged, so the engine validator refuses it.
+ */
+export function kokoroVoiceId(speaker: string): string {
+  if (/^[ab][fm]_[a-z]+$/.test(speaker)) return speaker;
+  const ids = [...new Set(speaker.match(/(?<![A-Za-z0-9_])[ab][fm]_[a-z]+(?![A-Za-z0-9_])/g) ?? [])];
+  return ids.length === 1 ? ids[0]! : speaker;
+}
+export const speakerLineage = (given: string) => (kokoroVoiceId(given) === given ? {} : { voiceSpeaker: { given, used: kokoroVoiceId(given) } });
+
+export function compileScene(b: CreativeBundle, opts: { measuredVoiceSec?: Record<string, number>; capture?: SceneCapture; style?: SceneStyle } & SceneInputs = {}): CompiledScene {
   // A6 V2: bundles with shots compile through the shot compiler (wr.scene-compiler/2); V1 bundles are unchanged.
   if (b.beats.some((x) => x.shots) || b.voiceSamples?.length) return compileShotScene(b, opts);
-  const lineByBeat = new Map<string, string>();
-  for (const l of b.voice.lines) lineByBeat.set(l.beatId, [lineByBeat.get(l.beatId), l.text].filter(Boolean).join(' '));
+  const { display: lineByBeat, spoken: sayByBeat } = narrationByBeat(b);
   const measured = opts.measuredVoiceSec ?? null;
   const retimed: CompiledScene['lineage']['timing']['retimed'] = [];
   let at = 0;
@@ -140,7 +193,7 @@ export function compileScene(b: CreativeBundle, opts: { measuredVoiceSec?: Recor
       h: lay?.heading ?? '', sub: lay?.sub ?? '', items: lay?.items ?? [],
       il: lay?.illustration ?? false,
       cap: x.caption,
-      cc: captionChunks(narr, s, e, measured?.[x.id]),
+      cc: captionChunks(narr, s, Math.min(e, s + VOICE_OFFSET_SEC + (measured?.[x.id] ?? estSpeechSec(sayByBeat.get(x.id) ?? narr)) + CAPTION_TAIL_SEC), measured?.[x.id]),
     };
   });
   const captions = beats.flatMap((x) => x.cc);
@@ -157,7 +210,7 @@ export function compileScene(b: CreativeBundle, opts: { measuredVoiceSec?: Recor
   }
   const voiceLines = beats.flatMap((x) => {
     const text = lineByBeat.get(x.id);
-    return text ? [{ beatId: x.id, t: r3(x.s + VOICE_OFFSET_SEC), text }] : [];
+    return text ? [{ beatId: x.id, t: r3(x.s + VOICE_OFFSET_SEC), text, say: sayByBeat.get(x.id) }] : [];
   });
   const style = (LUMREELS_MUSIC_STYLES as readonly string[]).includes(b.music.style) ? b.music.style : 'chill';
   const seed = parseInt(sha256Hex(canonicalJson(b)).slice(0, 6), 16);
@@ -165,7 +218,7 @@ export function compileScene(b: CreativeBundle, opts: { measuredVoiceSec?: Recor
     music: { style, gain: musicDb(b.music.gain), seed },
     sfx: sfx.filter((s) => s.t < total - 0.3).sort((a, c) => a.t - c.t),
     // engine pinned: without it LumReels probes every TTS module (edge_tts included), which the offline guard denies
-    voice: { speaker: b.voice.speaker, engine: 'kokoro', lines: voiceLines.map(({ t, text }) => ({ t, text })) },
+    voice: { speaker: kokoroVoiceId(b.voice.speaker), engine: 'kokoro', lines: voiceLines.map(({ t, text, say }) => voiceLineOut(t, text, say)) },
   };
 
   // ---- index.html ----
@@ -305,7 +358,7 @@ export function compileScene(b: CreativeBundle, opts: { measuredVoiceSec?: Recor
   for (const x of beats) {
     const text = lineByBeat.get(x.id);
     if (!text) continue;
-    const est = measured?.[x.id] !== undefined ? r3(measured[x.id]!) : estSpeechSec(text), avail = r3(x.e - x.s - VOICE_OFFSET_SEC - 0.05);
+    const est = measured?.[x.id] !== undefined ? r3(measured[x.id]!) : estSpeechSec(sayByBeat.get(x.id) ?? text), avail = r3(x.e - x.s - VOICE_OFFSET_SEC - 0.05);
     if (est > avail) fitIssues.push({ beatId: x.id, estSec: est, availSec: avail });
   }
   return {
@@ -316,6 +369,7 @@ export function compileScene(b: CreativeBundle, opts: { measuredVoiceSec?: Recor
     lineage: {
       schema: 'wr.scene-lineage/1',
       compiler: SCENE_COMPILER_VERSION,
+      ...speakerLineage(b.voice.speaker),
       bundleSha256: sha256Hex(canonicalJson(b)),
       totalSec: total,
       beats: beats.map((x) => ({ id: x.id, startSec: x.s, endSec: x.e, template: x.tp, illustration: x.il })),

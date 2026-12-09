@@ -1,0 +1,1 @@
+Setup, about 3-12 s. State the exact pain, plan tier or fairness rule, then show the starting state the evidence will change. Carry one object from the hook into the setup. Prefer split, receipt_card, stat_counter or screen_capture over checklist or kinetic. Reveal each condition as the voice names it. Change subject every 2-4 s and hold no shot over 3.2 s.

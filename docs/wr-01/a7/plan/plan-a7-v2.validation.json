@@ -1,0 +1,45 @@
+{
+  "file": "docs/wr-01/a7/plan/plan-a7-v2.json",
+  "schema": "PASS (PlanBodySchema)",
+  "schemaVersion": "wr.plan/1.0",
+  "canonicalSha256": "ac4375ac543098795de858d5487e261f75ad754d0afc73c524b1234cb5154e7c",
+  "validatePlanBody": "PASS (0 errors)",
+  "a7Rules": "PASS",
+  "summary": {
+    "slots": 13,
+    "window": {
+      "start": "2026-12-14",
+      "end": "2027-01-12"
+    },
+    "timezone": "America/New_York",
+    "readiness": {
+      "READY": 7,
+      "HOLD": 6
+    },
+    "exploration": 3,
+    "day3Pillar": {
+      "P02": 3,
+      "P01": 3,
+      "P03": 5,
+      "P04": 2
+    },
+    "repoPillar": {
+      "real-experiments": 5,
+      "free-local-ai": 3,
+      "workflow-automation": 5
+    },
+    "day3Format": {
+      "F": 2,
+      "A": 3,
+      "E": 1,
+      "B": 7
+    },
+    "monetization": {
+      "none": 13
+    },
+    "times": {
+      "09:00": 7,
+      "19:00": 6
+    }
+  }
+}

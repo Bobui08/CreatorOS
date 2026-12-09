@@ -1,0 +1,10 @@
+[mutation 16:40:33] heavy-suite lease 2223ccce-ca27-4596-b753-0efb840d3faa
+[mutation 16:40:34] baseline: 3 test files in an unmutated copy
+[mutation 16:41:20] baseline: PASS (21/21 passed, 24s)
+[mutation 16:41:50] M455 KILLED   (1/4, 28s) readRegularFileBounded (closeout: outbox replacement race) a file replaced between the check and the read is refused, never followed
+[mutation 16:42:15] M445 KILLED   (2/4, 54s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement
+[mutation 16:42:20] M456 KILLED   (3/4, 29s) readRegularFileBounded (closeout: outbox replacement race) a file replaced between the check and the read is refused, never followed
+[mutation 16:42:37] M457 INVALID  (4/4, 22s) typecheck failed: packages/service/src/service.ts(535,16): error TS2322: Type '{ ok: true; text: string; }' is not assignable to type '{ ok: true; value: Record<string, unknown>; } | { ok: false; code: "MISSING" | "NOT_A_REGULAR_FILE" 
+[mutation 16:42:37] A1: selected 4 executed 4 killed 3 survived 0 invalid 1 timeout 0 infra 0
+[mutation 16:42:37] integrity: OK
+[mutation 16:42:37] wrote .tmp\a7-01b\mut-closeout3\a7-closeout3.json and .md

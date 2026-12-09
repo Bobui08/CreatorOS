@@ -3,28 +3,16 @@
  * agent-facing bundle contract (rules + valid example) with diagnostics kept for rejected outputs. FIXTURE agents only.
  */
 import { describe, expect, it } from 'vitest';
-import { CREATIVE_BUNDLE_EXAMPLE, CREATIVE_BUNDLE_RULES, CreativeBundleSchema, CreativeProfileSchema, digest, ProductionRequestSchema, type CreativeProfile } from '@wr/contracts';
+import { CREATIVE_BUNDLE_EXAMPLE, CREATIVE_BUNDLE_RULES, CreativeBundleSchema, CreativeProfileSchema, digest, ProductionRequestSchema } from '@wr/contracts';
 import { agentPrincipal, FakeClock } from '@wr/core';
 import { scope } from '@wr/storage';
 import { AppService, invalidOutputDiagnostics, PRODUCTION_AGENT_PROMPT_VERSION, productionAgentInput } from '@wr/service';
 import { FakeEngine, FixtureCreativeAgent, type CreativeAgent } from '@wr/production';
 import { tmpDir } from '@wr/testing';
 import { WS } from './helpers.ts';
-import { PILOT, drainProduction, fxBundle, fxPilotRequest, seedPilot } from './production-fixtures.ts';
+import { PILOT, drainProduction, fxBundle, fxPilotRequest, fxProfile, seedPilot } from './production-fixtures.ts';
 
 const OTHER = 'a4-pilot-b';
-export function fxProfile(over: Partial<CreativeProfile> = {}): CreativeProfile {
-  return {
-    schemaVersion: 'wr.creative-profile/1', profileId: 'wr-creative', revision: 1,
-    positioning: 'Practical AI & Automation / Cost-Saving AI & Creator Workflows', audience: 'Independent creators, freelancers and solopreneurs (US, adult)', language: 'en-US',
-    tagline: 'Real Tests. Real Results. Honest Costs.',
-    pillars: [{ id: 'p01', label: 'Save Money', category: 'ai-tools' }, { id: 'p04', label: 'Under the Hood', category: 'ai-tools' }],
-    formats: [{ id: 'A', name: 'Cost Shock', rules: 'Open on the measured cost; show the receipt early.' }, { id: 'F', name: 'Impossible-Looking Result', rules: 'Show the finished result in the first 2 seconds, then how.' }],
-    hookRules: ['Evidence-first opening; proof within 0-3 s', 'No logo intro'], visualRules: ['One subject change every 1.5-3 s when it helps'], audioRules: ['Natural measured voice duration; duck music under voice'],
-    brand: { background: '#101113', accent: '#C7F94E', text: '#F5F5F0', fonts: ['Inter'], fontsVerified: false },
-    captions: { note: 'Adjustable test target, not a retention guarantee', wpmTarget: [150, 175] }, sourceIds: ['A3-CREATIVE-BIBLE'], ...over,
-  };
-}
 
 function setup(agents: CreativeAgent[]) {
   const clock = new FakeClock('2026-12-08T12:00:00.000Z');
@@ -42,12 +30,33 @@ describe('A7 S4 agent bundle contract', () => {
     expect(CREATIVE_BUNDLE_RULES.join(' ')).toMatch(/hook\.endSec is at most 3/);
     const req = ProductionRequestSchema.parse(fxPilotRequest('r1', { creative: undefined }));
     const plain = JSON.parse(productionAgentInput(req));
-    expect(plain).toMatchObject({ promptVersion: 'production-script-prompt/2', creativeProfile: null });
+    expect(plain).toMatchObject({ promptVersion: 'production-script-prompt/5', creativeProfile: null, demoAvailable: false });
     expect(plain.rules).toEqual(CREATIVE_BUNDLE_RULES);
+    // A7 P0-6: the agent is told what is rendered and gated, with the gate's own numbers
+    expect(Array.isArray(plain.renderRules) && plain.renderRules.length >= 6).toBe(true);
+    expect(plain.renderRules.join(' ')).toMatch(/never rendered/);
+    expect(plain.renderRules.join(' ')).toMatch(/at most 70% of the runtime/);
+    expect(plain.renderRules.join(' ')).toMatch(/"say"/);
+    expect(JSON.parse(productionAgentInput({ ...req, receipts: { ...req.receipts, demo: 'rc-demo' } })).demoAvailable).toBe(true);
     const p = fxProfile();
     const withP = JSON.parse(productionAgentInput(req, { profile: p, digest: digest(p) }));
     expect(withP.creativeProfile).toMatchObject({ id: 'wr-creative', revision: 1, digest: digest(p), brand: { accent: '#C7F94E' } });
     expect(productionAgentInput(req, { profile: p, digest: digest(p) }).length).toBeLessThan(24_000);
+  });
+  it('rev 2 Bible rules (structure, script, evidence, palette) reach the agent; rev 1 input is unchanged; limits hold', () => {
+    const req = ProductionRequestSchema.parse(fxPilotRequest('r2', { creative: undefined }));
+    const v1 = fxProfile();
+    expect(JSON.parse(productionAgentInput(req, { profile: v1, digest: digest(v1) })).creativeProfile).not.toHaveProperty('structureRules');
+    const v2 = fxProfile({ revision: 2, structureRules: ['HOOK 0-3 s, SETUP 3-12 s'], scriptRules: ['Grade 6-8'], evidenceRules: ['Receipts show the source and date'],
+      brand: { background: '#101113', accent: '#C7F94E', text: '#F5F5F0', fonts: ['Space Grotesk', 'Barlow Condensed', 'Manrope', 'JetBrains Mono', 'IBM Plex Mono'], fontsVerified: false, palette: { coral: '#FF5A5F' } },
+      sourceDoc: { title: 'Bible', version: 'v1.0.0', sha256: 'a'.repeat(64) } });
+    expect(CreativeProfileSchema.safeParse(v2).success).toBe(true);
+    const cp = JSON.parse(productionAgentInput(req, { profile: v2, digest: digest(v2) })).creativeProfile;
+    expect(cp).toMatchObject({ revision: 2, structureRules: ['HOOK 0-3 s, SETUP 3-12 s'], scriptRules: ['Grade 6-8'], evidenceRules: ['Receipts show the source and date'], brand: { palette: { coral: '#FF5A5F' } } });
+    expect(CreativeProfileSchema.safeParse({ ...v2, brand: { ...v2.brand, palette: { coral: 'red' } } }).success).toBe(false);
+    expect(CreativeProfileSchema.safeParse({ ...v2, evidenceRules: Array(9).fill('x') }).success).toBe(false);
+    expect(CreativeProfileSchema.safeParse({ ...v2, sourceDoc: { title: 'B', version: '1', sha256: 'nothex' } }).success).toBe(false);
+    expect(CreativeProfileSchema.safeParse({ ...v2, positioning: 'x'.repeat(300), scriptRules: Array(8).fill('y'.repeat(200)), structureRules: Array(8).fill('z'.repeat(200)), evidenceRules: Array(8).fill('w'.repeat(200)), hookRules: Array(8).fill('v'.repeat(200)), visualRules: Array(8).fill('u'.repeat(200)) }).success).toBe(false);
   });
 
   it('diagnostics name the exact rule/field, stay bounded and redact secrets', () => {

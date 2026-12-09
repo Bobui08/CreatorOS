@@ -1,0 +1,1 @@
+code_view: real lines from a hashed CODE_FILE artefact, typed in, then up to 4 highlighted in turn. Give code.artefactId, lang, 2-10 lines copied verbatim and in file order from artefactText (44 characters each at most) and 0-based highlight indexes. The queue checks every line against the file. Use it to prove code made the result.

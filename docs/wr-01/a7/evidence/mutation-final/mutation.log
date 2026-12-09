@@ -1,0 +1,432 @@
+[mutation 07:31:52] heavy-suite lease 1a10f10c-f38c-4429-9f65-8c0c285e0951
+[mutation 07:31:52] baseline: 46 test files in an unmutated copy
+[mutation 07:36:08] baseline: PASS (579/579 passed, 229s)
+[mutation 07:36:52] M01 KILLED   (1/424, 44s) A1-T05 isolation A1-T05-02 cross-channel reads/writes via the service are rejected; composite FKs reject cross-workspace rows
+[mutation 07:37:15] M02 KILLED   (2/424, 65s) A1-T09 router: A0 spike ports (C2-01..C2-30) A1-T09 C2-23 invalid task envelopes rejected before dispatch
+[mutation 07:37:34] M03 KILLED   (3/424, 41s) A1-T05 isolation A1-T05-02 cross-channel reads/writes via the service are rejected; composite FKs reject cross-workspace rows
+[mutation 07:37:54] M04 KILLED   (4/424, 38s) A1-T06 approval and gate A1-T06-03 only a minted owner principal can approve; forged/other principals are rejected at the service
+[mutation 07:38:14] M05 KILLED   (5/424, 39s) A1-T06 approval and gate A1-T06-01 the gate passes only for the exact approved scope and blocks every listed violation
+[mutation 07:38:43] M06 KILLED   (6/424, 49s) A1-T14 backup / restore A1-T14-04 import requires the owner
+[mutation 07:39:22] M08 KILLED   (7/424, 38s) A1-T16 interfaces share one service; A1-T06 transport trust A1-T06-HTTP wrong login token, missing CSRF, wrong Origin, wrong Host (DNS rebinding) are all rejected
+[mutation 07:39:23] M07 KILLED   (8/424, 69s) A1-T09 router: providers, capability, circuits and owner controls A1-T09 resolvePermission: owner only; CONFLICT when the task is not waiting for a human
+[mutation 07:39:58] M09 KILLED   (9/424, 36s) A1-T16 interfaces share one service; A1-T06 transport trust A1-T06-HTTP wrong login token, missing CSRF, wrong Origin, wrong Host (DNS rebinding) are all rejected
+[mutation 07:40:00] M10 KILLED   (10/424, 36s) A1-T16 interfaces share one service; A1-T06 transport trust A1-T06-HTTP wrong login token, missing CSRF, wrong Origin, wrong Host (DNS rebinding) are all rejected
+[mutation 07:40:36] M11 KILLED   (11/424, 37s) A1-T16 interfaces share one service; A1-T06 transport trust A1-T06-HTTP-expiry an expired owner session is rejected for reads and mutations (A1-T22 gap)
+[mutation 07:40:38] M12 KILLED   (12/424, 38s) A1-T06 approval and gate A1-T06-01 the gate passes only for the exact approved scope and blocks every listed violation
+[mutation 07:41:31] M13 KILLED   (13/424, 54s) A1-T06 approval and gate A1-T06-02 revoked approval and a new plan version (changed content) block the gate; re-approval required
+[mutation 07:41:33] M14 KILLED   (14/424, 55s) A1-T06 approval and gate A1-T06-02 revoked approval and a new plan version (changed content) block the gate; re-approval required
+[mutation 07:42:27] M15 KILLED   (15/424, 56s) A1-T06 approval and gate A1-T06-05 direct-DB threat model: the approved plan version rewritten under a genuine seal is caught by PLAN_DIGEST_MISMATCH (A1-T22 gap)
+[mutation 07:42:55] M16 KILLED   (16/424, 82s) A1-T11 billing / $0 guard A1-T11-01 METERED and UNKNOWN billing modes are refused before any process is spawned
+[mutation 07:43:45] M17 KILLED   (17/424, 78s) A1-T11 billing / $0 guard A1-T11-02 a reported charge > $0 persists a VIOLATION + alert, halts dispatch, adopts nothing and never falls back or retries
+[mutation 07:44:15] M18 KILLED   (18/424, 79s) A1-T11 billing / $0 guard A1-T11-02 a reported charge > $0 persists a VIOLATION + alert, halts dispatch, adopts nothing and never falls back or retries
+[mutation 07:45:06] M19 KILLED   (19/424, 80s) A1-T09 router: A0 spike ports (C2-01..C2-30) A1-T09 C2-10 POLICY_REFUSAL stops; never routed to an alternate
+[mutation 07:45:38] M20 KILLED   (20/424, 83s) A1-T09 router: A0 spike ports (C2-01..C2-30) A1-T09 C2-27 (F-01) refusal is sticky: re-routing later (new router, reopened DB) never dispatches to an alternate
+[mutation 07:46:36] M21 KILLED   (21/424, 90s) A1-T09 router: A0 spike ports (C2-01..C2-30) A1-T09 C2-27 (F-01) refusal is sticky: re-routing later (new router, reopened DB) never dispatches to an alternate
+[mutation 07:47:27] M22 KILLED   (22/424, 109s) A1-T07 queue with real OS processes A1-T07-05 the claim path enforces the budget too: a queued job whose attempts already reached max_attempts is finalised, never claimed
+[mutation 07:48:45] M23 KILLED   (23/424, 128s) A1-T07 queue with real OS processes A1-T07-03 lease expiry on the last allowed attempt: the recovery sweep itself finalises the job (FAILED_FINAL, not RETRYABLE)
+[mutation 07:49:30] M24 KILLED   (24/424, 122s) A1-T07 queue with real OS processes A1-T07-04 completeJob(RETRYABLE) on the last allowed attempt returns and persists FAILED_FINAL
+[mutation 07:50:11] M25 KILLED   (25/424, 85s) A1-T09 router: A0 spike ports (C2-01..C2-30) A1-T09 C2-24 global maxAttempts bounds total work across providers
+[mutation 07:51:26] M26 KILLED   (26/424, 117s) A1-T07 queue with real OS processes A1-T07-06 stale fence with the SAME worker id: after its lease expired and it re-claimed, the old attempt cannot complete or heartbeat
+[mutation 07:52:39] M27 KILLED   (27/424, 148s) A1-T07 queue with real OS processes A1-T07-06 stale fence with the SAME worker id: after its lease expired and it re-claimed, the old attempt cannot complete or heartbeat
+[mutation 07:53:08] M28 KILLED   (28/424, 101s) A1-T05 isolation A1-T05-04 path escape: traversal, absolute, ADS, reserved names, and a real Windows junction are rejected
+[mutation 07:53:28] M29 KILLED   (29/424, 49s) A1-T05 isolation A1-T05-04 path escape: traversal, absolute, ADS, reserved names, and a real Windows junction are rejected
+[mutation 07:54:24] M30 KILLED   (30/424, 75s) A1-T05 isolation A1-T05-05 resolveForWrite refuses a write target that is itself a junction/link, even with a safe parent (A1-T22 gap)
+[mutation 07:54:53] M31 KILLED   (31/424, 84s) A1-T09 router: A0 spike ports (C2-01..C2-30) A1-T09 C2-21 tampered adopted artifact is not trusted on resume (redone, new artifact)
+[mutation 07:56:21] M32 KILLED   (32/424, 117s) A1-T08 crash recovery with real process termination A1-T08 crash before-intent: worker killed, restart, reconcile; exactly one remote object; no blind replay
+[mutation 07:56:49] M33 KILLED   (33/424, 115s) A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) A1-T12-19 pre-call fence: a worker holding a stale fence cannot start an upload; no call, intent untouched (A1-T22 gap)
+[mutation 07:57:26] M34 KILLED   (34/424, 64s) A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) A1-T12-20 pre-call emergency stop: a stop raised after the job was claimed prevents the upload call (A1-T22 gap)
+[mutation 07:57:47] M35 KILLED   (35/424, 58s) A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) A1-T12-06 ambiguous outcome is held as RECONCILE_REQUIRED; a second execute makes no second call
+[mutation 07:58:14] M36 KILLED   (36/424, 48s) A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) A1-T12-08 reconcile with more than one marker match -> BLOCKED duplicate; nothing deleted
+[mutation 07:58:28] M37 KILLED   (37/424, 41s) A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) A1-T12-09 reconcile with zero visible matches is HELD until the visibility window passes, then a safe retry
+[mutation 07:58:57] M38 KILLED   (38/424, 43s) A1-T13 schedule enforcement in the service A1-T13-11 global pause and emergency stop block claims (and new runs); resume restores claiming
+[mutation 08:00:17] M40 KILLED   (39/424, 80s) A1-T15 host transfer A1-T15-01 export with deactivateSource: source becomes DEACTIVATED and refuses new side-effecting work
+[mutation 08:00:20] M39 KILLED   (40/424, 111s) A1-T13 schedule enforcement in the service A1-T13-11 global pause and emergency stop block claims (and new runs); resume restores claiming
+[mutation 08:01:12] M41 KILLED   (41/424, 54s) A1-T15 host transfer A1-T15-03 source NOT deactivated (dual-activation risk): activation needs explicit owner evidence (>= 10 chars)
+[mutation 08:01:15] M42 KILLED   (42/424, 54s) A1-T14 backup / restore A1-T14-03 import into a fresh dir restores logical parity and starts paused + pending reconcile
+[mutation 08:02:11] M44 KILLED   (43/424, 54s) Independent review R-01 / R-02 (host transfer restore path) R-01 + R-02 CLI: export -> import -> reconcile -> activate works; imported approval is REAPPROVAL_REQUIRED (SEAL_INVALID) until revoke + approve
+[mutation 08:02:21] M43 KILLED   (44/424, 68s) A1-T14 backup / restore A1-T14-05 tampered artifact file is rejected
+[mutation 08:03:15] M45 KILLED   (45/424, 63s) Independent review R-01 / R-02 (host transfer restore path) R-01 + R-02 CLI: export -> import -> reconcile -> activate works; imported approval is REAPPROVAL_REQUIRED (SEAL_INVALID) until revoke + approve
+[mutation 08:03:17] M46 KILLED   (46/424, 55s) Independent review R-03 / R-04 (gate and approvals) R-03 a temporary gate refusal blocks only the job; the intent stays LOCAL_QUEUED and an owner Retry publishes once the cause is gone
+[mutation 08:04:18] M47 KILLED   (47/424, 61s) Independent review R-03 / R-04 (gate and approvals) R-04 a non-owner cannot supersede an owner-approved plan by re-proposing the same planId; the owner still can
+[mutation 08:05:17] M48 KILLED   (48/424, 120s) Independent review R-05 / R-07 / R-10 (queue and publish identity) R-05 a side-effect job whose lease expires on its LAST attempt is held RECONCILE_REQUIRED, never FAILED_FINAL
+[mutation 08:06:06] M49 KILLED   (49/424, 49s) A1-T11 billing / $0 guard A1-T11-05 (review R-06) a charge reported to a worker that lost its lease is still recorded: VIOLATION, alert, halt, attempt row; nothing adopted
+[mutation 08:06:27] M139 KILLED   (50/424, 129s) WR-01.A4 production workflow (FakeEngine) A4-P05b cancel while RUNNING and the worker dies: lease recovery ends the job CANCELLED (never a stuck unclaimable RETRYABLE)
+[mutation 08:07:00] M50 KILLED   (51/424, 54s) Independent review R-05 / R-07 / R-10 (queue and publish identity) R-07 a cancel request never turns RECONCILE_REQUIRED into CANCELLED; owner cancel of a held job is refused
+[mutation 08:07:21] M51 KILLED   (52/424, 54s) A1-T12 publish identity, idempotency guard and reconcile (SIMULATED platform) A1-T12-13 crash after intent persist (afterIntent) leaves UPLOAD_STARTED + marker; recovered by reconcile after restart, never by blind re-send
+[mutation 08:08:02] M52 KILLED   (53/424, 61s) Independent review R-09 / R-11 (worker loop, export ordering) R-09 the worker loop re-runs reconcilePending periodically, not only at startup (deterministic virtual clock, R1 CR-A4-10)
+[mutation 08:08:17] M53 KILLED   (54/424, 56s) Independent review R-05 / R-07 / R-10 (queue and publish identity) R-10 re-gate is refused for a BLOCKED intent with a marker after duplicates; allowed after a definite AUTH_REQUIRED (N-2)
+[mutation 08:08:45] M54 KILLED   (55/424, 43s) A2-T11/T12/T13 trends and scoring A2-T13 demographic proxies stay unmeasured: missing evidence id -> hold; candidate cannot cite another channel’s evidence
+[mutation 08:09:09] M55 KILLED   (56/424, 51s) A2-T03/T16/T17 scope, jobs, permissions A2-T17 agents/MCP: read and propose only; import, commit, run, review, public-read and job actions are owner-only
+[mutation 08:09:41] M56 KILLED   (57/424, 56s) A2-T18 research interfaces (CLI, MCP, HTTP) share one service A2-T18-MCP research tools: read/list/propose only; owner actions absent and refused; outputs bounded
+[mutation 08:10:00] M57 KILLED   (58/424, 50s) A2-T18 research interfaces (CLI, MCP, HTTP) share one service A2-T18-MCP research tools: read/list/propose only; owner actions absent and refused; outputs bounded
+[mutation 08:10:30] M58 KILLED   (59/424, 48s) A2-T18 research interfaces (CLI, MCP, HTTP) share one service A2-T18-CLI owner workflow: profile → import preview/commit --wait → propose → score → export --out
+[mutation 08:11:03] M59 KILLED   (60/424, 62s) A2-T14/T15 hostile input and network policy A2-T14 SSRF guard: private/loopback/link-local/metadata IPv4/IPv6 blocked; only allowlisted https routes; redirects and oversize refused
+[mutation 08:11:40] M60 KILLED   (61/424, 70s) A2-T14/T15 hostile input and network policy A2-T14 SSRF guard: private/loopback/link-local/metadata IPv4/IPv6 blocked; only allowlisted https routes; redirects and oversize refused
+[mutation 08:12:22] M61 KILLED   (62/424, 79s) A2-T14/T15 hostile input and network policy A2-T14 SSRF guard: private/loopback/link-local/metadata IPv4/IPv6 blocked; only allowlisted https routes; redirects and oversize refused
+[mutation 08:13:01] M62 KILLED   (63/424, 81s) A2-T03/T16/T17 scope, jobs, permissions A2-T16 crash before adoption -> lease expiry -> retry adopts exactly once; stale worker cannot adopt; cancel and owner retry
+[mutation 08:13:55] M63 KILLED   (64/424, 92s) A2-T07/T08 dedup, provenance, freshness, conflicts A2-T07 identical file twice -> one receipt committed, no new observations; concurrent duplicate commit -> single adoption; later snapshot is new
+[mutation 08:14:21] M64 KILLED   (65/424, 80s) A2-T14/T15 hostile input and network policy A2-T14/T15 injected instructions, HTML and formula payloads stay inert text; export CSV neutralizes formulas; URLs sanitized
+[mutation 08:15:01] M65 KILLED   (66/424, 65s) A2-T09/T10 outlier engine A2-T09 known answer: median 1500 over 11 peers (target excluded), ratio exactly 4, HIGH confidence; exclusions explained
+[mutation 08:15:31] M66 KILLED   (67/424, 69s) A2-T09/T10 outlier engine A2-T10 replay has no look-ahead: later snapshots and late corrections are invisible at an earlier cutoff
+[mutation 08:16:05] M67 KILLED   (68/424, 63s) A2-T09/T10 outlier engine A2-T09 known answer: median 1500 over 11 peers (target excluded), ratio exactly 4, HIGH confidence; exclusions explained
+[mutation 08:16:34] M68 KILLED   (69/424, 63s) A2-T11/T12/T13 trends and scoring A2-T12 exact weighted score, coverage, conservative ranking, holds beat high scores, invalid weights rejected, near-duplicates flagged
+[mutation 08:17:06] M69 KILLED   (70/424, 60s) A2-T11/T12/T13 trends and scoring A2-T12 exact weighted score, coverage, conservative ranking, holds beat high scores, invalid weights rejected, near-duplicates flagged
+[mutation 08:17:37] M70 KILLED   (71/424, 63s) A2-T07/T08 dedup, provenance, freshness, conflicts A2-T08 simultaneous different prices = CONFLICT; older different price = legit change; unknown date = unknown freshness; syndication not independent
+[mutation 08:17:56] M71 KILLED   (72/424, 50s) A2 review fixes R2-04 an agent cannot silently supersede an owner-reviewed candidate
+[mutation 08:18:30] M81 KILLED   (73/424, 52s) A2 review fixes G-07 incomplete evidence is RESEARCH_MORE, not LOW_PRIORITY (spec §6); G-11 Worldwide Trends export importable as WORLD
+[mutation 08:18:48] M82 KILLED   (74/424, 51s) CR-A2-03 guarded DNS is wired into the HTTPS transport request options: guarded lookup, no shared keep-alive agent, port 443, only allowlisted extra headers
+[mutation 08:19:16] M83 KILLED   (75/424, 46s) CR-A2-03 guarded DNS is wired into the HTTPS transport guarded lookup: empty answers, mixed public/private answers and rebinding are refused
+[mutation 08:19:42] M84 KILLED   (76/424, 54s) FRR N-4 channel snapshot corrections a corrected channel snapshot (same competitor + observed_at, different values) is reported; the original stays
+[mutation 08:20:03] M85 KILLED   (77/424, 47s) FRR N-6 Trends geo cross-check an unknown meta geo is refused at file level, so it can never feed a country demand series
+[mutation 08:20:29] M86 KILLED   (78/424, 46s) A2.R1 YouTube Data API v3 adapter (disabled by default, mock transport) BLOCKED by default and whenever one gate is closed; zero transport calls
+[mutation 08:20:58] M87 KILLED   (79/424, 55s) A2.R1 YouTube Data API v3 adapter (disabled by default, mock transport) per-run quota hard cap counts retries; errors are redacted
+[mutation 08:21:26] M88 KILLED   (80/424, 57s) A2.R1 YouTube Data API v3 adapter (disabled by default, mock transport) cache hit = zero transport calls and keeps the original observed_at; TTL expiry refetches; cache never holds the key
+[mutation 08:21:51] M89 KILLED   (81/424, 52s) CR-A2-03 guarded DNS is wired into the HTTPS transport URL policy, redirects, size, rate limits and bounded retries (mock transport)
+[mutation 08:22:19] M90 KILLED   (82/424, 53s) WR-01.A3 snapshots and planner A3-T03 snapshot pins exact export bytes; idempotent; tamper/missing fail closed; same-cutoff re-export after a review change -> new digest
+[mutation 08:22:44] M91 KILLED   (83/424, 52s) WR-01.A3 snapshots and planner A3-T03 snapshot pins exact export bytes; idempotent; tamper/missing fail closed; same-cutoff re-export after a review change -> new digest
+[mutation 08:23:19] M92 KILLED   (84/424, 60s) A3-T23 planner interfaces (CLI, MCP, HTTP) A3-T23-CLI owner: export → snapshot → propose → status → calendar → re-propose → diff → reject; approve refused for a draft
+[mutation 08:23:46] M93 KILLED   (85/424, 62s) WR-01.A3 snapshots and planner A3-T12/T16 unknown capacity keeps every slot DRAFT and the plan unapprovable; READY plan: owner approve, agent cannot; reject; revoke
+[mutation 08:24:18] M94 KILLED   (86/424, 58s) WR-01.A3 snapshots and planner A3-T12/T16 unknown capacity keeps every slot DRAFT and the plan unapprovable; READY plan: owner approve, agent cannot; reject; revoke
+[mutation 08:24:40] M95 KILLED   (87/424, 54s) WR-01.A3 snapshots and planner A3-T20 AI strategy: OFF = 0 calls; FIXTURE 1 call then cache hit; repair at most once; refusal sticky; quota fails over; LIVE refused; payload capped
+[mutation 08:25:04] M96 KILLED   (88/424, 45s) WR-01.A3 snapshots and planner A3-T20 AI strategy: OFF = 0 calls; FIXTURE 1 call then cache hit; repair at most once; refusal sticky; quota fails over; LIVE refused; payload capped
+[mutation 08:25:27] M97 KILLED   (89/424, 46s) WR-01.A3 snapshots and planner A3-T20 AI strategy: OFF = 0 calls; FIXTURE 1 call then cache hit; repair at most once; refusal sticky; quota fails over; LIVE refused; payload capped
+[mutation 08:25:55] M98 KILLED   (90/424, 51s) WR-01.A3 snapshots and planner A3-T20 AI strategy: OFF = 0 calls; FIXTURE 1 call then cache hit; repair at most once; refusal sticky; quota fails over; LIVE refused; payload capped
+[mutation 08:26:25] M99 KILLED   (91/424, 58s) WR-01.A3 snapshots and planner A3-T11 timezone: DST gap moved and reported, year rollover, no past start
+[mutation 08:26:48] M100 KILLED   (92/424, 52s) A3-T23 planner interfaces (CLI, MCP, HTTP) A3-T23-HTTP planner routes: session + CSRF; snapshot → propose → status → approve (owner) → reject refused while approved
+[mutation 08:27:10] M101 KILLED   (93/424, 44s) WR-01.A3 snapshots and planner A3-T13 novelty: a candidate already planned by another live plan and duplicate titles are not scheduled again
+[mutation 08:27:33] M102 KILLED   (94/424, 45s) A2 review fixes R2-04 an agent cannot silently supersede an owner-reviewed candidate
+[mutation 08:28:02] M103 KILLED   (95/424, 52s) A3-T23 planner interfaces (CLI, MCP, HTTP) A3-T23-MCP planner tools: list/propose/status/diff only; no approve/reject/snapshot-create; service refuses MCP owner actions
+[mutation 08:28:26] M104 KILLED   (96/424, 52s) WR-01.A3 snapshots and planner A3-T03 snapshot pins exact export bytes; idempotent; tamper/missing fail closed; same-cutoff re-export after a review change -> new digest
+[mutation 08:29:01] M105 KILLED   (97/424, 58s) WR-01.A3 snapshots and planner A3-T04/T17/T18/T19 pinned plan ignores later research; agent/MCP cannot supersede an approved plan; material revision invalidates the old approval
+[mutation 08:29:25] M106 KILLED   (98/424, 59s) WR-01.A3 snapshots and planner A3-T11 timezone: DST gap moved and reported, year rollover, no past start
+[mutation 08:29:57] M107 KILLED   (99/424, 56s) WR-01.A3 snapshots and planner A3-T04/T17/T18/T19 pinned plan ignores later research; agent/MCP cannot supersede an approved plan; material revision invalidates the old approval
+[mutation 08:30:18] M108 KILLED   (100/424, 53s) WR-01.A3 snapshots and planner A3-T12/T16 unknown capacity keeps every slot DRAFT and the plan unapprovable; READY plan: owner approve, agent cannot; reject; revoke
+[mutation 08:30:45] M109 KILLED   (101/424, 47s) WR-01.A3 snapshots and planner A3-T04/T17/T18/T19 pinned plan ignores later research; agent/MCP cannot supersede an approved plan; material revision invalidates the old approval
+[mutation 08:31:04] M110 KILLED   (102/424, 45s) WR-01.A3 snapshots and planner A3-T04/T17/T18/T19 pinned plan ignores later research; agent/MCP cannot supersede an approved plan; material revision invalidates the old approval
+[mutation 08:31:30] M111 KILLED   (103/424, 44s) WR-01.A3 snapshots and planner A3-T12/T16 unknown capacity keeps every slot DRAFT and the plan unapprovable; READY plan: owner approve, agent cannot; reject; revoke
+[mutation 08:31:46] M112 KILLED   (104/424, 41s) WR-01.A3 snapshots and planner A3-T20 AI strategy: OFF = 0 calls; FIXTURE 1 call then cache hit; repair at most once; refusal sticky; quota fails over; LIVE refused; payload capped
+[mutation 08:32:10] M113 KILLED   (105/424, 40s) WR-01.A3 snapshots and planner A3-T20 AI strategy: OFF = 0 calls; FIXTURE 1 call then cache hit; repair at most once; refusal sticky; quota fails over; LIVE refused; payload capped
+[mutation 08:32:28] M114 KILLED   (106/424, 42s) WR-01.A3 snapshots and planner A3-T04/T17/T18/T19 pinned plan ignores later research; agent/MCP cannot supersede an approved plan; material revision invalidates the old approval
+[mutation 08:32:55] M115 KILLED   (107/424, 45s) WR-01.A3 snapshots and planner A3-T11 timezone: DST gap moved and reported, year rollover, no past start
+[mutation 08:33:13] M116 KILLED   (108/424, 44s) WR-01.A3 snapshots and planner A3-T04/T17/T18/T19 pinned plan ignores later research; agent/MCP cannot supersede an approved plan; material revision invalidates the old approval
+[mutation 08:34:10] M117 KILLED   (109/424, 74s) WR-01.A4 production workflow (FakeEngine) A4-P04 fencing: a stale worker cannot promote (STALE_REFUSED receipt, accepted stays unique); late agent result after fence change is rejected and never re-called
+[mutation 08:34:49] M118 KILLED   (110/424, 96s) WR-01.A4 production workflow (FakeEngine) A4-P02 restart: stages whose accepted input digest is unchanged are skipped (no new receipt, no second render)
+[mutation 08:36:01] M119 KILLED   (111/424, 111s) WR-01.A4 production workflow (FakeEngine) A4-P03 changed upstream digest invalidates ONLY downstream stages; a re-render is a NEW master revision (CR-A3-06)
+[mutation 08:36:32] M120 KILLED   (112/424, 102s) WR-01.A4 production workflow (FakeEngine) A4-P06 path containment: output outside the attempt dir and a planted junction are refused (BLOCKED, not adopted)
+[mutation 08:37:54] M121 KILLED   (113/424, 113s) WR-01.A4 production workflow (FakeEngine) A4-P06 path containment: output outside the attempt dir and a planted junction are refused (BLOCKED, not adopted)
+[mutation 08:38:25] M122 KILLED   (114/424, 112s) WR-01.A4 production workflow (FakeEngine) A4-P08 PLANNER mode: valid owner approval required at entry; approval revoked between stages => RENDER HELD with reasons (never auto-unheld)
+[mutation 08:39:45] M123 KILLED   (115/424, 111s) WR-01.A4 production workflow (FakeEngine) A4-P09 isolated pilot can never create publish runs/intents or publishing accounts
+[mutation 08:40:23] M124 KILLED   (116/424, 119s) WR-01.A4 production workflow (FakeEngine) A4-P09 isolated pilot can never create publish runs/intents or publishing accounts
+[mutation 08:41:11] M126 KILLED   (117/424, 47s) A1-T16 interfaces share one service; A1-T06 transport trust A1-T16-05 MCP: only read/proposal tools; no approve/publish; proposals stay PROPOSED; production-only runs
+[mutation 08:41:37] M125 KILLED   (118/424, 111s) WR-01.A4 production workflow (FakeEngine) A4-P10 owner-only: agent/MCP principals cannot create, start, cancel, retry, redo, review, flag or record receipts
+[mutation 08:42:49] M127 KILLED   (119/424, 98s) WR-01.A4 production workflow (FakeEngine) A4-P11 release status from receipts: UNKNOWN rights => RELEASE_RIGHTS_PENDING; demo claim needs a DEMO_CAPTURE receipt; all CLEARED + human PASS => RELEASE_READY
+[mutation 08:43:12] M128 KILLED   (120/424, 95s) WR-01.A4 production workflow (FakeEngine) A4-P13 agent ledger per input digest across providers (CR-A3-02): repair budget shared, sticky refusal, quota failover, WAITING_AGENT, LIVE refused, completed SCRIPT never redone
+[mutation 08:44:15] M129 KILLED   (121/424, 85s) WR-01.A4 production workflow (FakeEngine) A4-P15 media route: session, channel-scoped id lookup, realpath containment, sha256 re-verified, mp4 only, Range
+[mutation 08:44:39] M130 SURVIVED (122/424, 86s) all 20 targeted tests passed
+[mutation 08:45:49] M131 KILLED   (123/424, 94s) WR-01.A4 production workflow (FakeEngine) A4-P01 isolated pilot: 9 stage jobs on the existing queue, all receipts accepted, FIXTURE master, no publish run/intent; release waits for human playback
+[mutation 08:46:21] M132 KILLED   (124/424, 102s) WR-01.A4 production workflow (FakeEngine) A4-P05b cancel while RUNNING and the worker dies: lease recovery ends the job CANCELLED (never a stuck unclaimable RETRYABLE)
+[mutation 08:47:47] M133 KILLED   (125/424, 118s) WR-01.A4 production workflow (FakeEngine) A4-P14 disk quota and the global one-heavy-render lock (lock wait does not consume attempts)
+[mutation 08:48:18] M134 KILLED   (126/424, 116s) WR-01.A4 voice provenance (lead integration) A4-P19 a native render whose voice is not the local Kokoro model (edge-tts fallback / unknown cache) is BLOCKED at RENDER, nothing downstream runs
+[mutation 08:48:29] M135 KILLED   (127/424, 42s) A4 pipeline voice provenance gate (RENDER stage) native + voice lines requires kokoro; fixture engines and silent scripts are exempt
+[mutation 08:49:01] M136 KILLED   (128/424, 43s) A4 LumReels adapter: HyperFrames lint is fail-closed with one documented waiver waives the engine-level finding only when the scene does not touch __timelines and the engine runtime does
+[mutation 08:49:08] M137 KILLED   (129/424, 38s) A4 LumReels adapter: exit 0 is not enough silent-video fallback, error lines and a missing mix summary all fail the render
+[mutation 08:49:35] M138 KILLED   (130/424, 34s) A4 LumReels adapter: voice provenance (edge-tts fallback is a failure) kokoro only when this run synthesized with Kokoro and no edge-tts line exists
+[mutation 08:49:41] M140 KILLED   (131/424, 33s) A4 review fixes (C1, I1, I2, I4) C1 a HyperFrames lint crash or inconsistent report is never a pass
+[mutation 08:50:12] M141 KILLED   (132/424, 37s) A4 review fixes (C1, I1, I2, I4) I2 an authored scene may only hold index.html, audio.json, assets/<media> and engine-synced lib files
+[mutation 08:50:20] M142 KILLED   (133/424, 39s) A4 review fixes (C1, I1, I2, I4) I1 only a local Kokoro voice may be requested; any non-local voice from a native render is refused even with 0 script lines
+[mutation 08:50:45] M143 KILLED   (134/424, 33s) A4 review fixes (C1, I1, I2, I4) I1 only a local Kokoro voice may be requested; any non-local voice from a native render is refused even with 0 script lines
+[mutation 08:51:03] M144 KILLED   (135/424, 43s) WR-01.A4 migration v5 A4-M03 an existing older database is never migrated implicitly; `wr db upgrade` needs --yes and writes a byte-exact backup first (review I3)
+[mutation 08:52:10] M146 KILLED   (136/424, 67s) WR-01.A4 migration v5 A4-M03 an existing older database is never migrated implicitly; `wr db upgrade` needs --yes and writes a byte-exact backup first (review I3)
+[mutation 08:52:41] M145 KILLED   (137/424, 115s) WR-01.A4 production workflow (FakeEngine) A4-P15 media route: session, channel-scoped id lookup, realpath containment, sha256 re-verified, mp4 only, Range
+[mutation 08:52:55] M147 KILLED   (138/424, 44s) R1 CR-A4-02 NATIVE guard with the real .venv-tts Python guard denies edge_tts import, a TEST-NET connect and DNS before any packet; loopback allowed; real edge_tts with the import block removed is still denied by the audit hook
+[mutation 08:53:34] M148 KILLED   (139/424, 53s) R1 CR-A4-02 NATIVE guard with the real .venv-tts Python WR render through the real LumReels voice code with kokoro-unavailable: edge-tts fallback refused, denial recorded, render = blocked/retryable, no master
+[mutation 08:54:52] M149 KILLED   (140/424, 117s) R1-A02 offline TTS guard (service gate; native guard proof in pyguard.test.ts) R1-A02a a denied network/edge-tts attempt is RETRYABLE (never a master); no guard report or guard not loaded is BLOCKED
+[mutation 08:55:21] M150 KILLED   (141/424, 107s) R1-A02 offline TTS guard (service gate; native guard proof in pyguard.test.ts) R1-A02a a denied network/edge-tts attempt is RETRYABLE (never a master); no guard report or guard not loaded is BLOCKED
+[mutation 08:55:42] M151 KILLED   (142/424, 50s) R1 CR-A4-02 guard self-test is checked BEFORE the engine runs (fixture) a Python that does not enforce the guard => BLOCKED, render.mjs never started
+[mutation 08:57:02] M152 KILLED   (143/424, 100s) R1-A03 sealed scene snapshot, master hash binding R1-A03a scene changed / added / missing after VALIDATE => RENDER BLOCKED SCENE_INTEGRITY before the engine runs
+[mutation 08:57:23] M153 KILLED   (144/424, 100s) R1-A03 sealed scene snapshot, master hash binding R1-A03c render reads only the sealed copy; an authored file changed DURING the render is refused; engine-managed lib/ and cache are allowed
+[mutation 08:59:00] M154 KILLED   (145/424, 118s) R1-A03 sealed scene snapshot, master hash binding R1-A03e a scene changed after STORYBOARD acceptance is refused at VALIDATE (nothing validated or rendered)
+[mutation 08:59:18] M155 KILLED   (146/424, 115s) R1-A03 sealed scene snapshot, master hash binding R1-A03d master bytes must equal the TECH_QA-probed hash: tamper before TECH_QA or before REVIEW_READY => BLOCKED MASTER_HASH_MISMATCH
+[mutation 09:00:34] M156 KILLED   (147/424, 93s) R1-A04 rights revocation / supersession / expiry (append-only, owner-only) R1-A04a revoked voice, music, font and footage each block RENDER (no master); the receipt history is kept
+[mutation 09:00:54] M157 KILLED   (148/424, 96s) R1-A04 rights revocation / supersession / expiry (append-only, owner-only) R1-A04c expired rights: an EXPIRE effective in the future applies only from its timestamp; expiry before RENDER blocks it
+[mutation 09:02:01] M158 KILLED   (149/424, 87s) R1-A04 rights revocation / supersession / expiry (append-only, owner-only) R1-A04d changed asset hash: a receipt bound to other bytes than the sealed scene file blocks RENDER; a supersession to other bytes makes the release stale; 
+[mutation 09:02:18] M159 KILLED   (150/424, 83s) R1-A04 rights revocation / supersession / expiry (append-only, owner-only) R1-A04b revocation after RELEASE_READY invalidates eligibility and the approval (stale), without deleting history; a restart re-runs ASSETS and blocks RENDE
+[mutation 09:03:39] M160 KILLED   (151/424, 98s) R1-A04 rights revocation / supersession / expiry (append-only, owner-only) R1-A04a revoked voice, music, font and footage each block RENDER (no master); the receipt history is kept
+[mutation 09:03:58] M161 KILLED   (152/424, 100s) R1-A04 rights revocation / supersession / expiry (append-only, owner-only) R1-A04e render success is not publish authorization; rights events are owner-only, validated and append-only
+[mutation 09:05:09] M162 KILLED   (153/424, 89s) R1-A04 rights revocation / supersession / expiry (append-only, owner-only) R1-A04b revocation after RELEASE_READY invalidates eligibility and the approval (stale), without deleting history; a restart re-runs ASSETS and blocks RENDE
+[mutation 09:05:42] M163 KILLED   (154/424, 104s) R1-A05 render ownership, orphan reconcile, fencing R1-A05b FIXTURE: a live pid whose start time differs (pid reuse) is never killed; the lock is released
+[mutation 09:07:41] M164 KILLED   (155/424, 151s) R1-A05 render ownership, orphan reconcile, fencing R1-A05c FIXTURE: unknown ownership (other host / unrecorded start time) is refused: no kill, RENDER BLOCKED until the owner clears it
+[mutation 09:08:13] M165 KILLED   (156/424, 150s) R1-A05 render ownership, orphan reconcile, fencing R1-A05a LIVE: worker process hard-killed mid-render leaves child+grandchild; reconcile kills ONLY that verified tree; the retry renders once
+[mutation 09:08:39] M166 KILLED   (157/424, 58s) Independent review R-09 / R-11 (worker loop, export ordering) R-09 the worker loop re-runs reconcilePending periodically, not only at startup (deterministic virtual clock, R1 CR-A4-10)
+[mutation 09:09:46] M167 KILLED   (158/424, 93s) WR-01.A4 production workflow (FakeEngine) A4-P13 agent ledger per input digest across providers (CR-A3-02): repair budget shared, sticky refusal, quota failover, WAITING_AGENT, LIVE refused, completed SCRIPT never redone
+[mutation 09:10:13] M168 KILLED   (159/424, 93s) WR-01.A4 production workflow (FakeEngine) R1-T10/T11 LIVE Claude CLI adapter through the shared ledger: no approval -> BLOCKED; approved -> exactly one call, no automatic repair, FIXTURE fallback on the same digest; sticky refusal 
+[mutation 09:10:50] M170 KILLED   (160/424, 37s) R1-T08 Claude CLI LIVE adapter: approval, billing and tool scope fail closed gates: missing/mismatched approval, API key env, non-subscription auth, unknown auth, oversize input, long timeout, option-like input
+[mutation 09:11:20] M169 KILLED   (161/424, 94s) WR-01.A4 production workflow (FakeEngine) R1-T10/T11 LIVE Claude CLI adapter through the shared ledger: no approval -> BLOCKED; approved -> exactly one call, no automatic repair, FIXTURE fallback on the same digest; sticky refusal 
+[mutation 09:12:01] M172 KILLED   (162/424, 41s) R1 audio true-peak re-master fails closed when the video stream cannot be proven unchanged (no hashable video stream)
+[mutation 09:12:19] M171 KILLED   (163/424, 88s) WR-01.A4 production workflow (FakeEngine) R1-T10/T11 LIVE Claude CLI adapter through the shared ledger: no approval -> BLOCKED; approved -> exactly one call, no automatic repair, FIXTURE fallback on the same digest; sticky refusal 
+[mutation 09:12:41] M173 KILLED   (164/424, 40s) R1 audio true-peak re-master fails closed when the engine mix is missing
+[mutation 09:13:45] M174 KILLED   (165/424, 86s) WR-01.A4 production workflow (FakeEngine) R1-T10/T11 LIVE Claude CLI adapter through the shared ledger: no approval -> BLOCKED; approved -> exactly one call, no automatic repair, FIXTURE fallback on the same digest; sticky refusal 
+[mutation 09:14:05] M175 KILLED   (166/424, 83s) WR-01.A4 production workflow (FakeEngine) R1-T10/T11 LIVE Claude CLI adapter through the shared ledger: no approval -> BLOCKED; approved -> exactly one call, no automatic repair, FIXTURE fallback on the same digest; sticky refusal 
+[mutation 09:14:28] M176 KILLED   (167/424, 43s) R1 audio true-peak re-master fails closed when audio/mix.wav is not the master audio (different duration)
+[mutation 09:15:24] M178 KILLED   (168/424, 56s) A5-T04 only the owner can approve (API/CLI/MCP principals cannot mint approval) a row inserted straight into SQLite (no owner key) fails the seal check
+[mutation 09:16:09] M177 KILLED   (169/424, 123s) R1-A04 rights revocation / supersession / expiry (append-only, owner-only) R1-A04d a rights event recorded after the human review but backdated before it still makes the approval stale
+[mutation 09:16:27] M179 KILLED   (170/424, 62s) A5-T05 replay, expiry, revoke and edits invalidate the approval an approval bound to one intent cannot be replayed onto another
+[mutation 09:17:02] M180 KILLED   (171/424, 53s) A5-T05 replay, expiry, revoke and edits invalidate the approval expiry and revocation block dispatch
+[mutation 09:17:20] M181 KILLED   (172/424, 53s) A5 live gate (deny by default) live transport and the live flag can never pass
+[mutation 09:17:43] M182 KILLED   (173/424, 41s) A5 live gate (deny by default) live transport and the live flag can never pass
+[mutation 09:18:00] M183 KILLED   (174/424, 40s) A5-T04/T25 publishing interfaces CLI parity: policy, manifest, playback, approve, queue, dry-run (never dispatches), manual export, revoke
+[mutation 09:18:24] M184 KILLED   (175/424, 40s) A5-T08/T09/T10 credentials, account binding and channel isolation wrong external id (approved channel vs account) and wrong identity readback block before any write
+[mutation 09:18:40] M185 KILLED   (176/424, 39s) A5-T08/T09/T10 credentials, account binding and channel isolation wrong external id (approved channel vs account) and wrong identity readback block before any write
+[mutation 09:19:03] M186 KILLED   (177/424, 39s) A5-T08/T09/T10 credentials, account binding and channel isolation credential ref must be bound to this ws/channel/platform/account and connected
+[mutation 09:19:18] M187 KILLED   (178/424, 38s) A5-T06 immutable spool: hash, traversal and junction defence rejects wrong bytes, wrong size, outside-root and symlink/junction sources; re-verifies the copy
+[mutation 09:19:41] M188 KILLED   (179/424, 37s) A5-T06 immutable spool: hash, traversal and junction defence rejects wrong bytes, wrong size, outside-root and symlink/junction sources; re-verifies the copy
+[mutation 09:20:00] M189 KILLED   (180/424, 41s) CR-A5-08 verified handle, hash-while-send openForSend refuses a same-size swap before any byte is streamed (pre-hash on the send descriptor)
+[mutation 09:20:22] M190 KILLED   (181/424, 41s) A5 review fixes and mutation gaps (round 2) M190: ambiguous without an id on a platform without marker search stays HELD forever (no blind retry)
+[mutation 09:20:40] M191 KILLED   (182/424, 40s) A5 fixture demo: 2 channels x (YouTube ok, Facebook ambiguous->reconciled, TikTok manual) + restart runs end to end with independent destination states and no duplicate remote objects
+[mutation 09:21:14] M192 KILLED   (183/424, 51s) A5 dispatch through the A1 state machine (stub adapter) privacy mismatch on readback is held, never adopted as success
+[mutation 09:21:51] M193 KILLED   (184/424, 70s) A5-T05 replay, expiry, revoke and edits invalidate the approval metadata edit, schedule edit, master change, rights revoke and wrong channel all block
+[mutation 09:22:22] M194 KILLED   (185/424, 68s) A5-T05 replay, expiry, revoke and edits invalidate the approval metadata edit, schedule edit, master change, rights revoke and wrong channel all block
+[mutation 09:22:38] M195 KILLED   (186/424, 47s) A5-T05 replay, expiry, revoke and edits invalidate the approval an approval bound to one intent cannot be replayed onto another
+[mutation 09:23:01] M196 KILLED   (187/424, 39s) A5-T04 only the owner can approve (API/CLI/MCP principals cannot mint approval) LIVE approvals are refused in A5; approval without human playback of THIS master is refused
+[mutation 09:23:20] M197 KILLED   (188/424, 42s) A5-T04 only the owner can approve (API/CLI/MCP principals cannot mint approval) agent, MCP, worker and a forged {kind:owner} object are refused; nothing is stored
+[mutation 09:23:43] M198 KILLED   (189/424, 43s) A5-T05 replay, expiry, revoke and edits invalidate the approval expiry and revocation block dispatch
+[mutation 09:23:59] M199 KILLED   (190/424, 39s) A5-T05 replay, expiry, revoke and edits invalidate the approval kill switch blocks new dispatch before any adapter call
+[mutation 09:24:24] M200 KILLED   (191/424, 40s) A5 review fixes and mutation gaps (round 2) review P1-1: a known remote id that cannot be read back is HELD, never SAFE_TO_RETRY (no duplicate upload)
+[mutation 09:24:39] M201 KILLED   (192/424, 39s) A5 review fixes and mutation gaps (round 2) review P1-2: the A1 simulator reconcile and worker sweep never touch an A5-owned intent
+[mutation 09:25:06] M202 KILLED   (193/424, 42s) A5.R1 CR-A5-14 (M202): A1 publish job never dispatches an A5-owned intent a retried A1 publish job hits the A5_INTENT guard and leaves the intent untouched
+[mutation 09:25:23] M203 KILLED   (194/424, 43s) A5 live gate (deny by default) live transport and the live flag can never pass
+[mutation 09:25:45] M204 KILLED   (195/424, 39s) A5-T04/T25 publishing interfaces review P2-2/P2-3/P2-8: approve and manual export need a manifest that passes the CURRENT policy and a scope that matches it; re-set policy wins
+[mutation 09:25:55] M205 KILLED   (196/424, 33s) A5 YouTube adapter review P2-5: a session URI on any other host never receives the bytes or the credential
+[mutation 09:26:24] M206 KILLED   (197/424, 39s) A5 review fixes and mutation gaps (round 2) review P3: a BLOCKED prepare never consumes the approval
+[mutation 09:26:33] M207 KILLED   (198/424, 38s) CR-A5-07 trusted storage by id a manifest that is not in the store, or an account whose stored identity differs, blocks before any call
+[mutation 09:27:03] M208 KILLED   (199/424, 39s) CR-A5-07 trusted storage by id a manifest that is not in the store, or an account whose stored identity differs, blocks before any call
+[mutation 09:27:13] M209 KILLED   (200/424, 39s) CR-A5-08 verified handle, hash-while-send streams the verified spool bytes once; the transport sees a matching hash
+[mutation 09:27:42] M210 KILLED   (201/424, 38s) CR-A5-08 verified handle, hash-while-send bytes changed after verification are AMBIGUOUS (never retried), not a definite failure
+[mutation 09:27:50] M211 KILLED   (202/424, 37s) CR-A5-09 dedicated job kind and worker refuses a non-publish_a5 job and a payload with extra fields
+[mutation 09:28:23] M212 KILLED   (203/424, 41s) CR-A5-09 dedicated job kind and worker no environment variable or self-declared transport enables a live path
+[mutation 09:28:31] M213 KILLED   (204/424, 41s) CR-A5-09 dedicated job kind and worker dispatches a publish_a5 job once and never retries; the A1 worker never claims it
+[mutation 09:29:02] M214 KILLED   (205/424, 39s) CR-A5-10 atomic re-check at the send-intent tx and the final pre-network boundary rights revoked between the gate and the send-intent transaction: BLOCKED, intent stays LOCAL_QUEUED, nothing sent
+[mutation 09:29:09] M215 KILLED   (206/424, 38s) CR-A5-10 atomic re-check at the send-intent tx and the final pre-network boundary approval revoked or lease lost right before the network: definite BLOCKED, no initiate
+[mutation 09:29:39] M216 KILLED   (207/424, 37s) CR-A5-11 least-privilege installed-app OAuth (no consent, no network) requests exactly youtube.upload + youtube.readonly with PKCE S256, state and a 127.0.0.1 loopback
+[mutation 09:29:46] M217 KILLED   (208/424, 36s) CR-A5-12 owner-only HELD resolution agents cannot resolve; ABANDON blocks for good and never re-uploads
+[mutation 09:30:17] M218 KILLED   (209/424, 37s) CR-A5-12 owner-only HELD resolution ADOPT requires a readable object carrying this intent marker
+[mutation 09:30:24] M219 KILLED   (210/424, 38s) CR-A5-13 rights bound to the A4 receipts, master and playback pending code/GSAP receipt -> UNKNOWN; revoked -> REVOKED; other master -> problem
+[mutation 09:30:56] M220 KILLED   (211/424, 38s) CR-A5-13 rights bound to the A4 receipts, master and playback pending code/GSAP receipt -> UNKNOWN; revoked -> REVOKED; other master -> problem
+[mutation 09:31:03] M221 KILLED   (212/424, 39s) CR-A5-15 no retry from marker absence; durable send journal ambiguous before an id, marker not found after the window: HELD (owner), never SAFE_TO_RETRY
+[mutation 09:31:34] M222 KILLED   (213/424, 38s) CR-A5-15 no retry from marker absence; durable send journal ambiguous before an id, marker not found after the window: HELD (owner), never SAFE_TO_RETRY
+[mutation 09:31:40] M223 KILLED   (214/424, 37s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) insert body: private, explicit paid-placement false, made-for-kids from the content
+[mutation 09:32:13] M224 KILLED   (215/424, 39s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) insert body: private, explicit paid-placement false, made-for-kids from the content
+[mutation 09:32:20] M225 KILLED   (216/424, 39s) CR-A5-16 upload completion status only 201 Created is a verified create; 200 with an id is kept as an early id (AMBIGUOUS, reconciled by id)
+[mutation 09:32:50] M226 KILLED   (217/424, 37s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) executor: refused URLs are never fetched; redirects/oversize after a write are AMBIGUOUS; the token never leaks
+[mutation 09:32:57] M227 KILLED   (218/424, 37s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) allowlist: https, exact hosts/paths, default port, no userinfo or fragment
+[mutation 09:33:29] M228 KILLED   (219/424, 39s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) executor: refused URLs are never fetched; redirects/oversize after a write are AMBIGUOUS; the token never leaks
+[mutation 09:33:36] M229 KILLED   (220/424, 39s) CR-A5-12 owner-only HELD resolution only the approval this intent consumed can resolve it; KEEP/ABANDON do not need the dispatch loader
+[mutation 09:34:12] M230 KILLED   (221/424, 43s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) no upload handle: refused before the insert is initiated (no orphan session)
+[mutation 09:34:20] M231 KILLED   (222/424, 43s) CR-A5-16 request policy and the strict live executor (injected fetch, no network) executor: refused URLs are never fetched; redirects/oversize after a write are AMBIGUOUS; the token never leaks
+[mutation 09:34:52] M232 KILLED   (223/424, 40s) CR-A5-13 rights bound to the A4 receipts, master and playback pending code/GSAP receipt -> UNKNOWN; revoked -> REVOKED; other master -> problem
+[mutation 09:35:24] M233 KILLED   (224/424, 64s) C08 startup invariants refuses: data inherited group grant (review P1-2)
+[mutation 09:36:08] M234 KILLED   (225/424, 75s) C03 N8 resolution guard and placeholder check SDDL write detection fails closed
+[mutation 09:36:47] M235 KILLED   (226/424, 83s) C08 startup invariants refuses: root inherits from E:\
+[mutation 09:37:29] M236 KILLED   (227/424, 82s) C08 startup invariants parses whoami output and the current (agent) process is refused as publisher
+[mutation 09:38:01] M237 KILLED   (228/424, 73s) C03 N8 resolution guard and placeholder check maps @wr/* to app\packages sources (no type stripping under node_modules; review P1-1) and refuses unknown @wr names
+[mutation 09:38:30] M238 KILLED   (229/424, 61s) C03 N8 resolution guard and placeholder check maps @wr/* to app\packages sources (no type stripping under node_modules; review P1-1) and refuses unknown @wr names
+[mutation 09:39:16] M239 KILLED   (230/424, 75s) C21-C25 executor integration (live executor over fixture, gate intact) C23: a trusted authority without the binding gate is refused (review P2-4)
+[mutation 09:40:17] M240 KILLED   (231/424, 106s) C11-C14 trusted CP-B binding C12/C13: refuses every tampered subject before anything is shown or sealed
+[mutation 09:41:09] M241 KILLED   (232/424, 113s) C11-C14 trusted CP-B binding C11: seals only with the trusted key and the exact owner phrase; forged/legacy/expired/revoked never pass
+[mutation 09:41:43] M242 KILLED   (233/424, 86s) C11-C14 trusted CP-B binding C11: seals only with the trusted key and the exact owner phrase; forged/legacy/expired/revoked never pass
+[mutation 09:41:47] M243 KILLED   (234/424, 37s) CP-C inbox: bounds, dedup and ledger select leaves junk untouched (no pending quota) and offerUnfinished re-offers an unfinished selected request (review P2-2)
+[mutation 09:42:18] M244 KILLED   (235/424, 34s) CP-C inbox: bounds, dedup and ledger select leaves junk untouched (no pending quota) and offerUnfinished re-offers an unfinished selected request (review P2-2)
+[mutation 09:43:20] M245 KILLED   (236/424, 93s) C21-C25 executor integration (live executor over fixture, gate intact) C25: a pinned fixture executor cannot be switched to live mode after construction (review P3-5)
+[mutation 09:44:23] M246 KILLED   (237/424, 125s) C11-C14 trusted CP-B binding C09/C11: after an approved key rotation the old binding no longer counts and the approval can be bound again (review P2-7)
+[mutation 09:44:35] M72 KILLED   (238/424, 75s) A2-T02 backup/restore covers research tables and staged/exported research artifacts A2-T02 transfer bundle: research rows + _research files restored byte-identical; logical digest equal
+[mutation 09:45:40] M73 KILLED   (239/424, 76s) A2 review fixes R2-01 cancelled import commit releases the file: import REJECTED (CANCELLED), the same bytes can be re-imported
+[mutation 09:45:49] M74 KILLED   (240/424, 73s) A2 review fixes R2-02 header/file-level errors reject the batch even with VALID_ROWS_ONLY (duplicate views column)
+[mutation 09:46:31] M75 KILLED   (241/424, 51s) A2 review fixes R2-03 a corrected snapshot (same video + observedAt, different values) is reported, never silently dropped
+[mutation 09:46:37] M76 KILLED   (242/424, 48s) A2 review fixes R2-04 an agent cannot silently supersede an owner-reviewed candidate
+[mutation 09:47:07] M77 KILLED   (243/424, 36s) A2 review fixes R2-05 scoring at an old cutoff uses the revision that existed then (deterministic replay)
+[mutation 09:47:09] M78 KILLED   (244/424, 32s) A2 review fixes R2-06/R2-07 SSRF: hex NAT64, 6to4, IPv4-compatible, SIIT, Teredo blocked; DNS hook refuses loopback answers
+[mutation 09:47:39] M79 KILLED   (245/424, 31s) A2 review fixes R2-06/R2-07 SSRF: hex NAT64, 6to4, IPv4-compatible, SIIT, Teredo blocked; DNS hook refuses loopback answers
+[mutation 09:47:41] M80 KILLED   (246/424, 32s) A2-T03/T16/T17 scope, jobs, permissions A2-T17 agents/MCP: read and propose only; import, commit, run, review, public-read and job actions are owner-only
+[mutation 09:48:12] M247 KILLED   (247/424, 33s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) pause, revoke (binding or plan), newer plan version, missed slot, expiry and a forged binding row all block before the network
+[mutation 09:48:13] M248 KILLED   (248/424, 32s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) pause, revoke (binding or plan), newer plan version, missed slot, expiry and a forged binding row all block before the network
+[mutation 09:48:45] M249 KILLED   (249/424, 33s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) a missed slot is HELD (never published late) and the binding expires with the slot day
+[mutation 09:48:46] M250 KILLED   (250/424, 33s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) human playback is required first; the binding phrase is exact; a slot binds once and an artifact never moves to another slot
+[mutation 09:49:20] M251 KILLED   (251/424, 35s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) human playback is required first; the binding phrase is exact; a slot binds once and an artifact never moves to another slot
+[mutation 09:49:22] M252 KILLED   (252/424, 35s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) refuses agent-minted authority and every tampered, replayed or out-of-scope submission
+[mutation 09:49:56] M253 KILLED   (253/424, 35s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) bounded batch contract: only listed bound slots, at most maxUploads, revocable; never unknown content
+[mutation 09:49:57] M254 KILLED   (254/424, 35s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) bounded batch contract: only listed bound slots, at most maxUploads, revocable; never unknown content
+[mutation 09:50:32] M255 KILLED   (255/424, 37s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) refuses agent-minted authority and every tampered, replayed or out-of-scope submission
+[mutation 09:50:34] M256 KILLED   (256/424, 36s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) inbox SLOT_RELEASE: a realistic submission fits the inbox limits, its master is ingested and verified; a tampered digest is rejected
+[mutation 09:51:04] M258 KILLED   (257/424, 30s) A7 S6 analytics retention without status reads the worker purges API values whose authorization re-check is 30+ days old: at startup, and again on its cadence
+[mutation 09:51:07] M257 KILLED   (258/424, 35s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) human playback is required first; the binding phrase is exact; a slot binds once and an artifact never moves to another slot
+[mutation 09:51:34] M259 KILLED   (259/424, 30s) A7 S6 analytics retention without status reads the worker purges API values whose authorization re-check is 30+ days old: at startup, and again on its cadence
+[mutation 09:51:41] M260 KILLED   (260/424, 34s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) a HOLD slot of an approved plan without an A3 block is never bindable, nor listable in a batch
+[mutation 09:52:09] M261 KILLED   (261/424, 34s) A7 live agents in the production queue a LIVE agent set on the queue gets the exact owner-visible input; its bundle is NATIVE_AGENT and compiled by the V2 scene compiler
+[mutation 09:52:15] M262 KILLED   (262/424, 33s) A7 live agents in the production queue a LIVE agent set on the queue gets the exact owner-visible input; its bundle is NATIVE_AGENT and compiled by the V2 scene compiler
+[mutation 09:52:45] M263 KILLED   (263/424, 36s) A7 live agents in the production queue CLI wiring: providers, approvals and the dry-run digests are strict and make no call
+[mutation 09:52:52] M264 KILLED   (264/424, 37s) A7 live agents in the production queue a LIVE agent set on the queue gets the exact owner-visible input; its bundle is NATIVE_AGENT and compiled by the V2 scene compiler
+[mutation 09:53:38] M265 KILLED   (265/424, 53s) A7 live agents in the production queue a brief reaches the agent; claimIds must be brief facts; a bundle citing a source outside the brief is BLOCKED
+[mutation 09:53:41] M266 KILLED   (266/424, 49s) A7 live agents in the production queue a brief reaches the agent; claimIds must be brief facts; a bundle citing a source outside the brief is BLOCKED
+[mutation 09:54:25] M267 KILLED   (267/424, 46s) A7 live agents in the production queue a free-text speaker naming exactly one Kokoro voice compiles to that id (lineage records it); ambiguous text still fails the engine check
+[mutation 09:54:27] M268 KILLED   (268/424, 45s) A7 live agents in the production queue a free-text speaker naming exactly one Kokoro voice compiles to that id (lineage records it); ambiguous text still fails the engine check
+[mutation 09:55:02] M269 KILLED   (269/424, 37s) voice timing audit (A7 RCA F4) flags a line that runs into the next line (VIDEO_01 shape) and stays clean when lines fit
+[mutation 09:55:05] M270 KILLED   (270/424, 38s) voice timing audit (A7 RCA F4) never assumes an unmatched line is fine, and refuses a missing audit for a voiced render
+[mutation 09:55:51] M271 KILLED   (271/424, 48s) voice timing audit (A7 RCA F4) flags a TTS job voiced by another speaker (a single AAC track does not prove one narrator)
+[mutation 09:55:53] M272 KILLED   (272/424, 47s) voice timing audit (A7 RCA F4) TECH_QA fails a technically perfect master whose narration overlaps
+[mutation 09:56:31] M273 KILLED   (273/424, 40s) voice timing audit (A7 RCA F4) sorts lines by time before comparing neighbours
+[mutation 09:57:17] M274 KILLED   (274/424, 84s) A7 audio-first production (P0-1) measures every line once, retimes the long beat, renders on the measured stems and passes the narration audit
+[mutation 09:57:52] M275 KILLED   (275/424, 80s) A7 audio-first production (P0-1) a TTS that voiced another speaker is refused (one narrator per video)
+[mutation 09:58:32] M276 KILLED   (276/424, 75s) A7 audio-first production (P0-1) a failed local TTS blocks the storyboard (no render); a timeout is retryable
+[mutation 09:59:04] M277 KILLED   (277/424, 72s) A7 audio-first production (P0-1) a measured stem changed after the storyboard blocks the re-render (redo STORYBOARD to measure again)
+[mutation 09:59:53] M278 KILLED   (278/424, 80s) A7 audio-first production (P0-1) an engine that cannot measure narration blocks the storyboard
+[mutation 10:00:27] M279 KILLED   (279/424, 82s) A7 audio-first production (P0-1) measures every line once, retimes the long beat, renders on the measured stems and passes the narration audit
+[mutation 10:00:36] M280 KILLED   (280/424, 43s) audio-first integrity (A7 P0-1/P0-2) maps line i to measured stem i and flags a render stem whose bytes or length differ
+[mutation 10:01:22] M281 KILLED   (281/424, 54s) audio-first integrity (A7 P0-1/P0-2) maps line i to measured stem i and flags a render stem whose bytes or length differ
+[mutation 10:01:34] M282 KILLED   (282/424, 58s) audio-first integrity (A7 P0-1/P0-2) flags captions that flash, race or sit in silence, and accepts captions over speech
+[mutation 10:02:11] M283 KILLED   (283/424, 49s) audio-first integrity (A7 P0-1/P0-2) flags a loud SFX inside narration and music above the voice bed; quiet ones pass
+[mutation 10:02:21] M284 KILLED   (284/424, 46s) captions and spoken text in the compiler (A7 P0-2) speaks `say` but captions `text`; audio.json carries say only when it differs
+[mutation 10:02:55] M285 KILLED   (285/424, 44s) captions and spoken text in the compiler (A7 P0-2) merges a one-word orphan chunk into its neighbour (previous, else next)
+[mutation 10:03:06] M286 KILLED   (286/424, 45s) A7 P0-3 brand canvas and caption band puts every shot on the profile brand canvas (no palette rotation) and records the style in the lineage
+[mutation 10:03:42] M287 KILLED   (287/424, 46s) A7 P0-3 brand canvas and caption band places captions inside the band and scales (never clips) the shot stage above it
+[mutation 10:03:50] M288 KILLED   (288/424, 43s) A7 P0-3 brand canvas and caption band places captions inside the band and scales (never clips) the shot stage above it
+[mutation 10:04:20] M289 KILLED   (289/424, 38s) A7 P0-3 brand canvas and caption band creative QA checks the brand canvas instead of rewarding palette variety
+[mutation 10:05:07] M290 KILLED   (290/424, 77s) A7 audio-first production (P0-1) compiles agent shots on the profile brand canvas and caption band; a brand change re-runs the storyboard only
+[mutation 10:05:29] M292 KILLED   (291/424, 69s) A7 audio-first production (P0-1) compiles agent shots on the profile brand canvas and caption band; a brand change re-runs the storyboard only
+[mutation 10:06:32] M293 KILLED   (292/424, 84s) A7 pre-render creative gate in the queue (P0-4) blocks a one-card-per-beat bundle before any TTS or render, and leaves the gate report for the owner
+[mutation 10:07:03] M294 KILLED   (293/424, 94s) A7 pre-render creative gate in the queue (P0-4) the measured scene is gated again: narration too fast for readable captions blocks after TTS, before the render
+[mutation 10:07:17] M295 KILLED   (294/424, 45s) A7 P0-4 pre-render creative gate blocks the VIDEO_01 shape: one text card per beat (no shots), mostly cards, a run of one shot type
+[mutation 10:07:45] M296 KILLED   (295/424, 41s) A7 P0-4 pre-render creative gate blocks the VIDEO_01 shape: one text card per beat (no shots), mostly cards, a run of one shot type
+[mutation 10:07:57] M297 KILLED   (296/424, 40s) A7 P0-4 pre-render creative gate passes the A6 V2 shot scene (proof backed by a cleared demo receipt) and records guideline notes
+[mutation 10:08:23] M298 KILLED   (297/424, 37s) A7 P0-4 pre-render creative gate a caption-display miss that the pacing QA only warns about is a hard failure before the render
+[mutation 10:08:37] M299 KILLED   (298/424, 40s) A7 P0-4 pre-render creative gate words: the guideline exempts checklist/endcard (role exception), the hard ceiling does not
+[mutation 10:09:04] M300 KILLED   (299/424, 41s) A7 P0-4 pre-render creative gate words: the guideline exempts checklist/endcard (role exception), the hard ceiling does not
+[mutation 10:09:42] M302 KILLED   (300/424, 37s) post-render creative QA (A7 P0-5) a blank shot is a final FAIL; a clean render only reaches "human playback required"; no review is NOT_MEASURED
+[mutation 10:10:00] M301 KILLED   (301/424, 82s) A7 pre-render creative gate in the queue (P0-4) blocks a one-card-per-beat bundle before any TTS or render, and leaves the gate report for the owner
+[mutation 10:11:13] M303 KILLED   (302/424, 90s) A7 post-render automated creative QA (P0-5) an automated FAIL (a blank shot) is final: a later human PASS cannot release that master
+[mutation 10:11:33] M304 KILLED   (303/424, 92s) A7 post-render automated creative QA (P0-5) an automated FAIL (a blank shot) is final: a later human PASS cannot release that master
+[mutation 10:12:18] M305 KILLED   (304/424, 65s) post-render creative QA (A7 P0-5) samples every shot (midpoint) plus the hook, each cut and the last frame
+[mutation 10:12:59] M307 KILLED   (305/424, 41s) post-render creative QA (A7 P0-5) a split or icon scene that shows only labels counts as a text card (VIDEO_01 cards); icons or real data do not
+[mutation 10:13:14] M306 KILLED   (306/424, 101s) A7 post-render automated creative QA (P0-5) reviews the rendered master: contact sheet of every shot + risk frames; a pass still needs the owner playback
+[mutation 10:13:38] M308 KILLED   (307/424, 39s) post-render creative QA (A7 P0-5) a blank shot is a final FAIL; a clean render only reaches "human playback required"; no review is NOT_MEASURED
+[mutation 10:14:18] M309 KILLED   (308/424, 63s) A7 S4 agent bundle contract the example shown to agents is a valid bundle; prompt v2 carries the rules, the example and the profile digest
+[mutation 10:14:46] M310 KILLED   (309/424, 67s) A7 S4 agent bundle contract the example shown to agents is a valid bundle; prompt v2 carries the rules, the example and the profile digest
+[mutation 10:15:39] M311 KILLED   (310/424, 80s) A7 P0-7 brief artefact requirement a brief with nothing demonstrable is HELD before any agent call; naming an artefact lets it start
+[mutation 10:16:06] M312 KILLED   (311/424, 80s) A7 P0-7 brief artefact requirement a brief with nothing demonstrable is HELD before any agent call; naming an artefact lets it start
+[mutation 10:16:24] M313 KILLED   (312/424, 45s) A7 step 6: beats follow the measured narration trims a beat to its line plus at most MAX_PAUSE_SEC of silence
+[mutation 10:16:57] M314 KILLED   (313/424, 49s) A7 step 6: beats follow the measured narration never goes below the 30 s floor: trimmed beats get time back in proportion to what they lost
+[mutation 10:17:27] M315 KILLED   (314/424, 63s) A7 step 6: beats follow the measured narration a lengthened beat stays lengthened when the floor gives time back to the others
+[mutation 10:18:15] M316 KILLED   (315/424, 78s) A7 step 6: recorded proof keeps its planned time a voice_compare or terminal_replay beat is never trimmed to its short narration (the samples and replay need the time)
+[mutation 10:18:37] M317 KILLED   (316/424, 69s) A7 step 6: beats follow the measured narration a trimmed beat keeps the minimum time of its shots (a checklist needs 2.5 s)
+[mutation 10:19:18] M318 KILLED   (317/424, 63s) A7 step 6: caption chunks break at phrases a full chunk breaks after its last comma (VIDEO_01-style "drawn by code, not")
+[mutation 10:19:31] M319 KILLED   (318/424, 53s) A7 step 6: caption chunks break at phrases without a comma it never ends on a weak word
+[mutation 10:19:58] M320 KILLED   (319/424, 39s) A7 P0-3 brand canvas and caption band places captions inside the band and scales (never clips) the shot stage above it
+[mutation 10:20:16] M321 KILLED   (320/424, 45s) A7 step 6: brand tokens without a palette derives a visible surface, border and muted text from background and text
+[mutation 10:21:06] M322 KILLED   (321/424, 67s) A7 P0-3 brand canvas and caption band puts every shot on the profile brand canvas (no palette rotation) and records the style in the lineage
+[mutation 10:21:38] M323 KILLED   (322/424, 80s) A7 P1 contracts: typed payloads a typed shot needs its own payload and no other
+[mutation 10:22:42] M324 KILLED   (323/424, 95s) A7 P1 contracts: typed payloads a typed shot needs its own payload and no other
+[mutation 10:22:58] M325 KILLED   (324/424, 80s) A7 P1 contracts: typed payloads numbers on screen cite facts that a claim already cites
+[mutation 10:23:26] M326 KILLED   (325/424, 44s) A7 P1 contracts: typed payloads a highlight points at a real code line; code lines are printable, untabbed and short
+[mutation 10:23:42] M327 KILLED   (326/424, 44s) A7 P1 contracts: typed payloads a highlight points at a real code line; code lines are printable, untabbed and short
+[mutation 10:24:16] M328 KILLED   (327/424, 49s) A7 P1 compile: inputs are checked, never trusted a picture whose bytes do not match its hash is refused
+[mutation 10:24:31] M329 KILLED   (328/424, 48s) A7 P1 compile: inputs are checked, never trusted a screen_capture cannot show a stock image, and an image shot cannot pass off a capture
+[mutation 10:25:06] M330 KILLED   (329/424, 50s) A7 P1 compile: inputs are checked, never trusted a shot naming an artefact that was not supplied is refused
+[mutation 10:25:19] M331 KILLED   (330/424, 48s) A7 P1 compile: every primitive text cards count as text; pictures and real proof do not
+[mutation 10:25:55] M332 KILLED   (331/424, 48s) A7 P1 compile: every primitive text cards count as text; pictures and real proof do not
+[mutation 10:26:12] M333 KILLED   (332/424, 53s) A7 P1 compile: every primitive pictures ship as hashed scene assets (engine allowlist: assets/), preloaded by id
+[mutation 10:27:09] M334 KILLED   (333/424, 75s) A7 P1 compile: every primitive sources and credits from the inputs are on the page; agent text stays data
+[mutation 10:27:25] M335 KILLED   (334/424, 73s) A7 P1 compile: every primitive data primitives change inside the shot (events); a zoom on a picture is not an event (A5); the hero opens the hook
+[mutation 10:28:08] M336 KILLED   (335/424, 58s) A7 P1 scene inputs: resolve blocks a receipt that is not CLEARED, of the wrong kind, or about another file
+[mutation 10:28:18] M337 KILLED   (336/424, 53s) A7 P1 scene inputs: resolve blocks a receipt that is not CLEARED, of the wrong kind, or about another file
+[mutation 10:29:19] M338 KILLED   (337/424, 70s) A7 P1 scene inputs: resolve blocks a receipt that is not CLEARED, of the wrong kind, or about another file
+[mutation 10:29:39] M339 KILLED   (338/424, 80s) A7 P1 scene inputs: resolve blocks a file whose bytes no longer match (the name is not trusted) and a file that is not an image
+[mutation 10:30:16] M340 KILLED   (339/424, 57s) A7 P1 scene inputs: resolve code lines must be in the file, verbatim and in order; credential-looking lines are refused
+[mutation 10:30:33] M341 KILLED   (340/424, 54s) A7 P1 scene inputs: resolve blocks a file whose bytes no longer match (the name is not trusted) and a file that is not an image
+[mutation 10:31:15] M342 KILLED   (341/424, 59s) A7 P1 scene inputs: resolve blocks an artefact the brief does not list, a kind the shot cannot show, and a missing receipt or hash
+[mutation 10:31:39] M343 KILLED   (342/424, 65s) A7 P1 scene inputs: resolve code lines must be in the file, verbatim and in order; credential-looking lines are refused
+[mutation 10:32:36] M344 KILLED   (343/424, 78s) A7 P1 scene inputs: resolve the agent sees only verified, redacted, short printable lines of hashed CODE_FILE artefacts
+[mutation 10:33:19] M345 KILLED   (344/424, 99s) A7 P1 scene inputs: content-addressed and sniffed a second file with the same hash prefix makes the lookup ambiguous (refused, never picked)
+[mutation 10:34:26] M346 KILLED   (345/424, 109s) A7 P1 director pack fails closed on a tampered, missing, linked or unlisted pack file
+[mutation 10:34:54] M347 KILLED   (346/424, 94s) A7 P1 director pack fails closed on a tampered, missing, linked or unlisted pack file
+[mutation 10:36:04] M348 KILLED   (347/424, 98s) A7 P1 director pack stays within budget by dropping from the tail, deterministically; the digest pins version, budget and files
+[mutation 10:36:29] M349 KILLED   (348/424, 94s) A7 P1 scene inputs in the queue a brief with only a licensed image is still HELD (an image illustrates; it demonstrates nothing)
+[mutation 10:37:03] M350 KILLED   (349/424, 59s) A7 P1 scene inputs in the queue renders real code and the hashed capture; the receipts are used; the manifest maps each file to its shots
+[mutation 10:37:44] M351 KILLED   (350/424, 74s) A7 P1 scene inputs in the queue renders real code and the hashed capture; the receipts are used; the manifest maps each file to its shots
+[mutation 10:38:22] M352 KILLED   (351/424, 78s) A7 P1 scene inputs in the queue renders real code and the hashed capture; the receipts are used; the manifest maps each file to its shots
+[mutation 10:39:02] M353 KILLED   (352/424, 78s) A7 P1 scene inputs in the queue the agent input carries the selected, pinned director pack and the verified code lines, under the cap
+[mutation 10:39:40] M354 KILLED   (353/424, 78s) A7 P1 scene inputs in the queue the agent input carries the selected, pinned director pack and the verified code lines, under the cap
+[mutation 10:40:07] M355 KILLED   (354/424, 65s) A7 P1 scene inputs in the queue the agent input carries the selected, pinned director pack and the verified code lines, under the cap
+[mutation 10:40:21] M356 KILLED   (355/424, 40s) A7 hero compositions: the code on screen is the code that runs a scene with a hero inlines heroes.js verbatim and records its sha256; a scene without one does not
+[mutation 10:41:00] M357 KILLED   (356/424, 52s) A7 hero compositions: the code on screen is the code that runs a scene with a hero inlines heroes.js verbatim and records its sha256; a scene without one does not
+[mutation 10:41:18] M358 KILLED   (357/424, 57s) A7 P1 contracts: typed payloads a chart highlight points at a real point
+[mutation 10:41:40] M359 KILLED   (358/424, 40s) A7 step 8 fixes: what the feasibility render showed the chart accents the chosen point (default: the last); the other bars are visible grey, not the card colour
+[mutation 10:41:52] M360 KILLED   (359/424, 34s) A7 step 8 fixes: what the feasibility render showed the chart accents the chosen point (default: the last); the other bars are visible grey, not the card colour
+[mutation 10:42:54] M361 KILLED   (360/424, 74s) A7 step 8 fixes: what the feasibility render showed a picture is shown whole at its own aspect ratio, and the frame bar makes no claim the credit does not
+[mutation 10:43:31] M362 KILLED   (361/424, 98s) A7 step 8 fixes: what the feasibility render showed a picture is shown whole at its own aspect ratio, and the frame bar makes no claim the credit does not
+[mutation 10:44:26] M363 KILLED   (362/424, 91s) A7 P1 scene inputs: resolve a picture carries its pixel size from the header; a tracking pixel or an unreadable header is refused
+[mutation 10:44:47] M364 KILLED   (363/424, 76s) A7 P1 scene inputs: resolve a picture carries its pixel size from the header; a tracking pixel or an unreadable header is refused
+[mutation 10:45:17] M365 KILLED   (364/424, 51s) A7 P1 scene inputs: resolve a picture carries its pixel size from the header; a tracking pixel or an unreadable header is refused
+[mutation 10:45:42] M366 KILLED   (365/424, 55s) A7 P1 scene inputs: resolve resolves code and a capture, with credits, fact sources and an asset manifest (source, hash, rights, shots)
+[mutation 10:46:07] M367 KILLED   (366/424, 48s) A7 P1 scene inputs: resolve the credit says how a local capture was made, and only a licensed one credits its licence
+[mutation 10:46:21] M368 KILLED   (367/424, 39s) A7 P1 scene inputs: resolve fact sources are host plus date (a non-URL source is cut at a word boundary, never mid-word, never fetched)
+[mutation 10:46:44] M369 KILLED   (368/424, 37s) A7 step 8 fixes: what the feasibility render showed code_to_motion fits its canvas: nothing is cut, the ring and the bars never overlap, and the hook ring stays large
+[mutation 10:46:58] M370 KILLED   (369/424, 37s) A7 step 8 fixes: what the feasibility render showed code_to_motion fits its canvas: nothing is cut, the ring and the bars never overlap, and the hook ring stays large
+[mutation 10:47:31] M371 KILLED   (370/424, 47s) A7 frame capture helpers a crop is W:H:X:Y in pixels within bounds; anything else (including shell text) is refused
+[mutation 11:06:43] M372 TIMEOUT  (371/424, 1184s) deadline 240s exceeded; process tree killed
+[mutation 11:07:07] M373 TIMEOUT  (372/424, 1175s) typecheck failed: 
+[mutation 11:08:44] M374 KILLED   (373/424, 120s) R1-T08 Claude CLI LIVE adapter: approval, billing and tool scope fail closed refused calls never spawn; an approved call runs once in a fresh empty dir with an allowlisted env and empty tools
+[mutation 11:08:51] M375 KILLED   (374/424, 103s) A7 Benchmark 01b QA fixes: what the first live render showed a zoomed picture is framed around its focus, clamped so the picture always fills the frame
+[mutation 11:09:24] M376 KILLED   (375/424, 39s) A7 Benchmark 01b QA fixes: what the first live render showed the 'still' camera keeps a slow push, so a finished counter is not a frozen frame
+[mutation 11:09:27] M377 KILLED   (376/424, 36s) A7 Benchmark 01b QA fixes: what the first live render showed the hero code panel never shrinks; a worded hero gets a shorter canvas; stage children are measured, never squeezed
+[mutation 11:09:59] M378 KILLED   (377/424, 35s) A7 Benchmark 01b QA fixes: what the first live render showed the hero code panel never shrinks; a worded hero gets a shorter canvas; stage children are measured, never squeezed
+[mutation 11:10:02] M379 KILLED   (378/424, 35s) R1-T08 Claude CLI LIVE adapter: approval, billing and tool scope fail closed refused calls never spawn; an approved call runs once in a fresh empty dir with an allowlisted env and empty tools
+[mutation 11:10:33] M380 KILLED   (379/424, 34s) A7 Benchmark 01b QA fixes: what the first live render showed chart values keep a space before a word unit ('624 frames'), none before % or a degree sign
+[mutation 11:10:35] M381 KILLED   (380/424, 32s) A7 01b4 hero code_swarm: a 3D point swarm whose five on-screen lines are the code that runs frame 0 is already the formed knot (no blank intro), every point is on the canvas, and the same seed draws the same frame
+[mutation 11:11:13] M382 KILLED   (381/424, 39s) A7 01b4 hero code_swarm: a 3D point swarm whose five on-screen lines are the code that runs a code_swarm hero compiles into the scene with a tall canvas and a whoosh when the word re-forms
+[mutation 11:11:15] M383 KILLED   (382/424, 39s) A7 01b4 hero code_swarm: a 3D point swarm whose five on-screen lines are the code that runs a code_swarm hero compiles into the scene with a tall canvas and a whoosh when the word re-forms
+[mutation 11:11:51] M384 KILLED   (383/424, 38s) A7 01b4 hero code_swarm: a 3D point swarm whose five on-screen lines are the code that runs a code_swarm hero compiles into the scene with a tall canvas and a whoosh when the word re-forms
+[mutation 11:11:59] M385 KILLED   (384/424, 44s) A5-T04/T25 publishing interfaces CLI parity: policy, manifest, playback, approve, queue, dry-run (never dispatches), manual export, revoke
+[mutation 11:12:27] M386 KILLED   (385/424, 35s) A7 Benchmark 01b QA fixes: what the first live render showed a fade or zoom goes through the background: the outgoing shot is gone before the incoming text is readable (01b4: "0.0 seconds" over "Honest limits")
+[mutation 11:12:35] M387 KILLED   (386/424, 36s) A7 Benchmark 01b QA fixes: what the first live render showed a fade or zoom goes through the background: the outgoing shot is gone before the incoming text is readable (01b4: "0.0 seconds" over "Honest limits")
+[mutation 11:12:59] M388 KILLED   (387/424, 31s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 11:13:07] M389 KILLED   (388/424, 32s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 11:13:31] M390 KILLED   (389/424, 32s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 11:13:40] M391 KILLED   (390/424, 33s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 11:14:05] M392 KILLED   (391/424, 33s) A7 P1 director pack selects by format, artefact kinds and demo; proof the brief cannot supply is not taught
+[mutation 11:14:18] M393 KILLED   (392/424, 38s) A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason
+[mutation 11:14:43] M394 KILLED   (393/424, 38s) A7-24 learning from real slot-mapped videos pillar decisions from REAL values: KEEP_MORE / DEPRIORITIZE vs the cohort, unmapped videos are listed and never counted
+[mutation 11:14:57] M395 KILLED   (394/424, 38s) A7-24 learning from real slot-mapped videos settle rule from the PUBLIC date only: public 3 days ago or not public yet is NOT_SETTLED; CLI is read-only
+[mutation 11:15:22] M396 KILLED   (395/424, 39s) A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never "connected")
+[mutation 11:15:35] M397 KILLED   (396/424, 38s) A7-24 learning from real slot-mapped videos a later plan proposal (e.g. via MCP) cannot re-label videos: labels and version come from the sealed binding record
+[mutation 11:16:03] M398 KILLED   (397/424, 40s) A7-24 learning from real slot-mapped videos a later plan proposal (e.g. via MCP) cannot re-label videos: labels and version come from the sealed binding record
+[mutation 11:16:16] M399 KILLED   (398/424, 40s) A7-24 learning from real slot-mapped videos settle rule from the PUBLIC date only: public 3 days ago or not public yet is NOT_SETTLED; CLI is read-only
+[mutation 11:16:41] M400 KILLED   (399/424, 38s) A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason
+[mutation 11:16:55] M401 KILLED   (400/424, 39s) A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason
+[mutation 11:17:21] M402 KILLED   (401/424, 40s) A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason
+[mutation 11:17:34] M403 INVALID  (402/424, 39s) tests failed only with non-assertion errors (not counted as a kill): TypeError: Cannot read properties of null (reading 'scope') | at read (C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M403-TZyv2Y/packages/service/src/service.ts:565:
+[mutation 11:18:00] M404 KILLED   (403/424, 38s) A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never "connected")
+[mutation 11:18:13] M405 KILLED   (404/424, 38s) A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason
+[mutation 11:18:38] M406 KILLED   (405/424, 38s) A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason
+[mutation 11:18:55] M407 SURVIVED (406/424, 42s) all 10 targeted tests passed
+[mutation 11:19:21] M408 KILLED   (407/424, 43s) A7 S5 plan-slot dispatcher (publisher DB, fixture remote) bound slot -> owner phrase -> ONE private upload via the general dispatcher, read back; never twice; global flag stays false
+[mutation 11:19:27] M409 KILLED   (408/424, 32s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 11:19:53] M410 KILLED   (409/424, 32s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 11:20:00] M411 KILLED   (410/424, 32s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 11:20:26] M412 KILLED   (411/424, 33s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 11:20:34] M413 KILLED   (412/424, 35s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 11:21:02] M414 KILLED   (413/424, 36s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 11:21:10] M415 KILLED   (414/424, 36s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 11:21:59] M416 KILLED   (415/424, 57s) A7-24 learning from real slot-mapped videos settle rule from the PUBLIC date only: public 3 days ago or not public yet is NOT_SETTLED; CLI is read-only
+[mutation 11:22:02] M417 KILLED   (416/424, 51s) A7 step 6: beats follow the measured narration a trimmed beat keeps the minimum time of its shots (a checklist needs 2.5 s)
+[mutation 11:22:38] M418 KILLED   (417/424, 39s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 11:22:41] M419 KILLED   (418/424, 38s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 11:23:29] M420 KILLED   (419/424, 50s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 11:23:32] M421 KILLED   (420/424, 50s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 11:24:12] M422 KILLED   (421/424, 43s) A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped "no AI" fails the gate; scoped wording passes
+[mutation 11:24:16] M423 KILLED   (422/424, 44s) A7 01b4 hero code_swarm: a 3D point swarm whose five on-screen lines are the code that runs a code_swarm shot PLANNED shorter than its word needs fails the gate (re-review); the timing is read from heroes.js
+[mutation 11:24:52] M424 KILLED   (423/424, 40s) A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason
+[mutation 11:24:54] M425 KILLED   (424/424, 38s) A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never "connected")
+[mutation 11:25:01] A0: running spikes/mutation/run-mutations.mjs unmodified (sequential, ~6 min)
+[mutation 11:29:39] A0: killed 21/21, survived 0, notRun 0
+[mutation 11:29:40] A1: selected 424 executed 424 killed 419 survived 2 invalid 1 timeout 2 infra 0
+[mutation 11:29:40] integrity: OK
+[mutation 11:29:40] wrote docs\wr-01\a7\evidence\mutation-final\a7-final.json and .md

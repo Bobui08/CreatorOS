@@ -1,0 +1,14 @@
+WR-01.A7 S15 release reproducibility (agent builds, non-elevated, scripts/native-boundary/r1/build-release.ps1)
+commit 404d85004bf5128889c65a3df332ea72a16fbaf7  tree 7db8cc99a362a4b3ef3c865c981229b978eb4105
+lockfile-sha256 58c9cea0605b3078ae61e37a6b0a98e157c0e790e6aa27c5f927f0c5ea31d468
+build A  .tmp/wr-release/<commit>    digest d2e487e67891a134624e47c713acb5377ac0f00dba5f9ca58cb7431e15665e9c   (the one the owner installs)
+build B  .tmp/wr-release-b/<commit>  digest af1a1c1f652a7046bc0235711725429ad55be7f6e6a74e0fc7dfa5fc9035410b
+files: 39733 each; identical manifest lines: 39731/39733
+differing files (same pattern accepted in A5.R1 cp-a/a2-reproducibility.txt):
+  app/node_modules/.modules.yaml                  differs only in prunedAt (install time) and virtualStoreDir (absolute build path)
+  app/node_modules/.pnpm-workspace-state-v1.json  differs only in lastValidatedTimestamp and absolute build paths as keys
+source files referencing those two names outside pnpm itself: 0
+update-release.ps1 sha256 ae5e64e3f1c81c64c1bdea44543b833d92291e1146b9a9903c609c1fcd6b828a (unchanged since S14)
+pub-launcher.ps1   sha256 21fdc5555c71bdd76eab1f28172fb2cd1baa45a409dfcaf4aa27a34c6f60dca6 (unchanged since S14)
+Residual risk (unchanged from A5.R1): both builds ran as the agent user; the owner's Stage 2 re-hashes the staged copy.
+- 2026-12-08 owner D1 attempt 1: H.0 OK, then T.1 stopped (DirectoryNotFound): the one-paste path had '\404' turned into U+0104 by an escape in the generator. Nothing was changed (failure before T.1 install). Fixed, CRLF like S14, new sha256 eeea7f74...ad74; parse 0 errors; release paths exist; tool hash ae5e64e3 matches.

@@ -21,8 +21,8 @@ describe('A6 S5 learning rules (FIXTURE inputs: validates the engine, never live
   });
 
   it('unsettled, low-view and missing-metric videos are excluded with a reason (never counted as zero)', () => {
-    const r = learnFromVideos([v('n1', 'x', 70, { ageDays: 2 }), v('n2', 'x', 70, { values: { views: 12, averageViewPercentage: 70 } }), v('n3', 'x', undefined), v('ok', 'x', 70)]);
-    expect(r.excluded).toEqual([{ videoId: 'n1', reason: 'NOT_SETTLED' }, { videoId: 'n2', reason: 'BELOW_MIN_VIEWS' }, { videoId: 'n3', reason: 'METRIC_MISSING' }]);
+    const r = learnFromVideos([v('n1', 'x', 70, { ageDays: 2 }), v('n2', 'x', 70, { values: { views: 12, averageViewPercentage: 70 } }), v('n3', 'x', undefined), v('n4', 'x', 70, { values: { averageViewPercentage: 70 } }), v('ok', 'x', 70)]);
+    expect(r.excluded).toEqual([{ videoId: 'n1', reason: 'NOT_SETTLED' }, { videoId: 'n2', reason: 'BELOW_MIN_VIEWS' }, { videoId: 'n3', reason: 'METRIC_MISSING' }, { videoId: 'n4', reason: 'METRIC_MISSING' }]);
     expect(r.arms[0]).toMatchObject({ arm: 'x', counted: 1, decision: 'INSUFFICIENT_DATA' });
   });
 

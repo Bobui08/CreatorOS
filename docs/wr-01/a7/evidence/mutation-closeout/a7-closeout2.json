@@ -1,0 +1,3121 @@
+{
+  "schema": "wr.a1.mutation-report/1",
+  "task": "A1-T22",
+  "command": "node tests/mutation/run-mutations.ts --only M289,M295,M296,M297,M298,M299,M300,M302,M305,M308,M335,M388,M389,M390,M391,M393,M394,M395,M396,M397,M398,M399,M400,M401,M402,M403,M404,M405,M407,M408,M409,M410,M411,M412,M413,M414,M415,M418,M419,M420,M421,M422,M423,M424,M425,M426,M427,M428,M429,M430,M431,M432,M433,M434,M435,M436,M437,M438,M439,M440,M441,M442,M443,M444,M445,M446,M447,M448,M449,M450,M451,M452,M453,M454 --no-a0 --concurrency 2 --out .tmp/a7-01b/mut-closeout2 --report a7-closeout2",
+  "startedAt": "2026-12-09T16:11:46.079Z",
+  "finishedAt": "2026-12-09T16:39:19.351Z",
+  "durationMs": 1653272,
+  "host": {
+    "platform": "win32 10.0.26340",
+    "arch": "x64",
+    "hostname": "DESKTOP-HCELT23",
+    "cpus": 12,
+    "totalMemGb": 23.8,
+    "freeMemGbAtStart": 8.7
+  },
+  "node": "v24.15.0",
+  "gitHead": "404d85004bf5128889c65a3df332ea72a16fbaf7",
+  "gitHeadNote": "working tree differs from HEAD in 53 path(s) under packages/apps/tests (mutants ran against the working tree; the commit that adds this report contains it): apps/cli/src/main.ts, apps/cli/src/production-cmd.ts, apps/cli/src/publisher-cli.ts, apps/dashboard/src/views/Analytics.tsx, apps/dashboard/src/views/Production.tsx, apps/dashboard/src/views/Publishing.tsx, apps/mcp/src/server.ts, apps/server/src/http.ts, packages/analytics/src/learning.ts, packages/analytics/test/learning.test.ts, packages/contracts/src/production.ts, packages/production/src/agent-claude-cli.ts, packages/production/src/creative-qa.ts, packages/production/src/engine-lumreels.ts, packages/production/src/engine.ts, packages/production/src/fake-engine.ts, packages/production/src/index.ts, packages/production/src/proc.ts, packages/production/src/qa.ts, packages/production/src/scene-compiler.ts, packages/production/src/scene-shots.ts, packages/production/test/agent-claude-cli.test.ts, packages/production/test/scene-shots.test.ts, packages/publishing/src/a5/native/slot-release.ts, packages/publishing/test/a7-slot-dispatch.test.ts, packages/service/src/index.ts, packages/service/src/production-service.ts, packages/service/src/service.ts, packages/testing/src/index.ts, tests/e2e/production.spec.ts, tests/e2e/publishing.spec.ts, tests/integration/a7-creative-profile.test.ts, tests/integration/interfaces.test.ts, tests/integration/production-fixtures.ts, tests/integration/production.test.ts, tests/integration/publishing-a5-interfaces.test.ts, tests/integration/review-fixes.test.ts, tests/mutation/run-mutations.ts, packages/production/assets/hero/, packages/production/a",
+  "concurrency": 2,
+  "perMutantTimeoutMs": 240000,
+  "isolation": "per-mutant copy in os.tmpdir() excluding .git/.tmp/docs/spikes/node_modules; node_modules rebuilt with junctions to the original store, @wr/* re-pointed into the copy (verified by realpath before each run)",
+  "classificationRules": {
+    "KILLED": ">= 1 targeted test failed with an assertion failure (vitest JSON assertionResults)",
+    "SURVIVED": "all targeted tests passed",
+    "INVALID": "replacement did not apply exactly once, typecheck (tsc -p tsconfig.json) failed, test files failed to collect/load, or tests failed only with non-assertion errors",
+    "TIMEOUT": "per-mutant deadline 240s; process tree killed",
+    "INFRA": "harness/runner problem (no JSON report, copy failure)"
+  },
+  "baseline": {
+    "status": "PASS",
+    "files": [
+      "packages/production/test/p1-primitives.test.ts",
+      "packages/production/test/post-render-qa.test.ts",
+      "packages/production/test/scene-shots.test.ts",
+      "packages/publishing/test/a7-slot-dispatch.test.ts",
+      "tests/integration/a7-learning.test.ts"
+    ],
+    "typecheck": {
+      "ok": true,
+      "ms": 27824,
+      "errors": ""
+    },
+    "tests": {
+      "total": 78,
+      "passed": 78,
+      "failed": 0,
+      "skipped": 0
+    },
+    "perFileMs": {
+      "tests/integration/a7-learning.test.ts": 1997,
+      "packages/production/test/p1-primitives.test.ts": 2540,
+      "packages/production/test/post-render-qa.test.ts": 71,
+      "packages/production/test/scene-shots.test.ts": 719,
+      "packages/publishing/test/a7-slot-dispatch.test.ts": 17567
+    },
+    "failures": [],
+    "ms": 26355,
+    "cleanup": null
+  },
+  "a1": {
+    "summary": {
+      "selected": 74,
+      "executed": 74,
+      "killed": 73,
+      "survived": 0,
+      "invalid": 1,
+      "timeout": 0,
+      "infra": 0
+    },
+    "survivors": [],
+    "mutants": [
+      {
+        "id": "M289",
+        "guard": "a7-brand",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "creative QA passes a scene that is not on the brand canvas",
+        "search": "add('brand_canvas', lineage.style?.brand === true && pals.length === 1 && pals[0] === 'brand',",
+        "replace": "add('brand_canvas', true,",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-3 brand canvas and caption band creative QA checks the brand canvas instead of rewarding palette variety",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected 'PASS' to be 'FAIL' // Object.is equality | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M289-5XLi8C/packages/production/test/scene-shots.test.ts:240:37"
+        },
+        "failingTests": [
+          "A7 P0-3 brand canvas and caption band creative QA checks the brand canvas instead of rewarding palette variety"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 27483,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3395
+        },
+        "durationMs": 32135,
+        "cleanup": null
+      },
+      {
+        "id": "M295",
+        "guard": "a7-gate",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "a card slideshow (VIDEO_01) passes the gate",
+        "search": "  H('card_share', cardShare <= G.maxCardShare,",
+        "replace": "  H('card_share', cardShare <= 1,",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate blocks the VIDEO_01 shape: one text card per beat (no shots), mostly cards, a run of one shot type",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected { shots_present: 'FAIL', …(7) } to match object { shots_present: 'FAIL', …(3) } | (4 matching properties omitted from actual)"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate blocks the VIDEO_01 shape: one text card per beat (no shots), mostly cards, a run of one shot type"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 27247,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 4113
+        },
+        "durationMs": 32865,
+        "cleanup": null
+      },
+      {
+        "id": "M296",
+        "guard": "a7-gate",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "a one-card-per-beat V1 scene passes the gate",
+        "search": "  H('shots_present', v2,",
+        "replace": "  H('shots_present', true,",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate blocks the VIDEO_01 shape: one text card per beat (no shots), mostly cards, a run of one shot type",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected { shots_present: 'PASS', …(7) } to match object { shots_present: 'FAIL', …(3) } | (4 matching properties omitted from actual)"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate blocks the VIDEO_01 shape: one text card per beat (no shots), mostly cards, a run of one shot type"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 27244,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 5091
+        },
+        "durationMs": 34121,
+        "cleanup": null
+      },
+      {
+        "id": "M297",
+        "guard": "a7-gate",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "a claimed demonstration without a cleared demo receipt passes the gate",
+        "search": "  if (b.claimsDemonstration) fromQa('proof_coverage', 'claimsDemonstration');",
+        "replace": "",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "2 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 24,
+          "failed": 2,
+          "assertionFailures": 2,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate passes the A6 V2 shot scene (proof backed by a cleared demo receipt) and records guideline notes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected { shots_present: 'PASS', …(8) } to match object { shots_present: 'PASS', …(6) } | (3 matching properties omitted from actual)"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate passes the A6 V2 shot scene (proof backed by a cleared demo receipt) and records guideline notes",
+          "A7 P0-4 pre-render creative gate blocks a claimed demonstration without a cleared demo receipt (proof is a hard rule only when claimed)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 26691,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 6029
+        },
+        "durationMs": 34760,
+        "cleanup": null
+      },
+      {
+        "id": "M298",
+        "guard": "a7-gate",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "a hard rule that the pacing QA only warns about passes the gate",
+        "search": "if (c) hard.push({ ...c, status: c.status === 'WARN' ? 'FAIL' : c.status,",
+        "replace": "if (c) hard.push({ ...c, status: c.status,",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate a caption-display miss that the pacing QA only warns about is a hard failure before the render",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected 'WARN' to be 'FAIL' // Object.is equality | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M298-OWM7yj/packages/production/test/scene-shots.test.ts:363:41"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate a caption-display miss that the pacing QA only warns about is a hard failure before the render"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 65563,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11235
+        },
+        "durationMs": 79004,
+        "cleanup": null
+      },
+      {
+        "id": "M299",
+        "guard": "a7-gate",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "a wall of on-screen text passes the gate",
+        "search": "  H('words_on_screen_ceiling', maxWords <= G.maxWordsOnScreenHard,",
+        "replace": "  H('words_on_screen_ceiling', true,",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate words: the guideline exempts checklist/endcard (role exception), the hard ceiling does not",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected 'PASS' to be 'FAIL' // Object.is equality | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M299-aF71Vk/packages/production/test/scene-shots.test.ts:355:46"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate words: the guideline exempts checklist/endcard (role exception), the hard ceiling does not"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 72470,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 13547
+        },
+        "durationMs": 87892,
+        "cleanup": null
+      },
+      {
+        "id": "M300",
+        "guard": "a7-gate",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "the words guideline ignores the checklist/endcard role exception",
+        "search": "      guidelines.push({ ...c, status: w <= CREATIVE_LIMITS_V1.maxWordsPerShot ? 'PASS' : 'WARN', value: w,",
+        "replace": "      guidelines.push({ ...c, status: c.status === 'FAIL' ? 'WARN' : c.status, value: w,",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate words: the guideline exempts checklist/endcard (role exception), the hard ceiling does not",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected 'WARN' to be 'PASS' // Object.is equality | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M300-TxfPh8/packages/production/test/scene-shots.test.ts:352:78"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate words: the guideline exempts checklist/endcard (role exception), the hard ceiling does not"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 71773,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 8578
+        },
+        "durationMs": 88991,
+        "cleanup": null
+      },
+      {
+        "id": "M302",
+        "guard": "a7-post",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "a blank rendered shot passes the post-render QA",
+        "search": "status: unmeasured.length ? 'NOT_MEASURED' : blank.length ? 'FAIL' : 'PASS', value: blank.length,",
+        "replace": "status: unmeasured.length ? 'NOT_MEASURED' : 'PASS', value: blank.length,",
+        "targetTests": [
+          "packages/production/test/post-render-qa.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 5,
+          "passed": 4,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "post-render creative QA (A7 P0-5) a blank shot is a final FAIL; a clean render only reaches \"human playback required\"; no review is NOT_MEASURED",
+          "file": "production/test/post-render-qa.test.ts",
+          "message": "AssertionError: expected 'AUTO_CHECKS_PASSED_HUMAN_PLAYBACK_REQ…' to be 'FAIL' // Object.is equality | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M302-eI74jd/packages/production/test/post-render-qa.test.ts:46:25"
+        },
+        "failingTests": [
+          "post-render creative QA (A7 P0-5) a blank shot is a final FAIL; a clean render only reaches \"human playback required\"; no review is NOT_MEASURED"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 68830,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9555
+        },
+        "durationMs": 84273,
+        "cleanup": null
+      },
+      {
+        "id": "M305",
+        "guard": "a7-post",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "the contact sheet skips shots (fixed sampling instead of every shot)",
+        "search": "    pts.push({ t: r2((s.s + s.e) / 2), why: `shot ${k + 1} ${s.type} (mid)` });",
+        "replace": "    if (k === 0) pts.push({ t: r2((s.s + s.e) / 2), why: `shot ${k + 1} ${s.type} (mid)` });",
+        "targetTests": [
+          "packages/production/test/post-render-qa.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 5,
+          "passed": 3,
+          "failed": 2,
+          "assertionFailures": 1,
+          "errorFailures": 1,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "post-render creative QA (A7 P0-5) samples every shot (midpoint) plus the hook, each cut and the last frame",
+          "file": "production/test/post-render-qa.test.ts",
+          "message": "AssertionError: expected [ { t: 3.75, …(1) } ] to have a length of 4 but got 1 | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1862:20)"
+        },
+        "failingTests": [
+          "post-render creative QA (A7 P0-5) samples every shot (midpoint) plus the hook, each cut and the last frame",
+          "post-render creative QA (A7 P0-5) a blank shot is a final FAIL; a clean render only reaches \"human playback required\"; no review is NOT_MEASURED"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 69408,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10372
+        },
+        "durationMs": 85166,
+        "cleanup": null
+      },
+      {
+        "id": "M308",
+        "guard": "a7-post",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "an unreviewed master is reported as auto-checked",
+        "search": "  return { ...base, verdict: failed ? 'FAIL' : measured ? 'AUTO_CHECKS_PASSED_HUMAN_PLAYBACK_REQUIRED' : 'NOT_MEASURED_HUMAN_PLAYBACK_REQUIRED',",
+        "replace": "  return { ...base, verdict: failed ? 'FAIL' : 'AUTO_CHECKS_PASSED_HUMAN_PLAYBACK_REQUIRED',",
+        "targetTests": [
+          "packages/production/test/post-render-qa.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 5,
+          "passed": 4,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "post-render creative QA (A7 P0-5) a blank shot is a final FAIL; a clean render only reaches \"human playback required\"; no review is NOT_MEASURED",
+          "file": "production/test/post-render-qa.test.ts",
+          "message": "AssertionError: expected 'AUTO_CHECKS_PASSED_HUMAN_PLAYBACK_REQ…' to be 'NOT_MEASURED_HUMAN_PLAYBACK_REQUIRED' // Object.is equality | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M308-HicSBC/packages/production/test/post-render-qa.test.ts:50:26"
+        },
+        "failingTests": [
+          "post-render creative QA (A7 P0-5) a blank shot is a final FAIL; a clean render only reaches \"human playback required\"; no review is NOT_MEASURED"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 68725,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9480
+        },
+        "durationMs": 83094,
+        "cleanup": null
+      },
+      {
+        "id": "M335",
+        "guard": "a7-p1",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "a hero hook fails the frame-0 check (pictures cannot open)",
+        "search": "(first.words > 0 || first.icons > 0 || first.picture === true)",
+        "replace": "(first.words > 0 || first.icons > 0)",
+        "targetTests": [
+          "packages/production/test/p1-primitives.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 28,
+          "passed": 27,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P1 compile: every primitive data primitives change inside the shot (events); a zoom on a picture is not an event (A5); the hero opens the hook",
+          "file": "production/test/p1-primitives.test.ts",
+          "message": "AssertionError: expected 'FAIL' to be 'PASS' // Object.is equality | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M335-INMN50/packages/production/test/p1-primitives.test.ts:231:185"
+        },
+        "failingTests": [
+          "A7 P1 compile: every primitive data primitives change inside the shot (events); a zoom on a picture is not an event (A5); the hero opens the hook"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 64902,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 15768
+        },
+        "durationMs": 85159,
+        "cleanup": null
+      },
+      {
+        "id": "M388",
+        "guard": "a7-std",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "the honest-wording gate never fails (bare time headings and unscoped no-AI pass, B4 review)",
+        "search": "H('honest_wording', wp.length === 0,",
+        "replace": "H('honest_wording', true,",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected 'PASS' to be 'FAIL' // Object.is equality | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M388-I5EkkF/packages/production/test/scene-shots.test.ts:265:45"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 63201,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 7460
+        },
+        "durationMs": 74764,
+        "cleanup": null
+      },
+      {
+        "id": "M389",
+        "guard": "a7-std",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "a bare time in a heading is not flagged (Test render, 0.5 s)",
+        "search": "return TIME_IN_TEXT.test(t) && !LENGTH_ADJ.test(t) && !TIME_CONTEXT.test(t);",
+        "replace": "return false;",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected 'PASS' to be 'FAIL' // Object.is equality | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M389-BX8mIM/packages/production/test/scene-shots.test.ts:265:45"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 63729,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 4673
+        },
+        "durationMs": 72963,
+        "cleanup": null
+      },
+      {
+        "id": "M390",
+        "guard": "a7-std",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "an unscoped no-AI sentence is not flagged",
+        "search": "return !(NO_AI_SCOPE.test(clause) && !NOT_FRAMES.test(o.sentence));",
+        "replace": "return false;",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected 'PASS' to be 'FAIL' // Object.is equality | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M390-CnTRSc/packages/production/test/scene-shots.test.ts:270:45"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 60149,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 6926
+        },
+        "durationMs": 73338,
+        "cleanup": null
+      },
+      {
+        "id": "M391",
+        "guard": "a7-std",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "a time with its context word (length) is wrongly flagged",
+        "search": "long|length|lasts?|",
+        "replace": "",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected [ Array(1) ] to deeply equal [] | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M391-YpD5Uz/packages/production/test/scene-shots.test.ts:268:188"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 67240,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 7465
+        },
+        "durationMs": 79685,
+        "cleanup": null
+      },
+      {
+        "id": "M393",
+        "guard": "a7-learn",
+        "file": "packages/service/src/service.ts",
+        "desc": "a slot record whose file name does not match its content is accepted (forged mapping)",
+        "search": "if (!ok || f !== `youtube-video-slot.${ws}.${ch}.${str('planId')}.${str('slotId')}.json`) {",
+        "replace": "if (!ok) {",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected { …(6) } to deeply equal { …(7) } | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M393-RBJLBK/tests/integration/a7-learning.test.ts:103:23"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 64893,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 14255
+        },
+        "durationMs": 83135,
+        "cleanup": null
+      },
+      {
+        "id": "M394",
+        "guard": "a7-learn",
+        "file": "packages/service/src/service.ts",
+        "desc": "real slot-mapped values are labelled FIXTURE evidence",
+        "search": "source: 'API', cohort: { format: r.format } });",
+        "replace": "source: 'FIXTURE', cohort: { format: r.format } });",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "2 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 5,
+          "failed": 2,
+          "assertionFailures": 2,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos pillar decisions from REAL values: KEEP_MORE / DEPRIORITIZE vs the cohort, unmapped videos are listed and never counted",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected { version: 'wr.learning/2', …(13) } to match object { evidence: 'REAL', …(3) } | (28 matching properties omitted from actual)"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos pillar decisions from REAL values: KEEP_MORE / DEPRIORITIZE vs the cohort, unmapped videos are listed and never counted",
+          "A7-24 learning from real slot-mapped videos settle rule from the PUBLIC date only: public 3 days ago or not public yet is NOT_SETTLED; CLI is read-only"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 26348,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10209
+        },
+        "durationMs": 38687,
+        "cleanup": null
+      },
+      {
+        "id": "M395",
+        "guard": "a7-learn",
+        "file": "packages/service/src/service.ts",
+        "desc": "the settle rule is skipped (a 3-day-old video counts)",
+        "search": "ageDays: r.publicAt === null ? Number.NaN : Math.floor((nowMs - Date.parse(r.publicAt)) / 86_400_000),",
+        "replace": "ageDays: 30,",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos settle rule from the PUBLIC date only: public 3 days ago or not public yet is NOT_SETTLED; CLI is read-only",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected [] to deeply equal [ …(2) ] | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M395-mYfWBl/tests/integration/a7-learning.test.ts:214:26"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos settle rule from the PUBLIC date only: public 3 days ago or not public yet is NOT_SETTLED; CLI is read-only"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 25131,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10260
+        },
+        "durationMs": 37001,
+        "cleanup": null
+      },
+      {
+        "id": "M396",
+        "guard": "a7-learn",
+        "file": "packages/service/src/service.ts",
+        "desc": "the grant view passes the whole publisher file through (token or project number leak)",
+        "search": "        kind, state: identityVerified ? ('CONNECTED' as const) : ('CONNECTED_UNVERIFIED' as const), scopeVerified, identityVerified,",
+        "replace": "        ...v, kind, state: identityVerified ? ('CONNECTED' as const) : ('CONNECTED_UNVERIFIED' as const), scopeVerified, identityVerified,",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never \"connected\")",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected '{\"connected\":true,\"connectedAt\":\"2026…' not to match /MUST-NOT-LEAK|123456789|accessToken|g…/ | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M396-3Wo4yi/tests/integration/a7-learning.test.ts:279:38"
+        },
+        "failingTests": [
+          "A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never \"connected\")"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24869,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10094
+        },
+        "durationMs": 36359,
+        "cleanup": null
+      },
+      {
+        "id": "M397",
+        "guard": "a7-review",
+        "file": "packages/service/src/service.ts",
+        "desc": "learning maps a video to the LATEST plan version (a later proposal can re-label it; review #1)",
+        "search": "const pl = plans.find((x) => x.planId === r.planId && x.version === r.planVersion);",
+        "replace": "const pl = [...plans].reverse().find((x) => x.planId === r.planId);",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos a later plan proposal (e.g. via MCP) cannot re-label videos: labels and version come from the sealed binding record",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected {} to deeply equal { …(2) } | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M397-zMUSM7/tests/integration/a7-learning.test.ts:67:74"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos a later plan proposal (e.g. via MCP) cannot re-label videos: labels and version come from the sealed binding record"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24038,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10147
+        },
+        "durationMs": 35525,
+        "cleanup": null
+      },
+      {
+        "id": "M398",
+        "guard": "a7-review",
+        "file": "packages/service/src/service.ts",
+        "desc": "the sealed digest and labels are not compared with the studio plan (review #1)",
+        "search": "if (!pl || pl.digest !== r.planDigest || !slot || slot.pillar !== r.pillar || slot.format !== r.format) {",
+        "replace": "if (!pl || !slot) {",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos a later plan proposal (e.g. via MCP) cannot re-label videos: labels and version come from the sealed binding record",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected [] to deeply equal [ 'PLAN_DIGEST_MISMATCH', …(1) ] | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M398-V567gu/tests/integration/a7-learning.test.ts:72:59"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos a later plan proposal (e.g. via MCP) cannot re-label videos: labels and version come from the sealed binding record"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23914,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10451
+        },
+        "durationMs": 36035,
+        "cleanup": null
+      },
+      {
+        "id": "M399",
+        "guard": "a7-review",
+        "file": "packages/service/src/service.ts",
+        "desc": "a never-public (private) video counts as settled (review #2)",
+        "search": "ageDays: r.publicAt === null ? Number.NaN :",
+        "replace": "ageDays: r.publicAt === null ? 30 :",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos settle rule from the PUBLIC date only: public 3 days ago or not public yet is NOT_SETTLED; CLI is read-only",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected [ { videoId: 'vidAAAAAAA1', …(1) } ] to deeply equal [ …(2) ] | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M399-6MXmkO/tests/integration/a7-learning.test.ts:214:26"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos settle rule from the PUBLIC date only: public 3 days ago or not public yet is NOT_SETTLED; CLI is read-only"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23958,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10136
+        },
+        "durationMs": 35475,
+        "cleanup": null
+      },
+      {
+        "id": "M400",
+        "guard": "a7-review",
+        "file": "packages/service/src/service.ts",
+        "desc": "one video recorded for two slots is counted twice (review #7)",
+        "search": "    records.splice(0, records.length, ...records.filter((x) => counts.get(x.videoId) === 1));\n",
+        "replace": "",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected 6 to be 5 // Object.is equality | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M400-BRk9H9/tests/integration/a7-learning.test.ts:120:35"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24842,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9804
+        },
+        "durationMs": 36100,
+        "cleanup": null
+      },
+      {
+        "id": "M401",
+        "guard": "a7-review",
+        "file": "packages/service/src/service.ts",
+        "desc": "an oversized outbox file is read in full (review #6)",
+        "search": "    if (st.isSymbolicLink() || !st.isFile()) return { ok: false, code: 'NOT_A_REGULAR_FILE' };\n    if (st.size > OUTBOX_STATUS_MAX_BYTES) return { ok: false, code: 'TOO_LARGE' };\n",
+        "replace": "    if (st.isSymbolicLink() || !st.isFile()) return { ok: false, code: 'NOT_A_REGULAR_FILE' };\n",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected { …(6) } to deeply equal { …(7) } | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M401-WGT0r3/tests/integration/a7-learning.test.ts:103:23"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24952,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9693
+        },
+        "durationMs": 36171,
+        "cleanup": null
+      },
+      {
+        "id": "M402",
+        "guard": "a7-review",
+        "file": "packages/service/src/service.ts",
+        "desc": "the refused reason echoes the parse error, which can carry file content (review #6)",
+        "search": "    } catch {\n      return { ok: false, code: 'UNREADABLE' };\n    }\n  }",
+        "replace": "    } catch (e) {\n      return { ok: false, code: (e as Error).message as 'UNREADABLE' };\n    }\n  }",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected { …(7) } to deeply equal { …(7) } | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M402-aLbNPx/tests/integration/a7-learning.test.ts:103:23"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23921,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10042
+        },
+        "durationMs": 35300,
+        "cleanup": null
+      },
+      {
+        "id": "M403",
+        "guard": "a7-review",
+        "file": "packages/service/src/service.ts",
+        "desc": "null / non-object JSON crashes the grant view (HTTP 500; review #5)",
+        "search": "return v && typeof v === 'object' && !Array.isArray(v) ? { ok: true, value: v as Record<string, unknown> } : { ok: false, code: 'NOT_JSON_OBJECT' };",
+        "replace": "return { ok: true, value: v as Record<string, unknown> };",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never \"connected\")",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected [Function] to not throw an error but 'TypeError: Cannot read properties of …' was thrown | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2002:114)"
+        },
+        "failingTests": [
+          "A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never \"connected\")"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23894,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10025
+        },
+        "durationMs": 35292,
+        "cleanup": null
+      },
+      {
+        "id": "M404",
+        "guard": "a7-review",
+        "file": "packages/service/src/service.ts",
+        "desc": "another scope's grant file is shown as this channel's grant (review #9)",
+        "search": "if (sc !== undefined && !(sc && typeof sc === 'object' && sc.workspaceId === ws && sc.channelId === ch)) return { kind, state: 'NOT_REPORTED' as const };",
+        "replace": "",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never \"connected\")",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected 'UNREADABLE' to be 'NOT_REPORTED' // Object.is equality | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M404-gJXHRl/tests/integration/a7-learning.test.ts:263:78"
+        },
+        "failingTests": [
+          "A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never \"connected\")"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24003,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10059
+        },
+        "durationMs": 35306,
+        "cleanup": null
+      },
+      {
+        "id": "M405",
+        "guard": "a7-review",
+        "file": "packages/service/src/service.ts",
+        "desc": "evidence says REAL when no video was counted (review #8)",
+        "search": "evidence: result.baseline.counted > 0 ? result.evidence : ('NONE' as const),",
+        "replace": "evidence: result.evidence,",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "2 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 5,
+          "failed": 2,
+          "assertionFailures": 2,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected 'REAL' to be 'NONE' // Object.is equality | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M405-6T38k2/tests/integration/a7-learning.test.ts:121:29"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason",
+          "A7-24 learning from real slot-mapped videos F01 fail closed: stale, policy-problem, authorization-expired or access-blocked analytics never drive KEEP_MORE / DEPRIORITIZE"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24057,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9551
+        },
+        "durationMs": 34852,
+        "cleanup": null
+      },
+      {
+        "id": "M407",
+        "guard": "a7-review",
+        "file": "packages/publishing/src/a5/native/slot-release.ts",
+        "desc": "the slot record is written for an unverified (failed or processing) upload (review #10)",
+        "search": "  if (intent.state !== 'PUBLISHED' || !intent.remoteId || !/^[A-Za-z0-9_-]{11}$/.test(intent.remoteId)) return null;",
+        "replace": "  if (!intent.remoteId || !/^[A-Za-z0-9_-]{11}$/.test(intent.remoteId)) return null;",
+        "targetTests": [
+          "packages/publishing/test/a7-slot-dispatch.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 12,
+          "passed": 11,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 S5 plan-slot dispatcher (publisher DB, fixture remote) bound slot -> owner phrase -> ONE private upload via the general dispatcher, read back; never twice; global flag stays false",
+          "file": "publishing/test/a7-slot-dispatch.test.ts",
+          "message": "AssertionError: expected { …(14) } to be null | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M407-0kYHai/packages/publishing/test/a7-slot-dispatch.test.ts:153:90"
+        },
+        "failingTests": [
+          "A7 S5 plan-slot dispatcher (publisher DB, fixture remote) bound slot -> owner phrase -> ONE private upload via the general dispatcher, read back; never twice; global flag stays false"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23843,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 27283
+        },
+        "durationMs": 52443,
+        "cleanup": null
+      },
+      {
+        "id": "M408",
+        "guard": "a7-review",
+        "file": "packages/publishing/src/a5/native/slot-release.ts",
+        "desc": "the slot record does not carry the sealed labels (review #1)",
+        "search": "pillar: b.slot.pillar, format: b.slot.format,\n    videoId",
+        "replace": "pillar: '', format: '',\n    videoId",
+        "targetTests": [
+          "packages/publishing/test/a7-slot-dispatch.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 12,
+          "passed": 11,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 S5 plan-slot dispatcher (publisher DB, fixture remote) bound slot -> owner phrase -> ONE private upload via the general dispatcher, read back; never twice; global flag stays false",
+          "file": "publishing/test/a7-slot-dispatch.test.ts",
+          "message": "AssertionError: expected { …(14) } to deeply equal { …(14) } | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M408-i9js7H/packages/publishing/test/a7-slot-dispatch.test.ts:144:88"
+        },
+        "failingTests": [
+          "A7 S5 plan-slot dispatcher (publisher DB, fixture remote) bound slot -> owner phrase -> ONE private upload via the general dispatcher, read back; never twice; global flag stays false"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24031,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 27110
+        },
+        "durationMs": 52403,
+        "cleanup": null
+      },
+      {
+        "id": "M409",
+        "guard": "a7-review",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "an unscoped no-AI title is not checked (review #3)",
+        "search": "  check('title', [b.title]);\n",
+        "replace": "",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected '' to match /^title: \"No AI\"/ | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M409-QUZCOx/packages/production/test/scene-shots.test.ts:315:74"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24105,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3705
+        },
+        "durationMs": 29285,
+        "cleanup": null
+      },
+      {
+        "id": "M410",
+        "guard": "a7-review",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "the spoken voice lines are not checked for unscoped no-AI (review #3)",
+        "search": "  for (const l of b.voice.lines) check(l.beatId, [l.text, l.say]);\n",
+        "replace": "",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected '' to match /^b1:/ | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M410-dJAdxE/packages/production/test/scene-shots.test.ts:319:142"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24563,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3457
+        },
+        "durationMs": 29486,
+        "cleanup": null
+      },
+      {
+        "id": "M411",
+        "guard": "a7-review",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "a general statement (\"No AI tool fixes a bad process\") or a named third-party product hard-fails the gate (review #3, F02)",
+        "search": "    if (GENERAL_AI.test(clause) || THIRD_PARTY.test(clause) || PEOPLE.test(o.sentence) || TASK.test(o.sentence)) return false;",
+        "replace": "    if (PEOPLE.test(o.sentence) || TASK.test(o.sentence)) return false;",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: There is no AI shortcut for judgement.: expected [ Array(1) ] to deeply equal [] | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M411-0JyGad/packages/production/test/scene-shots.test.ts:279:246"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23580,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3363
+        },
+        "durationMs": 28201,
+        "cleanup": null
+      },
+      {
+        "id": "M412",
+        "guard": "a7-review",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "\"AI-free video\" is not recognised as a no-AI claim (review #3)",
+        "search": "  String.raw`\\b${AI}[- ]free\\b`,\n",
+        "replace": "",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: AI-free? Absolutely.: expected [] to have a length of 1 but got +0 | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1862:20)"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23574,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3316
+        },
+        "durationMs": 28036,
+        "cleanup": null
+      },
+      {
+        "id": "M413",
+        "guard": "a7-review",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "a decade (\"90s design\") is read as a bare time (review #4)",
+        "search": "const t = c.replace(new RegExp(DECADE.source, 'gi'), ' ');",
+        "replace": "const t = c;",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: 1990s design: expected [ Array(1) ] to deeply equal [] | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M413-ap2kSs/packages/production/test/scene-shots.test.ts:276:199"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23446,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3418
+        },
+        "durationMs": 28057,
+        "cleanup": null
+      },
+      {
+        "id": "M414",
+        "guard": "a7-review",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "a clock time (\"Demo 0:45\") is not recognised (review #4)",
+        "search": "|\\b\\d{1,2}:\\d{2}\\b)",
+        "replace": ")",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: Demo 0:45: expected '' to match /has a bare time/ | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M414-YVlRYg/packages/production/test/scene-shots.test.ts:277:145"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23839,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3361
+        },
+        "durationMs": 28415,
+        "cleanup": null
+      },
+      {
+        "id": "M415",
+        "guard": "a7-review",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "\"30 second Short\" (a length) hard-fails while \"30-second Short\" passes (review #4)",
+        "search": "return TIME_IN_TEXT.test(t) && !LENGTH_ADJ.test(t) &&",
+        "replace": "return TIME_IN_TEXT.test(t) &&",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: 30 second Short: expected [ Array(1) ] to deeply equal [] | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M415-18m39c/packages/production/test/scene-shots.test.ts:276:199"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23980,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3357
+        },
+        "durationMs": 28611,
+        "cleanup": null
+      },
+      {
+        "id": "M418",
+        "guard": "a7-review",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "a with/without-AI comparison label bound to its pair hard-fails (re-review, F03)",
+        "search": "  if (o.comparison) return false;\n",
+        "replace": "",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected [ Array(1) ] to deeply equal [] | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M418-9AkEUS/packages/production/test/scene-shots.test.ts:284:160"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24138,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3383
+        },
+        "durationMs": 28977,
+        "cleanup": null
+      },
+      {
+        "id": "M419",
+        "guard": "a7-review",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "\"made without (using) AI\" is not recognised (re-review)",
+        "search": "  String.raw`\\bwithout\\s+(?:any\\s+|using\\s+(?:any\\s+)?)?${MOD}${AI}\\b`,\n",
+        "replace": "",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: Made without AI.: expected [] to have a length of 1 but got +0 | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1862:20)"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23699,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3501
+        },
+        "durationMs": 28561,
+        "cleanup": null
+      },
+      {
+        "id": "M420",
+        "guard": "a7-review",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "an AI-free claim passes by default when it names nothing (fails open; re-review)",
+        "search": "  return !(NO_AI_SCOPE.test(clause) && !NOT_FRAMES.test(o.sentence));",
+        "replace": "  return !NO_AI_SCOPE.test(clause) && /\\b(?:this|video|made|used)\\b/i.test(clause);",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected 'PASS' to be 'FAIL' // Object.is equality | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M420-71pkzu/packages/production/test/scene-shots.test.ts:270:45"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24201,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3482
+        },
+        "durationMs": 28925,
+        "cleanup": null
+      },
+      {
+        "id": "M421",
+        "guard": "a7-review",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "\"Save 3 hours a week\" hard-fails as a bare time (re-review)",
+        "search": "|saves?|saved|saving|cuts?|spent|spends?|spending|wasted|lost|back|every|daily|weekly|a (?:day|week|month)",
+        "replace": "",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: Save 3 hours a week: expected [ Array(1) ] to deeply equal [] | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M421-VzNBxI/packages/production/test/scene-shots.test.ts:276:199"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23650,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3479
+        },
+        "durationMs": 28464,
+        "cleanup": null
+      },
+      {
+        "id": "M422",
+        "guard": "a7-review",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "\"Test render, 30s\" passes as a decade (re-review)",
+        "search": "const DECADE = /(?:\\b(?:1[89]|20)\\d0s\\b|'\\d0s\\b)/i;",
+        "replace": "const DECADE = /\\b(?:1[89]|20)?\\d0s\\b/i;",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: Test render, 30s: expected '' to match /has a bare time/ | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M422-0jG7sZ/packages/production/test/scene-shots.test.ts:277:145"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23356,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3193
+        },
+        "durationMs": 27910,
+        "cleanup": null
+      },
+      {
+        "id": "M423",
+        "guard": "a7-review",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "a code_swarm shot planned at 3 s passes the gate before its word forms (re-review)",
+        "search": "  H('swarm_word_time', swarmShort.length === 0,",
+        "replace": "  H('swarm_word_time', true,",
+        "targetTests": [
+          "packages/production/test/p1-primitives.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 28,
+          "passed": 27,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 01b4 hero code_swarm: a 3D point swarm whose five on-screen lines are the code that runs a code_swarm shot PLANNED shorter than its word needs fails the gate (re-review); the timing is read from heroes.js",
+          "file": "production/test/p1-primitives.test.ts",
+          "message": "AssertionError: expected { id: 'swarm_word_time', …(4) } to match object { status: 'FAIL', value: 3 } | (3 matching properties omitted from actual)"
+        },
+        "failingTests": [
+          "A7 01b4 hero code_swarm: a 3D point swarm whose five on-screen lines are the code that runs a code_swarm shot PLANNED shorter than its word needs fails the gate (re-review); the timing is read from heroes.js"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23885,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 5923
+        },
+        "durationMs": 31077,
+        "cleanup": null
+      },
+      {
+        "id": "M424",
+        "guard": "a7-review",
+        "file": "packages/service/src/service.ts",
+        "desc": "revocation files bypass the safe reader; a parse message echoes file content (re-review)",
+        "search": "          const r = this.readOutboxJson(f);\n          if (!r.ok) {\n            refused.push({ file: f, reason: r.code });\n            continue;\n          }\n          try {\n            revocations.push({ file: f, ...applyYoutubeRevocation(this.yt(), s, r.value, now) });",
+        "replace": "          try {\n            revocations.push({ file: f, ...applyYoutubeRevocation(this.yt(), s, JSON.parse(fs.readFileSync(path.join(this.publisherOutboxDir!, f), 'utf8')) as unknown, now) });",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected '{\"state\":\"NOT_CONNECTED\",\"reason\":\"no…' to match /UNREADABLE/ | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M424-A3a1fB/tests/integration/a7-learning.test.ts:118:18"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23674,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10547
+        },
+        "durationMs": 35466,
+        "cleanup": null
+      },
+      {
+        "id": "M425",
+        "guard": "a7-review",
+        "file": "packages/service/src/service.ts",
+        "desc": "a connection file without a scope is shown as verified for this scope (re-review, F05)",
+        "search": "      const scopeVerified = sc !== undefined;",
+        "replace": "      const scopeVerified = true;",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never \"connected\")",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected { kind: 'upload', …(10) } to match object { state: 'UNVERIFIED_LEGACY', …(4) } | (6 matching properties omitted from actual)"
+        },
+        "failingTests": [
+          "A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never \"connected\")"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23812,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10100
+        },
+        "durationMs": 35356,
+        "cleanup": null
+      },
+      {
+        "id": "M426",
+        "guard": "a7-closeout",
+        "file": "packages/service/src/service.ts",
+        "desc": "F01 learning uses stale, blocked, revoked or policy-problem analytics values",
+        "search": "    const eligible = ineligible.length === 0;",
+        "replace": "    const eligible = true;",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "2 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 5,
+          "failed": 2,
+          "assertionFailures": 2,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected [ 'METRIC_MISSING', …(4) ] to deeply equal [ 'DATA_INELIGIBLE', …(4) ] | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M426-w2HY27/tests/integration/a7-learning.test.ts:123:50"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason",
+          "A7-24 learning from real slot-mapped videos F01 fail closed: stale, policy-problem, authorization-expired or access-blocked analytics never drive KEEP_MORE / DEPRIORITIZE"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24991,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9751
+        },
+        "durationMs": 36100,
+        "cleanup": null
+      },
+      {
+        "id": "M427",
+        "guard": "a7-closeout",
+        "file": "packages/service/src/service.ts",
+        "desc": "F01 an unresolved policy-maintenance problem does not withhold learning values",
+        "search": "    if (st.maintenance.problems.length) ineligible.push('POLICY_MAINTENANCE_PROBLEM');",
+        "replace": "",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos F01 fail closed: stale, policy-problem, authorization-expired or access-blocked analytics never drive KEEP_MORE / DEPRIORITIZE",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected 'ELIGIBLE' to be 'INELIGIBLE' // Object.is equality | at withheld (C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M427-OndxhT/tests/integration/a7-learning.test.ts:145:35)"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos F01 fail closed: stale, policy-problem, authorization-expired or access-blocked analytics never drive KEEP_MORE / DEPRIORITIZE"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24096,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9818
+        },
+        "durationMs": 35120,
+        "cleanup": null
+      },
+      {
+        "id": "M428",
+        "guard": "a7-closeout",
+        "file": "packages/service/src/service.ts",
+        "desc": "F01 values of an ineligible store still reach the decisions",
+        "search": "const v = eligible ? (byVideo[r.videoId] ?? {}) : {};",
+        "replace": "const v = byVideo[r.videoId] ?? {};",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos F01 fail closed: stale, policy-problem, authorization-expired or access-blocked analytics never drive KEEP_MORE / DEPRIORITIZE",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected 'REAL' to be 'NONE' // Object.is equality | at withheld (C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M428-EuPJXQ/tests/integration/a7-learning.test.ts:147:26)"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos F01 fail closed: stale, policy-problem, authorization-expired or access-blocked analytics never drive KEEP_MORE / DEPRIORITIZE"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24229,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9663
+        },
+        "durationMs": 35222,
+        "cleanup": null
+      },
+      {
+        "id": "M429",
+        "guard": "a7-closeout",
+        "file": "packages/service/src/service.ts",
+        "desc": "F01 a stale store (last sync > 7 days) still drives KEEP_MORE / DEPRIORITIZE",
+        "search": "    if (st.state !== 'OK') ineligible.push(`ANALYTICS_${st.state}`);",
+        "replace": "    if (st.state !== 'OK' && st.state !== 'STALE') ineligible.push(`ANALYTICS_${st.state}`);",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos F01 fail closed: stale, policy-problem, authorization-expired or access-blocked analytics never drive KEEP_MORE / DEPRIORITIZE",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected 'ELIGIBLE' to be 'INELIGIBLE' // Object.is equality | at withheld (C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M429-1lwyII/tests/integration/a7-learning.test.ts:145:35)"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos F01 fail closed: stale, policy-problem, authorization-expired or access-blocked analytics never drive KEEP_MORE / DEPRIORITIZE"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23952,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9848
+        },
+        "durationMs": 35231,
+        "cleanup": null
+      },
+      {
+        "id": "M430",
+        "guard": "a7-closeout",
+        "file": "packages/service/src/service.ts",
+        "desc": "F05 a pre-A7 file without its own scope is shown as a (verified) connection",
+        "search": "      if (!scopeVerified) {",
+        "replace": "      if (false) {",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never \"connected\")",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected { kind: 'upload', …(10) } to match object { state: 'UNVERIFIED_LEGACY', …(4) } | (6 matching properties omitted from actual)"
+        },
+        "failingTests": [
+          "A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never \"connected\")"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23953,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9972
+        },
+        "durationMs": 35388,
+        "cleanup": null
+      },
+      {
+        "id": "M431",
+        "guard": "a7-closeout",
+        "file": "packages/service/src/service.ts",
+        "desc": "F05 a grant for another YouTube channel is shown as this channel's connection",
+        "search": "      if (boundYt !== null && ytId !== boundYt) return",
+        "replace": "      if (false && ytId !== boundYt) return",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never \"connected\")",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected { kind: 'upload', …(9) } to match object { state: 'IDENTITY_MISMATCH', …(1) } | (13 matching properties omitted from actual)"
+        },
+        "failingTests": [
+          "A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never \"connected\")"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24290,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10636
+        },
+        "durationMs": 36241,
+        "cleanup": null
+      },
+      {
+        "id": "M432",
+        "guard": "a7-closeout",
+        "file": "packages/service/src/service.ts",
+        "desc": "F05 a grant is CONNECTED before any analytics sync could confirm the YouTube channel",
+        "search": "      const identityVerified = boundYt !== null;",
+        "replace": "      const identityVerified = true;",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never \"connected\")",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected { kind: 'upload', …(9) } to match object { state: 'CONNECTED_UNVERIFIED', …(3) } | (11 matching properties omitted from actual)"
+        },
+        "failingTests": [
+          "A7-21 / S11 YouTube grant state for the dashboard (non-secret, read-only) whitelisted fields only, Testing-status expiry from connectedAt, missing file is NOT_REPORTED (never \"connected\")"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24777,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10096
+        },
+        "durationMs": 36422,
+        "cleanup": null
+      },
+      {
+        "id": "M433",
+        "guard": "a7-closeout",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "F02 \"Render took 154\" (a time verb with a number and no unit) passes the gate",
+        "search": "      const u = UNITLESS_TIME.exec(plain(t));",
+        "replace": "      const u = null as RegExpExecArray | null;",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: Render took 154: expected '' to match /gives a time without a unit/ | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M433-C4RaYq/packages/production/test/scene-shots.test.ts:298:153"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23446,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3502
+        },
+        "durationMs": 28317,
+        "cleanup": null
+      },
+      {
+        "id": "M434",
+        "guard": "a7-closeout",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "F02 rhetorical or answered questions (\"Who needs AI?\", \"No AI? No problem.\") pass as questions",
+        "search": "  if (o.question && !o.answered && !RHETORICAL.test(clause) && !selfRef(o.sentence)) return false;",
+        "replace": "  if (o.question) return false;",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: Who needs AI?: expected [] to have a length of 1 but got +0 | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1862:20)"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23431,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3789
+        },
+        "durationMs": 28826,
+        "cleanup": null
+      },
+      {
+        "id": "M435",
+        "guard": "a7-closeout",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "F02 \"We never used AI.\" is not recognised as an AI-free claim",
+        "search": "(?:never|didn't|did\\s+not|don't",
+        "replace": "(?:nevr|didn't|did\\s+not|don't",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: We never used AI.: expected [] to have a length of 1 but got +0 | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1862:20)"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24430,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3550
+        },
+        "durationMs": 29484,
+        "cleanup": null
+      },
+      {
+        "id": "M436",
+        "guard": "a7-closeout",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "F03 a no-AI label is exempt without its with-AI pair in the same component",
+        "search": "    if (!g.some((x) => WITH_AI.test(plain(x.text)))) continue;\n",
+        "replace": "",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected [] to have a length of 1 but got +0 | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1862:20)"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24236,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3485
+        },
+        "durationMs": 28972,
+        "cleanup": null
+      },
+      {
+        "id": "M437",
+        "guard": "a7-closeout",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "review #6: a single string \"Ours without AI vs theirs with AI\" is exempt as its own pair",
+        "search": " && !selfRef(clause.replace(WITH_AI, ''))) return false;",
+        "replace": ") return false;",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected [] to have a length of 1 but got +0 | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1862:20)"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23873,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3433
+        },
+        "durationMs": 28516,
+        "cleanup": null
+      },
+      {
+        "id": "M438",
+        "guard": "a7-closeout",
+        "file": "packages/publishing/src/a5/native/slot-release.ts",
+        "desc": "F04 a record with another plan version/digest, pillar or format is overwritten",
+        "search": "for (const k of v1 ? SLOT_RECORD_V1_IDENTITY : SLOT_RECORD_IDENTITY) if (p[k] !== next[k])",
+        "replace": "for (const k of SLOT_RECORD_V1_IDENTITY) if (p[k] !== next[k])",
+        "targetTests": [
+          "packages/publishing/test/a7-slot-dispatch.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 12,
+          "passed": 11,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement",
+          "file": "publishing/test/a7-slot-dispatch.test.ts",
+          "message": "AssertionError: planVersion: expected { action: 'WRITE', record: { …(14) } } to deeply equal { action: 'CONFLICT', …(1) } | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M438-Ab6S5I/packages/publishing/test/a7-slot-dispatch.test.ts:203:98"
+        },
+        "failingTests": [
+          "A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23381,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 28359
+        },
+        "durationMs": 53256,
+        "cleanup": null
+      },
+      {
+        "id": "M439",
+        "guard": "a7-closeout",
+        "file": "packages/publishing/src/a5/native/slot-release.ts",
+        "desc": "F04 a rewrite loses the first uploadedAt",
+        "search": "  const uploadedAt = prevUploaded !== null && Number.isFinite(Date.parse(prevUploaded)) ? prevUploaded : next.uploadedAt;",
+        "replace": "  const uploadedAt = next.uploadedAt;",
+        "targetTests": [
+          "packages/publishing/test/a7-slot-dispatch.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 12,
+          "passed": 11,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement",
+          "file": "publishing/test/a7-slot-dispatch.test.ts",
+          "message": "AssertionError: expected { action: 'WRITE', record: { …(14) } } to deeply equal { action: 'UNCHANGED', …(1) } | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M439-T4Wnb2/packages/publishing/test/a7-slot-dispatch.test.ts:197:99"
+        },
+        "failingTests": [
+          "A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23496,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 28798
+        },
+        "durationMs": 53706,
+        "cleanup": null
+      },
+      {
+        "id": "M440",
+        "guard": "a7-closeout",
+        "file": "packages/publishing/src/a5/native/slot-release.ts",
+        "desc": "F04 the old record is deleted before the replacement is in place (an interruption loses it)",
+        "search": "    hooks.beforeReplace?.();\n    renameRetry(tmp, f);",
+        "replace": "    fs.rmSync(f, { force: true });\n    hooks.beforeReplace?.();\n    renameRetry(tmp, f);",
+        "targetTests": [
+          "packages/publishing/test/a7-slot-dispatch.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 12,
+          "passed": 11,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement",
+          "file": "publishing/test/a7-slot-dispatch.test.ts",
+          "message": "AssertionError: expected false to be true // Object.is equality | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M440-qMa9p6/packages/publishing/test/a7-slot-dispatch.test.ts:225:30"
+        },
+        "failingTests": [
+          "A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24843,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 28395
+        },
+        "durationMs": 54940,
+        "cleanup": null
+      },
+      {
+        "id": "M441",
+        "guard": "a7-closeout",
+        "file": "packages/publishing/src/a5/native/slot-release.ts",
+        "desc": "F04 a conflicting record is silently overwritten",
+        "search": "  if (m.action === 'CONFLICT') return m;",
+        "replace": "  if (m.action === 'CONFLICT') return (fs.writeFileSync(f, JSON.stringify(rec)), m);",
+        "targetTests": [
+          "packages/publishing/test/a7-slot-dispatch.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 12,
+          "passed": 11,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement",
+          "file": "publishing/test/a7-slot-dispatch.test.ts",
+          "message": "AssertionError: expected '{\"schemaVersion\":\"wr.yt-video-slot/2\"…' to be '{\"schemaVersion\":\"wr.yt-video-slot/2\"…' // Object.is equality | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M441-56STop/packages/publishing/test/a7-slot-dispatch.test.ts:233:40"
+        },
+        "failingTests": [
+          "A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24125,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 27821
+        },
+        "durationMs": 53549,
+        "cleanup": null
+      },
+      {
+        "id": "M442",
+        "guard": "a7-closeout",
+        "file": "packages/publishing/src/a5/native/slot-release.ts",
+        "desc": "F06 a private readback sets publicAt",
+        "search": "&& obs.privacy === 'public' && Number.isFinite",
+        "replace": "&& Number.isFinite",
+        "targetTests": [
+          "packages/publishing/test/a7-slot-dispatch.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 12,
+          "passed": 11,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement",
+          "file": "publishing/test/a7-slot-dispatch.test.ts",
+          "message": "AssertionError: expected { …(14) } to match object { publicAt: null, publicAtBasis: null } | (12 matching properties omitted from actual)"
+        },
+        "failingTests": [
+          "A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23430,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 28306
+        },
+        "durationMs": 53209,
+        "cleanup": null
+      },
+      {
+        "id": "M443",
+        "guard": "a7-closeout",
+        "file": "packages/publishing/src/a5/native/slot-release.ts",
+        "desc": "F06 a later observation replaces the first public date",
+        "search": "  const keepPublic = typeof prevPublic === 'string';",
+        "replace": "  const keepPublic = false as boolean;",
+        "targetTests": [
+          "packages/publishing/test/a7-slot-dispatch.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 12,
+          "passed": 11,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement",
+          "file": "publishing/test/a7-slot-dispatch.test.ts",
+          "message": "AssertionError: expected { action: 'WRITE', record: { …(14) } } to match object { action: 'UNCHANGED', …(1) } | (13 matching properties omitted from actual)"
+        },
+        "failingTests": [
+          "A7 S5 plan-slot dispatcher (publisher DB, fixture remote) F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24067,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 29078
+        },
+        "durationMs": 54459,
+        "cleanup": null
+      },
+      {
+        "id": "M444",
+        "guard": "a7-closeout",
+        "file": "packages/service/src/service.ts",
+        "desc": "F06 the studio trusts a bare publicAt without its readback basis",
+        "search": " && v['publicAtBasis'] === 'FIRST_OBSERVED_PUBLIC_READBACK'));",
+        "replace": "));",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos F06 a public date counts only with its readback basis; a bare publicAt is refused, never trusted",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: {\"publicAtBasis\":null}: expected [] to deeply equal [ { …(2) } ] | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M444-ZMUuHv/tests/integration/a7-learning.test.ts:198:56"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos F06 a public date counts only with its readback basis; a bare publicAt is refused, never trusted"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24103,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 12054
+        },
+        "durationMs": 37777,
+        "cleanup": null
+      },
+      {
+        "id": "M445",
+        "guard": "a7-closeout",
+        "file": "packages/publishing/src/a5/native/slot-release.ts",
+        "desc": "review #8: an existing public date without its readback basis is promoted to a trusted one",
+        "search": "if (prevPublic !== null && (v1 ||",
+        "replace": "if (false && (v1 ||",
+        "targetTests": [
+          "packages/publishing/test/a7-slot-dispatch.test.ts"
+        ],
+        "status": "INVALID",
+        "reason": "typecheck failed: packages/publishing/src/a5/native/slot-release.ts(684,85): error TS2345: Argument of type '{} | null' is not assignable to parameter of type 'string'. | Type 'null' is not assignable to type 'string'.",
+        "tests": null,
+        "firstFailure": null,
+        "failingTests": [],
+        "applied": true,
+        "typecheck": {
+          "ok": false,
+          "ms": 25767,
+          "errors": "packages/publishing/src/a5/native/slot-release.ts(684,85): error TS2345: Argument of type '{} | null' is not assignable to parameter of type 'string'. | Type 'null' is not assignable to type 'string'."
+        },
+        "vitest": null,
+        "durationMs": 27344,
+        "cleanup": null
+      },
+      {
+        "id": "M446",
+        "guard": "a7-closeout",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "review #1: typographic apostrophes (\"We didn’t use AI.\") pass the gate",
+        "search": "const plain = (t: string) => t.replace(",
+        "replace": "const plain = (t: string) => t || t.replace(",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: We didn’t use AI.: expected [] to have a length of 1 but got +0 | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1862:20)"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 25802,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3831
+        },
+        "durationMs": 31200,
+        "cleanup": null
+      },
+      {
+        "id": "M447",
+        "guard": "a7-closeout",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "review #2: \"No AI drew these frames, wrote these words\" passes as frames-only",
+        "search": "  return !(NO_AI_SCOPE.test(clause) && !NOT_FRAMES.test(o.sentence));",
+        "replace": "  return !(NO_AI_SCOPE.test(clause) && !NOT_FRAMES.test(clause));",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: No AI drew these frames, wrote these words, or voiced this.: expected [] to have a length of 1 but got +0 | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1862:20)"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 26242,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3478
+        },
+        "durationMs": 31210,
+        "cleanup": null
+      },
+      {
+        "id": "M448",
+        "guard": "a7-closeout",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "review #3: \"Written with no AI tools.\" passes as a general statement",
+        "search": "|drew|animat\\w*|written|wrote|writing|built|produced|designed|composed|recorded|see|",
+        "replace": "|drew|animat\\w*|see|",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: Written with no AI tools.: expected [] to have a length of 1 but got +0 | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1862:20)"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 25340,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3519
+        },
+        "durationMs": 30071,
+        "cleanup": null
+      },
+      {
+        "id": "M449",
+        "guard": "a7-closeout",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "review #4: \"No AI? Not here.\" passes as an open question",
+        "search": "        const answered = !!next && (ANSWER.test(next.text) || next.text.split(/\\s+/).length <= 4);",
+        "replace": "        const answered = !!next && ANSWER.test(next.text);",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: No AI? We don't need it.: expected [] to have a length of 1 but got +0 | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1862:20)"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24826,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3451
+        },
+        "durationMs": 29961,
+        "cleanup": null
+      },
+      {
+        "id": "M450",
+        "guard": "a7-closeout",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "review #4: \"Does this video use AI? No.\" passes",
+        "search": "        if (s.question && answered && AI_WORD.test(s.text) && selfRef(s.text) && !NO_AI.test(s.text)) out.push(",
+        "replace": "        if (false) out.push(",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: Does this video use AI? No.: expected [] to have a length of 1 but got +0 | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1862:20)"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24444,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3534
+        },
+        "durationMs": 29211,
+        "cleanup": null
+      },
+      {
+        "id": "M451",
+        "guard": "a7-closeout",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "review #5: channel copy about workers or tasks (\"38% of workers don't use AI\") hard-fails",
+        "search": "    if (GENERAL_AI.test(clause) || THIRD_PARTY.test(clause) || PEOPLE.test(o.sentence) || TASK.test(o.sentence)) return false;",
+        "replace": "    if (GENERAL_AI.test(clause) || THIRD_PARTY.test(clause)) return false;",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: 38% of workers don't use AI.: expected [ Array(1) ] to deeply equal [] | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M451-WcZP63/packages/production/test/scene-shots.test.ts:306:208"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24852,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3551
+        },
+        "durationMs": 29948,
+        "cleanup": null
+      },
+      {
+        "id": "M452",
+        "guard": "a7-closeout",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "review #6: a chart label \"This video: no AI\" next to \"With AI\" is exempt as a comparison",
+        "search": "      if (!WITH_AI.test(t) && NO_AI.test(t) && !selfRef(t) && t.trim()",
+        "replace": "      if (!WITH_AI.test(t) && NO_AI.test(t) && t.trim()",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected [] to have a length of 1 but got +0 | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1862:20)"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24231,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3591
+        },
+        "durationMs": 29304,
+        "cleanup": null
+      },
+      {
+        "id": "M453",
+        "guard": "a7-closeout",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "review #6: a heading equal to a paired label is exempt (pairing by string, not by component path)",
+        "search": "comparison: at !== null && paired.has(at) })",
+        "replace": "comparison: [...paired].length > 0 && t.split(/\\s+/).length <= 5 })",
+        "targetTests": [
+          "packages/production/test/scene-shots.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 26,
+          "passed": 25,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes",
+          "file": "production/test/scene-shots.test.ts",
+          "message": "AssertionError: expected [] to have a length of 1 but got +0 | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1862:20)"
+        },
+        "failingTests": [
+          "A7 P0-4 pre-render creative gate owner standards 5/6 (B4 review): a bare time in a heading or an unscoped \"no AI\" fails the gate; scoped wording passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24485,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3348
+        },
+        "durationMs": 29090,
+        "cleanup": null
+      },
+      {
+        "id": "M454",
+        "guard": "a7-closeout",
+        "file": "packages/service/src/service.ts",
+        "desc": "closeout: a record with a readback basis but no public date is accepted",
+        "search": "&& (v['publicAt'] === null ? v['publicAtBasis'] === null :",
+        "replace": "&& (v['publicAt'] === null ? true :",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos F06 a public date counts only with its readback basis; a bare publicAt is refused, never trusted",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: {\"publicAt\":null,\"publicAtBasis\":\"FIRST_OBSERVED_PUBLIC_READBACK\"}: expected [] to deeply equal [ { …(2) } ] | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M454-UDnyR3/tests/integration/a7-learning.test.ts:198:56"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos F06 a public date counts only with its readback basis; a bare publicAt is refused, never trusted"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 20945,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 8700
+        },
+        "durationMs": 30937,
+        "cleanup": null
+      }
+    ]
+  },
+  "a0": null,
+  "summary": {
+    "selected": 74,
+    "executed": 74,
+    "killed": 73,
+    "survived": 0,
+    "invalid": 1,
+    "timeout": 0,
+    "infra": 0
+  },
+  "integrity": {
+    "ok": true,
+    "rule": "every production file targeted by a mutant has the same SHA-256 in the real repo before and after the run (all mutations are written only inside per-mutant temp copies; the harness asserts each write path is inside its copy)",
+    "targetFilesChecked": 60,
+    "targetFilesChanged": [],
+    "treeFilesHashed": 307,
+    "otherTreeChangesObserved": [],
+    "otherTreeChangesNote": "none",
+    "gitStatusBefore": " M apps/cli/src/main.ts\n M apps/cli/src/production-cmd.ts\n M apps/cli/src/publisher-cli.ts\n M apps/dashboard/src/views/Analytics.tsx\n M apps/dashboard/src/views/Production.tsx\n M apps/dashboard/src/views/Publishing.tsx\n M apps/mcp/src/server.ts\n M apps/server/src/http.ts\n M packages/analytics/src/learning.ts\n M packages/analytics/test/learning.test.ts\n M packages/contracts/src/production.ts\n M packages/production/src/agent-claude-cli.ts\n M packages/production/src/creative-qa.ts\n M packages/production/src/engine-lumreels.ts\n M packages/production/src/engine.ts\n M packages/production/src/fake-engine.ts\n M packages/production/src/index.ts\n M packages/production/src/proc.ts\n M packages/production/src/qa.ts\n M packages/production/src/scene-compiler.ts\n M packages/production/src/scene-shots.ts\n M packages/production/test/agent-claude-cli.test.ts\n M packages/production/test/scene-shots.test.ts\n M packages/publishing/src/a5/native/slot-release.ts\n M packages/publishing/test/a7-slot-dispatch.test.ts\n M packages/service/src/index.ts\n M packages/service/src/production-service.ts\n M packages/service/src/service.ts\n M packages/testing/src/index.ts\n?? packages/production/assets/hero/\n?? packages/production/assets/lumreels-voice.mjs\n?? packages/production/src/director-pack.ts\n?? packages/production/src/scene-inputs.ts\n?? packages/production/test/audio-fit.test.ts\n?? packages/production/test/p1-primitives.test.ts\n?? packages/production/test/post-render-qa.test.ts\n?? packages/production/test/scene-inputs.test.ts\n?? packages/production/test/voice-timing.test.ts\n?? packages/service/src/live-agents.ts\n",
+    "gitStatusAfter": " M apps/cli/src/main.ts\n M apps/cli/src/production-cmd.ts\n M apps/cli/src/publisher-cli.ts\n M apps/dashboard/src/views/Analytics.tsx\n M apps/dashboard/src/views/Production.tsx\n M apps/dashboard/src/views/Publishing.tsx\n M apps/mcp/src/server.ts\n M apps/server/src/http.ts\n M packages/analytics/src/learning.ts\n M packages/analytics/test/learning.test.ts\n M packages/contracts/src/production.ts\n M packages/production/src/agent-claude-cli.ts\n M packages/production/src/creative-qa.ts\n M packages/production/src/engine-lumreels.ts\n M packages/production/src/engine.ts\n M packages/production/src/fake-engine.ts\n M packages/production/src/index.ts\n M packages/production/src/proc.ts\n M packages/production/src/qa.ts\n M packages/production/src/scene-compiler.ts\n M packages/production/src/scene-shots.ts\n M packages/production/test/agent-claude-cli.test.ts\n M packages/production/test/scene-shots.test.ts\n M packages/publishing/src/a5/native/slot-release.ts\n M packages/publishing/test/a7-slot-dispatch.test.ts\n M packages/service/src/index.ts\n M packages/service/src/production-service.ts\n M packages/service/src/service.ts\n M packages/testing/src/index.ts\n?? packages/production/assets/hero/\n?? packages/production/assets/lumreels-voice.mjs\n?? packages/production/src/director-pack.ts\n?? packages/production/src/scene-inputs.ts\n?? packages/production/test/audio-fit.test.ts\n?? packages/production/test/p1-primitives.test.ts\n?? packages/production/test/post-render-qa.test.ts\n?? packages/production/test/scene-inputs.test.ts\n?? packages/production/test/voice-timing.test.ts\n?? packages/service/src/live-agents.ts\n",
+    "gitHeadBefore": "404d85004bf5128889c65a3df332ea72a16fbaf7",
+    "gitHeadAfter": "404d85004bf5128889c65a3df332ea72a16fbaf7",
+    "realNodeModulesIntact": true
+  }
+}

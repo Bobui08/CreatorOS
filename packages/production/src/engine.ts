@@ -43,6 +43,8 @@ export interface RenderReceipt {
   audioRemaster?: AudioRemasterReport;
   /** A6 V2: real recorded voice samples mixed into the engine mix (audio.json `wrVoiceInserts`). Absent = none requested. */
   voiceInserts?: VoiceInsertReport;
+  /** A7 audio-first: the measured STORYBOARD stems were copied (sha-verified) into the render's voice cache. Absent = not seeded. */
+  voiceSeed?: { status: 'SEEDED' | 'FAILED'; stems: number; reason: string | null };
 }
 
 /**
@@ -105,12 +107,47 @@ export interface MediaProbe {
   silenceSegments: Array<{ start: number; end: number }>;
 }
 
+/** A7 audio-first (owner amendment A1): one synthesized narration line, measured before the storyboard is laid out. */
+export interface VoiceStem { i: number; t: number; text: string; spoken: string; file: string; dur: number; sha256: string }
+export interface VoiceSynthReceipt {
+  ok: boolean;
+  engine: 'kokoro' | 'fixture';
+  speaker: string;
+  /** Pins what produced the audio: engine head + TTS script hash + model package version (null if not readable). */
+  provenance: { engineHead: string | null; ttsScriptSha256: string | null; modelPackage: string | null };
+  stems: VoiceStem[];
+  offlineGuard: OfflineGuardReport;
+  wallMs: number;
+  error: string | null;
+  logTail: string;
+}
+
 export interface EngineAdapter {
   readonly id: string;
+  /**
+   * A7 audio-first: synthesize the scene's narration lines into workDir with the SAME local TTS path the render uses (no
+   * fallback provider, offline guard enforced) and return the measured stems. Optional: engines without it cannot time
+   * a storyboard on measured speech (the storyboard is then BLOCKED for voiced native renders).
+   */
+  synthVoice?(lines: Array<{ t: number; text: string; say?: string }>, speaker: string, workDir: string, o: { timeoutMs: number; signal?: AbortSignal }): Promise<VoiceSynthReceipt>;
   doctor(): Promise<EngineDoctor>;
   /** Strict validation of an authored scene dir. Fail-closed: any non-waived error => ok=false. */
   validate(sceneDir: string): Promise<{ ok: boolean; findings: EngineFinding[] }>;
   /** onSpawn (R1 CR-A4-05): called with the engine root process pid right after spawn, so the caller can persist ownership. */
-  render(sceneDir: string, outFile: string, opts: { quality: 'draft' | 'looks' | 'delivery'; timeoutMs: number; signal?: AbortSignal; onSpawn?: (pid: number) => void }): Promise<RenderReceipt>;
+  render(sceneDir: string, outFile: string, opts: { quality: 'draft' | 'looks' | 'delivery'; timeoutMs: number; signal?: AbortSignal; onSpawn?: (pid: number) => void; voiceStems?: { srcDir: string; stems: VoiceStem[] } }): Promise<RenderReceipt>;
   inspect(mp4: string): Promise<MediaProbe>;
+  /**
+   * A7 P0-5: review evidence of a rendered master (read-only): pixel scene changes and, at the given times, a contact sheet
+   * (outDir/contact_sheet.jpg) with per-frame luma stats. Optional: without it the automated creative QA is NOT_MEASURED.
+   */
+  review?(mp4: string, o: { times: number[]; outDir: string; timeoutMs: number; signal?: AbortSignal }): Promise<ReviewReceipt>;
+}
+export interface ReviewReceipt {
+  ok: boolean;
+  sceneChanges: number[] | null;
+  frames: Array<{ t: number; ymin: number | null; ymax: number | null; yavg: number | null }>;
+  /** absolute path of the contact sheet inside outDir, or null */
+  contactSheet: string | null;
+  error: string | null;
+  wallMs: number;
 }

@@ -42,6 +42,7 @@ function ProductionForChannel({ ch }: { ch: string }) {
           </>
         )}
       </div>
+      <ProfileSummary ch={ch} />
       <ResourceView res={list} label="Loading production requests…" isEmpty={(d) => d.length === 0} emptyText="No production requests on this channel yet (create one with `wr production request`).">
         {(rows) => (
           <>
@@ -121,6 +122,10 @@ function RequestDetail({ ch, r }: { ch: string; r: ProductionStatus }) {
     await run('review', () => api.post(`${base}/human-review`, { artifactId: r.master!.id, verdict, notes: c.reason.slice(0, 1000) }));
   };
   const techQa = r.stages.find((s) => s.stage === 'TECH_QA')?.accepted?.detail as { verdict?: string; findings?: string[] } | undefined;
+  // A7 S11: the pre-render creative gate (accepted STORYBOARD detail, or the reason a blocked storyboard gave)
+  const sb = r.stages.find((s) => s.stage === 'STORYBOARD');
+  const gate = (sb?.accepted?.detail as { gate?: { verdict?: string; timing?: string; notes?: string[] } } | undefined)?.gate;
+  const gateBlock = !sb?.accepted && sb?.job?.reason && /CREATIVE_GATE/.test(sb.job.reason) ? sb.job.reason : null;
   const canCancel = r.status !== 'CANCELLED' && r.stages.some((s) => s.job && ['QUEUED', 'RUNNING', 'RETRYABLE'].includes(s.job.state));
   const canRetry = r.status !== 'CANCELLED' && r.stages.some((s) => s.job && ['FAILED_FINAL', 'BLOCKED', 'WAITING_AGENT'].includes(s.job.state));
   return (
@@ -247,6 +252,20 @@ function RequestDetail({ ch, r }: { ch: string; r: ProductionStatus }) {
         ) : (
           <p className="muted">TECH_QA has not run.</p>
         )}
+        <p className="small" data-testid="production-creative-gate">
+          Creative gate:{' '}
+          {gate ? (
+            <>
+              <StateChip state={gate.verdict ?? 'PENDING'} /> {gate.timing ? <span className="muted">{gate.timing}</span> : null}
+              {gate.notes && gate.notes.length > 0 ? <span className="muted"> · notes: {gate.notes.join(', ')}</span> : null}
+            </>
+          ) : gateBlock ? (
+            <span className="chip chip-danger chip-held">{gateBlock}</span>
+          ) : (
+            <span className="muted">not run yet</span>
+          )}{' '}
+          <span className="muted">(automated; not creative approval)</span>
+        </p>
         <p className="small">
           CONTENT_QA: {receipts.data?.humanReview ? `human playback ${receipts.data.humanReview.verdict}` : 'HUMAN_PLAYBACK_REQUIRED (automated checks cannot pass content QA)'}
         </p>
@@ -310,5 +329,21 @@ function RequestDetail({ ch, r }: { ch: string; r: ProductionStatus }) {
         </ResourceView>
       </Section>
     </div>
+  );
+}
+
+/** A7 S11: the channel's creative profile (read-only here; setting it stays an owner action through CLI/HTTP with its digest). */
+function ProfileSummary({ ch }: { ch: string }) {
+  const res = useResource<{ state: 'SET' | 'NOT_SET'; digest: string | null; promptVersion: string; profile: { revision?: number; formats?: Array<{ id: string; name?: string }>; captions?: { band?: unknown } } | null }>(chPath(ch, '/production/creative-profile'));
+  const p = res.data;
+  return (
+    <p className="small" data-testid="production-profile">
+      Creative profile:{' '}
+      {!p ? (res.error ? <span className="chip chip-warn">UNAVAILABLE</span> : <span className="muted">loading…</span>) : p.state === 'NOT_SET' ? <span className="chip chip-warn">NOT_SET</span> : (
+        <>
+          <span className="chip chip-ok">SET</span> rev {p.profile?.revision ?? '?'} · digest <span className="mono">{short(p.digest ?? '', 12)}</span> · formats {(p.profile?.formats ?? []).map((f) => f.id).join(', ') || '—'} · prompt {p.promptVersion}
+        </>
+      )}
+    </p>
   );
 }

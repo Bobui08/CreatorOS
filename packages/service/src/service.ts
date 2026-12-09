@@ -7,7 +7,7 @@ import {
 import {
   ArtifactStore, OwnerAuthority, FakeKeychain, activateHost, addAccount, addBrandRevision, approvePlan, audit, authorizationProblems, budgetSummary, claimNext, completeJob, createChannel,
   createRun, createWorkspace, displayTimes, editChannel, ensureHostState, enqueueJob, exportBundle, getAuthorization, getBrandRevision, getChannel, getHostState, getJob,
-  getPlan, heartbeat, isOwner, jobCounts, listAccounts, listAttempts, listAuthorizations, listChannels, listJobs, listPlans, newId, proposePlan, requireOwner,
+  getPlan, heartbeat, readRegularFileBounded, isOwner, jobCounts, listAccounts, listAttempts, listAuthorizations, listChannels, listJobs, listPlans, newId, proposePlan, requireOwner,
   revokeAuthorization, snapshotProblems, executedCandidates, setChannelPaused, slotToUtc, systemClock, transitionJob, workspaceExists, correlationId as newCorrelationId, assertCanStartWork,
   type Clock, type Keychain, type Principal, type Claimed,
 } from '@wr/core';
@@ -26,8 +26,8 @@ export function probeSchemaVersion(file: string): number {
   }
 }
 import { discoverProviders, providerCircuit, reconnectProvider, resolvePermission } from '@wr/agents';
-import { buildPlanImportSubmission, getIntent, isA5Intent, listIntents, reconcileIntent, SimPlatform, regateIntent, setIntentState } from '@wr/publishing';
-import { applyYoutubeRevocation, enforceYoutubeRetention, importStudioCsv, importYoutubeSync, listSnapshots, openAnalyticsStore, youtubeAnalyticsStatus } from '@wr/analytics';
+import { buildPlanImportSubmission, getIntent, isA5Intent, listIntents, oauthLifecycle, reconcileIntent, SimPlatform, regateIntent, setIntentState } from '@wr/publishing';
+import { allocateSlots, applyYoutubeRevocation, enforceYoutubeRetention, importStudioCsv, importYoutubeSync, learnFromVideos, listSnapshots, openAnalyticsStore, youtubeAnalyticsStatus, type LearningVideo } from '@wr/analytics';
 import { DEFAULT_SCENARIO, executeJob, planDag, runContext, slotUtc, latestRelease, type Scenario } from './workflow.ts';
 import { ResearchService } from './research-service.ts';
 import { PlannerService, type StrategyProvider } from './planner-service.ts';
@@ -71,6 +71,9 @@ function revocationFileFor(f: string, ws: string, ch: string): boolean {
  * The single application service. Dashboard (via HTTP), CLI and MCP all call these methods; every method validates
  * its inputs, authorizes the principal, enforces channel scope and writes an audit event for mutations.
  */
+/** A7: publisher outbox status files are small; anything larger is not read. */
+const OUTBOX_STATUS_MAX_BYTES = 64 * 1024;
+
 export class AppService {
   readonly db: Db;
   readonly clock: Clock;
@@ -522,6 +525,160 @@ export class AppService {
     return { ...st, ...(maintenance.problems.length ? { reason: `${st.reason}; POLICY MAINTENANCE PROBLEM: ${maintenance.problems[0]}` } : {}), maintenance };
   }
   /**
+   * A7: read one small, regular, non-symlink JSON object from the publisher outbox. Errors are reason CODES only (a parse
+   * message can echo file content). Missing file -> MISSING.
+   */
+  private readOutboxJson(name: string): { ok: true; value: Record<string, unknown> } | { ok: false; code: 'NOT_CONFIGURED' | 'MISSING' | 'NOT_A_REGULAR_FILE' | 'TOO_LARGE' | 'UNREADABLE' | 'NOT_JSON_OBJECT' } {
+    if (!this.publisherOutboxDir) return { ok: false, code: 'NOT_CONFIGURED' };
+    // closeout: resolved once, the opened handle must be the regular file that was checked, bounded read (replacement race)
+    const r = readRegularFileBounded(path.join(this.publisherOutboxDir, name), OUTBOX_STATUS_MAX_BYTES);
+    if (!r.ok) return r;
+    try {
+      const v = JSON.parse(r.text) as unknown;
+      return v && typeof v === 'object' && !Array.isArray(v) ? { ok: true, value: v as Record<string, unknown> } : { ok: false, code: 'NOT_JSON_OBJECT' };
+    } catch {
+      return { ok: false, code: 'UNREADABLE' };
+    }
+  }
+  /**
+   * A7-21 / S11 read-only: the YouTube grants' state from the publisher's non-secret connection files (channel id, scopes,
+   * connectedAt, last check). The Testing-status refresh expiry is an ESTIMATE from connectedAt. Only whitelisted fields are
+   * returned: never a token, client id or project number. A missing file is NOT_REPORTED, not "connected". A file that
+   * names another scope is ignored. CONNECTED needs all three: the file's own scope (workspace + channel), a well-formed
+   * YouTube channel id, and that id equal to the YouTube channel this studio channel's analytics syncs came from. Otherwise:
+   * UNVERIFIED_LEGACY (pre-A7 file, no scope inside), CONNECTED_UNVERIFIED (no sync yet to compare), IDENTITY_MISMATCH.
+   */
+  youtubeConnections(_p: Principal, ws: string, ch: string) {
+    this.sc(ws, ch);
+    // the YouTube channel this studio channel is bound to = the channel of its latest API analytics sync (none -> unknown)
+    const boundYt = this.yt().get<{ yt_channel: string }>("SELECT yt_channel FROM yt_sync_runs WHERE workspace_id=? AND channel_id=? AND source='API' ORDER BY synced_at DESC LIMIT 1", [ws, ch])?.yt_channel ?? null;
+    const read = (kind: 'upload' | 'analytics') => {
+      const r = this.readOutboxJson(kind === 'analytics' ? `youtube-analytics-connection-${ws}-${ch}.json` : `youtube-connection-${ws}-${ch}.json`);
+      if (!r.ok) {
+        if (r.code === 'MISSING') return { kind, state: 'NOT_REPORTED' as const };
+        if (r.code === 'NOT_CONFIGURED') return { kind, state: 'NOT_CONFIGURED' as const };
+        return { kind, state: 'UNREADABLE' as const, reason: r.code };
+      }
+      const v = r.value;
+      const sc = v['scope'] as { workspaceId?: unknown; channelId?: unknown } | null | undefined;
+      if (sc !== undefined && !(sc && typeof sc === 'object' && sc.workspaceId === ws && sc.channelId === ch)) return { kind, state: 'NOT_REPORTED' as const };
+      // a pre-A7 publisher wrote no scope: the file name alone cannot tell `a`+`b-c` from `a-b`+`c`
+      const scopeVerified = sc !== undefined;
+      const str = (k: string) => (typeof v[k] === 'string' ? (v[k] as string).slice(0, 200) : null);
+      const checkedAt = str('checkedAt');
+      const connectedAt = str('connectedAt');
+      const lifecycle = { ...oauthLifecycle(connectedAt ?? '', this.clock.nowIso()), estimate: true };
+      if (!scopeVerified) {
+        // never "connected": only the renew deadline stays visible (no channel or scope details from an unverified file)
+        return { kind, state: 'UNVERIFIED_LEGACY' as const, scopeVerified: false, identityVerified: false, checkedAt, reason: 'pre-A7 publisher file without its own scope; re-run yt-verify with the A7 publisher', ...(v['connected'] === true ? { connectedAt, lifecycle } : {}) };
+      }
+      if (v['connected'] !== true) return { kind, state: 'DISCONNECTED' as const, checkedAt, scopeVerified };
+      const ytId = str('channelId');
+      if (!ytId || !/^UC[A-Za-z0-9_-]{22}$/.test(ytId)) return { kind, state: 'UNREADABLE' as const, reason: 'NO_YOUTUBE_CHANNEL_ID' };
+      if (boundYt !== null && ytId !== boundYt) return { kind, state: 'IDENTITY_MISMATCH' as const, scopeVerified, identityVerified: false, checkedAt, reason: "the grant's YouTube channel differs from the channel this studio channel's analytics come from" };
+      const identityVerified = boundYt !== null;
+      return {
+        kind, state: identityVerified ? ('CONNECTED' as const) : ('CONNECTED_UNVERIFIED' as const), scopeVerified, identityVerified,
+        ...(identityVerified ? {} : { reason: 'no analytics sync for this channel yet: the YouTube channel identity cannot be compared' }),
+        checkedAt, connectedAt, channelId: ytId, channelTitle: str('channelTitle'),
+        scopes: Array.isArray(v['scopes']) ? (v['scopes'] as unknown[]).filter((x): x is string => typeof x === 'string').slice(0, 10) : [],
+        lifecycle,
+      };
+    };
+    return { upload: read('upload'), analytics: read('analytics'), note: 'from the publisher outbox (non-secret status written by yt-connect / yt-verify); the expiry is an estimate; renew with the publisher, never here' };
+  }
+  /**
+   * A7-24 read-only: learning recommendations from REAL per-video YouTube values. A video counts only with the publisher's
+   * `wr.yt-video-slot/2` record for THIS scope (labels from the sealed slot binding) whose plan version and digest match a
+   * plan in this studio; its arm is the slot's pillar, its cohort the slot's format. Its age runs from `publicAt` only (a
+   * private upload is not a public day); unknown -> NOT_SETTLED. One record per video. Videos without a record are listed
+   * as unmapped, never guessed. Association only.
+   */
+  youtubeLearning(p: Principal, ws: string, ch: string, opts: { nextSlots?: number } = {}) {
+    const st = this.youtubeAnalytics(p, ws, ch);
+    // F01 fail closed: values are used only from a current, permitted, policy-clean store. Anything else (stale, access
+    // blocked, revoked, authorization expired, maintenance problem, no data) withholds EVERY value: no KEEP_MORE/DEPRIORITIZE.
+    const ineligible: string[] = [];
+    if (st.state !== 'OK') ineligible.push(`ANALYTICS_${st.state}`);
+    if (st.freshness.state !== 'FRESH' && st.state !== 'STALE') ineligible.push(st.freshness.state === null ? 'NO_SYNC' : 'ANALYTICS_STALE');
+    if (st.authorization.state === 'EXPIRED' && st.state !== 'AUTHORIZATION_EXPIRED') ineligible.push('ANALYTICS_AUTHORIZATION_EXPIRED');
+    if (st.maintenance.problems.length) ineligible.push('POLICY_MAINTENANCE_PROBLEM');
+    const eligible = ineligible.length === 0;
+    const s = this.sc(ws, ch);
+    const nowMs = this.clock.nowMs();
+    type Rec = { planId: string; planVersion: number; planDigest: string; slotId: string; pillar: string; format: string; videoId: string; publicAt: string | null };
+    const records: Rec[] = [];
+    const refused: Array<{ file: string; reason: string }> = [];
+    let slotRecords = 'NOT_CONFIGURED';
+    if (this.publisherOutboxDir) {
+      let names: string[] = [];
+      try {
+        names = fs.readdirSync(this.publisherOutboxDir).filter((n) => n.startsWith(`youtube-video-slot.${ws}.${ch}.`) && n.endsWith('.json')).sort();
+        slotRecords = 'READ';
+      } catch (e) {
+        slotRecords = `UNREADABLE:${(e as NodeJS.ErrnoException).code ?? 'ERROR'}`;
+      }
+      for (const f of names) {
+        const r = this.readOutboxJson(f);
+        if (!r.ok) {
+          refused.push({ file: f, reason: r.code });
+          continue;
+        }
+        const v = r.value;
+        const str = (k: string) => (typeof v[k] === 'string' ? (v[k] as string) : null);
+        // another scope whose name shares this prefix (e.g. channel `work` vs `work-rewired`): not ours, silently skipped
+        if (v['workspaceId'] !== ws || v['channelId'] !== ch) continue;
+        const ok = v['schemaVersion'] === 'wr.yt-video-slot/2' && v['intentState'] === 'PUBLISHED' && !!str('planId') && Number.isInteger(v['planVersion']) && /^[a-f0-9]{64}$/.test(str('planDigest') ?? '') && !!str('slotId')
+          && !!str('pillar') && !!str('format') && /^[A-Za-z0-9_-]{11}$/.test(str('videoId') ?? '')
+          // F06: a public date counts only with its basis (a readback that saw `public`); a bare date is never trusted
+          && (v['publicAt'] === null ? v['publicAtBasis'] === null : (Number.isFinite(Date.parse(str('publicAt') ?? '')) && v['publicAtBasis'] === 'FIRST_OBSERVED_PUBLIC_READBACK'));
+        if (!ok || f !== `youtube-video-slot.${ws}.${ch}.${str('planId')}.${str('slotId')}.json`) {
+          refused.push({ file: f, reason: 'NOT_A_SLOT_RECORD_FOR_THIS_SCOPE' });
+          continue;
+        }
+        records.push({ planId: str('planId')!, planVersion: v['planVersion'] as number, planDigest: str('planDigest')!, slotId: str('slotId')!, pillar: str('pillar')!, format: str('format')!, videoId: str('videoId')!, publicAt: str('publicAt') });
+      }
+    }
+    // a video id recorded twice: every record of it is refused (file order never picks the label)
+    const counts = new Map<string, number>();
+    for (const r of records) counts.set(r.videoId, (counts.get(r.videoId) ?? 0) + 1);
+    for (const r of records.filter((x) => counts.get(x.videoId)! > 1)) refused.push({ file: `youtube-video-slot.${ws}.${ch}.${r.planId}.${r.slotId}.json`, reason: 'DUPLICATE_VIDEO' });
+    records.splice(0, records.length, ...records.filter((x) => counts.get(x.videoId) === 1));
+    const plans = listPlans(this.db, s);
+    const byVideo = (st.videos?.byVideo ?? {}) as Record<string, Record<string, number>>;
+    const videos: LearningVideo[] = [];
+    const unmappedSlots: Array<{ slot: string; reason: string }> = [];
+    const publicDateUnknown: string[] = [];
+    for (const r of records) {
+      // exactly the sealed plan version and digest, never a later proposal
+      const pl = plans.find((x) => x.planId === r.planId && x.version === r.planVersion);
+      const slot = pl?.body.slots.find((x) => x.slotId === r.slotId);
+      if (!pl || pl.digest !== r.planDigest || !slot || slot.pillar !== r.pillar || slot.format !== r.format) {
+        unmappedSlots.push({ slot: `${r.planId} v${r.planVersion}/${r.slotId}`, reason: !pl ? 'PLAN_VERSION_NOT_IN_STUDIO' : pl.digest !== r.planDigest ? 'PLAN_DIGEST_MISMATCH' : 'SLOT_MISMATCH' });
+        continue;
+      }
+      if (r.publicAt === null) publicDateUnknown.push(r.videoId);
+      const v = eligible ? (byVideo[r.videoId] ?? {}) : {};
+      const pick = (k: string) => (typeof v[k] === 'number' && Number.isFinite(v[k]) ? { [k]: v[k] } : {});
+      videos.push({ videoId: r.videoId, arm: r.pillar, ageDays: r.publicAt === null ? Number.NaN : Math.floor((nowMs - Date.parse(r.publicAt)) / 86_400_000), values: { ...pick('views'), ...pick('engagedViews'), ...pick('averageViewPercentage'), ...pick('averageViewDuration') }, source: 'API', cohort: { format: r.format } });
+    }
+    const mapped = new Set(videos.map((v) => v.videoId));
+    const learned = learnFromVideos(videos);
+    // withheld values are reported as withheld, not as "missing from YouTube"
+    const result = eligible ? learned : { ...learned, excluded: learned.excluded.map((x) => (x.reason === 'METRIC_MISSING' ? { ...x, reason: 'DATA_INELIGIBLE' as const } : x)) };
+    const n = Math.max(0, Math.min(60, Math.floor(opts.nextSlots ?? 10)));
+    return {
+      ...result,
+      eligibility: { state: eligible ? ('ELIGIBLE' as const) : ('INELIGIBLE' as const), reasons: ineligible },
+      // REAL only when at least one video was actually counted (missing or unsettled data is never evidence)
+      evidence: result.baseline.counted > 0 ? result.evidence : ('NONE' as const),
+      analytics: { state: st.state, dataStatus: st.dataStatus, reason: st.reason },
+      mapping: { slotRecords, mapped: mapped.size, unmappedVideos: Object.keys(byVideo).filter((id) => !mapped.has(id)).sort(), unmappedSlots, publicDateUnknown, refused },
+      nextSlots: { slots: n, ...allocateSlots(result, n) },
+      revenue: { state: 'NOT_AVAILABLE', reason: 'no authorized monetary source; never estimated' },
+    };
+  }
+  /**
    * A7 S6 (CR-A7-06): the same policy maintenance for EVERY channel, run by the worker at startup and on a bounded cadence
    * while the host is running, so retention/revocation deadlines hold even when nobody opens Analytics. Nothing runs while
    * the host is off: the purge then happens at the next start (documented owner obligation, no false promise).
@@ -553,8 +710,13 @@ export class AppService {
       try {
         const files = fs.readdirSync(this.publisherOutboxDir).filter((f) => revocationFileFor(f, ws, ch)).sort();
         for (const f of files) {
+          const r = this.readOutboxJson(f);
+          if (!r.ok) {
+            refused.push({ file: f, reason: r.code });
+            continue;
+          }
           try {
-            revocations.push({ file: f, ...applyYoutubeRevocation(this.yt(), s, JSON.parse(fs.readFileSync(path.join(this.publisherOutboxDir, f), 'utf8')) as unknown, now) });
+            revocations.push({ file: f, ...applyYoutubeRevocation(this.yt(), s, r.value, now) });
           } catch (e) {
             refused.push({ file: f, reason: (e as Error).message.slice(0, 160) });
           }

@@ -1,0 +1,1 @@
+data_chart: bars grow one by one, or a line draws, with value labels and the source underneath. Give chart.kind (bar or line), unit, 2-6 points (label up to 16 characters, value), highlight (index of the point the narration names; default the last) and factIds; claims cite them too. Never invented values.

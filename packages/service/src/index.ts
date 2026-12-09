@@ -6,3 +6,4 @@ export * from './research-queue.ts';
 export * from './planner-service.ts';
 export * from './production-service.ts';
 export * from './publishing-a5-service.ts';
+export * from './live-agents.ts';

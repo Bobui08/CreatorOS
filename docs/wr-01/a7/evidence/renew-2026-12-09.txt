@@ -1,0 +1,23 @@
+WR-01.A7 YouTube grant renewal (2026-12-09), owner run, transcribed from the owner's screenshot.
+Not reproduced: Google project number, consent link, tokens.
+
+Window: "Administrator: Command Prompt - ...powershell.exe -NoProfile -NoLogo" (wr-admin, elevated).
+Attempt 0 (same day): plain cmd window, not elevated -> H.0 threw 'not elevated' after the loader hash matched. No change.
+Loader: S15_PUB_LAUNCHER_ONLY.ps1.txt sha256 427d38828ceccb764ba1eb58ba8fbb6531db2995f6125ec492ace31e196dcb7b (H.0, S15 live, U.2).
+
+Invoke-Pub yt-connect wr01 yt-canary --renew            -> renewed (connectedAt 2026-12-09T14:32:03.133Z, see yt-verify)
+Invoke-Pub yt-analytics-connect wr01 yt-canary --renew  attempt 1 -> ok=false reason CONSENT_TIMEOUT (10 min), exit=1. No change.
+Invoke-Pub yt-analytics-connect wr01 yt-canary --renew  attempt 2 -> step channel: UCrgeI-SKs7KxgWwgr3c4NKw "Work Rewired"
+  (@workrewiredmedia); phrase RENEW UCrgeI-SKs7KxgWwgr3c4NKw ad7ee421 typed; ok=true, scopes youtube.readonly +
+  yt-analytics.readonly, connectedAt 2026-12-09T14:52:50.811Z, previousGrant REPLACED_NOT_REVOKED
+  (previousConnectedAt 2026-12-07T16:32:29.774Z), uploads IMPOSSIBLE (read-only analytics grant). exit=0 end=OK
+Invoke-Pub yt-verify wr01 yt-canary -> ok=true; channel UCrgeI-SKs7KxgWwgr3c4NKw "Work Rewired"; scopes youtube.readonly +
+  youtube.upload; connectedAt 2026-12-09T14:32:03.133Z; accessTokenExpiresIn 3599; connectedDaysAgo 0;
+  lifecycle {publishingStatus TESTING, estimatedRefreshExpiry 2026-12-16T14:32:03.133Z, state OK}. exit=0 end=OK
+
+Next renewal: upload grant by ~2026-12-16 14:32Z, analytics grant by ~2026-12-16 14:52Z (Testing mode, 7 days).
+Invoke-Pub yt-analytics-verify wr01 yt-canary -> ok=true; channel UCrgeI-SKs7KxgWwgr3c4NKw "Work Rewired" (currentTitle
+  "Work Rewired"); scopes youtube.readonly + yt-analytics.readonly; connectedAt 2026-12-09T14:52:50.811Z;
+  accessTokenExpiresIn 3599; lifecycle {publishingStatus TESTING, estimatedRefreshExpiry 2026-12-16T14:52:50.811Z,
+  state OK}. exit=0 end=OK. Read-only.
+Nothing uploaded; no metadata change; nothing revoked.

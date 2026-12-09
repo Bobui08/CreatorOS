@@ -66,7 +66,8 @@ export interface LearningResult {
   baseline: { counted: number; median: number | null };
   cohorts: Array<{ cohort: string; counted: number; median: number | null; usable: boolean }>;
   arms: Array<{ arm: string; cohort: string; counted: number; median: number | null; relativeDiff: number | null; decision: ArmDecision; reason: string; videos: Array<{ videoId: string; value: number }> }>;
-  excluded: Array<{ videoId: string; reason: 'NOT_SETTLED' | 'BELOW_MIN_VIEWS' | 'METRIC_MISSING' }>;
+  /** DATA_INELIGIBLE: the caller withheld the values (stale, blocked, revoked or policy-problem store); never a 0 */
+  excluded: Array<{ videoId: string; reason: 'NOT_SETTLED' | 'BELOW_MIN_VIEWS' | 'METRIC_MISSING' | 'DATA_INELIGIBLE' }>;
 }
 
 const median = (xs: number[]): number | null => {
@@ -86,7 +87,9 @@ export function learnFromVideos(videos: readonly LearningVideo[], override: Part
     const value = v.values[config.metric];
     const views = v.values.views;
     if (!(v.ageDays >= config.minAgeDays)) excluded.push({ videoId: v.videoId, reason: 'NOT_SETTLED' });
-    else if (typeof views !== 'number' || views < config.minViews) excluded.push({ videoId: v.videoId, reason: 'BELOW_MIN_VIEWS' });
+    // missing views are METRIC_MISSING, never "below" a threshold (missing data is never 0)
+    else if (typeof views !== 'number' || !Number.isFinite(views)) excluded.push({ videoId: v.videoId, reason: 'METRIC_MISSING' });
+    else if (views < config.minViews) excluded.push({ videoId: v.videoId, reason: 'BELOW_MIN_VIEWS' });
     else if (typeof value !== 'number' || !Number.isFinite(value)) excluded.push({ videoId: v.videoId, reason: 'METRIC_MISSING' });
     else counted.push({ v, value, cohort: cohortKey(v.cohort) });
   }

@@ -1,0 +1,469 @@
+{
+  "schemaVersion": "wr.creative-bundle/1",
+  "title": "Cloud vs Local AI Tools: The 4-Bucket Cost Audit Rule",
+  "hook": {
+    "text": "No-subscription AI tools still cost you in four places.",
+    "startSec": 0,
+    "endSec": 3
+  },
+  "audienceHypothesis": "US independent creators, freelancers, and solopreneurs (age 25-44) with beginner-to-intermediate technical familiarity evaluating cloud vs local AI workflows. Hypothesis (owner decision 2026-12-08), unmeasured on YouTube.",
+  "claims": [
+    {
+      "id": "claim-1",
+      "text": "Evaluating an AI creator workflow accurately requires separating software license terms from recurring subscriptions, local hardware requirements, and setup time.",
+      "sourceIds": [
+        "c1"
+      ],
+      "kind": "ESSENTIAL"
+    }
+  ],
+  "claimsDemonstration": false,
+  "voice": {
+    "speaker": "am_michael",
+    "lines": [
+      {
+        "beatId": "b1",
+        "text": "No-subscription AI tools still cost you in four places."
+      },
+      {
+        "beatId": "b2",
+        "text": "Most creator stack breakdowns only count the monthly plan. To compare workflows fairly, we separate four buckets: license terms, subscriptions, local hardware, and your setup time."
+      },
+      {
+        "beatId": "b3",
+        "text": "First, check the license. Open-weight models like Kokoro eighty-two M use Apache two point zero, so commercial creator audio is permitted. Second, separate cloud subscriptions from local runs. Cloud tools bill by plan or usage, while local models shift the bill onto your computer. Here is the honest catch. Local workflows still require capable hardware, storage space, and troubleshooting time before your first finished export."
+      },
+      {
+        "beatId": "b4",
+        "text": "Use this simple rule. Stick with a paid cloud tool if your hardware is older and your deadline is tight. Switch to a local open-license stack only when you publish often enough to repay setup time."
+      },
+      {
+        "beatId": "b5",
+        "text": "Audit all four buckets before switching tools, so you never trade a small bill for lost hours."
+      }
+    ]
+  },
+  "beats": [
+    {
+      "id": "b1",
+      "startSec": 0,
+      "endSec": 3,
+      "purpose": "Cost-contrast hook with immediate frame-0 proof poster",
+      "visual": "Carbon-black vertical poster at t=0 showing 4 bold cost buckets (License, Subscription, Hardware, Setup Time) with lime accent badge and coral strike on misleading single-price tags.",
+      "motion": "0.35s outCubic snap-in at frame 0 with 85%+ opacity poster lock",
+      "transition": "cut",
+      "narration": "No-subscription AI tools still cost you in four places.",
+      "caption": "4 real workflow costs",
+      "assets": [],
+      "sfx": [
+        "ui_hit"
+      ],
+      "layout": {
+        "template": "title",
+        "heading": "4 Real AI Costs",
+        "sub": "No-subscription tools still have a bill",
+        "items": [
+          "License",
+          "Subscription",
+          "Hardware",
+          "Setup time"
+        ],
+        "illustration": true
+      },
+      "shots": [
+        {
+          "at": 0,
+          "type": "hook_result",
+          "heading": "4 Real AI Costs",
+          "words": [
+            "4",
+            "Real",
+            "Costs"
+          ],
+          "items": [
+            "License",
+            "Subscription",
+            "Hardware",
+            "Setup time"
+          ],
+          "icons": [
+            "coin",
+            "clock"
+          ],
+          "strike": false,
+          "camera": "push_in",
+          "illustration": true
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "startSec": 3,
+      "endSec": 12,
+      "purpose": "State the creator pain point and fairness rule for auditing workflow costs",
+      "visual": "Split surface card strikes out a lone monthly subscription tag in coral, then expands into the four-bucket fairness checklist on #181A1E cards inside the 72-936 safe stage.",
+      "motion": "Cards enter sequentially at 0.35s outCubic and hold cleanly",
+      "transition": "cut",
+      "narration": "Most creator stack breakdowns only count the monthly plan. To compare workflows fairly, we separate four buckets: license terms, subscriptions, local hardware, and your setup time.",
+      "caption": "Split 4 cost buckets",
+      "assets": [],
+      "sfx": [
+        "card_slide"
+      ],
+      "layout": {
+        "template": "steps",
+        "heading": "Fair 4-Bucket Audit",
+        "sub": "Compare every creator stack on the same basis",
+        "items": [
+          "License terms",
+          "Cloud subscriptions",
+          "Local hardware",
+          "Setup time"
+        ],
+        "illustration": true
+      },
+      "shots": [
+        {
+          "at": 0,
+          "type": "kinetic",
+          "heading": "Beyond Monthly Plans",
+          "words": [
+            "Beyond",
+            "Monthly",
+            "Plans"
+          ],
+          "items": [
+            "Monthly subscription price hides real stack costs"
+          ],
+          "icons": [
+            "card",
+            "cross"
+          ],
+          "strike": true,
+          "camera": "still",
+          "illustration": false
+        },
+        {
+          "at": 4.5,
+          "type": "checklist",
+          "heading": "Fair 4-Bucket Audit",
+          "words": [
+            "4-Bucket",
+            "Audit"
+          ],
+          "items": [
+            "License terms",
+            "Subscriptions",
+            "Local hardware",
+            "Setup time"
+          ],
+          "icons": [
+            "lock",
+            "card",
+            "chip",
+            "clock"
+          ],
+          "strike": false,
+          "camera": "push_in",
+          "illustration": true
+        }
+      ]
+    },
+    {
+      "id": "b3",
+      "startSec": 12,
+      "endSec": 34,
+      "purpose": "Unpack the license and cost-shift mechanism, then deliver the honest catch on hardware and setup time",
+      "visual": "Six rapid proof cards on carbon black: license badge for Kokoro-82M (Apache-2.0), side-by-side Cloud vs Local split grid, cost-shift diagram, and amber-bordered Honest Catch cards for hardware floor and setup time.",
+      "motion": "Visual state changes every 3-4s with crisp 0.35s outCubic transitions; amber caveat card holds at t=26.5s",
+      "transition": "cut",
+      "narration": "First, check the license. Open-weight models like Kokoro eighty-two M use Apache two point zero, so commercial creator audio is permitted. Second, separate cloud subscriptions from local runs. Cloud tools bill by plan or usage, while local models shift the bill onto your computer. Here is the honest catch. Local workflows still require capable hardware, storage space, and troubleshooting time before your first finished export.",
+      "caption": "Check license, hardware, time",
+      "assets": [],
+      "sfx": [
+        "switch_snap",
+        "warning_ping"
+      ],
+      "layout": {
+        "template": "bullets",
+        "heading": "Mechanism & Honest Catch",
+        "sub": "SOURCE: claim c1 - license vs subscription, hardware, time",
+        "items": [
+          "Verify commercial license (e.g. Kokoro-82M Apache-2.0)",
+          "Cloud bills per plan/usage; local shifts load to PC",
+          "Honest catch: hardware floor, disk space, setup time"
+        ],
+        "illustration": true
+      },
+      "shots": [
+        {
+          "at": 0,
+          "type": "icon_scene",
+          "heading": "1. Check The License",
+          "words": [
+            "Check",
+            "License"
+          ],
+          "items": [
+            "Confirm commercial use terms first"
+          ],
+          "icons": [
+            "lock",
+            "check"
+          ],
+          "strike": false,
+          "camera": "still",
+          "illustration": true
+        },
+        {
+          "at": 3.5,
+          "type": "kinetic",
+          "heading": "Kokoro-82M (Apache-2.0)",
+          "words": [
+            "Apache-2.0",
+            "Commercial"
+          ],
+          "items": [
+            "Permissive license for creator audio"
+          ],
+          "icons": [
+            "speaker",
+            "check"
+          ],
+          "strike": false,
+          "camera": "push_in",
+          "illustration": false
+        },
+        {
+          "at": 7.5,
+          "type": "split",
+          "heading": "Cloud vs Local Bill",
+          "words": [
+            "Cloud",
+            "vs",
+            "Local"
+          ],
+          "items": [
+            "Cloud: plan or usage billing",
+            "Local: runs on your machine"
+          ],
+          "icons": [
+            "cloud",
+            "pc"
+          ],
+          "strike": false,
+          "camera": "pan_right",
+          "illustration": true
+        },
+        {
+          "at": 11.5,
+          "type": "icon_scene",
+          "heading": "Cost Shifts, Never Vanishes",
+          "words": [
+            "Shifts",
+            "Not",
+            "Zero"
+          ],
+          "items": [
+            "Subscription drops, hardware carries load"
+          ],
+          "icons": [
+            "pc",
+            "chip"
+          ],
+          "strike": false,
+          "camera": "still",
+          "illustration": true
+        },
+        {
+          "at": 14.5,
+          "type": "kinetic",
+          "heading": "Honest Catch: Hardware",
+          "words": [
+            "Honest",
+            "Catch"
+          ],
+          "items": [
+            "Needs capable compute and local storage"
+          ],
+          "icons": [
+            "chip",
+            "folder"
+          ],
+          "strike": false,
+          "camera": "push_in",
+          "illustration": false
+        },
+        {
+          "at": 18.5,
+          "type": "checklist",
+          "heading": "Honest Catch: Setup Time",
+          "words": [
+            "Setup",
+            "Time"
+          ],
+          "items": [
+            "Install runtime",
+            "Verify export pipeline",
+            "Debug before first publish"
+          ],
+          "icons": [
+            "clock",
+            "terminal"
+          ],
+          "strike": false,
+          "camera": "tilt_up",
+          "illustration": true
+        }
+      ]
+    },
+    {
+      "id": "b4",
+      "startSec": 34,
+      "endSec": 46,
+      "purpose": "Clear verdict decision rule separating when to pay for cloud vs invest in local setup",
+      "visual": "Clean verdict decision matrix on #181A1E surface with carbon-black text on lime pill headers comparing Tight Deadline (Cloud) vs Frequent Repeats (Local Open-License).",
+      "motion": "Two-column decision matrix slides in at 0.35s outCubic and highlights active rule in lime",
+      "transition": "cut",
+      "narration": "Use this simple rule. Stick with a paid cloud tool if your hardware is older and your deadline is tight. Switch to a local open-license stack only when you publish often enough to repay setup time.",
+      "caption": "Cloud for speed, local at scale",
+      "assets": [],
+      "sfx": [
+        "check_chime"
+      ],
+      "layout": {
+        "template": "bullets",
+        "heading": "Decision Rule",
+        "sub": "Match the stack to your bottleneck",
+        "items": [
+          "Stick with paid cloud: older hardware or tight deadline",
+          "Go local open-license: frequent output repays setup time"
+        ],
+        "illustration": true
+      },
+      "shots": [
+        {
+          "at": 0,
+          "type": "split",
+          "heading": "Pick By Constraint",
+          "words": [
+            "Decision",
+            "Rule"
+          ],
+          "items": [
+            "Stick with cloud: older hardware or tight deadline",
+            "Go local: frequent publishing repays setup time"
+          ],
+          "icons": [
+            "cloud",
+            "pc"
+          ],
+          "strike": false,
+          "camera": "still",
+          "illustration": true
+        },
+        {
+          "at": 6,
+          "type": "checklist",
+          "heading": "Verdict Matrix",
+          "words": [
+            "Cloud",
+            "or",
+            "Local"
+          ],
+          "items": [
+            "Tight deadline -> Paid cloud tool",
+            "Frequent repeats -> Local open-license stack"
+          ],
+          "icons": [
+            "clock",
+            "check"
+          ],
+          "strike": false,
+          "camera": "push_in",
+          "illustration": false
+        }
+      ]
+    },
+    {
+      "id": "b5",
+      "startSec": 46,
+      "endSec": 52,
+      "purpose": "Actionable closing bridge with zero generic subscribe filler",
+      "visual": "Minimal Work Rewired endcard showing the 4-bucket checklist card with lime checkmarks and tagline well inside the safe stage.",
+      "motion": "Gentle pull-out settling cleanly above y=1460 safe zone",
+      "transition": "none",
+      "narration": "Audit all four buckets before switching tools, so you never trade a small bill for lost hours.",
+      "caption": "Audit all 4 cost buckets",
+      "assets": [],
+      "sfx": [
+        "resolve_tone"
+      ],
+      "layout": {
+        "template": "endcard",
+        "heading": "Audit All 4 Buckets",
+        "sub": "Work smarter. Create better.",
+        "items": [
+          "License",
+          "Subscription",
+          "Hardware",
+          "Setup time"
+        ],
+        "illustration": true
+      },
+      "shots": [
+        {
+          "at": 0,
+          "type": "endcard",
+          "heading": "Audit All 4 Buckets",
+          "words": [
+            "Audit",
+            "All",
+            "4"
+          ],
+          "items": [
+            "License",
+            "Subscription",
+            "Hardware",
+            "Setup time"
+          ],
+          "icons": [
+            "check",
+            "clock"
+          ],
+          "strike": false,
+          "camera": "pull_out",
+          "illustration": true
+        }
+      ]
+    }
+  ],
+  "music": {
+    "style": "news/tense minimal pulse",
+    "gain": 0.13
+  },
+  "safeZones": {
+    "topPx": 192,
+    "bottomPx": 460,
+    "sidePx": 72
+  },
+  "cta": "Audit license, subscription, hardware, and setup time before switching your next creator tool.",
+  "disclosures": [
+    "AI-assisted script (human-verified).",
+    "Synthetic voice generated with local Kokoro-82M (Apache-2.0).",
+    "No sponsor or affiliate links."
+  ],
+  "assets": [],
+  "direction": {
+    "story": "5-beat 52-second cost-audit Short: cost-contrast hook, 4-bucket fairness setup, license and cost-shift mechanism with honest catch, constraint-based verdict rule, and loopable closing takeaway.",
+    "hook": "Frame 0 opens at >=85% opacity with '4 Real AI Costs' vertical poster and immediate 10-word spoken cost-contrast hook inside 3 seconds; zero intro or throat-clearing.",
+    "visual": "75-85% carbon black (#101113) canvas, #181A1E cards, <=12% lime (#C7F94E) accents with carbon-black pill text, coral (#FF5A5F) for cost traps, amber (#F59E0B) for honest-catch caveats; Space Grotesk, Barlow Condensed, Manrope, and IBM Plex Mono typography.",
+    "motion": "0.35s outCubic entrances, max 3 moving elements per frame, >=1.2s hold on cards, zero flicker or spinning.",
+    "camera": "Subtle push-in on hooks and reveals, locked still frames for dense comparisons, gentle pull-out on endcard; 30 fps pure function of t.",
+    "proof": "Structured 4-bucket cost audit grid and explicit Kokoro-82M Apache-2.0 license vs hardware/time honest catch without invented prices or unverified stats.",
+    "voice": "Local Kokoro-82M (Apache-2.0) am_michael at ~178 WPM natural American English, <=18 words per breath group, 0.25-0.40s pauses before reveals, spelled-out version numbers for clean pronunciation.",
+    "captions": "Burned-in Manrope 700 captions at 44 px in y=1110-1305 on #181A1E card with 6 px #C7F94E left bar; 3-6 words (<=32 chars), max 2 lines, at most one lime or coral highlight token.",
+    "musicSfx": "News/tense minimal pulse bed at 0.13 gain (-20 dB under voice), mastered to -14 LUFS integrated (<= -1.5 dBTP), paired with 6 functional SFX cues >=3s apart bound to visible transitions.",
+    "payoff": "Concrete decision matrix separating paid cloud tools for tight deadlines from local open-license stacks when publishing frequency repays setup time."
+  }
+}

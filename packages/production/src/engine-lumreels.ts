@@ -17,7 +17,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import type { AudioRemasterReport, EngineAdapter, EngineDoctor, EngineFinding, EnginePin, MediaProbe, OfflineGuardReport, RenderReceipt, VoiceInsertReport } from './engine.ts';
+import type { AudioRemasterReport, EngineAdapter, EngineDoctor, EngineFinding, EnginePin, MediaProbe, OfflineGuardReport, RenderReceipt, VoiceInsertReport, VoiceStem, VoiceSynthReceipt, ReviewReceipt } from './engine.ts';
+import { CREATIVE_LIMITS_V1, parseFrameStats, parseSceneChanges } from './creative-qa.ts';
 
 // ---------------- R1 CR-A4-02: offline TTS guard (WR-owned Python sitecustomize; LumReels untouched) ----------------
 /** Directory prepended to PYTHONPATH for every LumReels child: its sitecustomize.py installs the audit-hook guard. */
@@ -55,12 +56,13 @@ export function readGuardLogs(logDir: string): { loaded: number[]; denials: Arra
  * Pure verdict (unit-tested, mutation target). Fail closed: no audio => NOT_APPLICABLE; failed self-test, any denial, or
  * a voiced render whose Python processes never loaded the guard => BLOCKED.
  */
-export function offlineGuardVerdict(i: { hasAudioSpec: boolean; hasVoice: boolean; selfTest: 'PASS' | 'FAIL' | 'NOT_RUN'; loadedProcs: number; denials: Array<{ event: string; target: string }>; guardSha256: string }): OfflineGuardReport {
+export function offlineGuardVerdict(i: { hasAudioSpec: boolean; hasVoice: boolean; selfTest: 'PASS' | 'FAIL' | 'NOT_RUN'; loadedProcs: number; denials: Array<{ event: string; target: string }>; guardSha256: string; voiceSeeded?: boolean }): OfflineGuardReport {
   const base = { guardSha256: i.guardSha256, selfTest: i.selfTest, loadedProcs: i.loadedProcs, denials: i.denials };
   if (!i.hasAudioSpec) return { ...base, status: 'NOT_APPLICABLE', reason: null };
   if (i.selfTest !== 'PASS') return { ...base, status: 'BLOCKED', reason: 'GUARD_SELFTEST_FAILED' };
   if (i.denials.length) return { ...base, status: 'BLOCKED', reason: `NETWORK_TTS_ATTEMPT_DENIED (${i.denials.length})` };
-  if (i.hasVoice && i.loadedProcs < 1) return { ...base, status: 'BLOCKED', reason: 'GUARD_NOT_LOADED' };
+  // A7: stems pre-synthesized under an ENFORCED guard and sha-verified into the cache need no Python at render time
+  if (i.hasVoice && !i.voiceSeeded && i.loadedProcs < 1) return { ...base, status: 'BLOCKED', reason: 'GUARD_NOT_LOADED' };
   return { ...base, status: 'ENFORCED', reason: null };
 }
 
@@ -315,10 +317,63 @@ export function redact(s: string, secrets: string[]): string {
 }
 
 /** classify voice provenance from one render log (fail-closed) */
-export function voiceFromLog(log: string, hasVoice: boolean): RenderReceipt['voiceEngine'] {
+export function voiceFromLog(log: string, hasVoice: boolean, seeded = false): RenderReceipt['voiceEngine'] {
   if (!hasVoice) return 'none';
   if (/edge-tts|edge_tts/i.test(log)) return 'other';
-  return /giọng: Kokoro /.test(log) ? 'kokoro' : 'other';
+  if (/giọng: Kokoro /.test(log)) return 'kokoro';
+  // A7: every line came from the sha-verified measured stems (no synthesis line at all) => their Kokoro provenance holds
+  return seeded && !/giọng:/.test(log) ? 'kokoro' : 'other';
+}
+
+/**
+ * A7 audio-first: copy the STORYBOARD's measured stems into the render's voice cache (<out dir>/audio) and write the
+ * matching voice-meta.json, so LumReels reuses the exact measured audio instead of synthesizing again. Every copy is
+ * sha256-verified; any mismatch or missing file fails (the render must not run on different audio than was timed).
+ */
+export function seedVoiceCache(srcDir: string, stems: VoiceStem[], audioDir: string): { ok: boolean; reason: string | null } {
+  try {
+    fs.mkdirSync(audioDir, { recursive: true });
+    const meta: Record<string, { dur: number; spoken: string }> = {};
+    for (const s of stems) {
+      if (!/^voice-[0-9a-f]{12}\.wav$/.test(s.file)) return { ok: false, reason: `bad stem name ${s.file.slice(0, 40)}` };
+      const dst = path.join(audioDir, s.file);
+      fs.copyFileSync(path.join(srcDir, s.file), dst);
+      if (sha256File(dst) !== s.sha256) return { ok: false, reason: `stem ${s.file} hash differs from the measured stem` };
+      meta[s.file] = { dur: s.dur, spoken: s.spoken };
+    }
+    fs.writeFileSync(path.join(audioDir, 'voice-meta.json'), JSON.stringify(meta, null, 1));
+    return { ok: true, reason: null };
+  } catch (e) {
+    return { ok: false, reason: `seed failed: ${(e as Error).message}`.slice(0, 200) };
+  }
+}
+
+/** Parse the single WRVOICE result line of assets/lumreels-voice.mjs (pure; unit-tested). */
+export function parseVoiceResult(out: string): { ok: boolean; lines: Array<Omit<VoiceStem, 'sha256'>>; error: string | null } {
+  const m = out.match(/^WRVOICE (\{.*\})\s*$/m);
+  if (!m) return { ok: false, lines: [], error: 'no WRVOICE result line' };
+  try {
+    const j = JSON.parse(m[1]!) as { ok?: unknown; lines?: unknown; error?: unknown };
+    if (j.ok !== true || !Array.isArray(j.lines)) return { ok: false, lines: [], error: String(j.error ?? 'synthesis failed').slice(0, 300) };
+    const lines = (j.lines as Array<Record<string, unknown>>).map((l) => ({ i: Number(l.i), t: Number(l.t), text: String(l.text ?? ''), spoken: String(l.spoken ?? ''), file: String(l.file ?? ''), dur: Number(l.dur) }));
+    if (lines.some((l) => !Number.isFinite(l.dur) || l.dur <= 0 || !/^voice-[0-9a-f]{12}\.wav$/.test(l.file))) return { ok: false, lines: [], error: 'invalid stem in WRVOICE result' };
+    return { ok: true, lines, error: null };
+  } catch {
+    return { ok: false, lines: [], error: 'unparsable WRVOICE result' };
+  }
+}
+
+export const VOICE_SCRIPT = fileURLToPath(new URL('../assets/lumreels-voice.mjs', import.meta.url));
+/** kokoro package version from the configured venv (provenance only; null when not readable). */
+function kokoroPackage(python: string | undefined): string | null {
+  if (!python) return null;
+  try {
+    const sp = path.join(path.dirname(path.dirname(python)), 'Lib', 'site-packages');
+    const d = fs.readdirSync(sp).find((x) => /^kokoro-[\d.]+\.dist-info$/.test(x));
+    return d ? d.replace(/\.dist-info$/, '') : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -499,6 +554,49 @@ export function createLumReelsEngine(opts: LumReelsEngineOptions): EngineAdapter
       return { ok: !findings.some((f) => f.severity === 'error' && !f.waived), findings };
     },
 
+    async synthVoice(lines, speaker, workDir, o): Promise<VoiceSynthReceipt> {
+      const t0 = Date.now();
+      const wd = path.resolve(workDir);
+      fs.mkdirSync(wd, { recursive: true });
+      assertInside(opts.workDir, wd);
+      if (fs.readdirSync(wd).length) throw new Error('voice work dir is not empty (attempt dirs are never reused)');
+      const guardRoot = `${wd}-guard`;
+      const selfDir = path.join(guardRoot, 'selftest');
+      const runDir = path.join(guardRoot, 'run');
+      for (const d of [selfDir, runDir]) {
+        fs.mkdirSync(d, { recursive: true });
+        assertInside(opts.workDir, d);
+      }
+      const guardSha256 = sha256File(PYGUARD_FILE);
+      let head: string | null = null;
+      try { head = pin().head; } catch { head = null; }
+      const ttsScript = path.join(root, 'engine', 'audio', 'tts_kokoro.py');
+      const provenance = { engineHead: head, ttsScriptSha256: fs.existsSync(ttsScript) ? sha256File(ttsScript) : null, modelPackage: kokoroPackage(opts.python) };
+      const fail = (error: string, offlineGuard: OfflineGuardReport, logTail = ''): VoiceSynthReceipt => ({ ok: false, engine: 'kokoro', speaker, provenance, stems: [], offlineGuard, wallMs: Date.now() - t0, error: error.slice(0, 300), logTail });
+      const st = await run(opts.python ?? 'python', ['-c', PYGUARD_SELFTEST], { cwd: selfDir, env: pyGuardEnv(env, selfDir), timeoutMs: 60_000, signal: o.signal });
+      const sl = readGuardLogs(selfDir);
+      const selfTest = st.code === 0 && /WRGUARD-SELFTEST import,connect/.test(st.out) && sl.loaded.length >= 1 && sl.denials.some((x) => x.event === 'import') && sl.denials.some((x) => x.event === 'socket.connect') ? 'PASS' : 'FAIL';
+      if (selfTest !== 'PASS') return fail('OFFLINE_TTS_GUARD: self-test failed', offlineGuardVerdict({ hasAudioSpec: true, hasVoice: true, selfTest, loadedProcs: 0, denials: [], guardSha256 }));
+      const reqFile = path.join(guardRoot, 'voice-request.json');
+      fs.writeFileSync(reqFile, JSON.stringify({ speaker, lines }), { flag: 'wx' });
+      const r = await run(node, [VOICE_SCRIPT, root, reqFile, wd], { cwd: root, env: pyGuardEnv(env, runDir), timeoutMs: o.timeoutMs, signal: o.signal });
+      const gl = readGuardLogs(runDir);
+      const offlineGuard = offlineGuardVerdict({ hasAudioSpec: true, hasVoice: true, selfTest, loadedProcs: gl.loaded.length, denials: gl.denials, guardSha256 });
+      const logTail = redact(r.out.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('WRVOICE ')).slice(-12).join('\n'), redactList());
+      if (r.cancelled) return fail('CANCELLED', offlineGuard, logTail);
+      if (r.timedOut) return fail('VOICE_SYNTH_TIMEOUT', offlineGuard, logTail);
+      if (offlineGuard.status !== 'ENFORCED') return fail(`OFFLINE_TTS_GUARD: ${offlineGuard.reason ?? offlineGuard.status}`, offlineGuard, logTail);
+      if (/edge-tts|edge_tts/i.test(r.out)) return fail('VOICE_PROVENANCE: edge-tts appeared in the synthesis log', offlineGuard, logTail);
+      const parsed = parseVoiceResult(r.out);
+      if (r.code !== 0 || !parsed.ok) return fail(`VOICE_SYNTH_FAILED: ${parsed.error ?? `exit ${String(r.code)}`}`, offlineGuard, logTail);
+      if (parsed.lines.length !== lines.length) return fail(`VOICE_SYNTH_FAILED: ${parsed.lines.length} stems for ${lines.length} lines`, offlineGuard, logTail);
+      const stems: VoiceStem[] = parsed.lines.map((l) => {
+        const f = assertInside(opts.workDir, path.join(wd, l.file));
+        return { ...l, sha256: sha256File(f) };
+      });
+      return { ok: true, engine: 'kokoro', speaker, provenance, stems, offlineGuard, wallMs: Date.now() - t0, error: null, logTail };
+    },
+
     async render(sceneDir, outFile, o): Promise<RenderReceipt> {
       const dir = assertInside(opts.workDir, sceneDir);
       fs.mkdirSync(path.dirname(path.resolve(outFile)), { recursive: true });
@@ -533,9 +631,16 @@ export function createLumReelsEngine(opts: LumReelsEngineOptions): EngineAdapter
           return { ok: false, outFile: null, sha256: null, bytes: null, wallMs: st.wallMs, exitCode: null, timedOut: false, cancelled: st.cancelled, command: ['node', 'engine/render.mjs', '<scene>', '-o', '<out>', '--quality', o.quality], logTail: redact('offline guard self-test failed: ' + st.out.slice(-300), redactList()), voiceEngine: 'none', offlineGuard };
         }
       }
+      // A7 audio-first: render on the exact measured stems (sha-verified copies) so the timed audio IS the rendered audio
+      const seed = o.voiceStems && hasVoice ? seedVoiceCache(o.voiceStems.srcDir, o.voiceStems.stems, path.join(path.dirname(out), 'audio')) : null;
+      const voiceSeed = seed ? { status: seed.ok ? ('SEEDED' as const) : ('FAILED' as const), stems: o.voiceStems!.stems.length, reason: seed.reason } : undefined;
+      if (seed && !seed.ok) {
+        const offlineGuard = offlineGuardVerdict({ hasAudioSpec, hasVoice, selfTest, loadedProcs: 0, denials: [], guardSha256 });
+        return { ok: false, outFile: null, sha256: null, bytes: null, wallMs: 0, exitCode: null, timedOut: false, cancelled: false, command: ['node', 'engine/render.mjs', '<scene>', '-o', '<out>', '--quality', o.quality], logTail: `voice cache seed failed: ${seed.reason ?? ''}`, voiceEngine: 'none', offlineGuard, voiceSeed };
+      }
       const r = await run(node, argv, { cwd: root, env: { ...pyGuardEnv(env, renderGuardDir), LUMREELS_JAIL: jail }, timeoutMs: o.timeoutMs, signal: o.signal, onSpawn: o.onSpawn });
       const gl = readGuardLogs(renderGuardDir);
-      const offlineGuard = offlineGuardVerdict({ hasAudioSpec, hasVoice, selfTest, loadedProcs: gl.loaded.length, denials: gl.denials, guardSha256 });
+      const offlineGuard = offlineGuardVerdict({ hasAudioSpec, hasVoice, selfTest, loadedProcs: gl.loaded.length, denials: gl.denials, guardSha256, voiceSeeded: !!seed?.ok });
       const engineOk = r.code === 0 && !r.timedOut && !r.cancelled && fs.existsSync(out) && renderLogOk(r.out, hasAudioSpec) && offlineGuard.status !== 'BLOCKED';
       let spec: unknown = null;
       try { spec = hasAudioSpec ? JSON.parse(fs.readFileSync(path.join(dir, 'audio.json'), 'utf8')) : null; } catch { spec = null; }
@@ -555,8 +660,9 @@ export function createLumReelsEngine(opts: LumReelsEngineOptions): EngineAdapter
         cancelled: r.cancelled,
         command: ['node', 'engine/render.mjs', '<scene>', '-o', '<out>', '--quality', o.quality],
         logTail,
-        voiceEngine: voiceFromLog(r.out, hasVoice),
+        voiceEngine: voiceFromLog(r.out, hasVoice, !!seed?.ok),
         offlineGuard,
+        ...(voiceSeed ? { voiceSeed } : {}),
         ...(audioRemaster ? { audioRemaster } : {}),
         ...(voiceInserts ? { voiceInserts } : {}),
       };
@@ -581,6 +687,24 @@ export function createLumReelsEngine(opts: LumReelsEngineOptions): EngineAdapter
         decodeErrors,
         ...parseFilterLog(filt.out),
       };
+    },
+    // A7 P0-5: read-only review evidence with the engine's own ffmpeg (no new dependency): scene cuts at 4 fps (same
+    // filter as measureSceneChanges), then the chosen frames -> luma stats + one tiled contact sheet.
+    async review(mp4: string, o: { times: number[]; outDir: string; timeoutMs: number; signal?: AbortSignal }): Promise<ReviewReceipt> {
+      const t0 = Date.now();
+      const f = assertInside(opts.workDir, mp4);
+      const outDir = assertInside(opts.workDir, o.outDir);
+      fs.mkdirSync(outDir, { recursive: true });
+      const fail = (error: string): ReviewReceipt => ({ ok: false, sceneChanges: null, frames: [], contactSheet: null, error, wallMs: Date.now() - t0 });
+      const sc = await run(ffmpeg, ['-hide_banner', '-nostats', '-i', f, '-vf', `fps=4,scale=270:480,select='gt(scene,${CREATIVE_LIMITS_V1.sceneThreshold})',showinfo`, '-an', '-f', 'null', '-'], { cwd: outDir, env, timeoutMs: o.timeoutMs, ...(o.signal ? { signal: o.signal } : {}), maxBuf: 20_000_000 });
+      if (sc.code !== 0) return fail(`scene detection failed (${sc.code})`);
+      const ns = [...new Set(o.times.filter((t) => Number.isFinite(t) && t >= 0).map((t) => Math.round(t * 30)))].sort((a, b) => a - b).slice(0, 60);
+      if (!ns.length) return fail('no review times');
+      const cols = Math.min(6, ns.length), rows = Math.ceil(ns.length / cols);
+      const sheet = path.join(outDir, 'contact_sheet.jpg');
+      const fr = await run(ffmpeg, ['-hide_banner', '-nostats', '-y', '-i', f, '-vf', `select='${ns.map((n) => `eq(n,${n})`).join('+')}',signalstats,metadata=mode=print,scale=270:480,tile=${cols}x${rows}:padding=4:color=0x333333`, '-frames:v', '1', '-fps_mode', 'vfr', sheet], { cwd: outDir, env, timeoutMs: o.timeoutMs, ...(o.signal ? { signal: o.signal } : {}), maxBuf: 20_000_000 });
+      if (fr.code !== 0 || !fs.existsSync(sheet)) return fail(`contact sheet failed (${fr.code})`);
+      return { ok: true, sceneChanges: parseSceneChanges(sc.out), frames: parseFrameStats(fr.out), contactSheet: sheet, error: null, wallMs: Date.now() - t0 };
     },
   };
 }

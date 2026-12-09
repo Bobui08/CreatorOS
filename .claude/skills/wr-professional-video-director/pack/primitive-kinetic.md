@@ -1,0 +1,1 @@
+kinetic: one punch line revealed word by word with the voice. Up to 4 words of 14 characters, optional kicker heading up to 40. Text-only: use it for 1.5-2.5 s of emphasis between proof shots, never twice in a row, never as the main story. Prefer a shot that pictures the idea.

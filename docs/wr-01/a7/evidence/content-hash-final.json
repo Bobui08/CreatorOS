@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-09T16:55:22.356Z",
+  "totalFiles": 420,
+  "totalSha256": "9abb98a749828d09c604ef6571181f8392c0ef4eff87fec6dca88b87a7724edc",
+  "groups": {
+    "packages": {
+      "files": 253,
+      "sha256": "6d45771274b5e6b48c2b1ec7c0d7e200f432b540b2a8a7eb99d75dd653eff361"
+    },
+    "apps": {
+      "files": 55,
+      "sha256": "8307e992c8f7f2e7d8107750f14ca4218e0ae482012d1aa8499ff1b5641783e3"
+    },
+    "tests": {
+      "files": 73,
+      "sha256": "bb51bbbe627891c963eda3b8709bc542ac990dd51413101e7591d5598d6001db"
+    },
+    "scripts": {
+      "files": 32,
+      "sha256": "77fd04886774d01504611a7602b068d1a5577495a0c47e8b3dc8e7c63f0ae403"
+    },
+    "(root configs)": {
+      "files": 7,
+      "sha256": "3449a27b36f5434643602d33478d474ede1a854c72eefb56b2218428e12ba58d"
+    }
+  }
+}

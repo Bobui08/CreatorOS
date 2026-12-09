@@ -1,0 +1,1 @@
+hook_result: a result-first opener with a small kicker heading, big words revealed in turn and optional icons. Heading up to 40 characters; up to 4 words of 14 characters. Use it only in the hook, at most once, and only when no hero, capture or receipt is listed. Never as a plain title.

@@ -13,7 +13,8 @@ import { tmpDir } from '@wr/testing';
 import {
   anchorPublisherScope, buildPlanImportSubmission, InboxLedger, scanInbox, FixtureRemote, FixtureTransport, fixtureViaLiveExecutor, getActiveSlotBinding, getIntent, LIVE_PUBLISHING_ENABLED, preparePlanImport,
   preparePublisherCanaryDb, prepareSlotBatch, prepareSlotBinding, PublisherSpool, recordHumanPlayback, revokeSlotBatch, revokeSlotBinding, runSlotStatus, runSlotUpload, sealPlanImport,
-  sealSlotBatch, sealSlotBinding, slotBatchProblems, slotBindingProblems, slotCredentialRef, writeSlotReleaseRequest, type SlotBindingFacts, type SlotUploadDeps,
+  sealSlotBatch, sealSlotBinding, slotBatchProblems, slotBindingProblems, slotCredentialRef, slotVideoRecord, slotVideoRecordName, writeSlotReleaseRequest, type SlotBindingFacts, type SlotUploadDeps,
+  mergeSlotVideoRecord, observeSlotPublicState, persistSlotVideoRecord, ok, ytVideo, type SlotVideoRecord, ambiguous, ENDPOINTS, ytError, listIntents,
 } from '../src/index.ts';
 import { newService, seedTwoChannels, WS } from '../../../tests/integration/helpers.ts';
 
@@ -48,11 +49,11 @@ describe('A7 S5 plan-slot dispatcher (publisher DB, fixture remote)', () => {
     };
   }
 
-  function world(o: { holdSlot?: number } = {}) {
+  function world(o: { holdSlot?: number; days?: number } = {}) {
     const { svc } = newService();
     const owner = svc.ownerPrincipal();
     seedTwoChannels(svc, owner);
-    const body = fixturePlan({ timezone: 'America/New_York', start: '2026-12-10', days: 3, platforms: ['youtube'], pillar: 'ai-tools', topicPrefix: 'Slot' });
+    const body = fixturePlan({ timezone: 'America/New_York', start: '2026-12-10', days: o.days ?? 3, platforms: ['youtube'], pillar: 'ai-tools', topicPrefix: 'Slot' });
     if (o.holdSlot !== undefined) (body.slots[o.holdSlot] as { readiness?: string }).readiness = 'HOLD';
     const p = svc.proposePlan(owner, WS, CH, 'plan-yt', body);
     const studioAuth = svc.approvePlan(owner, WS, CH, 'plan-yt', p.version);
@@ -121,6 +122,8 @@ describe('A7 S5 plan-slot dispatcher (publisher DB, fixture remote)', () => {
     expect(await runSlotUpload(w.deps(), s, 'plan-yt', x.slotId)).toBe(1);
     expect(w.outs.at(-1)).toMatchObject({ ok: false, reason: 'OWNER_CONFIRMATION_MISMATCH', consumed: false });
     expect(w.inner.calls().filter((c) => c.op === 'youtube.videos.insert').length).toBe(0);
+    // A7-24: no video id, no learning record
+    expect(slotVideoRecord(w.pub, s, 'plan-yt', x.slotId, '2026-12-09T00:00:00.000Z')).toBeNull();
     const phrase = `UPLOAD-SLOT plan-yt ${x.slotId} ${x.m.sha256.slice(0, 16)} ${YT} ${b.metadataDigest.slice(0, 12)} n0n0n0n0`;
     w.lines.push(phrase);
     expect(await runSlotUpload(w.deps(), s, 'plan-yt', x.slotId)).toBe(0);
@@ -135,6 +138,21 @@ describe('A7 S5 plan-slot dispatcher (publisher DB, fixture remote)', () => {
     const intent = getIntent(w.pub, s, res.intentId);
     expect(intent).toMatchObject({ slotId: x.slotId, contentId: x.contentId, destination: 'youtube', accountId: 'wr-yt', state: 'PUBLISHED' });
     expect(w.pub.get<{ n: number }>("SELECT count(*) AS n FROM jobs WHERE kind = 'publish_a5' AND state = 'SUCCEEDED'")!.n).toBe(1);
+    // A7-24: the non-secret slot record for the studio's learning view: video id + plan/slot ids + first-seen time, nothing else
+    expect(slotVideoRecordName(s, 'plan-yt', x.slotId)).toBe(`youtube-video-slot.${s.ws}.${s.ch}.plan-yt.${x.slotId}.json`);
+    // every label comes from the sealed binding (a later plan proposal cannot re-label the video); public date unknown -> null
+    expect(slotVideoRecord(w.pub, s, 'plan-yt', x.slotId, '2026-12-09T00:00:00.000Z')).toEqual({
+      schemaVersion: 'wr.yt-video-slot/2', workspaceId: s.ws, channelId: s.ch, planId: 'plan-yt', planVersion: b.planVersion, planDigest: b.planDigest, slotId: x.slotId,
+      pillar: b.slot.pillar, format: b.slot.format, videoId: intent.remoteId, intentState: 'PUBLISHED', uploadedAt: '2026-12-09T00:00:00.000Z', publicAt: null, publicAtBasis: null,
+    });
+    expect(slotVideoRecord(w.pub, s, 'plan-yt', 'no-such-slot', '2026-12-09T00:00:00.000Z')).toBeNull();
+    // an upload that is not verified PUBLISHED (failed / processing / uncertain) never gets a slot record, even with a remote id
+    for (const st of ['PROCESSING', 'RECONCILE_REQUIRED', 'UPLOAD_ACCEPTED']) {
+      w.pub.run('UPDATE publish_intents SET state = ? WHERE workspace_id = ? AND channel_id = ? AND id = ?', [st, s.ws, s.ch, res.intentId]);
+      expect(getIntent(w.pub, s, res.intentId).remoteId).toBe(intent.remoteId);
+      expect(slotVideoRecord(w.pub, s, 'plan-yt', x.slotId, '2026-12-09T00:00:00.000Z')).toBeNull();
+    }
+    w.pub.run('UPDATE publish_intents SET state = ? WHERE workspace_id = ? AND channel_id = ? AND id = ?', ['PUBLISHED', s.ws, s.ch, res.intentId]);
     // a second run refuses before any phrase and sends nothing
     w.lines.push(phrase);
     expect(await runSlotUpload(w.deps(), s, 'plan-yt', x.slotId)).toBe(1);
@@ -142,6 +160,83 @@ describe('A7 S5 plan-slot dispatcher (publisher DB, fixture remote)', () => {
     expect(w.remote.objectCount('youtube')).toBe(1);
     expect(runSlotStatus(w.deps(), s, 'plan-yt', x.slotId)).toBe(0);
     expect(w.outs.at(-1)).toMatchObject({ ok: true, state: 'PUBLISHED' });
+  });
+
+  it('F06 public date only from a read-only readback that saw `public`; F04 safe, identity-checked record replacement', async () => {
+    const w = world();
+    const x = w.submission(0);
+    const b = w.bind(x);
+    w.lines.push(`UPLOAD-SLOT plan-yt ${x.slotId} ${x.m.sha256.slice(0, 16)} ${YT} ${b.metadataDigest.slice(0, 12)} n0n0n0n0`);
+    expect(await runSlotUpload(w.deps(), s, 'plan-yt', x.slotId)).toBe(0);
+    const vid = getIntent(w.pub, s, w.outs.at(-1)!.intentId).remoteId!;
+    const T0 = w.clock.nowIso();
+    // the readback is ONE videos.list call; a private video gives no date
+    const before = w.inner.calls().length;
+    const priv = observeSlotPublicState(w.deps(), s, 'plan-yt', x.slotId);
+    expect(priv).toMatchObject({ ok: true, videoId: vid, privacy: 'private' });
+    expect(w.inner.calls().slice(before).map((c) => c.op)).toEqual(['youtube.videos.list']);
+    expect(slotVideoRecord(w.pub, s, 'plan-yt', x.slotId, T0, priv)).toMatchObject({ publicAt: null, publicAtBasis: null });
+    // only an observed `public` for THIS video id sets publicAt = the observation time (never the upload time)
+    w.clock.advance(3 * 86_400_000);
+    w.inner.script('youtube.videos.list', ok({ items: [ytVideo({ id: vid, privacyStatus: 'public' })] }));
+    const pub = observeSlotPublicState(w.deps(), s, 'plan-yt', x.slotId);
+    expect(pub).toEqual({ ok: true, videoId: vid, privacy: 'public', observedAt: w.clock.nowIso() });
+    const recPub = slotVideoRecord(w.pub, s, 'plan-yt', x.slotId, w.clock.nowIso(), pub)!;
+    expect(recPub).toMatchObject({ publicAt: w.clock.nowIso(), publicAtBasis: 'FIRST_OBSERVED_PUBLIC_READBACK' });
+    expect(recPub.publicAt).not.toBe(T0);
+    // a readback for another id, a missing video, an observation for another video or a failure never sets a date
+    w.inner.script('youtube.videos.list', ok({ items: [ytVideo({ id: 'otherVideo1', privacyStatus: 'public' })] }));
+    expect(observeSlotPublicState(w.deps(), s, 'plan-yt', x.slotId)).toEqual({ ok: false, reason: 'REMOTE_NOT_FOUND' });
+    expect(slotVideoRecord(w.pub, s, 'plan-yt', x.slotId, T0, { ok: true, videoId: 'otherVideo1', privacy: 'public', observedAt: T0 })!.publicAt).toBeNull();
+    expect(slotVideoRecord(w.pub, s, 'plan-yt', x.slotId, T0, { ok: false, reason: 'READ_RETRYABLE' })!.publicAt).toBeNull();
+    expect(observeSlotPublicState(w.deps(), s, 'plan-yt', 'no-such-slot')).toEqual({ ok: false, reason: 'NOT_BOUND' });
+
+    // F04 merge: identity is the whole sealed identity; first uploadedAt and first public observation are immutable
+    const recPriv = slotVideoRecord(w.pub, s, 'plan-yt', x.slotId, T0, priv)!;
+    expect(mergeSlotVideoRecord(null, recPriv)).toEqual({ action: 'WRITE', record: recPriv });
+    expect(mergeSlotVideoRecord(recPriv, { ...recPriv, uploadedAt: '2027-01-01T00:00:00.000Z' })).toEqual({ action: 'UNCHANGED', record: recPriv });
+    expect(mergeSlotVideoRecord(recPriv, recPub)).toEqual({ action: 'WRITE', record: { ...recPub, uploadedAt: T0 } });
+    const later = { ...recPub, publicAt: '2027-02-01T00:00:00.000Z' };
+    expect(mergeSlotVideoRecord(recPub, later)).toMatchObject({ action: 'UNCHANGED', record: { publicAt: recPub.publicAt } });
+    expect(mergeSlotVideoRecord(recPub, recPriv)).toMatchObject({ action: 'UNCHANGED', record: { publicAt: recPub.publicAt, publicAtBasis: 'FIRST_OBSERVED_PUBLIC_READBACK' } });
+    const ident: Array<[keyof SlotVideoRecord, unknown]> = [['workspaceId', 'w2'], ['channelId', 'c2'], ['planId', 'p2'], ['planVersion', 9], ['planDigest', 'f'.repeat(64)], ['slotId', 's2'], ['pillar', 'x'], ['format', 'long'], ['videoId', 'otherVideo1']];
+    for (const [k, v] of ident) expect(mergeSlotVideoRecord({ ...recPriv, [k]: v }, recPriv), k).toEqual({ action: 'CONFLICT', reason: `IDENTITY_MISMATCH:${k}` });
+    expect(mergeSlotVideoRecord({ ...recPriv, schemaVersion: 'wr.yt-video-slot/9' }, recPriv)).toEqual({ action: 'CONFLICT', reason: 'EXISTING_RECORD_UNKNOWN_SCHEMA' });
+    expect(mergeSlotVideoRecord([], recPriv)).toEqual({ action: 'CONFLICT', reason: 'EXISTING_RECORD_NOT_AN_OBJECT' });
+    // closeout review: an existing public date without its readback basis is never promoted, never dropped
+    for (const bad of [{ publicAtBasis: null }, { publicAtBasis: 'UPLOAD_TIME' }, { publicAt: 'soon', publicAtBasis: 'FIRST_OBSERVED_PUBLIC_READBACK' }, { publicAt: 17 }]) {
+      expect(mergeSlotVideoRecord({ ...recPub, ...bad }, recPriv), JSON.stringify(bad)).toEqual({ action: 'CONFLICT', reason: 'EXISTING_PUBLIC_DATE_UNTRUSTED' });
+      expect(mergeSlotVideoRecord({ ...recPub, ...bad }, recPub), JSON.stringify(bad)).toEqual({ action: 'CONFLICT', reason: 'EXISTING_PUBLIC_DATE_UNTRUSTED' });
+    }
+    // an old v1 record upgrades only when the fields it had agree (its uploadedAt is kept)
+    const v1 = { schemaVersion: 'wr.yt-video-slot/1', workspaceId: s.ws, channelId: s.ch, planId: 'plan-yt', slotId: x.slotId, videoId: vid, uploadedAt: '2026-12-01T00:00:00.000Z' };
+    expect(mergeSlotVideoRecord(v1, recPriv)).toEqual({ action: 'WRITE', record: { ...recPriv, uploadedAt: '2026-12-01T00:00:00.000Z' } });
+    expect(mergeSlotVideoRecord({ ...v1, publicAt: '2026-12-02T00:00:00.000Z' }, recPub)).toEqual({ action: 'CONFLICT', reason: 'EXISTING_PUBLIC_DATE_UNTRUSTED' });
+    expect(mergeSlotVideoRecord({ ...v1, videoId: 'otherVideo1' }, recPriv)).toEqual({ action: 'CONFLICT', reason: 'IDENTITY_MISMATCH:videoId' });
+
+    // F04 persist: atomic replace in the outbox; a conflicting, unreadable or linked record is kept and reported
+    const ob = tmpDir('wr-pub7-outbox-');
+    const f = path.join(ob, slotVideoRecordName(s, 'plan-yt', x.slotId));
+    expect(persistSlotVideoRecord(ob, s, 'plan-yt', x.slotId, recPriv)).toEqual({ action: 'WRITTEN' });
+    expect(persistSlotVideoRecord(ob, s, 'plan-yt', x.slotId, { ...recPriv, uploadedAt: '2027-01-01T00:00:00.000Z' })).toEqual({ action: 'UNCHANGED' });
+    // interrupted between the temp write and the replace: the old record is intact, no temp file is left behind
+    const oldBytes = fs.readFileSync(f, 'utf8');
+    expect(() => persistSlotVideoRecord(ob, s, 'plan-yt', x.slotId, recPub, { beforeReplace: () => { throw new Error('power cut'); } })).toThrow('power cut');
+    expect(fs.existsSync(f)).toBe(true);
+    expect(fs.readFileSync(f, 'utf8')).toBe(oldBytes);
+    expect(fs.readdirSync(ob)).toEqual([path.basename(f)]);
+    expect(persistSlotVideoRecord(ob, s, 'plan-yt', x.slotId, recPub)).toEqual({ action: 'WRITTEN' });
+    expect(JSON.parse(fs.readFileSync(f, 'utf8'))).toEqual({ ...recPub, uploadedAt: T0 });
+    fs.writeFileSync(f, JSON.stringify({ ...recPub, videoId: 'otherVideo1' }));
+    const conflicting = fs.readFileSync(f, 'utf8');
+    expect(persistSlotVideoRecord(ob, s, 'plan-yt', x.slotId, recPub)).toEqual({ action: 'CONFLICT', reason: 'IDENTITY_MISMATCH:videoId' });
+    expect(fs.readFileSync(f, 'utf8')).toBe(conflicting);
+    fs.writeFileSync(f, 'not json');
+    expect(persistSlotVideoRecord(ob, s, 'plan-yt', x.slotId, recPub)).toEqual({ action: 'CONFLICT', reason: 'EXISTING_RECORD_UNREADABLE' });
+    expect(fs.readFileSync(f, 'utf8')).toBe('not json');
+    fs.rmSync(f);
+    fs.mkdirSync(f);
+    expect(persistSlotVideoRecord(ob, s, 'plan-yt', x.slotId, recPub)).toEqual({ action: 'CONFLICT', reason: 'EXISTING_RECORD_NOT_A_REGULAR_FILE' });
   });
 
   it('refuses agent-minted authority and every tampered, replayed or out-of-scope submission', () => {
@@ -352,4 +447,103 @@ describe('A7 S5 plan-slot dispatcher (publisher DB, fixture remote)', () => {
     const pr = prepareSlotBinding(w.pub, w.trusted, w.clock, s, acc.payload.submission, w.facts(x.m.sha256, x.slotId, x.m.bytes));
     expect(pr.subject).toMatchObject({ planId: 'plan-yt', authorizesUpload: false, privateUnscheduledOnly: true });
   });
+
+  /**
+   * F07 bounded A7 stress lane (FIXTURE only: in-memory FixtureRemote, fake keychain, no network, no paid service).
+   * 3 seeds x 8 slots. Per seed: bind every slot (and race duplicate/replayed bindings), revoke some, a bounded batch over
+   * the rest with maxUploads below the listed count, three overlapping upload attempts per listed slot, one seeded YouTube
+   * fault (ambiguous after the bytes were accepted / not sent / quota), recovery through slot-status, then pause and a
+   * second channel. Invariants: at most one remote video per slot; uploads <= maxUploads; nothing for revoked, unlisted,
+   * paused or other-channel slots; an ambiguous upload is reconciled without a second upload; a quota refusal is never
+   * retried. Writes a JSON summary when WR_A7_STRESS_OUT is set.
+   */
+  it('F07 stress: 3 seeds x 8 slots, binding races, batch cap, overlapping attempts, fault recovery, revoke/pause, channel isolation', async () => {
+    const rng = (seed: number) => { let v = seed >>> 0; return () => ((v = (v * 1664525 + 1013904223) >>> 0) / 2 ** 32); };
+    const report: Array<Record<string, unknown>> = [];
+    for (const seed of [11, 23, 37]) {
+      const r = rng(seed);
+      const w = world({ days: 8 });
+      const n = w.slots.length;
+      expect(n).toBeGreaterThanOrEqual(8);
+      const subs = w.slots.slice(0, 8).map((_, i) => w.submission(i));
+      // 1. binding: every slot binds once; a second bind and a replayed master on another slot are refused
+      for (const x of subs) w.bind(x);
+      let bindRefused = 0;
+      for (const x of subs) {
+        try { prepareSlotBinding(w.pub, w.trusted, w.clock, s, x.raw, w.facts(x.m.sha256, x.slotId, x.m.bytes)); } catch { bindRefused++; }
+      }
+      const a = Math.floor(r() * 8);
+      const bIdx = (a + 1 + Math.floor(r() * 7)) % 8;
+      expect(() => prepareSlotBinding(w.pub, w.trusted, w.clock, s, { ...subs[a]!.raw, slotId: subs[bIdx]!.slotId }, w.facts(subs[a]!.m.sha256, subs[bIdx]!.slotId, subs[a]!.m.bytes))).toThrow();
+      expect(bindRefused).toBe(8);
+      // 2. another channel never sees these bindings
+      const other = scope(WS, 'bep-nha-fixture');
+      for (const x of subs) expect(getActiveSlotBinding(w.pub, other, 'plan-yt', x.slotId)).toBeNull();
+      // 3. revoke two seeded slots
+      const order = subs.map((x, i) => ({ x, k: r(), i })).sort((p, q) => p.k - q.k).map((o) => o.x);
+      const revoked = order.slice(0, 2);
+      for (const x of revoked) revokeSlotBinding(w.pub, w.clock, w.pubOwner, s, 'plan-yt', x.slotId, 'stress');
+      // 4. bounded batch: four listed slots, maxUploads 3; the last two bound slots stay unlisted
+      const listed = order.slice(2, 6);
+      const unlisted = order.slice(6, 8);
+      const maxUploads = 3;
+      const pr = prepareSlotBatch(w.pub, w.trusted, w.clock, s, { authorizationId: w.auth.id, slotIds: listed.map((x) => x.slotId), maxUploads, days: 7 });
+      const batch = sealSlotBatch(w.pub, w.clock, w.trusted, w.pubOwner, s, pr, pr.phrase);
+      // 5. one seeded YouTube fault on the first listed upload
+      const faults = ['ambiguous-after-upload', 'not-sent', 'quota'] as const;
+      const fault = faults[Math.floor(r() * faults.length)]!;
+      if (fault === 'ambiguous-after-upload') w.inner.script(ENDPOINTS.youtube.upload.op, { effect: 'REMOTE', respond: ambiguous('stress: timeout after bytes accepted') });
+      else if (fault === 'not-sent') w.inner.script(ENDPOINTS.youtube.insert.op, { kind: 'NOT_SENT', reason: 'stress: connection refused' });
+      else w.inner.script(ENDPOINTS.youtube.insert.op, ytError(403, 'quotaExceeded'));
+      // 6. three overlapping attempts per listed slot (batch mode: no phrase), plus attempts on revoked and unlisted slots
+      const noPhrase = w.deps({ readLine: async () => { throw new Error('no phrase in batch mode'); } });
+      const codes: number[] = [];
+      for (const x of [...listed, ...revoked, ...unlisted]) {
+        codes.push(...(await Promise.all([0, 1, 2].map(() => runSlotUpload(noPhrase, s, 'plan-yt', x.slotId, { batchId: batch.batchId })))));
+      }
+      // 7. recovery: slot-status reconciles an uncertain upload through the dispatcher, never by uploading again
+      const insertsBefore = w.inner.calls(ENDPOINTS.youtube.insert.op).length;
+      for (const x of listed) runSlotStatus(w.deps(), s, 'plan-yt', x.slotId);
+      const insertsAfterStatus = w.inner.calls(ENDPOINTS.youtube.insert.op).length;
+      expect(insertsAfterStatus).toBe(insertsBefore);
+      // 8. pause: with the host paused nothing more is sent, even with the exact per-upload phrase
+      w.pub.run('UPDATE host_state SET global_pause = ? WHERE id = 1', [1]);
+      const sentBeforePause = w.inner.calls().length;
+      for (const x of unlisted) {
+        const bb = getActiveSlotBinding(w.pub, s, 'plan-yt', x.slotId)!;
+        w.lines.push(`UPLOAD-SLOT plan-yt ${x.slotId} ${x.m.sha256.slice(0, 16)} ${YT} ${bb.metadataDigest.slice(0, 12)} n0n0n0n0`);
+        expect(await runSlotUpload(w.deps(), s, 'plan-yt', x.slotId)).toBe(1);
+      }
+      expect(w.inner.calls().length).toBe(sentBeforePause);
+      w.pub.run('UPDATE host_state SET global_pause = ? WHERE id = 1', [0]);
+      // 9. the other channel cannot upload any of them
+      const sentBeforeOther = w.inner.calls().length;
+      for (const x of subs) {
+        expect(await runSlotUpload(w.deps(), other, 'plan-yt', x.slotId)).toBe(1);
+        expect(w.outs.at(-1)).toMatchObject({ reason: 'SLOT_NOT_BOUND' });
+      }
+      expect(w.inner.calls().length).toBe(sentBeforeOther);
+      // invariants
+      const intents = listIntents(w.pub, s);
+      const published = intents.filter((i) => i.state === 'PUBLISHED');
+      const perSlot = new Map<string, number>();
+      for (const i of intents) if (i.slotId) perSlot.set(i.slotId, (perSlot.get(i.slotId) ?? 0) + 1);
+      const objects = w.remote.objectCount('youtube');
+      expect(objects).toBeLessThanOrEqual(maxUploads);
+      expect(objects).toBe(published.length);
+      expect([...perSlot.values()].every((k) => k <= 1)).toBe(true);
+      for (const x of [...revoked, ...unlisted]) expect(perSlot.get(x.slotId) ?? 0).toBe(0);
+      expect(intents.every((i) => listed.some((x) => x.slotId === i.slotId))).toBe(true);
+      if (fault === 'quota') expect(intents.some((i) => i.state === 'BLOCKED')).toBe(true);
+      // a NOT_SENT request is held for the owner, never retried automatically
+      if (fault === 'not-sent') expect(intents.some((i) => i.state === 'RECONCILE_REQUIRED')).toBe(true);
+      if (fault === 'ambiguous-after-upload') expect(published.length).toBe(Math.min(maxUploads, listed.length));
+      expect(LIVE_PUBLISHING_ENABLED).toBe(false);
+      report.push({ seed, slots: subs.length, bindRefused, revoked: revoked.length, listed: listed.length, unlisted: unlisted.length, maxUploads, fault, attempts: codes.length, attemptsOk: codes.filter((c) => c === 0).length,
+        remoteVideos: objects, published: published.length, intentStates: Object.fromEntries([...new Set(intents.map((i) => i.state))].map((st) => [st, intents.filter((i) => i.state === st).length])), insertCalls: insertsAfterStatus, statusReuploads: insertsAfterStatus - insertsBefore });
+    }
+    const out = process.env['WR_A7_STRESS_OUT'];
+    if (out) fs.writeFileSync(out, JSON.stringify({ lane: 'A7 F07 bounded stress (fixture only)', seeds: report }, null, 2) + '\n');
+  });
+
 });

@@ -1,0 +1,1 @@
+Evidence, about 12-26 s. Show, do not state: a real capture, real code, a real recording, or a chart of brief facts. Point every zoom at what the narration names, arriving 0.5 s early. A proof shot may hold up to 6.5 s if something inside changes every 1.5 s. Cite a fact id for every number. Alternate proof with a contrasting layout; never two text-only shots in a row.

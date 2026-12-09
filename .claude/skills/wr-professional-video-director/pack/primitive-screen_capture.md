@@ -1,0 +1,1 @@
+screen_capture: a hashed still from a real recording (DEMO_CAPTURE, SCREEN_RECORDING, RENDERED_ANIMATION or BEFORE_AFTER) in a frame. Give media.artefactId, focus (x, y, 0-1) on what the narration names, zoom 1-1.2 to keep the whole frame; more crops edges. Proof: use it whenever one is listed. Tall frames show small. Never describe what it does not show.

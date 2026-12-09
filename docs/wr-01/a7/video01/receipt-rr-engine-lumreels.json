@@ -1,0 +1,12 @@
+{
+  "receiptId": "rr-engine-lumreels",
+  "kind": "CODE_ENGINE",
+  "source": "LumReels 355da733 (MIT) + HyperFrames 0.9.102 (Apache-2.0) + GSAP 3.15.1",
+  "license": "MIT; Apache-2.0; GSAP Standard no-charge",
+  "licenseUrl": "https://gsap.com/standard-license",
+  "attribution": "",
+  "restrictions": "GSAP: no-charge standard license, owner attestation pending",
+  "fileSha256": null,
+  "verifiedBy": "FILE_LICENSE",
+  "status": "CLEARED"
+}

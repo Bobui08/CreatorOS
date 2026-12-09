@@ -140,6 +140,8 @@ export async function buildHttp(svc: AppService, o: HttpOptions): Promise<Fastif
   app.get('/api/channels/:ch/runs/:runId/preview', async (req, reply) => ok(reply, svc.publishPreview(reader(req), ws, chParam(req), Id.parse((req.params as Record<string, string>).runId))));
   app.get('/api/channels/:ch/analytics', async (req, reply) => ok(reply, svc.analytics(reader(req), ws, chParam(req))));
   app.get('/api/channels/:ch/analytics/youtube', async (req, reply) => ok(reply, svc.youtubeAnalytics(reader(req), ws, chParam(req))));
+  app.get('/api/channels/:ch/youtube/connections', async (req, reply) => ok(reply, svc.youtubeConnections(reader(req), ws, chParam(req))));
+  app.get('/api/channels/:ch/analytics/learning', async (req, reply) => ok(reply, svc.youtubeLearning(reader(req), ws, chParam(req))));
   app.get('/api/agents', async (req, reply) => ok(reply, svc.agentStatus(reader(req), ws)));
   app.get('/api/audit', async (req, reply) => ok(reply, svc.auditLog(reader(req), ws, 200)));
   app.get('/api/budget', async (req, reply) => ok(reply, svc.budget(reader(req), ws)));

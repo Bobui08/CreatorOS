@@ -3,7 +3,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { AppError, toApiError } from '@wr/contracts';
-import { OwnerAuthority, importBundle, correlationId } from '@wr/core';
+import { OwnerAuthority, importBundle, correlationId, type Clock } from '@wr/core';
 import { AppService, LATEST_SCHEMA_VERSION, probeSchemaVersion, runWorker } from '@wr/service';
 import { fixturePlan } from '@wr/planner';
 import { WORK_REWIRED } from '@wr/testing';
@@ -67,6 +67,7 @@ const USAGE = `wr — WR Studio (SIMULATION MODE; live publishing and live agent
   wr export <outDir> [--deactivate-source] | import <bundleDir> <newDataDir> | activate [--evidence <text>] [--reclaim]
   wr audit [--limit N] | budget
   wr analytics youtube <ch> | import-outbox <ch> --dir <publisher outbox> | import-csv <ch> --channel <UC…> --file <Studio Table data.csv>   (A6, real data only; never invented)
+  wr analytics learning <ch> [--slots N]   (A7, read-only: pillar decisions from real per-video values of slot-mapped videos; association only)
   wr db upgrade [--yes]                       upgrade an older database: refuses without --yes; writes a byte-exact backup first
 
 ${RESEARCH_USAGE}
@@ -77,7 +78,8 @@ ${PRODUCTION_USAGE}
 
 Global: --data <dir> (default .wr-data or $WR_DATA_DIR), --json, --ws <workspaceId>`;
 
-export async function runCli(argv: string[], io: CliIo = { out: (s) => process.stdout.write(s + '\n'), err: (s) => process.stderr.write(s + '\n') }): Promise<number> {
+/** `opts.clock` is for tests only (a fixed clock instead of the system clock); the CLI binary never sets it and no flag or env var can. */
+export async function runCli(argv: string[], io: CliIo = { out: (s) => process.stdout.write(s + '\n'), err: (s) => process.stderr.write(s + '\n') }, opts: { clock?: Clock } = {}): Promise<number> {
   const { pos, flags } = parse(argv);
   const json = flags.json === true;
   const dataDir = path.resolve(String(flags.data ?? process.env.WR_DATA_DIR ?? '.wr-data'));
@@ -120,7 +122,7 @@ export async function runCli(argv: string[], io: CliIo = { out: (s) => process.s
     if (flags.yes !== true) throw new AppError('VALIDATION_FAILED', `wr db upgrade changes this database (v${from} -> v${LATEST_SCHEMA_VERSION}). Stop the server first, then re-run with --yes; a byte-exact backup is written before anything changes.`);
     const backup = path.join(dataDir, `wr.v${from}.backup-${Date.now()}.db`);
     fs.copyFileSync(file, backup, fs.constants.COPYFILE_EXCL);
-    const up = new AppService({ dataDir, withOwnerAuthority: true, allowSchemaUpgrade: true });
+    const up = new AppService({ dataDir, withOwnerAuthority: true, allowSchemaUpgrade: true, ...(opts.clock ? { clock: opts.clock } : {}) });
     const integrity = up.db.get<{ integrity_check: string }>('PRAGMA integrity_check')!.integrity_check;
     const fkViolations = up.db.all('PRAGMA foreign_key_check').length;
     up.close();
@@ -128,7 +130,7 @@ export async function runCli(argv: string[], io: CliIo = { out: (s) => process.s
     return integrity === 'ok' && fkViolations === 0 ? 0 : 1;
   }
 
-  const svc = new AppService({ dataDir, withOwnerAuthority: true, workspaceId: typeof flags.ws === 'string' ? flags.ws : undefined });
+  const svc = new AppService({ dataDir, withOwnerAuthority: true, workspaceId: typeof flags.ws === 'string' ? flags.ws : undefined, ...(opts.clock ? { clock: opts.clock } : {}) });
   const owner = svc.ownerPrincipal(`cli-${process.pid}`);
   const ws = svc.workspaceId;
   try {
@@ -283,6 +285,11 @@ export async function runCli(argv: string[], io: CliIo = { out: (s) => process.s
         return show(svc.budget(owner, ws)), 0;
       case 'analytics': {
         // usage: wr analytics youtube <ch> | wr analytics youtube import-outbox <ch> --dir … | import-csv <ch> --channel … --file …
+        // A7-24: wr analytics learning <ch> [--slots N] (read-only; real per-video values mapped to plan slots, association only)
+        if (sub === 'learning') {
+          if (flags.slots !== undefined && !(/^\d{1,2}$/.test(String(flags.slots)) && Number(flags.slots) <= 60)) throw new AppError('VALIDATION_FAILED', '--slots must be an integer 0..60');
+          return show(svc.youtubeLearning(owner, ws, need(rest[0], 'ch'), flags.slots !== undefined ? { nextSlots: Number(flags.slots) } : {})), 0;
+        }
         if (sub !== 'youtube') break;
         const verb = rest[0] === 'import-outbox' || rest[0] === 'import-csv' ? rest[0] : null;
         const ch = need(verb ? rest[1] : rest[0], 'ch');

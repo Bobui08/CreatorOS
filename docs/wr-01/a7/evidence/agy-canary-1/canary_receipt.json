@@ -1,0 +1,76 @@
+{
+  "plan": {
+    "exe": "~\\.gemini\\bin\\agy.exe",
+    "exeExists": true,
+    "model": "CLI default",
+    "settingsSha256": "feb6c8e6498cee704f48f3b508f5f479e427a7ca2256200b3ff4b7f057b046f1",
+    "settingsProblems": [],
+    "primary": "fixture claude-quota-sim answers QUOTA (no Claude call)",
+    "fallback": "antigravity-cli, one call",
+    "promptVersion": "production-script-prompt/2",
+    "creativeProfile": {
+      "id": "wr-creative",
+      "revision": 2,
+      "digest": "56e2c71d8ae11d0a3533af3b95ebb80bd8f01b9aab9ff9fa4025be2813f93e01"
+    },
+    "limits": {
+      "inputChars": 9934,
+      "timeoutMs": 180000,
+      "printTimeoutSec": 170,
+      "maxOutputBytes": 24000,
+      "calls": 1,
+      "repairs": 0
+    },
+    "inputSha256": "f36d9c8651dde08b606075429828311bdf8f40081ff4bf4b7dcb1a18eeda589e",
+    "schemaSha256": "793e49af64c81f3b98a27efd5e3818b423d505cb1c1ccd49523594d8a68e1d9a",
+    "approvalDigest": "f9facb453cc5380566d9f65e1732cd7f1e07c0239ce2a996e698e5f5d4f9db69",
+    "gateProblemsWithoutApproval": [
+      "no owner approval for this exact command"
+    ]
+  },
+  "wallMs": 91129,
+  "status": "OK",
+  "provider": "antigravity-cli",
+  "reason": "ok",
+  "calls": 2,
+  "primaryCalls": 1,
+  "agyCalls": 1,
+  "ledger": [
+    {
+      "provider": "claude-quota-sim",
+      "outcome": "QUOTA",
+      "attempt": 1
+    },
+    {
+      "provider": "antigravity-cli",
+      "outcome": "OK",
+      "attempt": 1
+    }
+  ],
+  "receipt": {
+    "provider": "antigravity-cli",
+    "model": null,
+    "digest": "f9facb453cc5380566d9f65e1732cd7f1e07c0239ce2a996e698e5f5d4f9db69",
+    "inputSha256": "f36d9c8651dde08b606075429828311bdf8f40081ff4bf4b7dcb1a18eeda589e",
+    "inputChars": 9934,
+    "settingsSha256": "feb6c8e6498cee704f48f3b508f5f479e427a7ca2256200b3ff4b7f057b046f1",
+    "startedAt": "2026-12-08T08:42:05.370Z",
+    "durationMs": 88532,
+    "exitCode": 0,
+    "timedOut": false,
+    "outcome": "OK",
+    "status": "SUCCESS",
+    "reason": "ok",
+    "outputSha256": "04aed8da07faba2a3e6021d551a03f338e437ce244d40fd843d12dc0cd4f94b0",
+    "outputBytes": 11631,
+    "usage": {
+      "inputTokens": 19001,
+      "outputTokens": 10844,
+      "thinkingTokens": 7498,
+      "cacheReadTokens": 14251
+    },
+    "stderrTail": null
+  },
+  "bundleValid": true,
+  "label": "CANARY_ONLY: never rendered, never published"
+}

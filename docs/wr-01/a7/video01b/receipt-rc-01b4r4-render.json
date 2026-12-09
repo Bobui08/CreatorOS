@@ -1,0 +1,12 @@
+{
+  "receiptId": "rc-01b4r4-render",
+  "kind": "DEMO_CAPTURE",
+  "source": "Captured locally by scripts/a7-frame-capture.ts (ffmpeg)",
+  "license": "WR original (rendered from WR code)",
+  "licenseUrl": null,
+  "attribution": "",
+  "restrictions": "Still frame of a local run; shown as recorded",
+  "fileSha256": "462faa9c38e67426bf0f76c9897a1db9dac1f1a5d62814fbdbddec4791b0fa89",
+  "verifiedBy": "GENERATED_ORIGINAL",
+  "status": "CLEARED"
+}

@@ -1,0 +1,1 @@
+No capture or image is listed, so the picture is original motion graphics. Lead with a hero or the strongest fact shot, then carry the story with data_chart, stat_counter, receipt_card and code_view built from brief facts and hashed files. Set claimsDemonstration false and never show simulated output. Keep text cards well under half the runtime.

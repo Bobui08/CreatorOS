@@ -1,0 +1,1 @@
+image: a licensed still from an IMAGE artefact with a CLEARED receipt, pushing in, with the receipt's credit. Give media.artefactId and optionally focus and zoom 1-2.5. Use it for real-world context a capture cannot show. Never as evidence of a tool's output, never logos, competitor media or a generated picture presented as real.

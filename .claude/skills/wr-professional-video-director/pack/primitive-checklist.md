@@ -1,0 +1,1 @@
+checklist: up to 3 rows of 28 characters, ticked one by one. It is the closest shot to a bullet slide: use it at most once, and only for real test conditions in the setup. Never for benefits, takeaways or summaries. For conclusions use verdict_matrix.

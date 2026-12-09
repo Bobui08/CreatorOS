@@ -25,6 +25,8 @@ export const MCP_TOOLS = [
   // A6 (read-only: YouTube Analytics status and raw rows from the agent analytics store; no connect, sync, import or
   // revoke tool)
   'analytics.youtube.status',
+  // A7-24 (read-only: learning decisions from real slot-mapped per-video values; association only)
+  'analytics.learning.get',
   // A7 (read-only: the channel's creative profile and digest; setting it is owner-only via CLI/dashboard)
   'production.creative_profile.get',
 ] as const;
@@ -114,6 +116,8 @@ export function buildMcp(svc: AppService): McpServer {
 
   // ---- WR-01.A6 analytics: read-only. Raw YouTube values with their definitions, or a state + reason (never invented).
   server.registerTool('analytics.youtube.status', { description: 'Real YouTube analytics for a channel (read-only): NOT_CONNECTED / INSUFFICIENT_DATA / STALE / REVOKED / OK, raw per-video values, sync and authorization dates. Revenue is NOT_AVAILABLE.', inputSchema: { channelId: Id } }, (a) => wrap(() => svc.youtubeAnalytics(p, ws, a.channelId)));
+
+  server.registerTool('analytics.learning.get', { description: 'Learning decisions per content pillar from REAL per-video YouTube values of slot-mapped videos (read-only). Association only, never causation; INSUFFICIENT_DATA until the rules are met. Revenue is NOT_AVAILABLE.', inputSchema: { channelId: Id } }, (a) => wrap(() => svc.youtubeLearning(p, ws, a.channelId)));
 
   // ---- WR-01.A3 planner: an agent may propose a draft plan version and read status/diff; only the owner approves.
   const PL = svc.planner;

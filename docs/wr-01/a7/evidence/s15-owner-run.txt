@@ -1,0 +1,27 @@
+WR-01.A7 S15 owner run (2026-12-08), transcribed from the owner's screenshot. Not reproduced: Google project number.
+
+Launch: Win+R C:\Windows\System32\cmd.exe /d, Ctrl+Shift+Enter, UAC with the wr-admin credential (owner account is a
+Standard User since A5 T12), title "Administrator: Command Prompt", COR_/COMPLUS_ cleared, PSModulePath preset,
+powershell.exe -NoProfile -NoLogo. Loader checked the one-paste sha256 eeea7f7412cd92a8a6dc8ebfabd65944c7491273fdb8c9fbed86d07f63bfad74.
+
+Attempt 1 (loader hash 5c0bbc3d...): H.0 OK, then T.1 DirectoryNotFound (generator bug: '\404' became U+0104 in WrRel).
+No change was made. Fixed in the file; see s15-reproducibility.txt.
+
+Attempt 2:
+H.0 OK C:\WINDOWS\system32
+T.1 OK
+PLAN retire previous release cab87953...7d03 (app, runtime); live 01dab30d...06ce verified
+RETIRE OK digest=01dab30d...06ce (rollback no longer available)   [S13 retired; S14 verified live first]
+R.1 OK
+PLAN update 01dab30d...06ce -> d2e487e67891a134624e47c713acb5377ac0f00dba5f9ca58cb7431e15665e9c
+UPDATE OK digest=d2e487e67891a134624e47c713acb5377ac0f00dba5f9ca58cb7431e15665e9c (previous kept as app.prev/runtime.prev)
+U.1 OK
+U.2 OK
+S15 ADMIN PART DONE.
+
+Invoke-Pub status:            {"step":"startup","publishing":"ENABLED","problems":[]}  exit=0 end=OK job=ASSIGNED
+Invoke-Pub yt-verify wr01 yt-canary: ok=true; youtube.channelId UCrgeI-SKs7KxgWwgr3c4NKw, channelTitle "Work Rewired";
+  scopes youtube.readonly + youtube.upload; connectedAt 2026-12-07T16:31:06.681Z; accessTokenExpiresIn 3599;
+  lifecycle {publishingStatus TESTING, estimatedRefreshExpiry 2026-12-14T16:31:06.681Z, state OK}.  exit=0 end=OK
+Read-only: yt-verify refreshes a token and reads the channel; no upload, no metadata change.
+Rollback: S14 kept as app.prev/runtime.prev.

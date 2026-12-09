@@ -1,0 +1,30 @@
+{
+ "ok": true,
+ "outFile": "out/master.mp4",
+ "sha256": "f241f3290a86e0f579d6c73f44e832be688fc685a378d09e999815e1a90cc929",
+ "bytes": 11234567,
+ "wallMs": 414030,
+ "exitCode": 0,
+ "timedOut": false,
+ "cancelled": false,
+ "logTail": "FONT_WEIGHT: \"REWIRED\" Space Grotesk 900 — không có độ đậm này, trình duyệt tự làm đậm/mảnh giả (t=0s)\n  Lint: 1 error(s), 1 warning(s) — run `hyperframes lint` for full output.\n  Continuing render despite lint issues. Use --strict to block errors.\nrender 5% compile\nrender 10% extract_video\nrender 20% process_audio\nrender 30% capture 162/1590\nrender 40% capture 514/1590\nrender 50% capture 866/1590\nrender 60% capture 1221/1590\nrender 70% capture 1576/1590\nrender 90% encode 1590/1590\ngiọng: Kokoro \"am_michael\" đọc 7 câu (nạp mô hình lần đầu hơi lâu)…\nCẢNH BÁO âm thanh: lời \"This chart animation was built with code. Here is the scene that drew it.\" dài 4.23s, từ 0.15s tới 4.38s, lấn sang câu sau (3.15s). Rút gọn câu hoặc dời mốc.\nCẢNH BÁO âm thanh: lời \"It is an H T M L and JavaScript scene. A local engine called LumReels renders it, with HyperFrames and F F mpeg, on this computer.\" dài 9.84s, từ 3.15s tới 12.99s, lấn sang câu sau (12.15s). Rút gọn câu hoặc dời mốc.\nCẢNH BÁO âm thanh: lời \"The honest catch: no license fee is not no cost. You still pay for hardware and your time. For scale, After Effects shows twenty-two ninety-nine a month, annual plan, billed monthly.\" dài 12.10s, từ 28.15s tới 40.25s, lấn sang câu sau (38.15s). Rút gọn câu hoặc dời mốc.\nâm thanh: -14.0 LUFS, đỉnh -1.4 dBTP, 53.00s, 7 lời\nout: <dir>\\wr01\\work-rewired\\_production\\a7-01-video01\\render\\attempt-1-prun-x4oogetfvjbg\\out\\master.mp4  h264 1080x1920 30/1 53.00s\nOK sau 413.7s",
+ "voiceEngine": "kokoro",
+ "offlineGuard": {
+  "guardSha256": "56aee1f3e56963c0950fbb94bc675d2b475d0ca57666ce0b90bae059ec464633",
+  "selfTest": "PASS",
+  "loadedProcs": 1,
+  "denials": [],
+  "status": "ENFORCED",
+  "reason": null
+ },
+ "audioRemaster": {
+  "status": "NOT_NEEDED",
+  "reason": "true peak within limit",
+  "truePeakBeforeDbtp": -1.4,
+  "truePeakAfterDbtp": -1.4,
+  "lufsAfter": -14,
+  "gainDb": null,
+  "engineMasterSha256": null,
+  "videoStreamSha256": null
+ }
+}

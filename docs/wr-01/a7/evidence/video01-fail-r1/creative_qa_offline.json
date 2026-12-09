@@ -1,0 +1,176 @@
+{
+  "report": {
+    "version": "wr.creative-qa/1",
+    "kind": "CREATIVE_PACING_QA",
+    "verdict": "FAIL",
+    "limits": {
+      "maxHoldSec": 3.5,
+      "maxProofHoldSec": 6.5,
+      "maxMedianChangeSec": 3,
+      "minDistinctShotTypes": 4,
+      "maxSameTypeRun": 2,
+      "maxWordsPerShot": 12,
+      "maxTextOnlyShare": 0.5,
+      "minProofShare": 0.15,
+      "maxCaptionCps": 20,
+      "minCaptionSec": 0.7,
+      "narrationWps": [
+        2,
+        3.4
+      ],
+      "hookMaxSec": 3,
+      "minPalettes": 3,
+      "minCameras": 3,
+      "maxPixelGapSec": 4,
+      "sceneThreshold": 0.2
+    },
+    "totalSec": 53,
+    "shots": 10,
+    "visualEvents": [
+      0,
+      0.5,
+      3,
+      7.5,
+      12,
+      20,
+      28,
+      33,
+      38,
+      47
+    ],
+    "checks": [
+      {
+        "id": "max_subject_hold",
+        "status": "FAIL",
+        "value": 9,
+        "limit": "<= 3.5 s",
+        "detail": "longest hold at 38 s"
+      },
+      {
+        "id": "max_proof_hold",
+        "status": "NOT_MEASURED",
+        "value": null,
+        "limit": "<= 6.5 s (a real demo may hold a little longer)",
+        "detail": ""
+      },
+      {
+        "id": "median_visual_change",
+        "status": "FAIL",
+        "value": 5,
+        "limit": "<= 3 s",
+        "detail": "10 visual events in 53 s"
+      },
+      {
+        "id": "distinct_shot_types",
+        "status": "PASS",
+        "value": 5,
+        "limit": ">= 4",
+        "detail": "hook_result, split, icon_scene, checklist, endcard"
+      },
+      {
+        "id": "max_same_type_run",
+        "status": "PASS",
+        "value": 2,
+        "limit": "<= 2",
+        "detail": ""
+      },
+      {
+        "id": "max_words_on_screen",
+        "status": "PASS",
+        "value": 12,
+        "limit": "<= 12 per shot (captions excluded)",
+        "detail": ""
+      },
+      {
+        "id": "text_only_share",
+        "status": "PASS",
+        "value": 0.11,
+        "limit": "<= 0.5 of the runtime",
+        "detail": ""
+      },
+      {
+        "id": "proof_coverage",
+        "status": "FAIL",
+        "value": 0,
+        "limit": ">= 0.15 of the runtime, backed by a CLEARED DEMO_CAPTURE",
+        "detail": "no cleared demo receipt"
+      },
+      {
+        "id": "hook_visible_at_0",
+        "status": "PASS",
+        "value": "hook_result (6 words, 1 icons)",
+        "limit": "frame 0 shows the hook; hook ends <= 3 s",
+        "detail": ""
+      },
+      {
+        "id": "caption_cps",
+        "status": "FAIL",
+        "value": 155,
+        "limit": "<= 20 chars/s",
+        "detail": ""
+      },
+      {
+        "id": "caption_min_display",
+        "status": "WARN",
+        "value": 0.2,
+        "limit": ">= 0.7 s",
+        "detail": ""
+      },
+      {
+        "id": "narration_pace",
+        "status": "PASS",
+        "value": 2.77,
+        "limit": "2-3.4 words/s",
+        "detail": ""
+      },
+      {
+        "id": "palette_variety",
+        "status": "PASS",
+        "value": 5,
+        "limit": ">= 3 palettes, no equal neighbours",
+        "detail": ""
+      },
+      {
+        "id": "camera_variety",
+        "status": "WARN",
+        "value": 2,
+        "limit": ">= 3 camera moves",
+        "detail": "still, push_in"
+      },
+      {
+        "id": "pixel_scene_gap",
+        "status": "FAIL",
+        "value": 14,
+        "limit": "<= 4 s between scene cuts (ffmpeg scene > 0.2)",
+        "detail": "7 cuts measured"
+      }
+    ]
+  },
+  "shotBrief": [
+    "0 voice_compare shots (exactly 1 required)",
+    "0 terminal_replay shots (exactly 1 required)",
+    "b2 shot 1 (icon_scene @0s): 4 items > 3",
+    "b2 shot 1 (icon_scene @0s): 11 on-screen words > 10",
+    "b2 shot 1 (icon_scene @0s): on screen 4.5 s > 3.2 s",
+    "b2 shot 2 (checklist @4.5s): on screen 4.5 s > 3.2 s",
+    "b3 shot 1 (checklist @0s): on screen 8 s > 3.2 s",
+    "b4 shot 1 (icon_scene @0s): on screen 8 s > 3.2 s",
+    "b5 shot 1 (split @0s): on screen 5 s > 3.2 s",
+    "b5 shot 2 (icon_scene @5s): on screen 5 s > 3.2 s",
+    "b6 shot 1 (split @0s): item \"Hand-keyed motion: your editor\" is 30 chars > 28",
+    "b6 shot 1 (split @0s): item \"Same chart, new data: scene code\" is 32 chars > 28",
+    "b6 shot 1 (split @0s): 12 on-screen words > 10",
+    "b6 shot 1 (split @0s): on screen 9 s > 3.2 s",
+    "b7 shot 1 (endcard @0s): item \"AI-assisted script, human-verified\" is 34 chars > 28",
+    "b7 shot 1 (endcard @0s): on screen 6 s > 3.2 s"
+  ],
+  "pixelChanges": [
+    0.5,
+    3,
+    7.5,
+    20,
+    28,
+    33,
+    47
+  ]
+}

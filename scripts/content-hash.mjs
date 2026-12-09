@@ -2,7 +2,10 @@
  * WR-01.A4 CR-A3-03: content hash of everything that determines test results (tracked AND untracked inputs), so a final
  * acceptance run can prove it ran on exactly the committed tree. `git status` alone is not enough.
  *
- *   node scripts/content-hash.mjs [--engine <lumreels dir>] [--out <file.json>]
+ *   node scripts/content-hash.mjs [--engine <lumreels dir>] [--out <file.json>] [--inventory <file>]
+ *
+ * --inventory writes the exact per-file lines that are hashed (`<sha256>  <path>`, sorted as walked). The sha256 of those
+ * lines joined by a newline (the file without its final newline) is totalSha256, so anyone can re-derive the total.
  *
  * Included: packages/ apps/ tests/ scripts/ and the root build/test configs.
  * Excluded (generated or not an input): node_modules, dist, .tmp, test-results, playwright-report, *.tsbuildinfo, docs/.
@@ -54,6 +57,8 @@ if (ei > 0) {
     node: process.version,
   };
 }
+const ii = process.argv.indexOf('--inventory');
+if (ii > 0) fs.writeFileSync(process.argv[ii + 1], lines.join('\n') + '\n');
 const oi = process.argv.indexOf('--out');
 if (oi > 0) fs.writeFileSync(process.argv[oi + 1], JSON.stringify(result, null, 2) + '\n');
 process.stdout.write(JSON.stringify({ totalFiles: result.totalFiles, totalSha256: result.totalSha256, engine: result.engine?.head?.slice(0, 12) ?? null }) + '\n');

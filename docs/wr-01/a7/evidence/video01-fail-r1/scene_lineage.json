@@ -1,0 +1,412 @@
+{
+  "schema": "wr.scene-lineage/1",
+  "compiler": "wr.scene-compiler/2",
+  "voiceSpeaker": {
+    "given": "Kokoro-82M am_michael (local, synthetic)",
+    "used": "am_michael"
+  },
+  "bundleSha256": "46332b0bae9eeb239f6c842de388728f6633a7b9d20d1fac5eca6fea0a3299c8",
+  "totalSec": 53,
+  "beats": [
+    {
+      "id": "b1",
+      "startSec": 0,
+      "endSec": 3,
+      "template": "shots",
+      "illustration": false
+    },
+    {
+      "id": "b2",
+      "startSec": 3,
+      "endSec": 12,
+      "template": "shots",
+      "illustration": false
+    },
+    {
+      "id": "b3",
+      "startSec": 12,
+      "endSec": 20,
+      "template": "shots",
+      "illustration": false
+    },
+    {
+      "id": "b4",
+      "startSec": 20,
+      "endSec": 28,
+      "template": "shots",
+      "illustration": false
+    },
+    {
+      "id": "b5",
+      "startSec": 28,
+      "endSec": 38,
+      "template": "shots",
+      "illustration": false
+    },
+    {
+      "id": "b6",
+      "startSec": 38,
+      "endSec": 47,
+      "template": "shots",
+      "illustration": false
+    },
+    {
+      "id": "b7",
+      "startSec": 47,
+      "endSec": 53,
+      "template": "shots",
+      "illustration": false
+    }
+  ],
+  "voiceLines": [
+    {
+      "beatId": "b1",
+      "t": 0.15
+    },
+    {
+      "beatId": "b2",
+      "t": 3.15
+    },
+    {
+      "beatId": "b3",
+      "t": 12.15
+    },
+    {
+      "beatId": "b4",
+      "t": 20.15
+    },
+    {
+      "beatId": "b5",
+      "t": 28.15
+    },
+    {
+      "beatId": "b6",
+      "t": 38.15
+    },
+    {
+      "beatId": "b7",
+      "t": 47.15
+    }
+  ],
+  "fitIssues": [
+    {
+      "beatId": "b1",
+      "estSec": 5.9,
+      "availSec": 3
+    },
+    {
+      "beatId": "b2",
+      "estSec": 10.5,
+      "availSec": 9
+    },
+    {
+      "beatId": "b5",
+      "estSec": 12.5,
+      "availSec": 10
+    },
+    {
+      "beatId": "b6",
+      "estSec": 9.4,
+      "availSec": 9
+    }
+  ],
+  "timing": {
+    "source": "PLANNED",
+    "retimed": []
+  },
+  "filesSha256": {
+    "index.html": "f514e5c15ecfc1ba98a4d3ba09c4b4d650eae9387d895b8bfcf23760c24c535b",
+    "audio.json": "51b286a10028d6404d11b9492322c9b3b04ab45de17ac16361d77da207b94388"
+  },
+  "shots": [
+    {
+      "beatId": "b1",
+      "s": 0,
+      "e": 0.5,
+      "type": "hook_result",
+      "camera": "still",
+      "palette": "lime",
+      "transition": "up",
+      "words": 6,
+      "icons": 1,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b1",
+      "s": 0.5,
+      "e": 3,
+      "type": "split",
+      "camera": "still",
+      "palette": "ink",
+      "transition": "wipe",
+      "words": 8,
+      "icons": 0,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b2",
+      "s": 3,
+      "e": 7.5,
+      "type": "icon_scene",
+      "camera": "push_in",
+      "palette": "paper",
+      "transition": "zoom",
+      "words": 11,
+      "icons": 2,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b2",
+      "s": 7.5,
+      "e": 12,
+      "type": "checklist",
+      "camera": "still",
+      "palette": "blue",
+      "transition": "fade",
+      "words": 9,
+      "icons": 2,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b3",
+      "s": 12,
+      "e": 20,
+      "type": "checklist",
+      "camera": "still",
+      "palette": "ink",
+      "transition": "up",
+      "words": 9,
+      "icons": 2,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b4",
+      "s": 20,
+      "e": 28,
+      "type": "icon_scene",
+      "camera": "still",
+      "palette": "coral",
+      "transition": "wipe",
+      "words": 6,
+      "icons": 2,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b5",
+      "s": 28,
+      "e": 33,
+      "type": "split",
+      "camera": "still",
+      "palette": "paper",
+      "transition": "zoom",
+      "words": 10,
+      "icons": 2,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b5",
+      "s": 33,
+      "e": 38,
+      "type": "icon_scene",
+      "camera": "still",
+      "palette": "ink",
+      "transition": "fade",
+      "words": 10,
+      "icons": 1,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b6",
+      "s": 38,
+      "e": 47,
+      "type": "split",
+      "camera": "still",
+      "palette": "blue",
+      "transition": "up",
+      "words": 12,
+      "icons": 0,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    },
+    {
+      "beatId": "b7",
+      "s": 47,
+      "e": 53,
+      "type": "endcard",
+      "camera": "still",
+      "palette": "coral",
+      "transition": "wipe",
+      "words": 9,
+      "icons": 0,
+      "textOnly": true,
+      "proof": false,
+      "illustration": false,
+      "events": []
+    }
+  ],
+  "captions": [
+    {
+      "s": 0.15,
+      "e": 2.458,
+      "text": "This chart animation was built with"
+    },
+    {
+      "s": 2.458,
+      "e": 3,
+      "text": "code."
+    },
+    {
+      "s": 3,
+      "e": 3.2,
+      "text": "Here is the scene that drew it."
+    },
+    {
+      "s": 3.15,
+      "e": 6.996,
+      "text": "It is an H T M L and JavaScript scene."
+    },
+    {
+      "s": 6.996,
+      "e": 9.304,
+      "text": "A local engine called LumReels renders"
+    },
+    {
+      "s": 9.304,
+      "e": 11.95,
+      "text": "it, with HyperFrames and F F mpeg, on"
+    },
+    {
+      "s": 11.95,
+      "e": 12.15,
+      "text": "this computer."
+    },
+    {
+      "s": 12.15,
+      "e": 15.227,
+      "text": "The engine is M I T and Apache"
+    },
+    {
+      "s": 15.227,
+      "e": 15.927,
+      "text": "licensed."
+    },
+    {
+      "s": 15.927,
+      "e": 18.619,
+      "text": "It has no license fee and no"
+    },
+    {
+      "s": 18.619,
+      "e": 20.265,
+      "text": "per-render fee."
+    },
+    {
+      "s": 20.15,
+      "e": 22.15,
+      "text": "The narration is synthesized locally"
+    },
+    {
+      "s": 22.15,
+      "e": 24.073,
+      "text": "too, with the open-weight Kokoro"
+    },
+    {
+      "s": 24.073,
+      "e": 25.612,
+      "text": "eighty-two M voice model."
+    },
+    {
+      "s": 25.612,
+      "e": 28.027,
+      "text": "Apache two point oh."
+    },
+    {
+      "s": 28.15,
+      "e": 30.842,
+      "text": "The honest catch: no license fee is"
+    },
+    {
+      "s": 30.842,
+      "e": 31.996,
+      "text": "not no cost."
+    },
+    {
+      "s": 31.996,
+      "e": 34.688,
+      "text": "You still pay for hardware and your"
+    },
+    {
+      "s": 34.688,
+      "e": 35.388,
+      "text": "time."
+    },
+    {
+      "s": 35.388,
+      "e": 37.311,
+      "text": "For scale, After Effects shows"
+    },
+    {
+      "s": 37.311,
+      "e": 38.265,
+      "text": "twenty-two ninety-nine a month, annual"
+    },
+    {
+      "s": 38.265,
+      "e": 38.465,
+      "text": "plan, billed monthly."
+    },
+    {
+      "s": 38.15,
+      "e": 40.842,
+      "text": "Stick with your editor if you hand-key"
+    },
+    {
+      "s": 40.842,
+      "e": 41.542,
+      "text": "motion."
+    },
+    {
+      "s": 41.542,
+      "e": 44.619,
+      "text": "Try scene code if you redraw the same"
+    },
+    {
+      "s": 44.619,
+      "e": 47.265,
+      "text": "chart from new data again and again."
+    },
+    {
+      "s": 47.15,
+      "e": 52.95,
+      "text": "Follow for honest creator tool tests."
+    }
+  ],
+  "voiceInserts": [],
+  "capture": null
+}

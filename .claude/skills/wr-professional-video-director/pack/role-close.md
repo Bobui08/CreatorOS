@@ -1,0 +1,1 @@
+Close, the last 4-6 s. Pay off the title: show the promised result again in its final state, ideally the object from the hook. Speak one specific bridge or loop line. No like-and-subscribe, no comment-to-get-the-link, no new information. Use endcard only after the payoff visual, never as a plain text card on its own.

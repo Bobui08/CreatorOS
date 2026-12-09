@@ -6,7 +6,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { AppError, digest, type MasterRef } from '@wr/contracts';
-import { agentPrincipal, mcpPrincipal, workerPrincipal } from '@wr/core';
+import { FakeClock, agentPrincipal, mcpPrincipal, workerPrincipal } from '@wr/core';
 import { AppService } from '@wr/service';
 import { buildManifest, type ChannelPolicy } from '@wr/publishing';
 import { buildMcp } from '@wr/mcp';
@@ -103,10 +103,13 @@ describe('A5-T04/T25 publishing interfaces', () => {
     const out: string[] = [];
     const io = { out: (s: string) => out.push(s), err: (s: string) => out.push(`ERR ${s}`) };
     const last = () => JSON.parse(out[out.length - 1]!);
-    const cli = (...args: string[]) => runCli(['--data', dataDir, ...args, '--json'], io);
+    // fixed test clock: the fixture schedules 2026-12-08T23:00Z, so the CLI must run before it (the guard itself stays real)
+    const clock = new FakeClock('2026-12-08T12:00:00Z');
+    const cli = (...args: string[]) => runCli(['--data', dataDir, ...args, '--json'], io, { clock });
     expect(await cli('channel', 'create-sample')).toBe(0);
     expect(await cli('plan', 'propose', CH, 'p1', '--fixture', '--start', '2026-12-08', '--days', '2')).toBe(0);
     expect(await cli('plan', 'approve', CH, 'p1', '1')).toBe(0);
+    expect(last().createdAt).toBe('2026-12-08T12:00:00.000Z'); // the CLI runs on the injected test clock
     const planAuthId = last().id as string;
     fs.writeFileSync(path.join(work, 'policy.json'), JSON.stringify(POLICY));
     expect(await cli('publish', 'policy', CH, 'set', '--file', path.join(work, 'policy.json'))).toBe(0);

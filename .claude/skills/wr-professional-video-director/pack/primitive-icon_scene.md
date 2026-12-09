@@ -1,0 +1,1 @@
+icon_scene: up to 4 tiles from the fixed icon list, with strike to cross them out, optional words and one sub line. Use it once at most, for a quick contrast such as no cloud, no card. It is an illustration, never proof. Icon cards are what made VIDEO_01 look like slides.

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AppError } from '@wr/contracts';
-import { claimNext, completeJob, getHostState, getJob, importBundle, mcpPrincipal, OwnerAuthority, recoverExpired, transitionJob } from '@wr/core';
+import { claimNext, completeJob, FakeClock, getHostState, getJob, importBundle, mcpPrincipal, OwnerAuthority, recoverExpired, transitionJob } from '@wr/core';
 import { scope } from '@wr/storage';
 import { runCli } from '@wr/cli';
 import { runWorker } from '@wr/service';
@@ -37,7 +37,8 @@ async function cli(args: string[]): Promise<{ code: number; out: string; err: st
   const err: string[] = [];
   let code: number;
   try {
-    code = await runCli([...args, '--json'], { out: (s) => out.push(s), err: (s) => err.push(s) });
+    // A7-37 real-clock audit: the plan is dated 2027-01-10, so the CLI runs on a fixed clock (it would fail once that date passed)
+    code = await runCli([...args, '--json'], { out: (s) => out.push(s), err: (s) => err.push(s) }, { clock: new FakeClock('2026-12-07T12:00:00.000Z') });
   } catch (e) {
     err.push(e instanceof AppError ? `${e.code}: ${e.message}` : String(e));
     code = 1;

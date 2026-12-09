@@ -93,6 +93,8 @@ test.describe.serial('Publishing A5 view (real backend, FIXTURE, no live publish
     await expect(flags).toContainText('HOLD');
     await expect(flags).toContainText('MANUAL_REQUIRED');
     await expect(page.getByTestId('cap-youtube')).toBeVisible();
+    // A7-21 / S11: grant panel is read-only and never claims a connection without the publisher's status file
+    await expect(page.getByTestId('yt-connections')).toContainText(/NOT_CONFIGURED|NOT_REPORTED/);
     await page.getByTestId('channel-select').selectOption(CH);
     const row = page.getByTestId(`approval-${S.approvalId}`);
     await expect(row).toContainText(S.sha);

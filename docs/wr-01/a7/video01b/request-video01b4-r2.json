@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "wr.production-request/1",
+  "requestId": "a7-01-video01b4-r2",
+  "channelId": "work-rewired",
+  "mode": "PLANNER",
+  "planRef": {
+    "planId": "a7-plan",
+    "version": 2,
+    "slotId": "a7-01-w3-s01",
+    "authorizationId": "auth-8mwfrxdynzcq"
+  },
+  "contentKey": "work-rewired:a7-01-w3-s01",
+  "claimIds": [
+    "f-swarm",
+    "f-edit",
+    "f-text",
+    "f-offline",
+    "f-testrender",
+    "f-limits",
+    "f-script",
+    "f-engine",
+    "f-voice"
+  ],
+  "language": "en-US",
+  "format": {
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "targetSec": [
+      30,
+      60
+    ]
+  },
+  "brandStyle": "Work Rewired: carbon black, electric lime accent, off-white text; clear, practical, no hype",
+  "receipts": {
+    "rights": [
+      "rr-voice-kokoro",
+      "rr-music-lumreels",
+      "rr-sfx-lumreels",
+      "rr-font-ofl",
+      "rr-engine-lumreels"
+    ]
+  },
+  "budget": {
+    "maxModelCalls": 0,
+    "maxRenderMin": 20,
+    "maxDiskMB": 800
+  },
+  "enginePin": {
+    "name": "lumreels",
+    "head": "355da7331bab9d9f02ae70cec415de9a3de0766d",
+    "version": "0.1.0"
+  },
+  "quality": "looks",
+  "brief": {
+    "topic": "Format F for US creators: a story, not an engineering report. 38-44 s, 6-7 beats, at most 90 spoken words (count say text). Order: code_swarm hero; its five lines; a real render frame; two practical benefits; one honest limit; code_swarm payoff and follow. No internal QA metrics.",
+    "title": "This Animation Was Built With Code, Not an AI Video Generator",
+    "hookConcept": "Frame 0 is the code_swarm hero: the glowing 3D knot of points already turning, then bursting into the word CODE by about 2 s; no logo intro, no title card. By 10 s, show on screen that Claude drafted the script and the voice is synthetic.",
+    "formatId": "F",
+    "facts": [
+      {
+        "id": "f-swarm",
+        "text": "The opening animation is drawn by five lines in heroes.js: 2,400 points form a torus knot (p 2, q 3), the camera orbits it, and at 1.6 s the points fly apart and re-form as a word. The lines on screen are the lines that run.",
+        "source": "heroes.js sha256 29009cb782a4fcce; test p1-primitives (code_swarm)",
+        "retrievedAt": "2026-12-09"
+      },
+      {
+        "id": "f-edit",
+        "text": "Every part of it is a number in those lines (2,400 points, knot 2 and 3, word at 1.6 s); change a number and render again to change the animation.",
+        "source": "heroes.js sha256 29009cb782a4fcce",
+        "retrievedAt": "2026-12-09"
+      },
+      {
+        "id": "f-text",
+        "text": "The word is drawn by code from a 5x7 dot font, so its letters are exactly the ones in the script.",
+        "source": "heroes.js (FONT5, heroSwarm)",
+        "retrievedAt": "2026-12-09"
+      },
+      {
+        "id": "f-offline",
+        "text": "No AI model runs during the render: the scene is HTML and JavaScript drawn in a local browser, offline; the scene check bans randomness, the clock and network calls.",
+        "source": "LumReels scene lint, offline guard",
+        "retrievedAt": "2026-12-08"
+      },
+      {
+        "id": "f-testrender",
+        "text": "Test render of this hero on this PC on 2026-12-09 (a 30.9 s test Short, not this video; 1080x1920, 30 fps, 927 frames): voice and scene build 65.3 seconds, render 226.8 seconds. Say 'test render' and keep the units whenever you use these numbers.",
+        "source": "test render herocheck 2026-12-09T0221, stage log, ffprobe",
+        "retrievedAt": "2026-12-09"
+      },
+      {
+        "id": "f-limits",
+        "text": "Honest limits: a person still writes and reviews the composition code; it draws points, shapes and text, not photoreal footage; in the test, rendering took longer than the video itself (226.8 seconds for 30.9 seconds).",
+        "source": "heroes.js; test render herocheck 2026-12-09T0221",
+        "retrievedAt": "2026-12-09"
+      },
+      {
+        "id": "f-script",
+        "text": "The script is drafted by Claude in one owner-approved call from these facts; every number on screen cites one.",
+        "source": "request a7-01-video01b4-r2, SCRIPT rules",
+        "retrievedAt": "2026-12-09"
+      },
+      {
+        "id": "f-engine",
+        "text": "Rendered locally by LumReels 0.1.0 (MIT) with HyperFrames 0.9.102 (Apache-2.0) and FFmpeg.",
+        "source": "Local engine license files, docs/wr-01/a4/LUMREELS_CAPABILITY_AND_LICENSE.md (LumReels HEAD 355da733)",
+        "retrievedAt": "2026-12-08"
+      },
+      {
+        "id": "f-voice",
+        "text": "The narration is synthesized locally with the open-weight Kokoro-82M voice model (Apache-2.0).",
+        "source": "https://huggingface.co/hexgrad/Kokoro-82M (A3-EV-0019)",
+        "retrievedAt": "2026-12-07"
+      }
+    ],
+    "forbidden": [
+      "100% free",
+      "zero-cost production",
+      "made 100% with code",
+      "free forever",
+      "any LumReels v0.3.0 feature",
+      "any claim about what AI video generators cannot do",
+      "replaces After Effects",
+      "bit-identical every time",
+      "no AI was used",
+      "AI-free",
+      "made without AI",
+      "any price or subscription cost",
+      "renders in seconds",
+      "any frame-matching or encoder-noise claim",
+      "presenting the test render's numbers as this video's",
+      "a time or count shown without its unit",
+      "a heading time that reads as how long a render took"
+    ],
+    "artefacts": [
+      {
+        "id": "a-code",
+        "kind": "CODE_FILE",
+        "description": "heroes.js: the reviewed hero compositions; its first lines hold the five code_swarm composition lines that draw the opening animation",
+        "source": "packages/production/assets/hero/heroes.js",
+        "sha256": "29009cb782a4fcce6b4a953bfe193e94f4cb9bcb7e1c70fe6535664b35270ee4",
+        "receiptId": "rc-01b4-code"
+      },
+      {
+        "id": "a-render",
+        "kind": "RENDERED_ANIMATION",
+        "description": "Frame at 0.5 s of the 2026-12-09 local test render of the code_swarm hook (crop 1080x760: the glowing knot of points). Show it whole: zoom 1.0-1.1. Heading example: 'Rendered on this PC'.",
+        "source": "test master.mp4 sha256 76453fb993273467 @ 0.5s",
+        "sha256": "805afa0c9e05af419141af0a4b8ba3b1e00660cfd337e51064a39eb610f25ee5",
+        "receiptId": "rc-01b4-render"
+      }
+    ]
+  }
+}

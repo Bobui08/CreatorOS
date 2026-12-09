@@ -3,19 +3,24 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { AppError } from '@wr/contracts';
 import type { Principal } from '@wr/core';
-import type { AppService, EngineFactory } from '@wr/service';
+import { buildLiveAgents, liveAgentConfigs, liveAgentPlan, parseLiveProviders, type AppService, type EngineFactory } from '@wr/service';
 
-export const PRODUCTION_USAGE = `Production (A4; owner key; SIMULATION / NO LIVE PUBLISHING; LIVE agents disabled; nothing here publishes):
+export const PRODUCTION_USAGE = `Production (owner key; NO LIVE PUBLISHING; LIVE agents only with an exact owner approval; nothing here publishes):
   wr production doctor [--engine lumreels|fake]            engine checks (NOT_AVAILABLE until engine-lumreels.ts exists)
   wr production pilot <ch> on|off                          flag an account-less channel as an isolated pilot
   wr production profile <ch> [--file <wr.creative-profile/1 json>]   show / set (owner, revision must increase) the channel creative profile
   wr production receipt add <ch> --file <json> | receipt list <ch>   asset/rights receipts (append-only)
+  wr production input <ch> <file>                         add a scene input (owner): a PNG/JPEG/WebP picture or a code file,
+     stored as <sha256>.<ext> (type from its bytes); a brief artefact then cites that sha256 and a CLEARED receipt
   wr production rights event <ch> --file <json> | rights list <ch>    revoke/supersede/expire a receipt (append-only, owner)
      json: {eventId, targetReceiptId, action: REVOKE|SUPERSEDE|EXPIRE, effectiveAt: ISO-UTC, replacementReceiptId?, reason}
   wr production render-lock [clear --yes --note "..."]   show / clear (after manual verification) render ownership
   wr production request <ch> --file <wr.production-request/1 json>
   wr production start <ch> <requestId> [--run --engine lumreels|fake]  enqueue stage jobs (owner); --run drains them here
   wr production run [--engine lumreels|fake] [--max-steps N]          execute queued production stage jobs in this process
+  wr production agent-plan <ch> <requestId> [--agents claude,agy]     DRY RUN: exact SCRIPT input + per-provider approval digest (no call)
+     start/retry/run accept --agents claude,agy [--approve-claude <digest>] [--approve-agy <digest>] --note "<owner wording>":
+     LIVE providers in failover order, each single-use for its exact digest; an unapproved provider is recorded BLOCKED.
   wr production status <ch> [<requestId>] | inspect <ch> <requestId> | receipts <ch> <requestId>
   wr production cancel <ch> <requestId> | retry <ch> <requestId> [--run] | redo <ch> <requestId> <STAGE>
   wr production review <ch> <requestId> <masterArtifactId> PASS|FAIL --notes "..."   human playback review
@@ -60,6 +65,24 @@ export async function productionCmd(
   const need = (v: string | undefined, n: string): string => {
     if (!v) throw new AppError('VALIDATION_FAILED', `missing <${n}>\n\n${PRODUCTION_USAGE}`);
     return v;
+  };
+  const useAgents = () => {
+    if (typeof flags.agents !== 'string') return null;
+    const providers = parseLiveProviders(flags.agents);
+    const approvals = { claude: typeof flags['approve-claude'] === 'string' ? flags['approve-claude'] : undefined, agy: typeof flags['approve-agy'] === 'string' ? flags['approve-agy'] : undefined };
+    const agents = buildLiveAgents(providers, approvals, typeof flags.note === 'string' ? flags.note : '', liveAgentConfigs(), new Date().toISOString());
+    PR.setAgents(agents);
+    return agents;
+  };
+  const agentReport = (agents: ReturnType<typeof useAgents>) => {
+    if (!agents) return null;
+    const receipts = agents.flatMap((a) => a.receipts as unknown[]);
+    if (receipts.length) {
+      const dir = path.join(PR.mediaRoot, '_agent-receipts');
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, `${new Date().toISOString().replace(/[:.]/g, '-')}-${process.pid}.json`), JSON.stringify(receipts, null, 2) + '\n', { flag: 'wx' });
+    }
+    return agents.map((a) => ({ provider: a.id, calls: a.calls, receipts: (a.receipts as Array<{ outcome?: string; usage?: unknown; durationMs?: number }>).map((r) => ({ outcome: r.outcome, usage: r.usage, durationMs: r.durationMs })) }));
   };
   const useEngine = () => PR.setEngineFactory(engineFactoryFor(typeof flags.engine === 'string' ? flags.engine : 'lumreels', flags, PR.mediaRoot));
   const runQueue = async () => {
@@ -117,6 +140,8 @@ export async function productionCmd(
       if (a1 === 'add') return show(PR.addAssetReceipt(owner, ws, need(a2, 'ch'), readJson(flags.file))), 0;
       if (a1 === 'list') return show(PR.listAssetReceipts(owner, ws, need(a2, 'ch'))), 0;
       break;
+    case 'input':
+      return show(PR.importSceneInput(owner, ws, need(a1, 'ch'), path.resolve(need(a2, 'file')))), 0;
     case 'rights':
       if (a1 === 'event') return show(PR.recordRightsEvent(owner, ws, need(a2, 'ch'), readJson(flags.file))), 0;
       if (a1 === 'list') return show(PR.listRightsEvents(owner, ws, need(a2, 'ch'))), 0;
@@ -129,13 +154,21 @@ export async function productionCmd(
     case 'start': {
       const r = PR.start(owner, ws, need(a1, 'ch'), need(a2, 'requestId'));
       if (!flags.run) return show(r), 0;
+      const agents = useAgents();
       useEngine();
       const log = await runQueue();
-      return show({ log, status: PR.status(owner, ws, a1!, a2!) }), 0;
+      return show({ log, agents: agentReport(agents), status: PR.status(owner, ws, a1!, a2!) }), 0;
     }
     case 'run': {
+      const agents = useAgents();
       useEngine();
-      return show({ log: await runQueue() }), 0;
+      return show({ log: await runQueue(), agents: agentReport(agents) }), 0;
+    }
+    case 'agent-plan': {
+      const x = PR.agentInputFor(owner, ws, need(a1, 'ch'), need(a2, 'requestId'));
+      const providers = parseLiveProviders(typeof flags.agents === 'string' ? flags.agents : 'claude,agy');
+      const { input, ...meta } = x;
+      return show({ ...meta, inputStartsWith: input.slice(0, 80), providers: liveAgentPlan(input, providers, liveAgentConfigs()), note: x.hasAuthoredBundle ? 'this request carries its own bundle: SCRIPT will not call any agent' : 'DRY RUN: no call made' }), 0;
     }
     case 'status':
       return show(a2 ? PR.status(owner, ws, need(a1, 'ch'), a2) : PR.listRequests(owner, ws, need(a1, 'ch'))), 0;
@@ -151,8 +184,9 @@ export async function productionCmd(
     case 'retry': {
       const r = PR.retry(owner, ws, need(a1, 'ch'), need(a2, 'requestId'));
       if (!flags.run) return show(r), 0;
+      const agents = useAgents();
       useEngine();
-      return show({ retried: r.retried, log: await runQueue(), status: PR.status(owner, ws, a1!, a2!) }), 0;
+      return show({ retried: r.retried, log: await runQueue(), agents: agentReport(agents), status: PR.status(owner, ws, a1!, a2!) }), 0;
     }
     case 'redo':
       return show(PR.redo(owner, ws, need(a1, 'ch'), need(a2, 'requestId'), need(a3, 'STAGE'))), 0;

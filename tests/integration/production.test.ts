@@ -13,7 +13,7 @@ import { ClaudeCliCreativeAgent, FakeEngine, FixtureCreativeAgent, minimalEnv, t
 import { tmpDir } from '@wr/testing';
 import { buildHttp } from '@wr/server';
 import { seedTwoChannels, WS } from './helpers.ts';
-import { PILOT, drainProduction, fxBundle, fxPilotRequest, fxPlannerRequest, fxReceipt, seedPilot } from './production-fixtures.ts';
+import { drainProduction, fxBundle, fxPilotRequest, fxPlannerRequest, fxReceipt, fxShotBundle, PILOT, seedPilot } from './production-fixtures.ts';
 
 const code = async (fn: () => unknown) => {
   try {
@@ -125,7 +125,7 @@ describe('WR-01.A4 production workflow (FakeEngine)', () => {
   });
 
   it('A4-P04 fencing: a stale worker cannot promote (STALE_REFUSED receipt, accepted stays unique); late agent result after fence change is rejected and never re-called', async () => {
-    const slow = new FixtureCreativeAgent('fx-slow', () => JSON.stringify(fxBundle()), { delayMs: 30 });
+    const slow = new FixtureCreativeAgent('fx-slow', () => JSON.stringify(fxShotBundle()), { delayMs: 30 });
     const { svc, clock, owner } = pilotSetup({ agents: [slow] });
     svc.production.createRequest(owner, WS, PILOT, fxPilotRequest('r1', { creative: undefined }));
     svc.production.start(owner, WS, PILOT, 'r1');
@@ -369,7 +369,7 @@ describe('WR-01.A4 production workflow (FakeEngine)', () => {
   });
 
   it('A4-P13 agent ledger per input digest across providers (CR-A3-02): repair budget shared, sticky refusal, quota failover, WAITING_AGENT, LIVE refused, completed SCRIPT never redone', async () => {
-    const good = () => JSON.stringify(fxBundle());
+    const good = () => JSON.stringify(fxShotBundle());
     const reqNoBundle = (id: string) => fxPilotRequest(id, { creative: undefined });
     // invalid twice on provider A spends the per-digest budget: provider B is never called
     const bad = new FixtureCreativeAgent('fx-bad', good, { script: ['INVALID', 'INVALID'] });
@@ -424,7 +424,7 @@ describe('WR-01.A4 production workflow (FakeEngine)', () => {
   });
 
   it('R1-T10/T11 LIVE Claude CLI adapter through the shared ledger: no approval -> BLOCKED; approved -> exactly one call, no automatic repair, FIXTURE fallback on the same digest; sticky refusal not shopped', async () => {
-    const good = () => JSON.stringify(fxBundle());
+    const good = () => JSON.stringify(fxShotBundle());
     const dir = tmpDir('wr-r1-live-');
     const log = path.join(dir, 'calls.log');
     const fake = path.join(dir, 'fake-claude.mjs');

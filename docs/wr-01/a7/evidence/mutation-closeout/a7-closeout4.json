@@ -1,0 +1,131 @@
+{
+  "schema": "wr.a1.mutation-report/1",
+  "task": "A1-T22",
+  "command": "node tests/mutation/run-mutations.ts --only M457 --no-a0 --out .tmp/a7-01b/mut-closeout4 --report a7-closeout4",
+  "startedAt": "2026-12-09T16:42:46.851Z",
+  "finishedAt": "2026-12-09T16:43:50.968Z",
+  "durationMs": 64117,
+  "host": {
+    "platform": "win32 10.0.26340",
+    "arch": "x64",
+    "hostname": "DESKTOP-HCELT23",
+    "cpus": 12,
+    "totalMemGb": 23.8,
+    "freeMemGbAtStart": 9.2
+  },
+  "node": "v24.15.0",
+  "gitHead": "404d85004bf5128889c65a3df332ea72a16fbaf7",
+  "gitHeadNote": "working tree differs from HEAD in 55 path(s) under packages/apps/tests (mutants ran against the working tree; the commit that adds this report contains it): apps/cli/src/main.ts, apps/cli/src/production-cmd.ts, apps/cli/src/publisher-cli.ts, apps/dashboard/src/views/Analytics.tsx, apps/dashboard/src/views/Production.tsx, apps/dashboard/src/views/Publishing.tsx, apps/mcp/src/server.ts, apps/server/src/http.ts, packages/analytics/src/learning.ts, packages/analytics/test/learning.test.ts, packages/contracts/src/production.ts, packages/core/src/fs-atomic.ts, packages/production/src/agent-claude-cli.ts, packages/production/src/creative-qa.ts, packages/production/src/engine-lumreels.ts, packages/production/src/engine.ts, packages/production/src/fake-engine.ts, packages/production/src/index.ts, packages/production/src/proc.ts, packages/production/src/qa.ts, packages/production/src/scene-compiler.ts, packages/production/src/scene-shots.ts, packages/production/test/agent-claude-cli.test.ts, packages/production/test/scene-shots.test.ts, packages/publishing/src/a5/native/slot-release.ts, packages/publishing/test/a7-slot-dispatch.test.ts, packages/service/src/index.ts, packages/service/src/production-service.ts, packages/service/src/service.ts, packages/testing/src/index.ts, tests/e2e/production.spec.ts, tests/e2e/publishing.spec.ts, tests/integration/a7-creative-profile.test.ts, tests/integration/interfaces.test.ts, tests/integration/production-fixtures.ts, tests/integration/production.test.ts, tests/integration/publishing-a5-interfaces.test.ts, tests/integration/review-fixes.test.ts, tests/mutation/run-mutations.ts, packages/core/test/fs-a",
+  "concurrency": 2,
+  "perMutantTimeoutMs": 240000,
+  "isolation": "per-mutant copy in os.tmpdir() excluding .git/.tmp/docs/spikes/node_modules; node_modules rebuilt with junctions to the original store, @wr/* re-pointed into the copy (verified by realpath before each run)",
+  "classificationRules": {
+    "KILLED": ">= 1 targeted test failed with an assertion failure (vitest JSON assertionResults)",
+    "SURVIVED": "all targeted tests passed",
+    "INVALID": "replacement did not apply exactly once, typecheck (tsc -p tsconfig.json) failed, test files failed to collect/load, or tests failed only with non-assertion errors",
+    "TIMEOUT": "per-mutant deadline 240s; process tree killed",
+    "INFRA": "harness/runner problem (no JSON report, copy failure)"
+  },
+  "baseline": {
+    "status": "PASS",
+    "files": [
+      "tests/integration/a7-learning.test.ts"
+    ],
+    "typecheck": {
+      "ok": true,
+      "ms": 20243,
+      "errors": ""
+    },
+    "tests": {
+      "total": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "perFileMs": {
+      "tests/integration/a7-learning.test.ts": 2151
+    },
+    "failures": [],
+    "ms": 9594,
+    "cleanup": null
+  },
+  "a1": {
+    "summary": {
+      "selected": 1,
+      "executed": 1,
+      "killed": 1,
+      "survived": 0,
+      "invalid": 0,
+      "timeout": 0,
+      "infra": 0
+    },
+    "survivors": [],
+    "mutants": [
+      {
+        "id": "M457",
+        "guard": "a7-closeout",
+        "file": "packages/service/src/service.ts",
+        "desc": "the studio outbox reader drops its 64 KB cap",
+        "search": "    const r = readRegularFileBounded(path.join(this.publisherOutboxDir, name), OUTBOX_STATUS_MAX_BYTES);",
+        "replace": "    const r = readRegularFileBounded(path.join(this.publisherOutboxDir, name), OUTBOX_STATUS_MAX_BYTES * 256);",
+        "targetTests": [
+          "tests/integration/a7-learning.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason",
+          "file": "tests/integration/a7-learning.test.ts",
+          "message": "AssertionError: expected { …(6) } to deeply equal { …(7) } | at C:/Users/<USER>/AppData/Local/Temp/wr-a1mut-M457-Ewb0Ir/tests/integration/a7-learning.test.ts:103:23"
+        },
+        "failingTests": [
+          "A7-24 learning from real slot-mapped videos forged, duplicate, other-scope, symlinked or oversized records; no analytics: never a guess, never file content in a reason"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 21299,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 9350
+        },
+        "durationMs": 32071,
+        "cleanup": null
+      }
+    ]
+  },
+  "a0": null,
+  "summary": {
+    "selected": 1,
+    "executed": 1,
+    "killed": 1,
+    "survived": 0,
+    "invalid": 0,
+    "timeout": 0,
+    "infra": 0
+  },
+  "integrity": {
+    "ok": true,
+    "rule": "every production file targeted by a mutant has the same SHA-256 in the real repo before and after the run (all mutations are written only inside per-mutant temp copies; the harness asserts each write path is inside its copy)",
+    "targetFilesChecked": 61,
+    "targetFilesChanged": [],
+    "treeFilesHashed": 308,
+    "otherTreeChangesObserved": [],
+    "otherTreeChangesNote": "none",
+    "gitStatusBefore": " M apps/cli/src/main.ts\n M apps/cli/src/production-cmd.ts\n M apps/cli/src/publisher-cli.ts\n M apps/dashboard/src/views/Analytics.tsx\n M apps/dashboard/src/views/Production.tsx\n M apps/dashboard/src/views/Publishing.tsx\n M apps/mcp/src/server.ts\n M apps/server/src/http.ts\n M packages/analytics/src/learning.ts\n M packages/analytics/test/learning.test.ts\n M packages/contracts/src/production.ts\n M packages/core/src/fs-atomic.ts\n M packages/production/src/agent-claude-cli.ts\n M packages/production/src/creative-qa.ts\n M packages/production/src/engine-lumreels.ts\n M packages/production/src/engine.ts\n M packages/production/src/fake-engine.ts\n M packages/production/src/index.ts\n M packages/production/src/proc.ts\n M packages/production/src/qa.ts\n M packages/production/src/scene-compiler.ts\n M packages/production/src/scene-shots.ts\n M packages/production/test/agent-claude-cli.test.ts\n M packages/production/test/scene-shots.test.ts\n M packages/publishing/src/a5/native/slot-release.ts\n M packages/publishing/test/a7-slot-dispatch.test.ts\n M packages/service/src/index.ts\n M packages/service/src/production-service.ts\n M packages/service/src/service.ts\n M packages/testing/src/index.ts\n?? packages/core/test/fs-atomic.test.ts\n?? packages/production/assets/hero/\n?? packages/production/assets/lumreels-voice.mjs\n?? packages/production/src/director-pack.ts\n?? packages/production/src/scene-inputs.ts\n?? packages/production/test/audio-fit.test.ts\n?? packages/production/test/p1-primitives.test.ts\n?? packages/production/test/post-render-qa.test.ts\n?? packages/production/test/scene-inputs.test.ts\n?? packages/production/test/voice-timing.test.ts\n?? packages/service/src/live-agents.ts\n",
+    "gitStatusAfter": " M apps/cli/src/main.ts\n M apps/cli/src/production-cmd.ts\n M apps/cli/src/publisher-cli.ts\n M apps/dashboard/src/views/Analytics.tsx\n M apps/dashboard/src/views/Production.tsx\n M apps/dashboard/src/views/Publishing.tsx\n M apps/mcp/src/server.ts\n M apps/server/src/http.ts\n M packages/analytics/src/learning.ts\n M packages/analytics/test/learning.test.ts\n M packages/contracts/src/production.ts\n M packages/core/src/fs-atomic.ts\n M packages/production/src/agent-claude-cli.ts\n M packages/production/src/creative-qa.ts\n M packages/production/src/engine-lumreels.ts\n M packages/production/src/engine.ts\n M packages/production/src/fake-engine.ts\n M packages/production/src/index.ts\n M packages/production/src/proc.ts\n M packages/production/src/qa.ts\n M packages/production/src/scene-compiler.ts\n M packages/production/src/scene-shots.ts\n M packages/production/test/agent-claude-cli.test.ts\n M packages/production/test/scene-shots.test.ts\n M packages/publishing/src/a5/native/slot-release.ts\n M packages/publishing/test/a7-slot-dispatch.test.ts\n M packages/service/src/index.ts\n M packages/service/src/production-service.ts\n M packages/service/src/service.ts\n M packages/testing/src/index.ts\n?? packages/core/test/fs-atomic.test.ts\n?? packages/production/assets/hero/\n?? packages/production/assets/lumreels-voice.mjs\n?? packages/production/src/director-pack.ts\n?? packages/production/src/scene-inputs.ts\n?? packages/production/test/audio-fit.test.ts\n?? packages/production/test/p1-primitives.test.ts\n?? packages/production/test/post-render-qa.test.ts\n?? packages/production/test/scene-inputs.test.ts\n?? packages/production/test/voice-timing.test.ts\n?? packages/service/src/live-agents.ts\n",
+    "gitHeadBefore": "404d85004bf5128889c65a3df332ea72a16fbaf7",
+    "gitHeadAfter": "404d85004bf5128889c65a3df332ea72a16fbaf7",
+    "realNodeModulesIntact": true
+  }
+}

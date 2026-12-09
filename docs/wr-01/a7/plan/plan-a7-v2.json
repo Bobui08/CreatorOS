@@ -1,0 +1,555 @@
+{
+  "schemaVersion": "wr.plan/1.0",
+  "title": "WR-01.A7 PLAN v2: 13 YouTube Shorts in 30 days from Mon 2026-12-14 (owner decisions 2026-12-08)",
+  "timezone": "America/New_York",
+  "window": {
+    "start": "2026-12-14",
+    "end": "2027-01-12"
+  },
+  "maxPerDay": 1,
+  "slots": [
+    {
+      "slotId": "a7-01-w3-s01",
+      "localDate": "2026-12-14",
+      "localTime": "09:00",
+      "topic": "W3-S01 / VIDEO_01: code-rendered motion graphics vs AI video generators (P02 Create Better, Format F Impossible-Looking Result)",
+      "pillar": "real-experiments",
+      "format": "short",
+      "platforms": [
+        "youtube"
+      ],
+      "claimType": "experiment",
+      "monetization": "none",
+      "evidenceRefs": [
+        "pack:A3-EV-0004",
+        "evidence://ev-d18589f1b5d922e382b43092",
+        "pack:A3-EV-0024",
+        "evidence://ev-0403b518724b60e4af450939",
+        "repo:docs/wr-01/a4/LUMREELS_CAPABILITY_AND_LICENSE.md",
+        "repo:docs/wr-01/a6/V2_KOKORO_PILOT_REPORT.md"
+      ],
+      "readiness": "READY",
+      "readinessReasons": [
+        "Demo feasible: local LumReels 0.1.0 + HyperFrames pipeline rendered the A6 pilot on this PC (2 passes, ~5 min each)",
+        "Re-verify Adobe US$22.99/mo on adobe.com within 30 days of publishing (evidence goes stale ~2027-01-06)",
+        "No LumReels v0.3.0 feature claims: the pinned local engine is 0.1.0",
+        "Potential monetization (inactive, NONE until eligible; no affiliate signup or links): workflow template (scene template), digital product, AI Skill; YPP later"
+      ],
+      "title": "This Animation Was Built With Code, Not an AI Video Generator",
+      "hookConcept": "Frame 0 is the finished crisp chart animation; at 0.5 s it splits to show the scene source that drew it. Proof in 0-3 s, no logo intro.",
+      "durationSec": 50,
+      "disclosures": [
+        "AI_ASSISTANCE"
+      ],
+      "experiment": {
+        "variable": "time",
+        "hypothesis": "09:00 ET vs 19:00 ET upload window (Day 3 EXP-02). Weak prior only; compared within the same format and length band.",
+        "windows": [
+          "72h",
+          "7d",
+          "28d"
+        ]
+      }
+    },
+    {
+      "slotId": "a7-02-w3-s03",
+      "localDate": "2026-12-16",
+      "localTime": "19:00",
+      "topic": "W3-S03 / VIDEO_03 (revised): why long AI chats hit usage limits faster, measured on the Team plan WR actually uses (P01 Save Money, Format A)",
+      "pillar": "free-local-ai",
+      "format": "short",
+      "platforms": [
+        "youtube"
+      ],
+      "claimType": "educational",
+      "monetization": "none",
+      "evidenceRefs": [
+        "pack:A3-EV-0021",
+        "evidence://ev-d88d578863690c03773d9911",
+        "pack:A3-EV-0022",
+        "evidence://ev-b412fcbff94fd33ff11c9ef8",
+        "pack:A3-EV-0023",
+        "evidence://ev-0da37deb5d994f5861286a97",
+        "repo:docs/wr-01/a6/TOKEN_COST_CAPACITY.md"
+      ],
+      "readiness": "HOLD",
+      "readinessReasons": [
+        "Owner 2026-12-08: no $20-plan claim and no unverified savings percentage; use the Team subscription and real test data",
+        "HOLD until a dated, measured long-chat vs fresh-chat usage test on the Team plan exists (needs owner approval of the test runs)",
+        "Re-verify the usage-limit wording on support article 11647753 within 30 days of publishing",
+        "Do not overlap a7-04 (connectors) or a7-08 (caching): this slot is only about conversation length",
+        "Potential monetization (inactive, NONE until eligible; no affiliate signup or links): AI Skill (long-chat hygiene), YPP later; no affiliate"
+      ],
+      "title": "Why Long AI Chats Hit Usage Limits Faster",
+      "hookConcept": "Frame 0: a usage meter at 100% with the reset timer; then the stack of earlier messages re-sent with every reply. Documented mechanics only.",
+      "durationSec": 54,
+      "disclosures": [
+        "AI_ASSISTANCE"
+      ],
+      "experiment": {
+        "variable": "time",
+        "hypothesis": "09:00 ET vs 19:00 ET upload window (Day 3 EXP-02). Weak prior only; compared within the same format and length band.",
+        "windows": [
+          "72h",
+          "7d",
+          "28d"
+        ]
+      }
+    },
+    {
+      "slotId": "a7-03-w3-s04",
+      "localDate": "2026-12-18",
+      "localTime": "09:00",
+      "topic": "W3-S04: Make vs n8n Cloud vs self-hosted n8n on the same small daily task (P03 Work Smarter, Format E Tool Battle)",
+      "pillar": "workflow-automation",
+      "format": "short",
+      "platforms": [
+        "youtube"
+      ],
+      "claimType": "comparison",
+      "monetization": "none",
+      "evidenceRefs": [
+        "pack:A2-EV-0015",
+        "evidence://ev-1bf58ad5199ec173be3a560e",
+        "pack:A3-EV-0026",
+        "evidence://ev-d94a3a3e6902a59a4e9aa849",
+        "pack:A3-EV-0027",
+        "evidence://ev-c04c420ed74195c365cc53f5"
+      ],
+      "readiness": "HOLD",
+      "readinessReasons": [
+        "Owner 2026-12-08: HOLD until pricing evidence for Make and n8n Cloud is captured and a demo is feasible within $0",
+        "Needs accounts and a local n8n install: owner actions, none created by the agent",
+        "Potential monetization (inactive, NONE until eligible; no affiliate signup or links): SaaS affiliate (only if real and disclosed; never picks the winner), workflow template"
+      ],
+      "title": "Make vs n8n Cloud vs Self-Hosted n8n: Same Daily Task Tested",
+      "hookConcept": "Frame 0: three lanes fed by one input node; the same packet runs down each lane and each billing counter ticks differently.",
+      "durationSec": 56,
+      "disclosures": [
+        "AI_ASSISTANCE"
+      ],
+      "experiment": {
+        "variable": "time",
+        "hypothesis": "09:00 ET vs 19:00 ET upload window (Day 3 EXP-02). Weak prior only; compared within the same format and length band.",
+        "windows": [
+          "72h",
+          "7d",
+          "28d"
+        ]
+      }
+    },
+    {
+      "slotId": "a7-04-w3-s07",
+      "localDate": "2026-12-21",
+      "localTime": "19:00",
+      "topic": "W3-S07: how enabled tool connectors take context before you type (P04 Under the Hood, Format B Real Workflow Experiment)",
+      "pillar": "real-experiments",
+      "format": "short",
+      "platforms": [
+        "youtube"
+      ],
+      "claimType": "experiment",
+      "monetization": "none",
+      "evidenceRefs": [
+        "pack:A3-EV-0022",
+        "evidence://ev-b412fcbff94fd33ff11c9ef8",
+        "repo:docs/wr-01/a6/TOKEN_COST_CAPACITY.md"
+      ],
+      "readiness": "READY",
+      "readinessReasons": [
+        "Evidence: official usage doc names tools/connectors as a usage factor",
+        "Demo: Claude Code CLI on this PC; compare a session with a throwaway per-session MCP config vs none (never a global 'claude mcp add')",
+        "Confirm the context readout command on the installed CLI on recording day",
+        "Potential monetization (inactive, NONE until eligible; no affiliate signup or links): AI Skill, workflow template; YPP later"
+      ],
+      "title": "How Extra AI Tool Connectors Quietly Fill Your Context Window",
+      "hookConcept": "Frame 0: the context readout of an empty chat already showing tool definitions loaded; the culprit line highlighted.",
+      "durationSec": 48,
+      "disclosures": [
+        "AI_ASSISTANCE"
+      ],
+      "experiment": {
+        "variable": "time",
+        "hypothesis": "09:00 ET vs 19:00 ET upload window (Day 3 EXP-02). Weak prior only; compared within the same format and length band.",
+        "windows": [
+          "72h",
+          "7d",
+          "28d"
+        ]
+      }
+    },
+    {
+      "slotId": "a7-05-w3-s15",
+      "localDate": "2026-12-23",
+      "localTime": "09:00",
+      "topic": "W3-S15: free-tier AI voice terms that forbid monetized use vs an Apache-2.0 local voice (P01 Save Money, Format A Cost Shock)",
+      "pillar": "free-local-ai",
+      "format": "short",
+      "platforms": [
+        "youtube"
+      ],
+      "claimType": "educational",
+      "monetization": "none",
+      "evidenceRefs": [
+        "pack:A3-EV-0018",
+        "evidence://ev-75c8d2ff5ea7ab403d06f389",
+        "pack:A3-EV-0019",
+        "evidence://ev-5f71d944ddcb80d36a5f9613",
+        "pack:A3-EV-0017",
+        "evidence://ev-c423a837c74084c28d832968",
+        "pack:A2-EV-0159",
+        "evidence://ev-b521d9bf7a89ccfcbd522e74"
+      ],
+      "readiness": "READY",
+      "readinessReasons": [
+        "Evidence: ElevenLabs terms section (i) and Kokoro-82M Apache-2.0 model card (Day 3, 2026-12-07)",
+        "Demo: own local Kokoro render already works on this PC (A4/A6)",
+        "Re-read both pages on recording day; frame as a terms reading, not legal advice",
+        "Potential monetization (inactive, NONE until eligible; no affiliate signup or links): SaaS affiliate for a paid voice (disclosed, never picks the winner), digital product"
+      ],
+      "title": "Read This Before You Monetize a Free AI Voice",
+      "hookConcept": "Frame 0: one highlighted sentence from a free plan's terms next to a 'monetized channel' badge; the local Apache-2.0 alternative appears at 2 s.",
+      "durationSec": 50,
+      "disclosures": [
+        "AI_ASSISTANCE"
+      ],
+      "experiment": {
+        "variable": "time",
+        "hypothesis": "09:00 ET vs 19:00 ET upload window (Day 3 EXP-02). Weak prior only; compared within the same format and length band.",
+        "windows": [
+          "72h",
+          "7d",
+          "28d"
+        ]
+      }
+    },
+    {
+      "slotId": "a7-06-w3-s13",
+      "localDate": "2026-12-26",
+      "localTime": "19:00",
+      "topic": "W3-S13: a six-row CSV turned into an animated 9:16 chart with a reusable code template (P02 Create Better, Format F)",
+      "pillar": "real-experiments",
+      "format": "short",
+      "platforms": [
+        "youtube"
+      ],
+      "claimType": "educational",
+      "monetization": "none",
+      "evidenceRefs": [
+        "pack:A3-EV-0004",
+        "evidence://ev-d18589f1b5d922e382b43092",
+        "repo:docs/wr-01/a4/LUMREELS_CAPABILITY_AND_LICENSE.md"
+      ],
+      "readiness": "READY",
+      "readinessReasons": [
+        "Demo: local LumReels chart scene + synthetic CSV (own data, no PII)",
+        "Any '60 seconds' claim must be the measured data-swap time; first template setup is longer and is disclosed",
+        "Potential monetization (inactive, NONE until eligible; no affiliate signup or links): workflow template (CSV-to-chart scene), digital product"
+      ],
+      "title": "This Chart Came Straight From a 6-Row CSV",
+      "hookConcept": "Frame 0: the finished animated bar chart; at 1 s the six CSV rows slide in beside it and one value is edited live.",
+      "durationSec": 46,
+      "disclosures": [
+        "AI_ASSISTANCE"
+      ],
+      "experiment": {
+        "variable": "time",
+        "hypothesis": "09:00 ET vs 19:00 ET upload window (Day 3 EXP-02). Weak prior only; compared within the same format and length band.",
+        "windows": [
+          "72h",
+          "7d",
+          "28d"
+        ]
+      }
+    },
+    {
+      "slotId": "a7-07-w3-s10",
+      "localDate": "2026-12-28",
+      "localTime": "09:00",
+      "topic": "W3-S10 EXPLORATION (high priority): one reusable Claude skill file vs re-pasting the same instructions, controlled comparison (P03 Work Smarter, Format B)",
+      "pillar": "workflow-automation",
+      "format": "short",
+      "platforms": [
+        "youtube"
+      ],
+      "claimType": "experiment",
+      "monetization": "none",
+      "evidenceRefs": [
+        "pack:A2-EV-0014",
+        "evidence://ev-a1ab468bc4a3c130438e48db"
+      ],
+      "readiness": "HOLD",
+      "readinessReasons": [
+        "Owner 2026-12-08: high priority; add the official Claude Skills documentation and a controlled comparison",
+        "HOLD until the official Skills docs are captured and imported as wr.evidence/1 (public page, retrieval date on screen)",
+        "Controlled comparison: same brief, same model, same plan, two runs (re-paste vs skill file); live runs need owner approval",
+        "Trends A2-EV-0014 is a relative index only (not volume or Shorts demand)",
+        "Potential monetization (inactive, NONE until eligible; no affiliate signup or links): AI Skill, digital product (skill pack)"
+      ],
+      "title": "One Skill File vs Re-Prompting Every Morning",
+      "hookConcept": "Frame 0: the same long instruction block pasted for the fifth time; at 1.5 s it collapses into one small skill file and the output matches.",
+      "durationSec": 50,
+      "disclosures": [
+        "AI_ASSISTANCE"
+      ],
+      "experiment": {
+        "variable": "topic",
+        "hypothesis": "Exploration: does a workflow-habit topic (P03) hold viewers like cost topics? Described only, never compared across groups.",
+        "windows": [
+          "72h",
+          "7d",
+          "28d"
+        ]
+      }
+    },
+    {
+      "slotId": "a7-08-w3-s21",
+      "localDate": "2026-12-30",
+      "localTime": "19:00",
+      "topic": "W3-S21: prompt caching explained: why project documents count less than re-pasting (P04 Under the Hood, Format A)",
+      "pillar": "real-experiments",
+      "format": "short",
+      "platforms": [
+        "youtube"
+      ],
+      "claimType": "educational",
+      "monetization": "none",
+      "evidenceRefs": [
+        "pack:A3-EV-0023",
+        "evidence://ev-0da37deb5d994f5861286a97"
+      ],
+      "readiness": "READY",
+      "readinessReasons": [
+        "Evidence: official usage best-practices article on Project document caching (Day 3)",
+        "Demo: code-rendered diagram plus the official article; no percentage savings claimed unless measured",
+        "State that caches expire after inactivity",
+        "Owner 2026-12-08: no overlap with a7-02 (chat length) or a7-04 (connectors); this slot covers only document caching in Projects",
+        "Potential monetization (inactive, NONE until eligible; no affiliate signup or links): AI Skill, YPP later"
+      ],
+      "title": "Why Pasting the Same Doc Every Chat Burns Your AI Plan",
+      "hookConcept": "Frame 0: the same 20-page document re-uploaded into five fresh chats, each lighting the meter; then one project copy marked cached.",
+      "durationSec": 48,
+      "disclosures": [
+        "AI_ASSISTANCE"
+      ],
+      "experiment": {
+        "variable": "time",
+        "hypothesis": "09:00 ET vs 19:00 ET upload window (Day 3 EXP-02). Weak prior only; compared within the same format and length band.",
+        "windows": [
+          "72h",
+          "7d",
+          "28d"
+        ]
+      }
+    },
+    {
+      "slotId": "a7-09-x-idea2video",
+      "localDate": "2027-01-02",
+      "localTime": "09:00",
+      "topic": "EXPLORATION: how one idea becomes a finished Short with AI, shown on the real WR-01 + LumReels workflow (P03 Work Smarter, Format B)",
+      "pillar": "workflow-automation",
+      "format": "short",
+      "platforms": [
+        "youtube"
+      ],
+      "claimType": "experiment",
+      "monetization": "none",
+      "evidenceRefs": [
+        "pack:A2-EV-0124",
+        "pack:A2-EV-0125",
+        "pack:A2-EV-0014",
+        "repo:docs/wr-01/a6/V2_KOKORO_PILOT_REPORT.md",
+        "repo:docs/wr-01/a4/LUMREELS_CAPABILITY_AND_LICENSE.md"
+      ],
+      "readiness": "HOLD",
+      "readinessReasons": [
+        "Owner 2026-12-08 strategic proposal (replaces A6-F1 Kokoro limits): check market evidence, claims and demo before READY",
+        "Market evidence: two competitor long-forms on Claude video workflows (A2-EV-0124, A2-EV-0125, paraphrase only) + relative Trends A2-EV-0014",
+        "Demo feasible: the A6 pipeline made a real Short on this laptop; HOLD until a real run of an A7 slot (e.g. a7-01) is screen-captured",
+        "Claims limited to our own measured workflow (steps, wall time, review time); no \"fully automated\" claim: owner playback is a step",
+        "Potential monetization (inactive, NONE until eligible; no affiliate signup or links): workflow template, digital product, AI Skill"
+      ],
+      "title": "How I Turn One Idea Into a Video With AI",
+      "hookConcept": "Frame 0: the finished Short playing beside the one-line idea it came from; at 0.5 s the steps (research, script, render, review) light up in order.",
+      "durationSec": 52,
+      "disclosures": [
+        "AI_ASSISTANCE"
+      ],
+      "experiment": {
+        "variable": "topic",
+        "hypothesis": "Creator-workflow showcase vs tool-mechanism topics (exploration). Weak prior only.",
+        "windows": [
+          "72h",
+          "7d",
+          "28d"
+        ]
+      }
+    },
+    {
+      "slotId": "a7-10-x-3tasks",
+      "localDate": "2027-01-04",
+      "localTime": "19:00",
+      "topic": "Practical AI automation: stop doing these 3 tasks manually, each replaced by a $0 local script or workflow (P03 Work Smarter, Format B)",
+      "pillar": "workflow-automation",
+      "format": "short",
+      "platforms": [
+        "youtube"
+      ],
+      "claimType": "experiment",
+      "monetization": "none",
+      "evidenceRefs": [
+        "pack:A2-EV-0006",
+        "pack:A2-EV-0007",
+        "pack:A2-EV-0060",
+        "pack:A2-EV-0110",
+        "pack:A2-EV-0118"
+      ],
+      "readiness": "HOLD",
+      "readinessReasons": [
+        "Owner 2026-12-08 strategic proposal (replaces YPP 2027, moved to backlog): check market evidence, claims and demo before READY",
+        "Market evidence: Trends \"AI automation\" (relative index only) + competitor automation Shorts/long-forms (paraphrase only)",
+        "HOLD until the 3 tasks are chosen from the owner's real routine and each demo runs at $0 with no new account or install",
+        "Time saved is shown only as measured on our runs; never \"saves 10 hours a week\"",
+        "Potential monetization (inactive, NONE until eligible; no affiliate signup or links): workflow template; SaaS affiliate only for a tool actually used"
+      ],
+      "title": "Stop Doing These 3 Tasks Manually",
+      "hookConcept": "Frame 0: three manual tasks with a running stopwatch each; at 1 s they collapse into one command that finishes all three.",
+      "durationSec": 54,
+      "disclosures": [
+        "AI_ASSISTANCE"
+      ],
+      "experiment": {
+        "variable": "topic",
+        "hypothesis": "Broad practical-automation topic vs narrow AI-mechanism topics. Weak prior only.",
+        "windows": [
+          "72h",
+          "7d",
+          "28d"
+        ]
+      }
+    },
+    {
+      "slotId": "a7-11-w3-s28",
+      "localDate": "2027-01-06",
+      "localTime": "09:00",
+      "topic": "W3-S28 EXPLORATION: same free AI voice, two mixes; loudness and music ducking measured (P02 Create Better, Format B)",
+      "pillar": "real-experiments",
+      "format": "short",
+      "platforms": [
+        "youtube"
+      ],
+      "claimType": "experiment",
+      "monetization": "none",
+      "evidenceRefs": [
+        "pack:A3-EV-0007",
+        "evidence://ev-a29670704e60ba3b601f561f",
+        "pack:A3-EV-0019",
+        "evidence://ev-5f71d944ddcb80d36a5f9613",
+        "repo:docs/wr-01/a4/LUMREELS_CAPABILITY_AND_LICENSE.md"
+      ],
+      "readiness": "READY",
+      "readinessReasons": [
+        "Demo: own Kokoro stem + procedural music mixed twice, measured with ffmpeg ebur128 on this PC",
+        "-14 LUFS is an engineering target, not a retention guarantee; no YouTube loudness claim without an official source",
+        "Potential monetization (inactive, NONE until eligible; no affiliate signup or links): digital product (mix preset), YPP later"
+      ],
+      "title": "Same Free AI Voice, Two Mixes: Which One Sounds Cheap?",
+      "hookConcept": "Frame 0: two identical waveforms, one buried under music; a loudness meter reads both. Listen for 3 seconds.",
+      "durationSec": 46,
+      "disclosures": [
+        "AI_ASSISTANCE"
+      ],
+      "experiment": {
+        "variable": "topic",
+        "hypothesis": "Exploration: audio-craft topic for creators. Described only, never compared across groups.",
+        "windows": [
+          "72h",
+          "7d",
+          "28d"
+        ]
+      }
+    },
+    {
+      "slotId": "a7-12-x-localdocs",
+      "localDate": "2027-01-08",
+      "localTime": "19:00",
+      "topic": "Local AI document workflow on a 4 GB GPU laptop: summarize and extract from real PDFs offline (P01 Save Money, Format B)",
+      "pillar": "free-local-ai",
+      "format": "short",
+      "platforms": [
+        "youtube"
+      ],
+      "claimType": "experiment",
+      "monetization": "none",
+      "evidenceRefs": [
+        "pack:A2-EV-0073",
+        "repo:docs/wr-01/a6/research/MARKET_EVIDENCE_AND_TOPICS.md#G01"
+      ],
+      "readiness": "HOLD",
+      "readinessReasons": [
+        "Owner 2026-12-08: verify hardware, consider a document workflow. Verified 2026-12-08: laptop (Notebook chassis), i5-11400H, GTX 1650 4 GB, 23.8 GB RAM",
+        "Market evidence: a local PDF OCR Short (A2-EV-0073, paraphrase only); more evidence needed before READY",
+        "HOLD: no local LLM/OCR runtime installed; install and model license read are owner actions",
+        "Use only documents the owner has rights to show; real measured speed and accuracy, including failures",
+        "Potential monetization (inactive, NONE until eligible; no affiliate signup or links): workflow template, digital product"
+      ],
+      "title": "Local AI on a 4 GB GPU Laptop: A Real Document Workflow",
+      "hookConcept": "Frame 0: a stack of PDFs and a network-off icon; at 1 s a local model returns the extracted table with the laptop specs on screen.",
+      "durationSec": 48,
+      "disclosures": [
+        "AI_ASSISTANCE"
+      ],
+      "experiment": {
+        "variable": "time",
+        "hypothesis": "09:00 ET vs 19:00 ET upload window (Day 3 EXP-02). Weak prior only; compared within the same format and length band.",
+        "windows": [
+          "72h",
+          "7d",
+          "28d"
+        ]
+      }
+    },
+    {
+      "slotId": "a7-13-w3-s19",
+      "localDate": "2027-01-11",
+      "localTime": "09:00",
+      "topic": "W3-S19: why AI agents loop, and the 3 hard limits that stop it, shown on the existing WR-01 Node.js agent guardrails (P03 Work Smarter, Format B)",
+      "pillar": "workflow-automation",
+      "format": "short",
+      "platforms": [
+        "youtube"
+      ],
+      "claimType": "experiment",
+      "monetization": "none",
+      "evidenceRefs": [
+        "pack:A2-EV-0015",
+        "repo:packages/service/src/production-service.ts#agentScript",
+        "repo:tests/integration/a7-creative-profile.test.ts"
+      ],
+      "readiness": "READY",
+      "readinessReasons": [
+        "Owner 2026-12-08: prefer the existing Node.js demo; no n8n install",
+        "Demo: the real WR-01 guardrail code (1 call + 1 repair per input, one failover per provider, single-use approvals) run in its tests",
+        "Provider responses in the demo are fixtures: say so on screen; only the guardrail behaviour is claimed, not a live model run",
+        "Evidence is a relative Trends index only; no claim about how often agents loop in general",
+        "Potential monetization (inactive, NONE until eligible; no affiliate signup or links): workflow template, AI Skill"
+      ],
+      "title": "How I Stop My AI Agents From Looping: 3 Hard Limits",
+      "hookConcept": "Frame 0: an agent run counter climbing past 40 retries against a 504 timeout; a max-iterations cap stops it at 3.",
+      "durationSec": 50,
+      "disclosures": [
+        "AI_ASSISTANCE"
+      ],
+      "experiment": {
+        "variable": "time",
+        "hypothesis": "09:00 ET vs 19:00 ET upload window (Day 3 EXP-02). Weak prior only; compared within the same format and length band.",
+        "windows": [
+          "72h",
+          "7d",
+          "28d"
+        ]
+      }
+    }
+  ],
+  "notes": "Revision 2 after the owner review of 2026-12-08. Start Mon 2026-12-14; 09:00 vs 19:00 America/New_York is a test, not a proven best time. Dec 25 and Jan 1 skipped (owner-availability assumption). Active monetization NONE on every slot; potential routes per slot are hypotheses only, no affiliate signup or links. Audience hypothesis: US independent creators, freelancers, solopreneurs, 25-44, beginner-intermediate. A HOLD slot not cleared 3 days before its date is swapped with the next READY slot or left empty. All slots $0 incremental. No Kokoro V3 or new Win+V render. evidence:// ids are rows in the .tmp/a7-data research store; pack: ids are in docs/wr-01/a7/research/SOURCE_REGISTRY.csv."
+}

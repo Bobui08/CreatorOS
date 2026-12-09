@@ -1,0 +1,1 @@
+A recording is listed (a capture artefact or a DEMO_CAPTURE receipt). Make it the evidence: screen_capture of the hashed still, or voice_compare and terminal_replay when a recorded demo is available. Set claimsDemonstration true only when demoAvailable is true. Point each focus at what the narration names. Show only what the recording contains; reference it by artefactId.

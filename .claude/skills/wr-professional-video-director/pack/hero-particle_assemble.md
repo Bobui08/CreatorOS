@@ -1,0 +1,1 @@
+particle_assemble: particles fly in and form hero.text (or the heading) in the brand accent, then hold while dust drifts. For impossible-result hooks or a payoff word. The word reads by about 1 s. Keep it to one short word or number that reads at a glance; the particles are the message, never decoration.

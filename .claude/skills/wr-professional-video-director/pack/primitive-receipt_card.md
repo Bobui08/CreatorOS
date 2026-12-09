@@ -1,0 +1,1 @@
+receipt_card: 2-5 label and value rows that land in turn, with the cited sources and dates underneath. Each row gives a label (28 characters), a value (24 characters) and its factId; a claim must cite that fact too. Use it for prices, limits, times and terms. It counts as a text card.

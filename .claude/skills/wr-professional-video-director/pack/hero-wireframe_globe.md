@@ -1,0 +1,1 @@
+wireframe_globe: a turning 3D wireframe sphere with three orbiting points. For scale, reach, local versus cloud, or where data goes. Optional hero.text appears as big words above it. It is the subject of the shot, never a spinning background behind text.

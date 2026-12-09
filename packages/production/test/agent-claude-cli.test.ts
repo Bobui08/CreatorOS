@@ -7,13 +7,14 @@ import { ClaudeCliCreativeAgent, claudeCliArgvPreflight, claudeCliDigest, claude
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wr-claude-cli-test-'));
 const FAKE = path.join(tmp, 'fake-claude.mjs');
-// Fake CLI: records its argv/cwd/env-keys to a log, then prints a JSON envelope chosen by FAKE_MODE in its argv-visible input.
+// Fake CLI: records its argv/cwd/env-keys and the stdin it got to a log, then prints a JSON envelope chosen by the MODE_ word in that stdin input.
 fs.writeFileSync(
   FAKE,
   `import fs from 'node:fs';
 const args = process.argv.slice(2);
-fs.appendFileSync(${JSON.stringify(path.join(tmp, 'calls.log'))}, JSON.stringify({ args, cwd: process.cwd(), cwdEntries: fs.readdirSync(process.cwd()), envKeys: Object.keys(process.env) }) + '\\n');
-const input = args[1] ?? '';
+let input = '';
+try { input = fs.readFileSync(0, 'utf8'); } catch { input = ''; }
+fs.appendFileSync(${JSON.stringify(path.join(tmp, 'calls.log'))}, JSON.stringify({ args, stdin: input, cwd: process.cwd(), cwdEntries: fs.readdirSync(process.cwd()), envKeys: Object.keys(process.env) }) + '\\n');
 if (input.includes('MODE_BADARG')) { process.stderr.write('Error: --json-schema is not a valid JSON Schema'); process.exit(1); }
 else if (input.includes('MODE_NOAUTH')) console.log(JSON.stringify({ type: 'result', is_error: true, total_cost_usd: 0, result: 'Not logged in' }));
 else if (input.includes('MODE_SLEEP')) setTimeout(() => {}, 60000);
@@ -46,11 +47,14 @@ describe('R1-T08 Claude CLI LIVE adapter: approval, billing and tool scope fail 
     expect(claudeCliGateProblems(c, input, approve(c, input), 0, { ...SUB, authMethod: 'api-key' }, cleanEnv).join()).toMatch(/subscription login/);
     expect(claudeCliGateProblems(c, input, approve(c, input), 0, { ...SUB, apiProvider: 'bedrock' }, cleanEnv).join()).toMatch(/firstParty/);
     expect(claudeCliGateProblems(c, input, approve(c, input), 0, null, cleanEnv).join()).toMatch(/auth status unknown/);
-    const big = 'x'.repeat(20_001);
-    expect(claudeCliGateProblems(c, big, approve(c, big), 0, SUB, cleanEnv).join()).toMatch(/20000/);
-    // under the input cap but quote-heavy: the escaped Windows command line would not fit
-    const quoted = '"'.repeat(15_000);
-    expect(claudeCliGateProblems(c, quoted, approve(c, quoted), 0, SUB, cleanEnv).join()).toMatch(/command line ~\d+ chars > 30000/);
+    const big = 'x'.repeat(24_001);
+    expect(claudeCliGateProblems(c, big, approve(c, big), 0, SUB, cleanEnv).join()).toMatch(/24000/);
+    // A7 step 9: the input is on stdin, so a quote-heavy 23k input no longer counts against the Windows command line
+    const quoted = '"'.repeat(23_000);
+    expect(claudeCliGateProblems(c, quoted, approve(c, quoted), 0, SUB, cleanEnv)).toEqual([]);
+    // ... while an oversized fixed option (here the JSON schema) still trips the command-line check
+    const wide = cfg({ jsonSchema: JSON.stringify({ description: '"'.repeat(16_000) }) });
+    expect(claudeCliGateProblems(wide, input, approve(wide, input), 0, SUB, cleanEnv).join()).toMatch(/command line ~\d+ chars > 30000/);
     const slow = cfg({ timeoutMs: 181_000 });
     expect(claudeCliGateProblems(slow, input, approve(slow, input), 0, SUB, cleanEnv).join()).toMatch(/timeout/);
     expect(claudeCliGateProblems(c, '--tools Bash', approve(c, '--tools Bash'), 0, SUB, cleanEnv).join()).toMatch(/must not start with/);
@@ -71,7 +75,13 @@ describe('R1-T08 Claude CLI LIVE adapter: approval, billing and tool scope fail 
     const out = await a.invoke(input, { maxOutputChars: 24_000 });
     expect(out).toMatchObject({ outcome: 'OK', text: '{"ok":true}', tokensIn: 900, tokensOut: 20 });
     expect(calls()).toBe(before + 1);
-    const log = JSON.parse(fs.readFileSync(path.join(tmp, 'calls.log'), 'utf8').trim().split('\n').at(-1)!) as { args: string[]; cwd: string; cwdEntries: string[]; envKeys: string[] };
+    const log = JSON.parse(fs.readFileSync(path.join(tmp, 'calls.log'), 'utf8').trim().split('\n').at(-1)!) as { args: string[]; stdin: string; cwd: string; cwdEntries: string[]; envKeys: string[] };
+    // the prompt arrives on stdin, verbatim, and never on the command line
+    expect(log.stdin).toBe(input);
+    expect(log.args.some((x) => x.includes('storyboard'))).toBe(false);
+    expect(log.args[0]).toBe('-p');
+    // A7 01b2: room for in-call schema retries (2 turns ended the approved call with error_max_turns)
+    expect(log.args[log.args.indexOf('--max-turns') + 1]).toBe('4');
     expect(log.cwdEntries).toEqual([]);
     expect(log.cwd.startsWith(path.join(tmp, 'scratch'))).toBe(true);
     expect(log.envKeys.some((k) => /TOKEN|PROXY/i.test(k))).toBe(false);

@@ -1,7 +1,9 @@
 import { randomBytes } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { z } from 'zod';
-import { AppError, canonicalJson, digest, Id, MetadataManifestSchema, Sha256, type A5DestinationMeta, type Authorization, type MetadataManifest, type PlanBody, type PublishTransport, type ReleaseApprovalScope } from '@wr/contracts';
-import { authorizationProblems, claimNext, completeJob, createRun, enqueueJob, getAuthorization, getHostState, getPlan, requireOwner, resolveLocal, slotToUtc, type Clock, type Keychain, type OwnerAuthority, type Principal } from '@wr/core';
+import { AppError, canonicalJson, digest, Id, MetadataManifestSchema, Sha256, type A5DestinationMeta, type Authorization, type MetadataManifest, type PlanBody, type PublishContext, type PublishTransport, type ReleaseApprovalScope } from '@wr/contracts';
+import { authorizationProblems, claimNext, completeJob, createRun, enqueueJob, getAuthorization, getHostState, getPlan, readRegularFileBounded, renameRetry, requireOwner, resolveLocal, slotToUtc, type Clock, type Keychain, type OwnerAuthority, type Principal } from '@wr/core';
 import type { Db, Scope } from '@wr/storage';
 import { getIntent, upsertIntent } from '../../intents.ts';
 import { approveRelease, getHumanPlayback, humanPlaybackDigest, humanPlaybackProblems } from '../../release-approval.ts';
@@ -596,6 +598,126 @@ export async function runSlotUpload(d: SlotUploadDeps, s: Scope, planId: string,
   const ok = outcome.kind === 'VERIFIED' || outcome.kind === 'ALREADY_VERIFIED';
   d.out({ ok, step: S, planId, slotId, intentId: intent.id, approvalId: approval.id, intentState: state, outcome, next: ok ? `Invoke-Pub slot-status ${s.ws} ${s.ch} ${planId} ${slotId}` : state === 'LOCAL_QUEUED' ? 'nothing was sent; fix the reason and run slot-upload again' : `Invoke-Pub slot-status ${s.ws} ${s.ch} ${planId} ${slotId} (reconcile; no retry)` });
   return ok ? 0 : 1;
+}
+
+/**
+ * A7-24: the non-secret record the studio needs to learn from real videos. Everything except the video id comes from the
+ * SEALED slot binding (plan id/version/digest, the slot's pillar and format, the scope), so a later plan proposal can
+ * never re-label a video. Written once to the publisher outbox after slot-upload / slot-status, and only for a VERIFIED
+ * (PUBLISHED) private upload: no token, no title, no account data.
+ * `publicAt` (F06) is set ONLY from a read-only videos.list readback that returned privacyStatus `public` for this exact
+ * video id: it is the time of the FIRST such observation (`publicAtBasis`), so it can be later than the real switch but
+ * never earlier (a settle age is never over-counted). Never taken from the private upload time, a file time or a schedule.
+ * Until a public readback exists it is null and the studio counts the video as NOT_SETTLED.
+ */
+export interface SlotVideoRecord {
+  schemaVersion: 'wr.yt-video-slot/2';
+  workspaceId: string; channelId: string;
+  planId: string; planVersion: number; planDigest: string; slotId: string;
+  pillar: string; format: string;
+  videoId: string; intentState: 'PUBLISHED';
+  /** when the publisher FIRST recorded the verified (PUBLISHED) upload at a slot-upload/slot-status readback; not YouTube's own upload time */
+  uploadedAt: string; publicAt: string | null; publicAtBasis: 'FIRST_OBSERVED_PUBLIC_READBACK' | null;
+}
+/** F06: one read-only videos.list readback of a VERIFIED slot upload (1 quota unit). Nothing is changed remotely. */
+export type SlotPublicObservation = { ok: true; videoId: string; privacy: string | null; observedAt: string } | { ok: false; reason: string };
+/** Outbox file name of a slot record. Ids match [a-z0-9_-] and never contain '.', so two (scope, plan, slot) never share a name. */
+export const slotVideoRecordName = (s: Scope, planId: string, slotId: string) => `youtube-video-slot.${s.ws}.${s.ch}.${planId}.${slotId}.json`;
+export function slotVideoRecord(db: Db, s: Scope, planId: string, slotId: string, nowIso: string, obs?: SlotPublicObservation): SlotVideoRecord | null {
+  const b = listSlotBindings(db, s).find((x) => x.planId === planId && x.slotId === slotId);
+  if (!b) return null;
+  const i = intentFor(db, s, b);
+  if (!i) return null;
+  const intent = getIntent(db, s, i.id);
+  if (intent.state !== 'PUBLISHED' || !intent.remoteId || !/^[A-Za-z0-9_-]{11}$/.test(intent.remoteId)) return null;
+  const pub = obs?.ok === true && obs.videoId === intent.remoteId && obs.privacy === 'public' && Number.isFinite(Date.parse(obs.observedAt));
+  return {
+    schemaVersion: 'wr.yt-video-slot/2', workspaceId: s.ws, channelId: s.ch,
+    planId, planVersion: b.planVersion, planDigest: b.planDigest, slotId,
+    pillar: b.slot.pillar, format: b.slot.format,
+    videoId: intent.remoteId, intentState: 'PUBLISHED', uploadedAt: nowIso,
+    publicAt: pub ? obs.observedAt : null, publicAtBasis: pub ? 'FIRST_OBSERVED_PUBLIC_READBACK' : null,
+  };
+}
+
+/** F06: read the privacy of a verified slot upload once, read-only. Any failure is a reason, never a guessed state. */
+export function observeSlotPublicState(d: Pick<SlotUploadDeps, 'db' | 'clock' | 'transport'>, s: Scope, planId: string, slotId: string): SlotPublicObservation {
+  const b = listSlotBindings(d.db, s).find((x) => x.planId === planId && x.slotId === slotId);
+  if (!b) return { ok: false, reason: 'NOT_BOUND' };
+  const i = intentFor(d.db, s, b);
+  if (!i) return { ok: false, reason: 'NOT_UPLOADED' };
+  const intent = getIntent(d.db, s, i.id);
+  if (intent.state !== 'PUBLISHED' || !intent.remoteId || !/^[A-Za-z0-9_-]{11}$/.test(intent.remoteId)) return { ok: false, reason: 'UPLOAD_NOT_VERIFIED' };
+  const ctx: PublishContext = { accountId: b.destination.accountId, destinationExternalId: b.destination.channelId, credentialRef: slotCredentialRef(s, b.destination.accountId), marker: intent.marker ?? '', spool: { path: '', sha256: b.artifact.sha256, bytes: b.artifact.bytes } };
+  let r: ReturnType<YouTubeAdapter['status']>;
+  try {
+    r = new YouTubeAdapter().status(d.transport, intent.remoteId, ctx);
+  } catch {
+    return { ok: false, reason: 'READ_FAILED' };
+  }
+  if (r.kind !== 'REMOTE') return { ok: false, reason: `READ_${r.kind}` };
+  if (r.remoteId !== intent.remoteId || r.status === 'NOT_FOUND') return { ok: false, reason: 'REMOTE_NOT_FOUND' };
+  return { ok: true, videoId: intent.remoteId, privacy: r.privacy, observedAt: d.clock.nowIso() };
+}
+
+/** F04: fields that identify a slot record; an existing record that disagrees on any of them is never overwritten */
+const SLOT_RECORD_IDENTITY = ['workspaceId', 'channelId', 'planId', 'planVersion', 'planDigest', 'slotId', 'pillar', 'format', 'videoId', 'intentState'] as const;
+const SLOT_RECORD_V1_IDENTITY = ['workspaceId', 'channelId', 'planId', 'slotId', 'videoId'] as const;
+export type SlotRecordMerge = { action: 'WRITE' | 'UNCHANGED'; record: SlotVideoRecord } | { action: 'CONFLICT'; reason: string };
+/**
+ * F04: combine an existing outbox record (null = none) with a freshly built one. The identity must match exactly (a v1
+ * record: the fields v1 had); the first `uploadedAt` and the first public observation are kept (both are immutable once
+ * written). Anything unreadable or of an unknown schema is a CONFLICT: the old file is kept and reported, never replaced.
+ */
+export function mergeSlotVideoRecord(prev: unknown, next: SlotVideoRecord): SlotRecordMerge {
+  if (prev === null) return { action: 'WRITE', record: next };
+  if (!prev || typeof prev !== 'object' || Array.isArray(prev)) return { action: 'CONFLICT', reason: 'EXISTING_RECORD_NOT_AN_OBJECT' };
+  const p = prev as Record<string, unknown>;
+  const v1 = p['schemaVersion'] === 'wr.yt-video-slot/1';
+  if (!v1 && p['schemaVersion'] !== next.schemaVersion) return { action: 'CONFLICT', reason: 'EXISTING_RECORD_UNKNOWN_SCHEMA' };
+  for (const k of v1 ? SLOT_RECORD_V1_IDENTITY : SLOT_RECORD_IDENTITY) if (p[k] !== next[k]) return { action: 'CONFLICT', reason: `IDENTITY_MISMATCH:${k}` };
+  const prevUploaded = typeof p['uploadedAt'] === 'string' ? p['uploadedAt'] : null;
+  const uploadedAt = prevUploaded !== null && Number.isFinite(Date.parse(prevUploaded)) ? prevUploaded : next.uploadedAt;
+  // closeout review: an existing public date is kept only with its readback basis; any other non-null date is never
+  // promoted to a trusted one (and never silently dropped): the record is kept and reported
+  const prevPublic = p['publicAt'] ?? null;
+  if (prevPublic !== null && (v1 || typeof prevPublic !== 'string' || !Number.isFinite(Date.parse(prevPublic)) || p['publicAtBasis'] !== 'FIRST_OBSERVED_PUBLIC_READBACK')) return { action: 'CONFLICT', reason: 'EXISTING_PUBLIC_DATE_UNTRUSTED' };
+  const keepPublic = typeof prevPublic === 'string';
+  const record: SlotVideoRecord = { ...next, uploadedAt, ...(keepPublic ? { publicAt: prevPublic, publicAtBasis: 'FIRST_OBSERVED_PUBLIC_READBACK' as const } : {}) };
+  return { action: canonicalJson(record) === canonicalJson(p) ? 'UNCHANGED' : 'WRITE', record };
+}
+const SLOT_RECORD_MAX_BYTES = 64 * 1024;
+/**
+ * F04: persist a slot record in the protected outbox. The existing file is read safely (regular file, size cap); a new
+ * version is written to a fresh temp file and renamed OVER the old one in one step, so an interruption leaves either the
+ * old or the new record, never none (the temp name does not end in .json, so a reader never takes it for a record).
+ */
+export function persistSlotVideoRecord(outboxDir: string, s: Scope, planId: string, slotId: string, rec: SlotVideoRecord, hooks: { beforeReplace?: () => void } = {}): { action: 'WRITTEN' | 'UNCHANGED' } | { action: 'CONFLICT'; reason: string } {
+  const f = path.join(outboxDir, slotVideoRecordName(s, planId, slotId));
+  let prev: unknown = null;
+  // closeout: resolved once; the opened handle must be the regular file that was checked; bounded read
+  const r = readRegularFileBounded(f, SLOT_RECORD_MAX_BYTES);
+  if (!r.ok && r.code !== 'MISSING') return { action: 'CONFLICT', reason: `EXISTING_RECORD_${r.code}` };
+  if (r.ok) {
+    try {
+      prev = JSON.parse(r.text) as unknown;
+    } catch {
+      return { action: 'CONFLICT', reason: 'EXISTING_RECORD_UNREADABLE' };
+    }
+  }
+  const m = mergeSlotVideoRecord(prev, rec);
+  if (m.action === 'CONFLICT') return m;
+  if (m.action === 'UNCHANGED') return { action: 'UNCHANGED' };
+  const tmp = `${f}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(m.record, null, 2), { flag: 'wx' });
+  try {
+    hooks.beforeReplace?.();
+    renameRetry(tmp, f);
+  } catch (e) {
+    fs.rmSync(tmp, { force: true });
+    throw e;
+  }
+  return { action: 'WRITTEN' };
 }
 
 /** slot-status: read-only status, and reconcile of an uncertain intent through the general dispatcher. */

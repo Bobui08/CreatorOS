@@ -1,0 +1,1 @@
+verdict_matrix: two options as columns (14 characters) and 2-4 criteria as rows (24 characters), each marked yes, no or partial, landing row by row. Use it once, in the verdict, after the evidence; every row must follow from something already shown. It counts as a text card.

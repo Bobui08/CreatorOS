@@ -53,6 +53,7 @@ export function PublishingView() {
           </>
         )}
       </ResourceView>
+      {channelId ? <ConnectionsForChannel ch={channelId} /> : null}
       {channelId ? <QueueForChannel ch={channelId} /> : <NeedChannel />}
     </div>
   );
@@ -134,5 +135,36 @@ function QueueForChannel({ ch }: { ch: string }) {
         </>
       )}
     </ResourceView>
+  );
+}
+
+/** A7-21 / S11: grant state and the Testing-status refresh expiry, from the publisher's non-secret status files. Read-only. */
+interface Conn { kind: string; state: string; reason?: string; scopeVerified?: boolean; identityVerified?: boolean; checkedAt?: string | null; connectedAt?: string | null; channelId?: string | null; scopes?: string[]; lifecycle?: { state: string; estimatedRefreshExpiry: string | null; reason: string } }
+function ConnectionsForChannel({ ch }: { ch: string }) {
+  const res = useResource<{ upload: Conn; analytics: Conn; note: string }>(chPath(ch, '/youtube/connections'));
+  return (
+    <Section title="YouTube grants (expiry, no secrets)" testId="yt-connections">
+      <ResourceView res={res} label="Loading grants…">
+        {(c) => (
+          <>
+            <div className="table-wrap"><table className="table small">
+              <thead><tr><th scope="col">Grant</th><th scope="col">State</th><th scope="col">Channel</th><th scope="col">Refresh expiry (estimate)</th><th scope="col">Last check</th></tr></thead>
+              <tbody>
+                {[c.upload, c.analytics].map((g) => (
+                  <tr key={g.kind} data-testid={`yt-conn-${g.kind}`}>
+                    <th scope="row">{g.kind}</th>
+                    <td><StateChip state={g.state} />{g.lifecycle ? <> <StateChip state={g.lifecycle.state} /> <span className="small muted">expiry estimate</span></> : null}{g.reason ? <span className="small muted"> · {g.reason}</span> : null}</td>
+                    <td className="mono">{g.channelId ?? '—'}</td>
+                    <td>{g.lifecycle?.estimatedRefreshExpiry ? fmtTime(g.lifecycle.estimatedRefreshExpiry) : '—'} <span className="small muted">{g.lifecycle?.reason ?? ''}</span></td>
+                    <td>{g.checkedAt ? fmtTime(g.checkedAt) : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table></div>
+            <p className="small muted">{c.note}</p>
+          </>
+        )}
+      </ResourceView>
+    </Section>
   );
 }

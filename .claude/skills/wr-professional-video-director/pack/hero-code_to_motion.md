@@ -1,0 +1,1 @@
+code_to_motion: the composition's own four drawing lines appear above the canvas, and each line lights up as the shape it draws appears: a ring, a spinning dash, five bars, a glow. For built-with-code hooks and payoffs (Format F). Optional hero.text appears as big words. The code shown is the code that draws it; never present it as another file.
