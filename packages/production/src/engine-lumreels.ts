@@ -18,7 +18,8 @@ import crypto from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import type { AudioRemasterReport, EngineAdapter, EngineDoctor, EngineFinding, EnginePin, MediaProbe, OfflineGuardReport, RenderReceipt, VoiceInsertReport, VoiceStem, VoiceSynthReceipt, ReviewReceipt } from './engine.ts';
-import { CREATIVE_LIMITS_V1, parseFrameStats, parseSceneChanges } from './creative-qa.ts';
+import { CREATIVE_LIMITS_V1, LAYOUT_GRID, parseFrameStats, parseSceneChanges } from './creative-qa.ts';
+import { AUTHORED_FILE, AUTHORED_LIMITS } from './native-composition.ts';
 
 // ---------------- R1 CR-A4-02: offline TTS guard (WR-owned Python sitecustomize; LumReels untouched) ----------------
 /** Directory prepended to PYTHONPATH for every LumReels child: its sitecustomize.py installs the audit-hook guard. */
@@ -443,12 +444,15 @@ const ASSET_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.mp4', '.w
  */
 export function sceneFileProblems(sceneDir: string, engineRoot: string): string[] {
   const out: string[] = [];
+  let own = 0;
   const walk = (rel: string) => {
     for (const e of fs.readdirSync(path.join(sceneDir, rel), { withFileTypes: true })) {
       const r = rel ? `${rel}/${e.name}` : e.name;
       if (e.isSymbolicLink()) { out.push(`link not allowed: ${r}`); continue; }
       if (e.isDirectory()) { if (r === 'assets' || r.startsWith('assets/') || r === 'lib' || r.startsWith('lib/')) walk(r); else out.push(`directory not allowed: ${r}`); continue; }
       if (r === 'index.html' || r === 'audio.json') continue;
+      // A7 quality-first: an authored page's own files (names only here; WR checked their content before the scene was written)
+      if (!rel && AUTHORED_FILE.test(r) && ++own <= AUTHORED_LIMITS.maxFiles) continue;
       if (r.startsWith('assets/') && ASSET_EXT.has(path.extname(r).toLowerCase())) continue;
       const m = r.match(/^lib\/(vendor|fonts|runtime)\/(.+)$/);
       if (m && fs.existsSync(path.join(engineRoot, 'engine', m[1]!, ...m[2]!.split('/')))) continue;
@@ -704,7 +708,12 @@ export function createLumReelsEngine(opts: LumReelsEngineOptions): EngineAdapter
       const sheet = path.join(outDir, 'contact_sheet.jpg');
       const fr = await run(ffmpeg, ['-hide_banner', '-nostats', '-y', '-i', f, '-vf', `select='${ns.map((n) => `eq(n,${n})`).join('+')}',signalstats,metadata=mode=print,scale=270:480,tile=${cols}x${rows}:padding=4:color=0x333333`, '-frames:v', '1', '-fps_mode', 'vfr', sheet], { cwd: outDir, env, timeoutMs: o.timeoutMs, ...(o.signal ? { signal: o.signal } : {}), maxBuf: 20_000_000 });
       if (fr.code !== 0 || !fs.existsSync(sheet)) return fail(`contact sheet failed (${fr.code})`);
-      return { ok: true, sceneChanges: parseSceneChanges(sc.out), frames: parseFrameStats(fr.out), contactSheet: sheet, error: null, wallMs: Date.now() - t0 };
+      // A7 CR-08: a coarse layout strip for the visual-diversity guidelines (no failure when it cannot be made)
+      const L = LAYOUT_GRID;
+      const grid = path.join(outDir, 'layout.gray');
+      const lg = await run(ffmpeg, ['-hide_banner', '-nostats', '-y', '-i', f, '-vf', `fps=${L.fps},scale=${L.w}:${L.h}:flags=area,format=gray`, '-an', '-f', 'rawvideo', grid], { cwd: outDir, env, timeoutMs: o.timeoutMs, ...(o.signal ? { signal: o.signal } : {}), maxBuf: 2_000_000 });
+      const layout = lg.code === 0 && fs.existsSync(grid) && fs.statSync(grid).size >= L.w * L.h ? { file: grid, fps: L.fps, w: L.w, h: L.h } : null;
+      return { ok: true, sceneChanges: parseSceneChanges(sc.out), frames: parseFrameStats(fr.out), contactSheet: sheet, layout, error: null, wallMs: Date.now() - t0 };
     },
   };
 }

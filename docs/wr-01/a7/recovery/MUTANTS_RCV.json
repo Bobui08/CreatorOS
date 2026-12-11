@@ -1,0 +1,82 @@
+[
+ [
+  "V01 RCV-01 required artefact with no shot ignored",
+  "KILLED",
+  "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+ ],
+ [
+  "V02 RCV-01 failed capture ignored",
+  "KILLED",
+  "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+ ],
+ [
+  "V03 RCV-02 identity not compared",
+  "KILLED",
+  "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+ ],
+ [
+  "V04 RCV-02 matched by source label, not capture id",
+  "KILLED",
+  "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+ ],
+ [
+  "V05 RCV-02 probe does not read the rows text",
+  "KILLED",
+  "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+ ],
+ [
+  "V06 RCV-02 probe does not read the line span",
+  "KILLED",
+  "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+ ],
+ [
+  "V07 RCV-03 not measured reported as PASS",
+  "KILLED",
+  "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+ ],
+ [
+  "V08 RCV-03 service assumes silence measured (both techqa writers)",
+  "KILLED",
+  "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+ ],
+ [
+  "V09 RCV-04 negated disclaimer refused",
+  "KILLED",
+  "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯"
+ ],
+ [
+  "V10 RCV-04 page wording not checked",
+  "KILLED",
+  "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+ ],
+ [
+  "V11 RCV-04 SCRIPT wording not checked",
+  "KILLED",
+  "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+ ],
+ [
+  "V12 RCV-05 SCRIPT cap ignored",
+  "KILLED",
+  "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+ ],
+ [
+  "V13 RCV-05 authoring cap ignored",
+  "KILLED",
+  "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+ ],
+ [
+  "V14 RCV-05 unresolved imports not gated",
+  "KILLED",
+  "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+ ],
+ [
+  "V15 RCV-05 import scan not anchored to statements",
+  "KILLED",
+  "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯"
+ ],
+ [
+  "V16 RCV-05 schema allows any model-call count",
+  "KILLED",
+  "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+ ]
+]

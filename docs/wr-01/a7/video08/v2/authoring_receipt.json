@@ -1,0 +1,37 @@
+{
+  "version": "wr.authoring/1",
+  "digest": "56ea9bde45493432f0f5ae490c697a5059f2c5600851910d2115a6fc251b90c2",
+  "model": "claude-opus-5-5",
+  "effort": "max",
+  "taskSha256": "bf411f3c95bf639ad390059740e22489eb9f69e8b81bb6a104cd0b8ee07d003d",
+  "approval": {
+    "digest": "56ea9bde45493432f0f5ae490c697a5059f2c5600851910d2115a6fc251b90c2",
+    "approvedBy": "owner",
+    "approvedAt": "2026-12-10T17:04:01.668Z",
+    "note": "Owner approval 2026-12-11 in chat: 'Duyet V2' for SCRIPT 365c8c86...be18 and authoring 56ea9bde...90c2 (90 min, 160 turns); EXTRA_COST=0"
+  },
+  "outcome": "OK",
+  "reason": null,
+  "exitCode": 0,
+  "durationMs": 3391529,
+  "numTurns": 147,
+  "subtype": "success",
+  "usage": {
+    "inputTokens": 104,
+    "outputTokens": 310872,
+    "cacheReadTokens": 17928063,
+    "cacheCreationTokens": 548501,
+    "listPriceUsd": 14.191476599999998
+  },
+  "toolUses": {
+    "Read": 64,
+    "Glob": 2,
+    "Write": 6,
+    "Edit": 58,
+    "mcp__wr__check_page": 5,
+    "mcp__wr__render_preview": 11
+  },
+  "permissionDenials": 0,
+  "workspace": "C:\\Users\\quock\\AppData\\Local\\Temp\\wr-author\\ws-f5q7oX",
+  "workspaceFiles": 173
+}

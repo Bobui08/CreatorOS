@@ -1,0 +1,12 @@
+{
+  "receiptId": "rc-08-tests",
+  "kind": "DEMO_CAPTURE",
+  "source": "Local capture on this PC of the vitest guardrail run page (tests-v2.html, log sha256 ada23684850a9245), captured 2026-12-10",
+  "license": "WR original (WR source code and its own test output rendered in a local browser; no third-party content)",
+  "licenseUrl": null,
+  "attribution": "",
+  "restrictions": "Still frame of a local run; shown as recorded",
+  "fileSha256": "61769c5dd1b7f46e4ffda3ebcaaa3970c8e4f70b96733d169138f9f2e68e138f",
+  "verifiedBy": "OWNER_ATTESTATION",
+  "status": "CLEARED"
+}

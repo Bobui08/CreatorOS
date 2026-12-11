@@ -1,0 +1,446 @@
+{
+  "schema": "wr.a1.mutation-report/1",
+  "task": "A1-T22",
+  "command": "node tests/mutation/run-mutations.ts --only M468,M469,M470,M471,M472,M473,M474,M475",
+  "startedAt": "2026-12-10T05:41:57.518Z",
+  "finishedAt": "2026-12-10T05:49:44.611Z",
+  "durationMs": 467093,
+  "host": {
+    "platform": "win32 10.0.26340",
+    "arch": "x64",
+    "hostname": "DESKTOP-HCELT23",
+    "cpus": 12,
+    "totalMemGb": 23.8,
+    "freeMemGbAtStart": 11.8
+  },
+  "node": "v24.15.0",
+  "gitHead": "3a7d0555ae00b3505e65c8ce728d38c74e6f5841",
+  "gitHeadNote": "working tree differs from HEAD in 18 path(s) under packages/apps/tests (mutants ran against the working tree; the commit that adds this report contains it): apps/cli/src/production-cmd.ts, packages/contracts/src/production.ts, packages/production/src/agent-claude-cli.ts, packages/production/src/creative-qa.ts, packages/production/src/director-pack.ts, packages/production/src/index.ts, packages/production/src/scene-compiler.ts, packages/production/src/scene-shots.ts, packages/production/test/agent-claude-cli.test.ts, packages/production/test/p1-primitives.test.ts, packages/production/test/scene-inputs.test.ts, packages/service/src/live-agents.ts, packages/service/src/production-service.ts, tests/integration/a7-live-queue.test.ts, tests/mutation/run-mutations.ts, packages/production/src/native-composition.ts, packages/production/test/native-composition.test.ts, tests/integration/a7-professional-mode.test.ts",
+  "concurrency": 2,
+  "perMutantTimeoutMs": 240000,
+  "isolation": "per-mutant copy in os.tmpdir() excluding .git/.tmp/docs/spikes/node_modules; node_modules rebuilt with junctions to the original store, @wr/* re-pointed into the copy (verified by realpath before each run)",
+  "classificationRules": {
+    "KILLED": ">= 1 targeted test failed with an assertion failure (vitest JSON assertionResults)",
+    "SURVIVED": "all targeted tests passed",
+    "INVALID": "replacement did not apply exactly once, typecheck (tsc -p tsconfig.json) failed, test files failed to collect/load, or tests failed only with non-assertion errors",
+    "TIMEOUT": "per-mutant deadline 240s; process tree killed",
+    "INFRA": "harness/runner problem (no JSON report, copy failure)"
+  },
+  "baseline": {
+    "status": "PASS",
+    "files": [
+      "packages/production/test/native-composition.test.ts",
+      "tests/integration/a7-professional-mode.test.ts"
+    ],
+    "typecheck": {
+      "ok": true,
+      "ms": 21283,
+      "errors": ""
+    },
+    "tests": {
+      "total": 28,
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    },
+    "perFileMs": {
+      "tests/integration/a7-professional-mode.test.ts": 4161,
+      "packages/production/test/native-composition.test.ts": 59
+    },
+    "failures": [],
+    "ms": 10011,
+    "cleanup": null
+  },
+  "a1": {
+    "summary": {
+      "selected": 8,
+      "executed": 8,
+      "killed": 8,
+      "survived": 0,
+      "invalid": 0,
+      "timeout": 0,
+      "infra": 0
+    },
+    "survivors": [],
+    "mutants": [
+      {
+        "id": "M468",
+        "guard": "a7-pro",
+        "file": "packages/production/src/native-composition.ts",
+        "desc": "a native page may call the network",
+        "search": "  [/\\bfetch\\s*\\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|RTCPeerConnection/, 'a network API'],",
+        "replace": "",
+        "targetTests": [
+          "packages/production/test/native-composition.test.ts",
+          "tests/integration/a7-professional-mode.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "2 assertion failure(s)",
+        "tests": {
+          "total": 28,
+          "passed": 26,
+          "failed": 2,
+          "assertionFailures": 2,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 Professional Mode (native composition) in the queue an unsafe page is blocked before any TTS or render",
+          "file": "tests/integration/a7-professional-mode.test.ts",
+          "message": "AssertionError: expected 'CREATIVE_GATE: composition_safety: co…' to match /^CREATIVE_GATE: composition_safety: c…/ | at C:/Users/<user>/AppData/Local/Temp/wr-a1mut-M468-fXk5Vq/tests/integration/a7-professional-mode.test.ts:76:22"
+        },
+        "failingTests": [
+          "A7 Professional Mode (native composition) in the queue an unsafe page is blocked before any TTS or render",
+          "A7 Professional Mode: composition safety (before any TTS) refuses fetch"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 22616,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 10977
+        },
+        "durationMs": 34700,
+        "cleanup": null
+      },
+      {
+        "id": "M469",
+        "guard": "a7-pro",
+        "file": "packages/production/src/native-composition.ts",
+        "desc": "a native page may use clocks or unseeded randomness (non-deterministic frames)",
+        "search": "  [/Math\\.random|Date\\.now|new\\s+Date\\b|performance\\.now|crypto\\.getRandomValues/,",
+        "replace": "  [/NEVER_MATCHES_ANYTHING/,",
+        "targetTests": [
+          "packages/production/test/native-composition.test.ts",
+          "tests/integration/a7-professional-mode.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "3 assertion failure(s)",
+        "tests": {
+          "total": 28,
+          "passed": 25,
+          "failed": 3,
+          "assertionFailures": 3,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 Professional Mode (native composition) in the queue an unsafe page is blocked before any TTS or render",
+          "file": "tests/integration/a7-professional-mode.test.ts",
+          "message": "AssertionError: expected 'CREATIVE_GATE: composition_safety: co…' to match /^CREATIVE_GATE: composition_safety: c…/ | at C:/Users/<user>/AppData/Local/Temp/wr-a1mut-M469-pDSVNw/tests/integration/a7-professional-mode.test.ts:76:22"
+        },
+        "failingTests": [
+          "A7 Professional Mode (native composition) in the queue an unsafe page is blocked before any TTS or render",
+          "A7 Professional Mode: composition safety (before any TTS) refuses Math.random",
+          "A7 Professional Mode: composition safety (before any TTS) refuses Date"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 22553,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11132
+        },
+        "durationMs": 34956,
+        "cleanup": null
+      },
+      {
+        "id": "M470",
+        "guard": "a7-pro",
+        "file": "packages/production/src/native-composition.ts",
+        "desc": "a native page may load any file (remote script, unchecked picture)",
+        "search": "    if (LIB_FILES.has(n) || (MEDIA_REF.test(n) && mediaPaths.has(n))) continue;",
+        "replace": "    continue;",
+        "targetTests": [
+          "packages/production/test/native-composition.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 24,
+          "passed": 23,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 Professional Mode: composition safety (before any TTS) refuses a local file outside lib",
+          "file": "production/test/native-composition.test.ts",
+          "message": "AssertionError: expected 0 to be greater than 0 | at C:/Users/<user>/AppData/Local/Temp/wr-a1mut-M470-7rDj4C/packages/production/test/native-composition.test.ts:39:58"
+        },
+        "failingTests": [
+          "A7 Professional Mode: composition safety (before any TTS) refuses a local file outside lib"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24010,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3474
+        },
+        "durationMs": 28605,
+        "cleanup": null
+      },
+      {
+        "id": "M471",
+        "guard": "a7-pro",
+        "file": "packages/production/src/native-composition.ts",
+        "desc": "numbers on screen no longer need a fact",
+        "search": "for (const n of numbersIn(s)) if (!allowed.has(n) && !bad.has(n))",
+        "replace": "for (const n of numbersIn(s)) if (false && !bad.has(n))",
+        "targetTests": [
+          "packages/production/test/native-composition.test.ts",
+          "tests/integration/a7-professional-mode.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "2 assertion failure(s)",
+        "tests": {
+          "total": 28,
+          "passed": 26,
+          "failed": 2,
+          "assertionFailures": 2,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 Professional Mode (native composition) in the queue a number with no fact behind it is blocked before any TTS",
+          "file": "tests/integration/a7-professional-mode.test.ts",
+          "message": "AssertionError: expected 'accepted psr-gqgrxx10hdca' to match /^CREATIVE_GATE: composition_numbers: …/ | at C:/Users/<user>/AppData/Local/Temp/wr-a1mut-M471-cTsj1L/tests/integration/a7-professional-mode.test.ts:86:48"
+        },
+        "failingTests": [
+          "A7 Professional Mode (native composition) in the queue a number with no fact behind it is blocked before any TTS",
+          "A7 Professional Mode: every number on screen cites a fact a number in no fact or narration line fails; a sourced one passes"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23171,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 12546
+        },
+        "durationMs": 37164,
+        "cleanup": null
+      },
+      {
+        "id": "M472",
+        "guard": "a7-pro",
+        "file": "packages/production/src/native-composition.ts",
+        "desc": "SFX are placed on planned seconds, not on the measured beats",
+        "search": "    const t = r3(bt.startSec + s.at);",
+        "replace": "    const t = r3(s.at);",
+        "targetTests": [
+          "packages/production/test/native-composition.test.ts",
+          "tests/integration/a7-professional-mode.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "2 assertion failure(s)",
+        "tests": {
+          "total": 28,
+          "passed": 26,
+          "failed": 2,
+          "assertionFailures": 2,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 Professional Mode (native composition) in the queue renders the page on the measured voice with WR captions/brand/AI tag and reaches review with the same gates",
+          "file": "tests/integration/a7-professional-mode.test.ts",
+          "message": "AssertionError: expected [ { t: 0.3, name: 'pop', gain: -15 } ] to deeply equal [ { t: 7.8, name: 'pop', gain: -15 } ] | at C:/Users/<user>/AppData/Local/Temp/wr-a1mut-M472-WSECO2/tests/integration/a7-professional-mode.test.ts:62:23"
+        },
+        "failingTests": [
+          "A7 Professional Mode (native composition) in the queue renders the page on the measured voice with WR captions/brand/AI tag and reaches review with the same gates",
+          "A7 Professional Mode: assembly on the measured scene SFX are placed on the measured beat starts; the voice and music are WR's"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 22559,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11552
+        },
+        "durationMs": 35369,
+        "cleanup": null
+      },
+      {
+        "id": "M473",
+        "guard": "a7-pro",
+        "file": "packages/production/src/creative-qa.ts",
+        "desc": "the final gate ignores the native checks",
+        "search": "    for (const c of lineage.native.checks) H(c.id, c.status === 'PASS', c.value, c.limit, c.detail);",
+        "replace": "",
+        "targetTests": [
+          "packages/production/test/native-composition.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 24,
+          "passed": 23,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 Professional Mode: assembly on the measured scene a cue past its beat fails the gate; the shot-plan rules do not apply to native frames",
+          "file": "production/test/native-composition.test.ts",
+          "message": "AssertionError: expected undefined to match object { status: 'FAIL' } | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1765:10)"
+        },
+        "failingTests": [
+          "A7 Professional Mode: assembly on the measured scene a cue past its beat fails the gate; the shot-plan rules do not apply to native frames"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 22440,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3547
+        },
+        "durationMs": 27302,
+        "cleanup": null
+      },
+      {
+        "id": "M474",
+        "guard": "a7-pro",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "an unsafe page reaches the TTS before it is refused",
+        "search": "          if (pre.some((c) => c.status === 'FAIL')) {",
+        "replace": "          if (false) {",
+        "targetTests": [
+          "tests/integration/a7-professional-mode.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "2 assertion failure(s)",
+        "tests": {
+          "total": 4,
+          "passed": 2,
+          "failed": 2,
+          "assertionFailures": 2,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 Professional Mode (native composition) in the queue an unsafe page is blocked before any TTS or render",
+          "file": "tests/integration/a7-professional-mode.test.ts",
+          "message": "AssertionError: expected 'CREATIVE_GATE: composition_safety=2 (…' to match /^CREATIVE_GATE: composition_safety: c…/ | at C:/Users/<user>/AppData/Local/Temp/wr-a1mut-M474-82BDYp/tests/integration/a7-professional-mode.test.ts:76:22"
+        },
+        "failingTests": [
+          "A7 Professional Mode (native composition) in the queue an unsafe page is blocked before any TTS or render",
+          "A7 Professional Mode (native composition) in the queue a number with no fact behind it is blocked before any TTS"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 22622,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11020
+        },
+        "durationMs": 34853,
+        "cleanup": null
+      },
+      {
+        "id": "M475",
+        "guard": "a7-pro",
+        "file": "packages/production/src/native-composition.ts",
+        "desc": "WR captions are not drawn on native frames",
+        "search": "      render: function (t) { o.render(t); captions(t); } });",
+        "replace": "      render: function (t) { o.render(t); } });",
+        "targetTests": [
+          "packages/production/test/native-composition.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 24,
+          "passed": 23,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 Professional Mode: assembly on the measured scene the WR overlay draws the caption of the moment on every frame and fixes the measured length",
+          "file": "production/test/native-composition.test.ts",
+          "message": "AssertionError: expected '' to be 'to render.' // Object.is equality | at C:/Users/<user>/AppData/Local/Temp/wr-a1mut-M475-YxOKGO/packages/production/test/native-composition.test.ts:125:40"
+        },
+        "failingTests": [
+          "A7 Professional Mode: assembly on the measured scene the WR overlay draws the caption of the moment on every frame and fixes the measured length"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 22371,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 3398
+        },
+        "durationMs": 26991,
+        "cleanup": null
+      }
+    ]
+  },
+  "a0": {
+    "command": "node spikes/mutation/run-mutations.mjs",
+    "output": ".tmp/runs/mutation-20261210T054157Z-43284/a0_mutation_rerun_final.json",
+    "exit": 0,
+    "durationMs": 299158,
+    "classification": "A0 runner semantics (unmodified): KILLED = node --test exit != 0; SURVIVED = exit 0; NOT_RUN = platform-gated",
+    "selected": 21,
+    "executed": 21,
+    "killed": 21,
+    "survived": 0,
+    "invalid": 0,
+    "notRun": 0,
+    "timeout": 0,
+    "survivors": [],
+    "spikesTreeChanged": [],
+    "parsed": true
+  },
+  "summary": {
+    "selected": 8,
+    "executed": 8,
+    "killed": 8,
+    "survived": 0,
+    "invalid": 0,
+    "timeout": 0,
+    "infra": 0
+  },
+  "integrity": {
+    "ok": true,
+    "rule": "every production file targeted by a mutant has the same SHA-256 in the real repo before and after the run (all mutations are written only inside per-mutant temp copies; the harness asserts each write path is inside its copy)",
+    "targetFilesChecked": 62,
+    "targetFilesChanged": [],
+    "treeFilesHashed": 310,
+    "otherTreeChangesObserved": [],
+    "otherTreeChangesNote": "none",
+    "gitStatusBefore": " M apps/cli/src/production-cmd.ts\n M packages/contracts/src/production.ts\n M packages/production/src/agent-claude-cli.ts\n M packages/production/src/creative-qa.ts\n M packages/production/src/director-pack.ts\n M packages/production/src/index.ts\n M packages/production/src/scene-compiler.ts\n M packages/production/src/scene-shots.ts\n M packages/production/test/agent-claude-cli.test.ts\n M packages/production/test/p1-primitives.test.ts\n M packages/production/test/scene-inputs.test.ts\n M packages/service/src/live-agents.ts\n M packages/service/src/production-service.ts\n?? packages/production/src/native-composition.ts\n?? packages/production/test/native-composition.test.ts\n",
+    "gitStatusAfter": " M apps/cli/src/production-cmd.ts\n M packages/contracts/src/production.ts\n M packages/production/src/agent-claude-cli.ts\n M packages/production/src/creative-qa.ts\n M packages/production/src/director-pack.ts\n M packages/production/src/index.ts\n M packages/production/src/scene-compiler.ts\n M packages/production/src/scene-shots.ts\n M packages/production/test/agent-claude-cli.test.ts\n M packages/production/test/p1-primitives.test.ts\n M packages/production/test/scene-inputs.test.ts\n M packages/service/src/live-agents.ts\n M packages/service/src/production-service.ts\n?? packages/production/src/native-composition.ts\n?? packages/production/test/native-composition.test.ts\n",
+    "gitHeadBefore": "3a7d0555ae00b3505e65c8ce728d38c74e6f5841",
+    "gitHeadAfter": "3a7d0555ae00b3505e65c8ce728d38c74e6f5841",
+    "realNodeModulesIntact": true
+  }
+}

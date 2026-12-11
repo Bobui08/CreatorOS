@@ -1,0 +1,62 @@
+{
+  "schema": "wr.asset-manifest/1",
+  "artefacts": [
+    {
+      "artefactId": "a-code",
+      "artefactKind": "DEMO_CAPTURE",
+      "use": "capture",
+      "sha256": "50d51a62470d756ec4cd9d86238f404a228fb23e1b449a59071dc3810112c038",
+      "bytes": 150518,
+      "sceneFile": "assets/media-50d51a62470d756e.png",
+      "source": "local page built by docs/wr-01/a7/video08/proof-page.mjs from the repo files, captured 2026-12-11",
+      "receiptId": "rc-08-code-v3",
+      "receiptKind": "DEMO_CAPTURE",
+      "rightsStatus": "CLEARED",
+      "license": "WR original (WR source code and its own test output rendered in a local browser; no third-party content)",
+      "attribution": "",
+      "shots": [
+        {
+          "beatId": "b2-budget",
+          "shot": 2,
+          "type": "screen_capture"
+        },
+        {
+          "beatId": "b3-skip",
+          "shot": 1,
+          "type": "screen_capture"
+        },
+        {
+          "beatId": "b4-timer",
+          "shot": 2,
+          "type": "screen_capture"
+        },
+        {
+          "beatId": "b5-approval",
+          "shot": 2,
+          "type": "screen_capture"
+        }
+      ]
+    },
+    {
+      "artefactId": "a-tests",
+      "artefactKind": "DEMO_CAPTURE",
+      "use": "capture",
+      "sha256": "61769c5dd1b7f46e4ffda3ebcaaa3970c8e4f70b96733d169138f9f2e68e138f",
+      "bytes": 188610,
+      "sceneFile": "assets/media-61769c5dd1b7f46e.png",
+      "source": "local page built by docs/wr-01/a7/video08/proof-page.mjs from the vitest log (sha256 ada23684850a9245), captured 2026-12-10",
+      "receiptId": "rc-08-tests",
+      "receiptKind": "DEMO_CAPTURE",
+      "rightsStatus": "CLEARED",
+      "license": "WR original (WR source code and its own test output rendered in a local browser; no third-party content)",
+      "attribution": "",
+      "shots": [
+        {
+          "beatId": "b6-tests",
+          "shot": 1,
+          "type": "screen_capture"
+        }
+      ]
+    }
+  ]
+}

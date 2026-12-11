@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { digest } from '@wr/contracts';
 import { agentPrincipal, FakeClock } from '@wr/core';
 import { AppService, buildLiveAgents, liveAgentConfigs, liveAgentPlan, parseLiveProviders } from '@wr/service';
-import { audioSpecProblems, compileScene, FakeEngine, kokoroVoiceId, type CreativeAgent } from '@wr/production';
+import { audioSpecProblems, claudeCliArgv, compileScene, FakeEngine, kokoroVoiceId, type CreativeAgent } from '@wr/production';
 import { tmpDir } from '@wr/testing';
 import { WS } from './helpers.ts';
 import { drainProduction, fxBundle, fxPilotRequest, fxProfile, fxShotBundle, PILOT, seedPilot } from './production-fixtures.ts';
@@ -131,6 +131,36 @@ describe('A7 live agents in the production queue', () => {
     expect(liveAgentPlan('{"task":"x"}', ['agy'], c, { ...deps, agySettings: () => '{}' })[0]!.gateProblemsWithoutApproval.join(' ')).toMatch(/useG1Credits/);
     expect(liveAgentPlan('{"task":"x"}', ['claude'], c, { ...deps, env: { ANTHROPIC_API_KEY: 'sk-test' } })[0]!.gateProblemsWithoutApproval.join(' ')).toMatch(/ANTHROPIC_API_KEY/);
     expect(fs.existsSync(path.join(home, '.wr-studio'))).toBe(false); // a dry run writes nothing
+  });
+  it('A7 Opus experiment: the creative model and effort are allowlisted, in the argv, and change the approval digest', () => {
+    const home = tmpDir('wr-a7lq-opus-');
+    const base = { home, tmp: home, env: { WR_CLAUDE_EXE: process.execPath } };
+    const deps = { env: {}, claudeAuth: () => ({ loggedIn: true, authMethod: 'claude.ai', apiProvider: 'firstParty', subscriptionType: 'team' }) as never };
+    const sonnet = liveAgentConfigs(base);
+    expect(sonnet.claude.model).toBe('claude-sonnet-5-5'); // the default stays Sonnet
+    expect(sonnet.claude.effort).toBeUndefined();
+    const opus = liveAgentConfigs({ ...base, claudeModel: 'claude-opus-5-5', claudeEffort: 'high' });
+    const argv = claudeCliArgv(opus.claude);
+    expect(argv.slice(argv.indexOf('--model'), argv.indexOf('--model') + 4)).toEqual(['--model', 'claude-opus-5-5', '--effort', 'high']);
+    expect(claudeCliArgv(sonnet.claude)).not.toContain('--effort');
+    expect(opus.claude.maxBudgetUsd).toBe(2);
+    expect(sonnet.claude.maxBudgetUsd).toBe(0.5);
+    const d = (c: ReturnType<typeof liveAgentConfigs>) => liveAgentPlan('{"task":"x"}', ['claude'], c, deps)[0]!;
+    expect(d(opus).model).toBe('claude-opus-5-5');
+    const digests = new Set([d(sonnet), d(opus), d(liveAgentConfigs({ ...base, claudeModel: 'claude-opus-5-5' })), d(liveAgentConfigs({ ...base, claudeModel: 'claude-opus-5-5', claudeEffort: 'xhigh' }))].map((x) => x.approvalDigest));
+    expect(digests.size).toBe(4); // an approval for one model/effort never runs another
+    expect(() => liveAgentConfigs({ ...base, claudeModel: 'claude-fable-5-2' })).toThrow(/--claude-model/);
+    expect(() => liveAgentConfigs({ ...base, claudeEffort: 'ultra' })).toThrow(/--claude-effort/);
+    // A7 Professional Mode: timeout and output cap are owner flags, bound in the digest; defaults unchanged
+    expect(sonnet.claude.timeoutMs).toBe(180_000);
+    expect(sonnet.claude.maxOutputTokens).toBeUndefined();
+    const pro = liveAgentConfigs({ ...base, claudeModel: 'claude-opus-5-5', claudeTimeoutSec: '540', claudeMaxOutputTokens: '64000' });
+    expect(pro.claude).toMatchObject({ timeoutMs: 540_000, maxOutputTokens: 64_000, maxBudgetUsd: 4 });
+    const opusPlain = liveAgentConfigs({ ...base, claudeModel: 'claude-opus-5-5' });
+    expect(new Set([d(opusPlain), d(pro), d(liveAgentConfigs({ ...base, claudeModel: 'claude-opus-5-5', claudeTimeoutSec: '540' }))].map((x) => x.approvalDigest)).size).toBe(3);
+    expect(() => liveAgentConfigs({ ...base, claudeTimeoutSec: '601' })).toThrow(/--claude-timeout-sec/);
+    expect(() => liveAgentConfigs({ ...base, claudeTimeoutSec: '30' })).toThrow(/--claude-timeout-sec/);
+    expect(() => liveAgentConfigs({ ...base, claudeMaxOutputTokens: '200000' })).toThrow(/--claude-max-output-tokens/);
   });
 });
 

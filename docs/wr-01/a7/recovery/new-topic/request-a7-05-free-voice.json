@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "wr.production-request/1",
+  "requestId": "a7-05-free-voice-r1",
+  "channelId": "work-rewired",
+  "mode": "PLANNER",
+  "planRef": {
+    "planId": "a7-plan",
+    "version": 2,
+    "slotId": "a7-05-w3-s15",
+    "authorizationId": "auth-8mwfrxdynzcq"
+  },
+  "contentKey": "work-rewired:a7-05-w3-s15",
+  "claimIds": [
+    "f-free-noncommercial",
+    "f-paid-commercial",
+    "f-kokoro-license",
+    "f-kokoro-voices",
+    "f-local-voice",
+    "f-not-advice"
+  ],
+  "language": "en-US",
+  "format": {
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "targetSec": [
+      30,
+      60
+    ]
+  },
+  "brandStyle": "Work Rewired: carbon black, electric lime accent, off-white text; clear, practical, no hype",
+  "receipts": {
+    "rights": [
+      "rr-voice-kokoro",
+      "rr-music-lumreels",
+      "rr-sfx-lumreels",
+      "rr-font-ofl",
+      "rr-engine-lumreels"
+    ]
+  },
+  "budget": {
+    "maxModelCalls": 0,
+    "maxRenderMin": 30,
+    "maxDiskMB": 1200
+  },
+  "enginePin": {
+    "name": "lumreels",
+    "head": "355da7331bab9d9f02ae70cec415de9a3de0766d",
+    "version": "0.1.0"
+  },
+  "quality": "looks",
+  "brief": {
+    "topic": "For US creators about to monetize with an AI voice: a free plan's terms can forbid commercial use; an Apache-2.0 open-weight voice on your own computer is one alternative. Problem, clause, cost, switch, result. 40-50 s, max 110 words. Not legal advice. End: read your voice tool's terms?",
+    "title": "Read This Before You Monetize a Free AI Voice",
+    "hookConcept": "Frame 0: one highlighted sentence from a free plan's terms next to a monetized-channel badge; the local Apache-2.0 alternative appears by 2 s. The narration itself is the local voice, said plainly once.",
+    "formatId": "A",
+    "mode": "AUDIENCE_FIRST",
+    "production": "PROFESSIONAL",
+    "facts": [
+      {
+        "id": "f-free-noncommercial",
+        "text": "ElevenLabs Terms of Service (non-EEA, last updated 09 October 2026), section (i): services used free of charge may only be used for non-commercial purposes (paraphrase).",
+        "source": "https://elevenlabs.io/terms-of-use (A3-EV-0018)",
+        "retrievedAt": "2026-12-07"
+      },
+      {
+        "id": "f-paid-commercial",
+        "text": "Commercial use, such as a monetized YouTube channel, needs a paid ElevenLabs plan. Prices change, so no price is stated.",
+        "source": "https://elevenlabs.io/pricing (A3-EV-0017); https://elevenlabs.io/terms-of-use (A3-EV-0018)",
+        "retrievedAt": "2026-12-07"
+      },
+      {
+        "id": "f-kokoro-license",
+        "text": "Kokoro-82M is an open-weight text-to-speech model with 82 million parameters; its model card lists License: apache-2.0 and says its Apache-licensed weights can be deployed anywhere from production environments to personal projects.",
+        "source": "https://huggingface.co/hexgrad/Kokoro-82M (A3-EV-0019)",
+        "retrievedAt": "2026-12-07"
+      },
+      {
+        "id": "f-kokoro-voices",
+        "text": "Kokoro-82M includes American English voices such as af_heart and am_michael.",
+        "source": "https://huggingface.co/hexgrad/Kokoro-82M (A3-EV-0020)",
+        "retrievedAt": "2026-12-07"
+      },
+      {
+        "id": "f-local-voice",
+        "text": "The narration of this video is Kokoro voice am_michael running locally on the creator's own laptop: no account and no per-use fee, but it uses your own computer and time.",
+        "source": "WR voice receipt rr-voice-kokoro; local venv .venv-tts (kokoro); CORRECTION_LEDGER C-11 (not completely free)",
+        "retrievedAt": "2026-12-11"
+      },
+      {
+        "id": "f-not-advice",
+        "text": "This is a reading of published terms, not legal advice. Terms change: read the current terms of the tool you use.",
+        "source": "WR editorial rule (CONTENT_PLAN_30D_A7 slot a7-05)",
+        "retrievedAt": "2026-12-11"
+      }
+    ],
+    "forbidden": [
+      "100% free",
+      "completely free",
+      "unlimited",
+      "legal advice",
+      "guaranteed",
+      "ElevenLabs is bad"
+    ],
+    "artefacts": [
+      {
+        "id": "a-terms-i",
+        "kind": "DEMO_CAPTURE",
+        "description": "NEW capture needed: ElevenLabs Terms of Service, section (i), the free-use non-commercial sentence, cropped to that statement at phone size",
+        "source": "https://elevenlabs.io/terms-of-use section (i) (owner capture pending)",
+        "required": true,
+        "tier": "AUDIENCE_PROOF"
+      },
+      {
+        "id": "a-kokoro-card",
+        "kind": "DEMO_CAPTURE",
+        "description": "Kokoro-82M model card: License apache-2.0 and the Apache-licensed weights sentence",
+        "source": "E:/Downloads/wr-studio-research/yt-us-02/day3/YT-US.02.A3/evidence/policies_and_pricing/license_10_kokoro_82m_apache20.png",
+        "sha256": "9fbd5a5e92f04bb838615c183f2e8f969f63064df7deaaee5f3a4e45072ad0ff",
+        "required": true,
+        "tier": "AUDIENCE_PROOF"
+      },
+      {
+        "id": "a-terms-top",
+        "kind": "DEMO_CAPTURE",
+        "description": "Top of the ElevenLabs Terms page (title, last updated date, preamble). Does NOT show section (i): verification of page and date only",
+        "source": "E:/Downloads/wr-studio-research/yt-us-02/day3/YT-US.02.A3/evidence/policies_and_pricing/license_09_elevenlabs_tos_noncommercial_free.png",
+        "sha256": "e8c5208bae6064b22fefbfe36b8446be243e00529b22d942fd8a2806765e71c5",
+        "tier": "INTERNAL"
+      },
+      {
+        "id": "a-pricing",
+        "kind": "DEMO_CAPTURE",
+        "description": "ElevenLabs pricing page (plan tiers on 2026-12-07); prices change, no price is shown",
+        "source": "E:/Downloads/wr-studio-research/yt-us-02/day3/YT-US.02.A3/evidence/policies_and_pricing/pricing_08_elevenlabs_plans_dec2026.png",
+        "sha256": "f17a30b00abba20516f7494abf806032bd4192298d628174f0da56e7af87be8a",
+        "tier": "INTERNAL"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "receiptId": "rc-08-code-v3",
+  "kind": "DEMO_CAPTURE",
+  "source": "Local capture on this PC of the guardrail source lines page (code-v5.html: production-service.ts f0afa3306965, agent-claude-cli.ts c66dd793a38e, proc.ts 1f7188e8cb17 lines 83-87), captured 2026-12-11",
+  "license": "WR original (WR source code and its own test output rendered in a local browser; no third-party content)",
+  "licenseUrl": null,
+  "attribution": "",
+  "restrictions": "Still frame of a local run; shown as recorded",
+  "fileSha256": "50d51a62470d756ec4cd9d86238f404a228fb23e1b449a59071dc3810112c038",
+  "verifiedBy": "OWNER_ATTESTATION",
+  "status": "CLEARED"
+}

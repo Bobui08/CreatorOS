@@ -1,0 +1,139 @@
+{
+  "schemaVersion": "wr.production-request/1",
+  "requestId": "a7-07-opus",
+  "channelId": "work-rewired",
+  "mode": "PLANNER",
+  "planRef": {
+    "planId": "a7-plan",
+    "version": 2,
+    "slotId": "a7-06-w3-s13",
+    "authorizationId": "auth-8mwfrxdynzcq"
+  },
+  "contentKey": "work-rewired:a7-06-w3-s13",
+  "claimIds": [
+    "f-rows",
+    "f-template",
+    "f-edit",
+    "f-takeaway",
+    "f-script",
+    "f-voice"
+  ],
+  "language": "en-US",
+  "format": {
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "targetSec": [
+      30,
+      60
+    ]
+  },
+  "brandStyle": "Work Rewired: carbon black, electric lime accent, off-white text; clear, practical, no hype",
+  "receipts": {
+    "rights": [
+      "rr-voice-kokoro",
+      "rr-music-lumreels",
+      "rr-sfx-lumreels",
+      "rr-font-ofl",
+      "rr-engine-lumreels"
+    ]
+  },
+  "budget": {
+    "maxModelCalls": 0,
+    "maxRenderMin": 20,
+    "maxDiskMB": 800
+  },
+  "enginePin": {
+    "name": "lumreels",
+    "head": "355da7331bab9d9f02ae70cec415de9a3de0766d",
+    "version": "0.1.0"
+  },
+  "quality": "looks",
+  "brief": {
+    "topic": "For US creators and freelancers: a 6-row CSV becomes an animated bar chart through a reusable template; one value changes and the chart follows. 32-42 s, at most 90 spoken words, one practical takeaway. End: Send a 6-row dataset idea in the comments.",
+    "title": "This Chart Came Straight From a 6-Row CSV",
+    "hookConcept": "Frame 0: the finished animated bar chart filling the frame. By 1 s the six CSV rows appear beside it; then Email 6 becomes 2 and its bar drops. Payoff: same template, new number, new chart. Close on the comment ask, not a follow card.",
+    "formatId": "F",
+    "mode": "AUDIENCE_FIRST",
+    "facts": [
+      {
+        "id": "f-rows",
+        "text": "sample-week.csv is six rows of made-up sample data (one freelancer's hours per week): Client work 22, Editing 8, Email 6, Social posts 5, Admin 4, Invoicing 3.",
+        "source": "docs/wr-01/a7/video06/sample-week.csv sha256 aa48e2ebfd76c8a7",
+        "retrievedAt": "2026-12-10"
+      },
+      {
+        "id": "f-template",
+        "text": "A small reusable chart template (one local HTML page) reads the CSV file as is and draws one bar per row. No spreadsheet app, and no AI draws the chart.",
+        "source": "docs/wr-01/a7/video06/csv-chart.mjs; capture a-chart-a 316800ba",
+        "retrievedAt": "2026-12-10"
+      },
+      {
+        "id": "f-edit",
+        "text": "Edit one value in the CSV, Email 6 to 2, rebuild the page, and the Email bar redraws at 2 h; the other five bars do not change.",
+        "source": "sample-week-edited.csv sha256 220b5d7587b4049c; capture a-chart-b 5ebafee5",
+        "retrievedAt": "2026-12-10"
+      },
+      {
+        "id": "f-takeaway",
+        "text": "Takeaway: keep the numbers in a plain CSV and the chart in a template, so a changed number means a rebuilt chart, not a redrawn one.",
+        "source": "f-template, f-edit",
+        "retrievedAt": "2026-12-10"
+      },
+      {
+        "id": "f-script",
+        "text": "Claude drafted the script and shot plan in one owner-approved call from these facts; every number on screen cites one.",
+        "source": "request a7-06-video06, SCRIPT rules",
+        "retrievedAt": "2026-12-10"
+      },
+      {
+        "id": "f-voice",
+        "text": "The narration is synthesized locally with the open-weight Kokoro-82M voice model (Apache-2.0).",
+        "source": "https://huggingface.co/hexgrad/Kokoro-82M",
+        "retrievedAt": "2026-12-07"
+      }
+    ],
+    "forbidden": [
+      "any time claim (seconds, minutes, instant, in one click)",
+      "real data or your data presented as these numbers",
+      "no-code",
+      "AI made the chart",
+      "any spreadsheet product name",
+      "works with any dataset",
+      "100% free",
+      "any price or subscription cost",
+      "automatic or live sync",
+      "a number shown without its unit",
+      "render receipts, hashes or file sizes on screen",
+      "code on screen other than the CSV rows",
+      "one shot type three times running",
+      "a particle hero after 3 s",
+      "the payoff repeating the hook",
+      "follow for more",
+      "productivity guru claims",
+      "this will save you hours",
+      "a person typed the edit live",
+      "no AI was used"
+    ],
+    "artefacts": [
+      {
+        "id": "a-chart-a",
+        "kind": "DEMO_CAPTURE",
+        "description": "The template page from sample-week.csv: the six CSV rows on top, the six bars below (Email 6 h). Show it whole and large.",
+        "source": "local page built by csv-chart.mjs from sample-week.csv, captured 2026-12-10",
+        "sha256": "316800ba3d6df0807c70491bac00c1274e736e618be5d067466a60e942dbcf89",
+        "receiptId": "rc-06-chart-a"
+      },
+      {
+        "id": "a-chart-b",
+        "kind": "BEFORE_AFTER",
+        "description": "The same template after one edit, Email 6 to 2: the edited row is highlighted and the Email bar is orange at 2 h. Use it right after a-chart-a.",
+        "source": "local page built by csv-chart.mjs from sample-week-edited.csv, captured 2026-12-10",
+        "sha256": "5ebafee50f4f67a671b5bfe29c6c1a20614aaa64435daca662a52acc99974b4b",
+        "receiptId": "rc-06-chart-b"
+      }
+    ],
+    "production": "PROFESSIONAL"
+  }
+}

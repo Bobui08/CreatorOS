@@ -1,0 +1,9 @@
+b1-hook: Two calls max, then my agent stops.
+b2-setup: A failing step can make an agent retry forever. My code sets three hard limits.
+b3-budget: Limit one: a call budget. One call plus one repair per exact input. Never a loop.
+b4-failover: On a quota error, it fails over to the next provider once.
+b5-timer: Limit two: a hard timer. Claude CLI gets 180 seconds, then the process tree is killed.
+b6-approval: Limit three: single-use approval. A used one is refused; the process never starts.
+b7-tests: Five guardrail tests pass on my PC. Catch: the model replies are scripted fixtures.
+b8-payoff: Three limits: call budget, hard timer, single-use approval.
+b9-close: Which limit is your agent missing? Tell me below.

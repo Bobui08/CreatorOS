@@ -1,0 +1,47 @@
+// A7 CR-01/CR-04 visual demo: one assembled native scene, rendered by offline Chromium with the pinned engine runtime.
+// The page draws a full-frame visual and pastes WR's phone-size code capture; presentation.json moves WR's own overlay.
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { CREATIVE_BUNDLE_EXAMPLE, CreativeBundleSchema } from '../../packages/contracts/src/index.ts';
+import { assembleNativeScene, captureStatement, codeCaptureHtml, compileScene } from '../../packages/production/src/index.ts';
+
+const OUT = path.resolve(process.argv[2] ?? '.tmp/cr01-demo/out');
+const ENGINE = 'E:/Downloads/lumreels/engine';
+const SRC = Array(1616).fill('').join('\n') + '\n    const budget = AGENT_BUDGET.maxCallsPerDigest + AGENT_BUDGET.maxRepairs;';
+const cap = codeCaptureHtml(captureStatement(SRC, { source: 'production-service.ts', fromLine: 1617, highlight: [{ line: 1617, text: '+' }] }), { id: 'demo' });
+const PAGE = `<!doctype html><html lang="en"><head><meta charset="UTF-8" /><link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script><script src="./lib/runtime/scene.js"></script>
+<style>#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(120% 80% at 70% 85%,#1d3b12 0%,#0b0b0c 60%)}
+.ring{position:absolute;left:540px;top:1460px;width:900px;height:900px;margin:-450px;border-radius:50%;border:28px solid #c6ff00;opacity:.85;box-shadow:0 0 120px #c6ff0066}
+.ring2{position:absolute;left:540px;top:1460px;width:560px;height:560px;margin:-280px;border-radius:50%;border:14px dashed #f4f2ec88}
+.word{position:absolute;left:540px;top:1460px;transform:translate(-50%,-50%);font:800 150px/1 sans-serif;color:#f4f2ec;letter-spacing:-4px}
+#capbox{position:absolute;left:120px;top:560px}</style></head>
+<body><div id="root"><div class="ring"></div><div class="ring2"></div><div class="word">STOP</div><div id="capbox">${cap}</div></div>
+<script>VideoScene.define({ render: function (t) { document.querySelector('.ring2').style.transform = 'rotate(' + (t * 40).toFixed(1) + 'deg)'; } });</script></body></html>`;
+const pres = { captions: { default: { style: 'bare', x: 120, y: 372, w: 760, size: 58, align: 'left', emphasis: true } }, brand: { default: 'bottom-left' }, disclosure: 'top-right' };
+const b = CreativeBundleSchema.parse({ ...structuredClone(CREATIVE_BUNDLE_EXAMPLE), composition: { html: PAGE, sfx: [] } });
+const comp = { ...b.composition!, files: [{ path: 'presentation.json', content: JSON.stringify(pres) }] };
+const compiled = compileScene(b, { measuredVoiceSec: Object.fromEntries(b.beats.map((x) => [x.id, 3])) });
+const a = assembleNativeScene({ bundle: b, composition: comp as never, compiled, media: {}, facts: [], brand: { background: '#0B0B0C', accent: '#C6FF00', text: '#F4F2EC' }, source: 'DEMO' });
+const fails = (((a.lineage as unknown as { checks?: Array<{ status: string }> }).checks) ?? []).filter((c) => c.status === 'FAIL');
+console.log('checks FAIL:', JSON.stringify(fails).slice(0, 600));
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT, { recursive: true });
+for (const f of a.files as Array<{ path: string; content: string; encoding?: string }>) { fs.mkdirSync(path.dirname(path.join(OUT, f.path)), { recursive: true }); fs.writeFileSync(path.join(OUT, f.path), f.encoding === 'base64' ? Buffer.from(f.content, 'base64') : f.content); }
+for (const sub of ['vendor', 'fonts', 'runtime']) fs.cpSync(path.join(ENGINE, sub), path.join(OUT, 'lib', sub), { recursive: true });
+const srv = http.createServer((req, res) => { const f = path.join(OUT, decodeURIComponent((req.url ?? '/').split('?')[0]!).replace(/^\/+/, '') || 'index.html'); if (!f.startsWith(OUT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404).end(); return; } res.writeHead(200).end(fs.readFileSync(f)); });
+await new Promise<void>((r) => srv.listen(0, '127.0.0.1', () => r()));
+const port = (srv.address() as { port: number }).port;
+const { chromium } = await import('@playwright/test');
+const br = await chromium.launch({ headless: true });
+const pg = await (await br.newContext({ viewport: { width: 1080, height: 1920 } })).newPage();
+await pg.goto(`http://127.0.0.1:${port}/index.html`);
+await pg.waitForFunction('window.__scene && window.__scene.ready');
+await pg.evaluate('window.__scene.ready');
+const t = Number(await pg.evaluate('window.__scene.duration')) * 0.3;
+await pg.evaluate(`window.__scene.seek(${t})`);
+await pg.screenshot({ path: path.join(path.dirname(OUT), 'cr01-adaptive-frame.png') });
+await br.close();
+srv.close();
+console.log('frame at', t.toFixed(2), 's');

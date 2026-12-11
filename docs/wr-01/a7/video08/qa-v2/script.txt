@@ -1,0 +1,8 @@
+[0.15s +2.25s] Three hard limits stop my agents looping.
+[3.15s +5.16s] When a step fails, an agent can retry it again and again. I use three hard limits.
+[10.15s +6.21s] Limit one: a call budget. Each exact input gets one call plus one repair, then it stops.
+[17.65s +3.35s] A provider that hits a quota is skipped, never retried.
+[22.15s +8.27s] Limit two: a timer. Each Claude CLI call gets 180 seconds by default, then the process tree is killed.
+[30.65s +6.87s] Limit three: every live call needs my single-use approval. A used one is refused, and nothing starts.
+[37.65s +7.24s] These limits ran in my project's tests on this PC. Five passed, on scripted replies, not live runs.
+[45.15s +4.13s] Budget, timer, single-use approval. Which one is your agent missing?

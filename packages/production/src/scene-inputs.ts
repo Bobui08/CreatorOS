@@ -12,7 +12,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { redact, type CreativeBundle, type ProductionRequest } from '@wr/contracts';
+import { artefactTier, redact, type CreativeBundle, type ProductionRequest } from '@wr/contracts';
 import type { SceneInputs, SceneMedia } from './scene-shots.ts';
 
 export type BriefArtefact = NonNullable<NonNullable<ProductionRequest['brief']>['artefacts']>[number];
@@ -133,16 +133,20 @@ export function artefactUses(b: CreativeBundle): Map<string, Array<{ beatId: str
 }
 
 /** Resolve, check and load every artefact the bundle shows. Any problem means the storyboard is blocked (nothing is guessed). */
-export function resolveSceneInputs(i: { bundle: CreativeBundle; brief: ProductionRequest['brief'] | undefined; inputsDir: string; receipts: ReadonlyMap<string, InputReceipt> }): { inputs: SceneInputs; manifest: AssetManifest; problems: string[] } {
+export function resolveSceneInputs(i: { bundle: CreativeBundle; brief: ProductionRequest['brief'] | undefined; inputsDir: string; receipts: ReadonlyMap<string, InputReceipt>; /** A7 quality-first: required proof the native page must show even if no shot names it */ require?: ReadonlyArray<{ id: string; use: 'capture' | 'image' }> }): { inputs: SceneInputs; manifest: AssetManifest; problems: string[] } {
   const problems: string[] = [];
   const inputs: SceneInputs = { media: {}, code: {}, factSources: factSourceLabels(i.brief?.facts ?? []) };
   const manifest: AssetManifest = { schema: 'wr.asset-manifest/1', artefacts: [] };
   const byId = new Map((i.brief?.artefacts ?? []).map((a) => [a.id, a]));
   let mediaTotal = 0;
-  for (const [id, uses] of artefactUses(i.bundle)) {
+  const allUses = artefactUses(i.bundle);
+  for (const r of i.require ?? []) if (!allUses.has(r.id)) allUses.set(r.id, [{ use: r.use, type: 'required proof' } as never]);
+  for (const [id, uses] of allUses) {
     const a = byId.get(id);
     const bad = (p: string) => problems.push(`${id}: ${p}`);
     if (!a) { bad('not a brief artefact'); continue; }
+    // A7 CR-03: internal verification evidence stays in receipts and manifests; it is never put on screen
+    if (artefactTier(a) === 'INTERNAL') { bad('tier INTERNAL: verification evidence is kept in receipts, never shown in the video'); continue; }
     const kinds = [...new Set(uses.map((u) => u.use))];
     if (kinds.length !== 1) { bad(`shown as ${kinds.join(' and ')}`); continue; }
     const use = kinds[0]!;
@@ -194,7 +198,8 @@ export function resolveSceneInputs(i: { bundle: CreativeBundle; brief: Productio
 export function artefactExcerpts(artefacts: readonly BriefArtefact[], inputsDir: string): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const a of artefacts) {
-    if (a.kind !== 'CODE_FILE' || !a.sha256) continue;
+    // A7 review: INTERNAL evidence is never offered to the script agent as text it may put on screen
+    if (a.kind !== 'CODE_FILE' || !a.sha256 || artefactTier(a) === 'INTERNAL') continue;
     const f = inputFileFor(inputsDir, a.sha256);
     if ('problem' in f || !CODE_EXT.has(f.ext) || fs.statSync(f.file).size > SCENE_INPUT_LIMITS.codeBytes) continue;
     const bytes = fs.readFileSync(f.file);

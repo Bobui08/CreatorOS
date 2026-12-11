@@ -1,0 +1,57 @@
+{
+  "version": "wr.creative-gate/1",
+  "kind": "PRE_RENDER_CREATIVE_GATE",
+  "timing": "MEASURED",
+  "verdict": "PASS",
+  "limits": {
+    "maxCardShare": 0.7,
+    "maxWordsOnScreenHard": 16,
+    "maxSameTypeRun": 2
+  },
+  "hard": [
+    {
+      "id": "composition_safety",
+      "status": "PASS",
+      "value": 0,
+      "limit": "offline, deterministic page: engine lib files and checked pictures only",
+      "detail": ""
+    },
+    {
+      "id": "composition_numbers",
+      "status": "PASS",
+      "value": 0,
+      "limit": "every number written as text cites a brief fact or the narration",
+      "detail": ""
+    },
+    {
+      "id": "composition_sfx",
+      "status": "PASS",
+      "value": 0,
+      "limit": "every SFX cue falls inside its measured beat",
+      "detail": ""
+    },
+    {
+      "id": "honest_wording",
+      "status": "PASS",
+      "value": 0,
+      "limit": "no heading with a bare time; every \"no AI\" says it covers the frames",
+      "detail": ""
+    },
+    {
+      "id": "caption_cps",
+      "status": "PASS",
+      "value": 18,
+      "limit": "<= 20 chars/s",
+      "detail": ""
+    },
+    {
+      "id": "caption_min_display",
+      "status": "PASS",
+      "value": 0.79,
+      "limit": ">= 0.7 s",
+      "detail": ""
+    }
+  ],
+  "guidelines": [],
+  "note": "Automated pre-render gate (Professional Mode: native composition). A PASS is not creative approval: the independent review and the owner playback decide."
+}

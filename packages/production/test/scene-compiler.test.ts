@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { CreativeBundleSchema, type CreativeBundle } from '@wr/contracts';
-import { captionChunks, compileScene, estSpeechSec, jsLiteral, VOICE_OFFSET_SEC } from '../src/scene-compiler.ts';
+import { captionBreakProblem, captionChunks, captionSemanticProblems, captionSemanticProblemsByLine, compileScene, estSpeechSec, jsLiteral, VOICE_OFFSET_SEC } from '../src/scene-compiler.ts';
 import { audioSpecProblems, sceneFileProblems } from '../src/engine-lumreels.ts';
 
 const L = (template: NonNullable<CreativeBundle['beats'][number]['layout']>['template'], heading: string, items: string[] = [], illustration = false, sub = '') => ({ template, heading, sub, items, illustration });
@@ -125,5 +125,45 @@ describe('A6 S6 scene compiler', () => {
       for (const f of compileScene(bundle()).files) fs.writeFileSync(path.join(dir, f.path), f.content);
       expect(sceneFileProblems(dir, dir)).toEqual([]);
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
+});
+
+describe('A7 CR-05: caption chunks never change the meaning of a factual line', () => {
+  const chunks = (l: string) => captionChunks(l, 0, 8).map((c) => c.text);
+  it('keeps "never retried" with "for that input" (the VIDEO08 V4 defect)', () => {
+    const c = chunks('A failing provider is never retried for that input; the code skips it.');
+    expect(c.some((x) => /never retried for that input/.test(x))).toBe(true);
+    expect(c.some((x) => /never retried$/.test(x))).toBe(false);
+  });
+  it('keeps a number with its unit and a determiner like "every" with its noun', () => {
+    const c = chunks('Limit two: a hard timer on every Claude CLI call, 180 seconds by default, then the code kills the process tree.');
+    expect(c).toContain('180 seconds by default,');
+    expect(c.some((x) => /every Claude CLI call,/.test(x))).toBe(true);
+    expect(chunks('The upload finished in 42 minutes on a laptop from two years ago today').some((x) => /42$/.test(x))).toBe(false);
+  });
+  it('a long bound phrase may run past the usual width, but never past the hard limit', () => {
+    for (const l of ['It took 42 minutes and saved nothing measurable at all today for me.', 'Nothing in this list is ever sent anywhere without my approval of every single request first.']) {
+      const c = captionChunks(l, 0, 9);
+      expect(captionSemanticProblems(c)).toEqual([]);
+      for (const x of c) expect(x.text.length).toBeLessThanOrEqual(52);
+      expect(c.map((x) => x.text).join(' ')).toBe(l);
+    }
+  });
+  it('the gate names a boundary that changes the meaning; ordinary breaks pass', () => {
+    expect(captionSemanticProblems([{ text: 'A failing provider is never retried' }, { text: 'for that input.' }])).toEqual(['"provider is never retried | for that input.": "never retried" split from "for"']);
+    expect(captionSemanticProblems([{ text: 'Five tests passed' }, { text: 'with scripted replies.' }])).toEqual([]);
+    // the end of one beat's line and the start of the next are separate sentences: never one bound phrase
+    const caps = [{ s: 0, text: 'FIXTURE narration 1' }, { s: 2, text: 'FIXTURE narration 2' }, { s: 4, text: 'It is never retried' }, { s: 5, text: 'for that input.' }];
+    expect(captionSemanticProblemsByLine(caps, [{ id: 'b1', startSec: 0 }, { id: 'b2', startSec: 2 }, { id: 'b3', startSec: 4 }])).toEqual(['"It is never retried | for that input.": "never retried" split from "for"']);
+    expect(captionSemanticProblems(caps)).toHaveLength(3); // joined across beats, "1 | FIXTURE" and "2 | It" would read as a number and its unit
+    expect(captionBreakProblem(['180', 'seconds'], 1)).toMatch(/number "180" split from "seconds"/);
+    expect(captionBreakProblem(['ends', 'here.', 'Next'], 2)).toBeNull();
+  });
+  it('every existing narration line of VIDEO08 V4 chunks without a meaning problem and loses no word', () => {
+    for (const l of ['Three hard limits stop my agents looping.', 'Limit one: a call budget. Per exact input, at most one call plus one repair can answer, then it stops.', 'Limit three: single-use approval. Each live call needs my okay on its exact input. A used approval is refused.', "These limits ran in my project's tests on this PC. Five passed, with scripted replies, not live model runs.", 'Budget, timer, approval. Which one is your agent missing?']) {
+      const c = captionChunks(l, 0, 9);
+      expect(captionSemanticProblems(c)).toEqual([]);
+      expect(c.map((x) => x.text).join(' ')).toBe(l);
+    }
   });
 });

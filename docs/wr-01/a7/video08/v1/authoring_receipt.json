@@ -1,0 +1,38 @@
+{
+  "version": "wr.authoring/1",
+  "digest": "43ffcfd7f6d6a2664548057b22527246de0da3125f228f6ea612ef5683a17e0f",
+  "model": "claude-opus-5-5",
+  "effort": "max",
+  "taskSha256": "a5d04eea4c632f70638efff055eb6a7956c791e30057c6922ba2e19d6bfbd2e9",
+  "approval": {
+    "digest": "43ffcfd7f6d6a2664548057b22527246de0da3125f228f6ea612ef5683a17e0f",
+    "approvedBy": "owner",
+    "approvedAt": "2026-12-10T14:53:38.802Z",
+    "note": "Owner approval 2026-12-10 in chat: 'Duyet digest dung' for 3. Claude Opus Professional Authoring, max effort, 60 min / 120 turns, digest 43ffcfd7...17e0f; EXTRA_COST=0"
+  },
+  "outcome": "TIMEOUT",
+  "reason": "wall-clock timeout (process tree killed)",
+  "exitCode": 1,
+  "durationMs": 3612049,
+  "numTurns": null,
+  "subtype": null,
+  "usage": {
+    "inputTokens": null,
+    "outputTokens": null,
+    "cacheReadTokens": null,
+    "cacheCreationTokens": null,
+    "listPriceUsd": null
+  },
+  "toolUses": {
+    "Read": 44,
+    "Glob": 2,
+    "Grep": 3,
+    "Write": 11,
+    "Edit": 53,
+    "mcp__wr__check_page": 3,
+    "mcp__wr__render_preview": 11
+  },
+  "permissionDenials": 0,
+  "workspace": "C:\\Users\\quock\\AppData\\Local\\Temp\\wr-author\\ws-sWMy4l",
+  "workspaceFiles": 173
+}

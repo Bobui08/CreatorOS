@@ -5,11 +5,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import type { AppError } from '@wr/contracts';
-import { CreativeBundleSchema, ProductionRequestSchema } from '@wr/contracts';
+import { artefactTier, CreativeBundleSchema, ProductionRequestSchema } from '@wr/contracts';
 import { agentPrincipal, executedCandidates, FakeClock, mcpPrincipal } from '@wr/core';
 import { scope } from '@wr/storage';
 import { AppService } from '@wr/service';
-import { ClaudeCliCreativeAgent, FakeEngine, FixtureCreativeAgent, minimalEnv, type ClaudeCliConfig, pidAlive, runOwned, techQa, type CreativeAgent, type FakeEngineOptions } from '@wr/production';
+import { ClaudeCliCreativeAgent, FakeEngine, FixtureCreativeAgent, minimalEnv, type ClaudeCliConfig, pidAlive, runOwned, audioQa, techQa, type CreativeAgent, type FakeEngineOptions } from '@wr/production';
 import { tmpDir } from '@wr/testing';
 import { buildHttp } from '@wr/server';
 import { seedTwoChannels, WS } from './helpers.ts';
@@ -58,8 +58,16 @@ describe('WR-01.A4 production contracts', () => {
     unk.beats[0]!.assets = ['nope'];
     expect(CreativeBundleSchema.safeParse(unk).error!.issues.map((i) => i.message).join()).toMatch(/unknown asset id nope/);
     expect(ProductionRequestSchema.safeParse({ ...fxPilotRequest('r1'), planRef: { planId: 'p', version: 1, slotId: 's', authorizationId: 'a' } }).success).toBe(false); // pilot cannot reference a plan
-    expect(ProductionRequestSchema.safeParse({ ...fxPilotRequest('r1'), budget: { maxModelCalls: 1, maxRenderMin: 5, maxDiskMB: 10 } }).success).toBe(false); // A4: 0 model calls
+    // RCV-05: a request caps its LIVE model sessions (0..4); each still needs its own owner approval
+    expect(ProductionRequestSchema.safeParse({ ...fxPilotRequest('r1'), budget: { maxModelCalls: 5, maxRenderMin: 5, maxDiskMB: 10 } }).success).toBe(false);
+    expect(ProductionRequestSchema.safeParse({ ...fxPilotRequest('r1'), budget: { maxModelCalls: 2, maxRenderMin: 5, maxDiskMB: 10 } }).success).toBe(true);
     expect(ProductionRequestSchema.safeParse({ ...fxPilotRequest('r1'), contentKey: 'work-rewired:c1' }).success).toBe(false);
+    // A7 CR-03 evidence tiers: required proof is audience-facing; INTERNAL / SUPPORTING proof cannot be required
+    const art = (o: Record<string, unknown>) => ({ ...fxPilotRequest('r1'), brief: { topic: 't', facts: [{ id: 'c1', text: 'x', source: 'https://example.com/a', retrievedAt: '2026-12-08' }], forbidden: [], artefacts: [{ id: 'a1', kind: 'DEMO_CAPTURE', description: 'd', source: 's', ...o }] } });
+    expect(ProductionRequestSchema.safeParse(art({ required: true, tier: 'AUDIENCE_PROOF' })).success).toBe(true);
+    expect(ProductionRequestSchema.safeParse(art({ tier: 'INTERNAL' })).success).toBe(true);
+    expect(ProductionRequestSchema.safeParse(art({ required: true, tier: 'INTERNAL' })).error!.issues.map((i) => i.message).join()).toMatch(/required proof must be tier AUDIENCE_PROOF, not INTERNAL/);
+    expect([artefactTier({ required: true }), artefactTier({}), artefactTier({ tier: 'INTERNAL' })]).toEqual(['AUDIENCE_PROOF', 'SUPPORTING', 'INTERNAL']);
   });
 });
 
@@ -356,6 +364,16 @@ describe('WR-01.A4 production workflow (FakeEngine)', () => {
     expect(techQa({ ...base, integratedLufs: null }, 36).findings.map((f) => f.code)).toEqual(['LOUDNESS_UNKNOWN']);
     expect(techQa({ ...base, blackSegments: [{ start: 3, end: 4.5 }] }, 36).findings.map((f) => f.code)).toEqual(['BLACK_SEGMENT']);
     expect(techQa({ ...base, freezeSegments: [{ start: 3, end: 3.5 }], decodeErrors: 0 }, 36).verdict).toBe('PASS');
+    // A7 CR-06: dead air is an audio tech failure; the perceptual half is never decided by metrics
+    expect(techQa({ ...base, silenceSegments: [{ start: 10, end: 11 }] }, 36).verdict).toBe('PASS');
+    expect(techQa({ ...base, silenceSegments: [{ start: 34, end: Number.NaN }] }, 36).findings.map((f) => f.code)).toEqual(['SILENCE']);
+    const all = { silence: true, voiceTiming: true };
+    expect(audioQa(techQa({ ...base, truePeakDbtp: -0.2, durationSec: 36.2 }, 36).findings, all)).toEqual({ tech: { status: 'FAIL', findings: ['TRUE_PEAK'], notMeasured: [] }, perceptual: { status: 'NOT_RUN', gate: 'OWNER_LISTENING', reason: expect.stringMatching(/no audio-understanding capability/) } });
+    expect(audioQa(techQa(base, 36).findings, all)).toMatchObject({ tech: { status: 'PASS' }, perceptual: { status: 'NOT_RUN' } });
+    // RCV-03: a mandatory measurement that did not run is NOT_MEASURED, never PASS (a failure still wins)
+    expect(audioQa(techQa(base, 36).findings, { silence: false, voiceTiming: true }).tech).toEqual({ status: 'NOT_MEASURED', findings: [], notMeasured: ['SILENCE (no silencedetect result)'] });
+    expect(audioQa(techQa(base, 36).findings, { silence: true, voiceTiming: false }).tech.status).toBe('NOT_MEASURED');
+    expect(audioQa(techQa({ ...base, truePeakDbtp: -0.2 }, 36).findings, { silence: false, voiceTiming: false }).tech.status).toBe('FAIL');
     expect(techQa({ ...base, video: { ...base.video!, width: 1920, height: 1080, fps: 25 }, audio: { ...base.audio!, codec: 'opus' }, decodeErrors: 2 }, 36).findings.map((f) => f.code)).toEqual(['RESOLUTION', 'FPS', 'AUDIO_CODEC', 'DECODE_ERRORS']);
     const { svc, clock, owner } = pilotSetup({ engine: { probe: { video: { codec: 'h264', width: 1080, height: 1920, fps: 25, frames: 900, pixFmt: 'yuv420p' } } } });
     svc.production.createRequest(owner, WS, PILOT, fxPilotRequest('r1'));
@@ -454,6 +472,16 @@ console.log(JSON.stringify(mode === 'refuse' ? { type: 'result', stop_reason: 'r
     expect(probe.receipts[0]!.outcome).toBe('BLOCKED');
     const exactDigest = probe.receipts[0]!.digest;
     x2.svc.close();
+    // 2b) RCV-05: the same approval on a request whose own cap is 0 LIVE sessions: never dispatched, BLOCKED in the ledger
+    const capped = new ClaudeCliCreativeAgent({ ...cfg, consumedDir: path.join(dir, 'consumed-cap0') }, { digest: exactDigest, approvedBy: 'owner', approvedAt: '2026-12-04T00:00:00Z', note: 'test approval' }, { authProbe: SUB, env });
+    const fxc = new FixtureCreativeAgent('fx-c', good);
+    const xc = pilotSetup({ agents: [capped, fxc] });
+    xc.svc.production.createRequest(xc.owner, WS, PILOT, fxPilotRequest('r1', { creative: undefined, budget: { maxModelCalls: 0, maxRenderMin: 5, maxDiskMB: 50 } }));
+    xc.svc.production.start(xc.owner, WS, PILOT, 'r1');
+    await drainProduction(xc.svc, xc.clock);
+    expect([n(), capped.calls, fxc.calls]).toEqual([0, 0, 1]);
+    expect(xc.svc.db.all<{ outcome: string; mode: string }>(`SELECT outcome, mode FROM planner_strategy_calls WHERE mode = 'LIVE'`)).toEqual([{ outcome: 'BLOCKED', mode: 'LIVE' }]);
+    xc.svc.close();
     // 3) owner approves that exact digest: one LIVE call (invalid output), NO automatic LIVE repair; the remaining shared
     //    per-digest budget lets the FIXTURE provider finish the same digest
     const approved = new ClaudeCliCreativeAgent(cfg, { digest: exactDigest, approvedBy: 'owner', approvedAt: '2026-12-04T00:00:00Z', note: 'test approval' }, { authProbe: SUB, env });

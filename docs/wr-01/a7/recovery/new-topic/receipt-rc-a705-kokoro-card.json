@@ -1,0 +1,12 @@
+{
+  "receiptId": "rc-a705-kokoro-card",
+  "kind": "DEMO_CAPTURE",
+  "source": "Screenshot of the Kokoro-82M model card (Hugging Face hexgrad/Kokoro-82M) showing License: apache-2.0, from the A3 research evidence (license_10_kokoro_82m_apache20.png)",
+  "license": "Third-party page (Hugging Face model card). Shown briefly as a quotation for commentary, with the source named",
+  "licenseUrl": "https://huggingface.co/hexgrad/Kokoro-82M",
+  "attribution": "Source: Kokoro-82M model card, Hugging Face",
+  "restrictions": "Shown as captured; not legal advice; licence as stated on the card at capture time",
+  "fileSha256": "9fbd5a5e92f04bb838615c183f2e8f969f63064df7deaaee5f3a4e45072ad0ff",
+  "verifiedBy": "OWNER_ATTESTATION",
+  "status": "CLEARED"
+}

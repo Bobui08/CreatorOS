@@ -30,7 +30,10 @@ export const DIRECTOR_PACK_SHA256: Readonly<Record<string, string>> = Object.fre
   'format-B.md': 'f7dcb2f2ff460d072b53458dfa226325cda14358545d43833db3d74a4400014b',
   'format-E.md': 'e956aed903ede7943b194e7000d01304fd5876dd68fc7987d7856111a7682fdf',
   'format-F.md': '2796d56435639757e6f736fd321ef80c2f605acc6b277d6cc1455550692275dc',
-  'hero-code_swarm.md': 'ddda21036b3aec65c83033ef3a0107580ff3786fe850aa1d06524314dfcdcf82',
+  'mode-audience.md': '851ba19bb4c2593c8850628687ccaab5cfa67e1590cfe226fa399eb66517b40f',
+  'mode-story.md': '584db8ec89da33696d0a0a529ea8a8d5ae5eeb245c234afd51e7b5132ecb6592',
+  'native-composition.md': 'ce802c7f099c5e5b36177e984ef2f49ced4c47d9a39ca62c3eb260572be9d09f',
+  'hero-code_swarm.md': '61acb2725b5b9b25054f4839b50a1df5de8fcec0b5a7b83c06eae99a516587af',
   'hero-code_to_motion.md': '315cef91412cfb86c80c3af416863556a9163d80791bd92c07d6db401e386e74',
   'hero-particle_assemble.md': '1f69f02d8654bc1822fbd5b05103cec6e8d63babb5e366729f958fdd73b9f2aa',
   'hero-wireframe_globe.md': '2a4beeabfa6e60ff91259d37d930eb82389ccb51f8fcc9864d5e3a2f646bb193',
@@ -60,7 +63,7 @@ export const DIRECTOR_PACK_SHA256: Readonly<Record<string, string>> = Object.fre
   // @pins-end
 });
 
-export interface DirectorPackSelection { formatId?: 'A' | 'B' | 'E' | 'F' | undefined; artefactKinds: readonly string[]; demo: boolean }
+export interface DirectorPackSelection { formatId?: 'A' | 'B' | 'E' | 'F' | undefined; mode?: 'ENGINEERING_BENCHMARK' | 'AUDIENCE_FIRST' | undefined; production?: 'STANDARD' | 'PROFESSIONAL' | undefined; artefactKinds: readonly string[]; demo: boolean }
 export interface DirectorPack { version: string; digest: string; files: Array<{ name: string; sha256: string }>; text: string[]; chars: number; dropped: string[] }
 
 const CAPTURE_KINDS = new Set(['DEMO_CAPTURE', 'SCREEN_RECORDING', 'RENDERED_ANIMATION', 'BEFORE_AFTER']);
@@ -72,7 +75,13 @@ export function packFileOrder(sel: DirectorPackSelection): string[] {
   const image = kinds.has('IMAGE');
   // A7: the owner standards (B4 review) always follow the core rules
   const out = ['core.md', 'standards.md'];
-  if (sel.formatId) out.push(`format-${sel.formatId}.md`);
+  // A7 Professional Mode: the native composition contract right after the rules (the page draws every frame)
+  if (sel.production === 'PROFESSIONAL') out.push('native-composition.md');
+  const audience = sel.mode === 'AUDIENCE_FIRST';
+  // AUDIENCE_FIRST: the audience note replaces the format note (the formats teach engineering proof steps)
+  // A7 CR-02: audience-first briefs also get the story structures, right after the audience note
+  if (audience) out.push('mode-audience.md', 'mode-story.md');
+  else if (sel.formatId) out.push(`format-${sel.formatId}.md`);
   out.push('role-hook.md', 'role-evidence.md');
   if (capture) out.push('assets-capture.md');
   if (image) out.push('assets-image.md');
@@ -82,10 +91,15 @@ export function packFileOrder(sel: DirectorPackSelection): string[] {
   if ([...kinds].some((k) => CAPTURE_KINDS.has(k))) out.push('primitive-screen_capture.md');
   if (image) out.push('primitive-image.md');
   if (sel.demo) out.push('primitive-voice_compare.md', 'primitive-terminal_replay.md');
-  out.push('primitive-hero.md');
   const heroes = sel.formatId === 'F' || kinds.has('CODE_FILE') ? ['code_swarm', 'code_to_motion', 'particle_assemble', 'wireframe_globe'] : ['particle_assemble', 'code_swarm', 'wireframe_globe', 'code_to_motion'];
-  out.push(...heroes.map((h) => `hero-${h}.md`));
-  out.push('primitive-stat_counter.md', 'primitive-data_chart.md', 'primitive-receipt_card.md', 'primitive-verdict_matrix.md');
+  // AUDIENCE_FIRST: story roles, the payoff/close tools and real charts first; the particle heroes and the engineering
+  // receipts come last, so they are what the budget cuts (B5 review: repeated particles, too many internal numbers)
+  if (audience) {
+    out.push('primitive-data_chart.md', 'role-setup.md', 'role-close.md', 'primitive-hook_result.md', 'primitive-split.md', 'primitive-endcard.md', 'primitive-kinetic.md', 'primitive-stat_counter.md');
+    out.push('role-catch.md', 'primitive-icon_scene.md', 'primitive-checklist.md', 'primitive-hero.md', ...heroes.map((h) => `hero-${h}.md`), 'role-verdict.md', 'primitive-receipt_card.md', 'primitive-verdict_matrix.md');
+    return out;
+  }
+  out.push('primitive-hero.md', ...heroes.map((h) => `hero-${h}.md`), 'primitive-stat_counter.md', 'primitive-data_chart.md', 'primitive-receipt_card.md', 'primitive-verdict_matrix.md');
   out.push('role-verdict.md', 'role-catch.md', 'role-setup.md', 'role-close.md');
   out.push('primitive-split.md', 'primitive-hook_result.md', 'primitive-icon_scene.md', 'primitive-kinetic.md', 'primitive-checklist.md', 'primitive-endcard.md');
   return out;

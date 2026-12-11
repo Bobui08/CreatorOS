@@ -1,0 +1,12 @@
+{
+  "receiptId": "rc-a705-kokoro-live",
+  "kind": "DEMO_CAPTURE",
+  "source": "Screenshot of https://huggingface.co/hexgrad/Kokoro-82M model card (intro paragraph: open-weight, 82M parameters, Apache-licensed weights), live page 2026-12-11, 390 px @3x, unedited",
+  "license": "Third-party text (hexgrad, Hugging Face), quoted briefly for commentary, source named; not endorsed",
+  "licenseUrl": "https://huggingface.co/hexgrad/Kokoro-82M",
+  "attribution": "Source: hexgrad/Kokoro-82M model card, Hugging Face",
+  "restrictions": "Show only the quoted lines the video discusses; wording unedited; WR marks labelled as added; not legal advice; terms can change (dated 2026-12-11)",
+  "fileSha256": "d65a159d7b1e6e814f65709c3a19f5e03efe5b8cdbae740be9e6b002409d08ad",
+  "verifiedBy": "OWNER_ATTESTATION",
+  "status": "CLEARED"
+}

@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div id="root">
+  <!-- background depth -->
+  <div id="bg" class="L"></div>
+  <div id="floorw"><div id="floor"></div></div>
+  <div id="grid" class="L"></div>
+  <div id="glowL" class="a glow"></div>
+  <div id="glowC" class="a glow"></div>
+  <div id="bokeh" class="L"></div>
+  <canvas id="grain" class="a" width="540" height="960"></canvas>
+  <div id="vig" class="L"></div>
+
+  <!-- b1 hook: the retry loop gets clamped -->
+  <div id="s1" class="L">
+    <svg id="s1svg" class="a" width="1080" height="1080" viewBox="0 0 1080 1080">
+      <g id="s1x">
+        <circle cx="540" cy="520" r="70" fill="rgba(255,107,87,0.16)" stroke="#FF6B57" stroke-width="5"/>
+        <path d="M 514 494 L 566 546 M 566 494 L 514 546" stroke="#FF6B57" stroke-width="11" stroke-linecap="round"/>
+        <text x="540" y="652" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="42" fill="#FF9A8B" letter-spacing="2">STEP FAILED</text>
+      </g>
+      <g id="s1b1" opacity="0"><circle r="46" fill="#C7F94E"/><text y="23" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="800" font-size="66" fill="#101113">1</text></g>
+      <g id="s1b2" opacity="0"><circle r="44" fill="#141618" stroke="#C7F94E" stroke-width="5"/><text y="23" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="800" font-size="66" fill="#C7F94E">2</text></g>
+      <g id="s1b3" opacity="0"><circle r="44" fill="#141618" stroke="#C7F94E" stroke-width="5"/><text y="23" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="800" font-size="66" fill="#C7F94E">3</text></g>
+    </svg>
+    <div id="s1plate" class="a"></div>
+    <div id="s1flash" class="a"></div>
+    <div id="s1stop" class="a">STOPPED</div>
+  </div>
+
+  <!-- b2 budget (its lanes carry into b3's live-call rule) -->
+  <div id="s2" class="L">
+    <div id="s2hero" class="L">
+      <div id="s2kick" class="a">LIMIT</div>
+      <div id="s2one" class="a">1</div>
+      <div id="s2t1" class="big"><span class="wipe"><span>CALL</span></span></div>
+      <div id="s2t2" class="big"><span class="wipe"><span>BUDGET</span></span></div>
+    </div>
+    <div id="s2head" class="kick"><i></i>LIMIT 1 <em>&#183; CALL BUDGET</em></div>
+    <div id="s3live" class="a"><i></i>LIVE CALLS</div>
+    <div id="s2lanes" class="L">
+      <div id="s2per" class="a">PER EXACT INPUT<span id="s2most">, AT MOST</span></div>
+      <div id="ln1" class="lane" style="top:700px"><div class="fill"></div><div class="lt">1 CALL</div><div class="mx">MAX</div><div class="lv"><b></b>LIVE</div></div>
+      <div id="ln2" class="lane" style="top:880px"><div class="fill"></div><div class="lt">+ 1 REPAIR</div><div class="strike"></div><div class="mx">MAX</div><div class="nr">NO AUTO REPAIR</div></div>
+      <div id="ln3" class="lane" style="top:1060px"><div class="lt" style="color:#F5F5F0">THEN STOP</div><div class="wall"></div><div class="rchip" style="width:170px;text-align:center;box-sizing:border-box">retry</div></div>
+    </div>
+  </div>
+
+  <!-- b3 provider skip -->
+  <div id="s3" class="L">
+    <div id="s3cam" class="L">
+      <svg id="s3svg" class="a" width="1080" height="1400" viewBox="0 0 1080 1400">
+        <path id="s3in" d="M -340 700 L 160 700" stroke="#3A3D43" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <path id="s3skp" stroke="#C7F94E" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path id="s3rtp" stroke="#FF6B57" stroke-width="7" fill="none" stroke-dasharray="18 16" stroke-linecap="round"/>
+        <path id="s3rth" d="M -18 -16 L 14 0 L -18 16 Z" fill="#FF6B57"/>
+        <g transform="translate(300 700)"><g id="clA">
+          <g id="clAo" fill="#3A3D43"><circle cx="-70" cy="12" r="60"/><circle cx="6" cy="-28" r="82"/><circle cx="82" cy="14" r="58"/><rect x="-130" y="12" width="270" height="70" rx="35"/></g>
+          <g transform="translate(4 2) scale(0.9)" fill="#17191C"><circle cx="-70" cy="12" r="60"/><circle cx="6" cy="-28" r="82"/><circle cx="82" cy="14" r="58"/><rect x="-130" y="12" width="270" height="70" rx="35"/></g>
+          <text id="clAt" x="6" y="40" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="800" font-size="112" fill="#8E9196">A</text>
+        </g></g>
+        <g transform="translate(780 700)"><g id="clB">
+          <g id="clBo" fill="#3A3D43"><circle cx="-70" cy="12" r="60"/><circle cx="6" cy="-28" r="82"/><circle cx="82" cy="14" r="58"/><rect x="-130" y="12" width="270" height="70" rx="35"/></g>
+          <g transform="translate(4 2) scale(0.9)" fill="#17191C"><circle cx="-70" cy="12" r="60"/><circle cx="6" cy="-28" r="82"/><circle cx="82" cy="14" r="58"/><rect x="-130" y="12" width="270" height="70" rx="35"/></g>
+          <text id="clBt" x="6" y="40" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="800" font-size="112" fill="#8E9196">B</text>
+        </g></g>
+        <g transform="translate(410 608)"><g id="s3x" opacity="0"><circle r="46" fill="#FF6B57"/><path d="M -16 -16 L 16 16 M 16 -16 L -16 16" stroke="#1A0C0A" stroke-width="10" stroke-linecap="round"/></g></g>
+        <circle id="s3plg" r="40" fill="#C7F94E" opacity="0"/>
+        <circle id="s3pl" r="18" fill="#EFFFD0" opacity="0"/>
+      </svg>
+      <div id="pvAn" class="pvn" style="left:80px;top:802px">PROVIDER A</div>
+      <div id="pvAs" class="pvs" style="left:80px;top:866px">ready</div>
+      <div id="pvBn" class="pvn" style="left:560px;top:802px">PROVIDER B</div>
+      <div id="pvBs" class="pvs" style="left:560px;top:866px">waiting</div>
+      <div class="a" style="left:0;top:426px;width:1080px;text-align:center"><span id="s3skip" class="tag" style="position:relative;display:inline-block">SKIP</span></div>
+      <div class="a" style="left:0;top:962px;width:1080px;text-align:center"><span id="s3ret" style="position:relative;display:inline-block">retry<i id="s3retx"></i></span></div>
+    </div>
+    <div id="s3k1" class="ttl s3k" style="color:#FF6B57">QUOTA HIT</div>
+    <div id="s3k2" class="ttl s3k" style="color:#C7F94E">SKIPPED</div>
+    <div id="s3k3" class="ttl s3k">NEVER RETRIED</div>
+  </div>
+
+  <!-- b4 timer -->
+  <div id="s4" class="L">
+    <div id="s4head" class="kick"><i></i>LIMIT 2 <em>&#183; HARD TIMER</em></div>
+    <div id="s4dial" class="a">
+      <svg id="s4dsvg" width="860" height="860" viewBox="-430 -430 860 860">
+        <g id="s4ticks"></g>
+        <rect id="s4crown" x="-40" y="-440" width="80" height="40" rx="12" fill="#3A3D42"/>
+        <rect id="s4stem" x="-14" y="-402" width="28" height="30" rx="4" fill="#3A3D42"/>
+        <circle id="s4track" cx="0" cy="0" r="306" fill="none" stroke="#222428" stroke-width="30"/>
+        <circle id="s4arc" cx="0" cy="0" r="306" fill="none" stroke="#C7F94E" stroke-width="30" stroke-linecap="round" transform="rotate(-90)"/>
+      </svg>
+      <div id="s4lim" class="dl">LIMIT 2</div>
+      <div id="s4hard" class="dl">HARD TIMER</div>
+      <div id="s4run" class="dl">CLAUDE CLI CALL</div>
+      <div id="s4run2" class="dl">running<span id="s4cur" style="display:inline-block;width:24px;height:40px;background:#C7F94E;margin-left:10px;vertical-align:-6px"></span></div>
+      <div id="s4per" class="dl">PER CLAUDE CLI CALL</div>
+      <div id="s4num" class="dl">180</div>
+      <div id="s4sec" class="dl">SECONDS</div>
+      <div id="s4def" class="dl">BY DEFAULT</div>
+      <div id="s4up" class="dl">TIME&#8217;S UP</div>
+    </div>
+    <div id="s4tree" class="L">
+      <div id="s4tlab" class="a">PROCESS TREE</div>
+      <svg id="s4tsvg" class="a" width="1080" height="1200" viewBox="0 0 1080 1200">
+        <path id="s4l0" d="M 540 892 L 540 946 L 190 946 L 190 1000" fill="none" stroke="#C7F94E" stroke-width="7" stroke-linejoin="round"/>
+        <path id="s4l1" d="M 540 892 L 540 1000" fill="none" stroke="#C7F94E" stroke-width="7" stroke-linejoin="round"/>
+        <path id="s4l2" d="M 540 892 L 540 946 L 890 946 L 890 1000" fill="none" stroke="#C7F94E" stroke-width="7" stroke-linejoin="round"/>
+      </svg>
+      <div id="s4par" class="pnode">claude CLI</div>
+      <div id="s4c0" class="pnode pchild" style="left:70px">child</div>
+      <div id="s4c1" class="pnode pchild" style="left:420px">child</div>
+      <div id="s4c2" class="pnode pchild" style="left:770px">child</div>
+      <svg id="s4xs" class="a" width="1080" height="1200" viewBox="0 0 1080 1200" style="left:0;top:0">
+        <g transform="translate(704 816)"><g id="s4x0" opacity="0"><circle r="28" fill="#FF6B57"/><path d="M -10 -10 L 10 10 M 10 -10 L -10 10" stroke="#1A0C0A" stroke-width="6" stroke-linecap="round"/></g></g>
+        <g transform="translate(304 1004)"><g id="s4x1" opacity="0"><circle r="28" fill="#FF6B57"/><path d="M -10 -10 L 10 10 M 10 -10 L -10 10" stroke="#1A0C0A" stroke-width="6" stroke-linecap="round"/></g></g>
+        <g transform="translate(654 1004)"><g id="s4x2" opacity="0"><circle r="28" fill="#FF6B57"/><path d="M -10 -10 L 10 10 M 10 -10 L -10 10" stroke="#1A0C0A" stroke-width="6" stroke-linecap="round"/></g></g>
+        <g transform="translate(1004 1004)"><g id="s4x3" opacity="0"><circle r="28" fill="#FF6B57"/><path d="M -10 -10 L 10 10 M 10 -10 L -10 10" stroke="#1A0C0A" stroke-width="6" stroke-linecap="round"/></g></g>
+      </svg>
+      <div id="s4killed" class="a">KILLED</div>
+    </div>
+  </div>
+
+  <!-- b5 approval -->
+  <div id="s5" class="L">
+    <div id="s5kick" class="kick"><i></i><span>LIMIT 3</span></div>
+    <div id="s5title" class="ttl"><span class="wipe"><span>SINGLE-USE APPROVAL</span></span></div>
+    <div id="s5ticket" class="ticket"><div class="nl"></div><div class="nr"></div><div class="t1">APPROVAL</div><div class="t2">single-use</div><div class="t2">this exact input</div><div class="used" id="s5used">USED</div></div>
+    <svg id="s5lsvg" class="a" width="1080" height="1400" viewBox="0 0 1080 1400" style="left:0;top:0">
+      <path id="s5sh" d="M 655 830 L 655 742 A 95 95 0 0 1 845 742 L 845 830" fill="none" stroke="#8B8E93" stroke-width="38"/>
+      <rect id="s5body" x="590" y="820" width="320" height="250" rx="40" fill="#1C1E22" stroke="#3A3D42" stroke-width="6"/>
+      <circle cx="750" cy="920" r="26" fill="#0B0C0D"/><rect x="737" y="920" width="26" height="72" rx="9" fill="#0B0C0D"/>
+      <rect x="582" y="890" width="16" height="110" rx="6" fill="#0B0C0D"/>
+    </svg>
+    <div class="a" style="left:0;top:478px;width:1080px;text-align:center"><div id="s5ok" class="badge ok" style="position:relative;display:inline-flex"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="29" fill="#C7F94E"/><path d="M16 30 L25 39 L43 19" fill="none" stroke="#101113" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>APPROVED ONCE</span></div></div>
+    <div class="a" style="left:0;top:478px;width:1080px;text-align:center"><div id="s5no" class="badge no" style="position:relative;display:inline-flex"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="29" fill="#FF6B57"/><path d="M19 19 L39 39 M39 19 L19 39" fill="none" stroke="#1A0C0A" stroke-width="7" stroke-linecap="round"/></svg><span>REUSE REFUSED</span></div></div>
+    <div id="s5stamp" class="a">REFUSED</div>
+    <div id="s5btn" class="a"><div class="bf"></div>
+      <svg class="bi" viewBox="0 0 56 56"><path id="s5play" d="M14 8 L48 28 L14 48 Z" fill="#7D8085"/><path id="s5slash" d="M6 50 L50 6" stroke="#FF6B57" stroke-width="7" stroke-linecap="round"/></svg>
+      <div class="bt" id="s5bt">LIVE CALL</div><div class="bt2" id="s5bt2">NEVER STARTS</div></div>
+  </div>
+
+  <!-- b6 tests -->
+  <div id="s6" class="L">
+    <div id="s6tag" class="tag">RUN ON MY PC</div>
+    <div id="s6lab" class="a">THESE TESTS CHECK</div>
+    <div id="s6chips" class="a">
+      <div class="chip" id="s6c1"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#C7F94E"/><path d="M13 26 L21 34 L37 16" fill="none" stroke="#101113" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>BUDGET</div>
+      <div class="chip" id="s6c2"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#C7F94E"/><path d="M13 26 L21 34 L37 16" fill="none" stroke="#101113" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>TIMER</div>
+      <div class="chip" id="s6c3"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#C7F94E"/><path d="M13 26 L21 34 L37 16" fill="none" stroke="#101113" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>APPROVAL</div>
+    </div>
+    <div id="s6amb" class="a">
+      <svg viewBox="0 0 64 64"><path d="M32 6 L60 56 L4 56 Z" fill="#FFB547" stroke="#FFB547" stroke-width="4" stroke-linejoin="round"/><rect x="28.5" y="22" width="7" height="20" rx="3" fill="#2A2010"/><circle cx="32" cy="48.5" r="4" fill="#2A2010"/></svg>
+      <div id="s6a1" class="a">MODEL REPLIES IN THESE TESTS</div>
+      <div id="s6a2" class="ttl"><span class="wipe"><span>SCRIPTED</span></span></div>
+      <div id="s6a3" class="ttl"><span class="wipe"><span>NOT LIVE</span></span></div>
+      <i id="s6a3i" class="a"></i>
+    </div>
+  </div>
+
+  <!-- b7 close: the loop returns, clamped three times -->
+  <div id="s7" class="L">
+    <svg id="s7svg" class="a" width="1080" height="1080" viewBox="0 0 1080 1080"></svg>
+    <div id="s7q1" class="a">IS YOUR AGENT</div>
+    <div id="s7q2" class="a">MISSING ONE?</div>
+    <div class="ck" id="ck0" style="top:985px"><div class="bx"><svg viewBox="0 0 58 58"><path d="M10 30 L24 44 L48 14" fill="none" stroke="#C7F94E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="64"/></svg><b>?</b></div><div class="tx">Call budget per exact input</div></div>
+    <div class="ck" id="ck1" style="top:1095px"><div class="bx"><svg viewBox="0 0 58 58"><path d="M10 30 L24 44 L48 14" fill="none" stroke="#C7F94E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="64"/></svg><b>?</b></div><div class="tx">Hard timer per Claude CLI call</div></div>
+    <div class="ck" id="ck2" style="top:1205px"><div class="bx"><svg viewBox="0 0 58 58"><path d="M10 30 L24 44 L48 14" fill="none" stroke="#C7F94E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="64"/></svg><b>?</b></div><div class="tx">Single-use approval</div></div>
+  </div>
+
+  <!-- the real proof pictures: screen-space windows with a camera on the picture -->
+  <div id="pwA" class="pwin"><img alt="" /></div>
+  <div id="pwB" class="pwin"><img alt="" /></div>
+  <div id="pwC" class="pwin"><img alt="" /></div>
+  <div id="pwD" class="pwin"><img alt="" /></div>
+  <div id="pwE" class="pwin"><img alt="" /></div>
+</div>
+
+<script>
+(function () {
+  var V = window.VideoScene;
+  var W = window.WR || {};
+  var LIME = '#C7F94E', CORAL = '#FF6B57', AMBER = '#FFB547', INK = '#F5F5F0', GREY = '#3A3D42', DARK = '#101113', MUTE = '#8E9196', LINE = '#3A3D43';
+  var DOT = '·';
+  var NS = null;
+  function $(id) { return document.getElementById(id); }
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function P(t, s, d) { if (d <= 0) return t >= s ? 1 : 0; return clamp((t - s) / d, 0, 1); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  var E = {
+    oC: function (k) { return 1 - Math.pow(1 - k, 3); },
+    iC: function (k) { return k * k * k; },
+    ioC: function (k) { return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; },
+    oB: function (k) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); },
+    oX: function (k) { return k >= 1 ? 1 : 1 - Math.pow(2, -10 * k); },
+    ioS: function (k) { return -(Math.cos(Math.PI * k) - 1) / 2; },
+    iQ: function (k) { return k * k; }
+  };
+  function win(t, a, b, fi, fo) { if (fo === undefined) fo = fi; return Math.min(P(t, a, fi), 1 - P(t, b - fo, fo)); }
+  function pulse(t, c, w) { return Math.max(0, 1 - Math.abs(t - c) / w); }
+  function f1(n) { return n.toFixed(1); }
+  function ov(el, k) { k = clamp(k, 0, 1); el.style.opacity = k.toFixed(3); el.style.visibility = k < 0.004 ? 'hidden' : ''; }
+  function disp(el, on) { var v = on ? '' : 'none'; if (el.style.display !== v) el.style.display = v; }
+  function px(n) { return f1(n) + 'px'; }
+  function tr(x, y) { return 'translate(' + px(x) + ',' + px(y) + ')'; }
+  function sc(s) { return ' scale(' + s.toFixed(4) + ')'; }
+  function rot(r) { return ' rotate(' + r.toFixed(2) + 'deg)'; }
+  function scX(s) { return 'scaleX(' + s.toFixed(3) + ')'; }
+  function svT(x, y) { return 'translate(' + f1(x) + ' ' + f1(y) + ')'; }
+  function svR(a, cx, cy) { return 'rotate(' + a.toFixed(2) + (cx === undefined ? '' : ' ' + cx + ' ' + cy) + ')'; }
+  function svS(s) { return 'scale(' + s.toFixed(3) + ')'; }
+  function rgba(r, g, b, a) { return 'rgba(' + [r, g, b, clamp(a, 0, 1).toFixed(3)].join(',') + ')'; }
+  function shd(list) { return list.map(function (s) { return [px(s[0]), px(s[1]), px(s[2]), px(s[3]), s[4]].join(' '); }).join(', '); }
+  function mk(tag, cls, parent, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
+  function sv(tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; }
+  function hx(c) { return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)]; }
+  function mixC(a, b, k) { var A = hx(a), B = hx(b); k = clamp(k, 0, 1); return 'rgb(' + [Math.round(lerp(A[0], B[0], k)), Math.round(lerp(A[1], B[1], k)), Math.round(lerp(A[2], B[2], k))].join(',') + ')'; }
+  function poly(pts) { var L = [0]; for (var i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return { pts: pts, L: L, len: L[L.length - 1] }; }
+  function polyAt(p, k) { var d = clamp(k, 0, 1) * p.len, i = 1; while (i < p.L.length - 1 && p.L[i] < d) i++; var a = p.pts[i - 1], b = p.pts[i], seg = (p.L[i] - p.L[i - 1]) || 1, u = clamp((d - p.L[i - 1]) / seg, 0, 1); return { x: lerp(a[0], b[0], u), y: lerp(a[1], b[1], u) }; }
+  function bez(p0, p1, p2, p3, n) { var o = []; for (var i = 0; i <= n; i++) { var u = i / n, v = 1 - u; o.push([v * v * v * p0[0] + 3 * v * v * u * p1[0] + 3 * v * u * u * p2[0] + u * u * u * p3[0], v * v * v * p0[1] + 3 * v * v * u * p1[1] + 3 * v * u * u * p2[1] + u * u * u * p3[1]]); } return o; }
+  function dOf(pts) { return 'M ' + pts.map(function (p) { return f1(p[0]) + ' ' + f1(p[1]); }).join(' L '); }
+  function dash(a, b) { return f1(a) + ' ' + f1(b); }
+  function kf(keys, t) {
+    if (t <= keys[0].t) return Object.assign({}, keys[0]);
+    for (var i = 0; i < keys.length - 1; i++) {
+      var a = keys[i], b = keys[i + 1];
+      if (t < b.t) { var m = E.ioC(P(t, a.t, b.t - a.t)), o = {}; for (var k in a) o[k] = lerp(a[k], b[k], m); return o; }
+    }
+    return Object.assign({}, keys[keys.length - 1]);
+  }
+  function wipeY(span, k) { span.style.transform = 'translateY(' + f1((1 - k) * 105) + '%)'; }
+
+  // ---------------- proof windows ----------------
+  function Proof(id, mediaId, marks) {
+    var wrap = $(id), img = wrap.querySelector('img'), m = (W.media || {})[mediaId];
+    if (m) img.setAttribute('src', m.src);
+    var p = { wrap: wrap, img: img, dim: mk('div', 'pdim', wrap), svg: sv('svg', { 'class': 'phl', width: 10, height: 10 }, wrap), marks: {} };
+    for (var key in marks) {
+      var kind = marks[key][0], col = marks[key][1], g = sv('g', {}, p.svg), glow, core;
+      if (kind === 'line') { glow = sv('line', { stroke: col, 'stroke-width': 16, 'stroke-linecap': 'round', opacity: 0.25 }, g); core = sv('line', { stroke: col, 'stroke-width': 6, 'stroke-linecap': 'round' }, g); }
+      else { glow = sv('rect', { fill: 'none', stroke: col, 'stroke-width': 16, rx: 12, opacity: 0.22 }, g); core = sv('rect', { fill: 'none', stroke: col, 'stroke-width': 5, rx: 12 }, g); }
+      p.marks[key] = { kind: kind, g: g, els: [glow, core] };
+    }
+    return p;
+  }
+  function loc(s, r) { return { x: (r[0] - s.ix) * s.S, y: (r[1] - s.iy) * s.S, w: r[2] * s.S, h: r[3] * s.S }; }
+  function setProof(p, s) {
+    var st = p.wrap.style;
+    disp(p.wrap, true);
+    st.left = px(s.x); st.top = px(s.y); st.width = px(s.w); st.height = px(s.h);
+    ov(p.wrap, s.o);
+    st.transform = 'perspective(' + px(1800) + ') ' + tr(s.tx || 0, s.ty || 0) + ' rotateX(' + (s.rx || 0).toFixed(2) + 'deg)' + sc(s.sc || 1);
+    // the img box IS the visible crop: object-position pans, a scale transform zooms
+    p.img.style.width = px(s.w / s.S); p.img.style.height = px(s.h / s.S);
+    p.img.style.objectPosition = px(-s.ix) + ' ' + px(-s.iy);
+    p.img.style.transform = sc(s.S);
+    if (s.spot && s.spotK > 0.002) {
+      var r = loc(s, s.spot), ds = p.dim.style;
+      disp(p.dim, true); ds.left = px(r.x); ds.top = px(r.y); ds.width = px(r.w); ds.height = px(r.h);
+      ds.boxShadow = shd([[0, 0, 0, 3000, rgba(9, 10, 11, 0.5 * s.spotK)]]);
+    } else disp(p.dim, false);
+    p.svg.setAttribute('width', s.w.toFixed(0)); p.svg.setAttribute('height', s.h.toFixed(0));
+    for (var key in p.marks) {
+      var m = p.marks[key], d = s.marks && s.marks[key];
+      if (!d || d.k <= 0.002 || d.o <= 0.002) { m.g.style.display = 'none'; continue; }
+      m.g.style.display = ''; m.g.setAttribute('opacity', clamp(d.o, 0, 1).toFixed(3));
+      var q = loc(s, d.r);
+      for (var j = 0; j < 2; j++) {
+        var el = m.els[j];
+        if (m.kind === 'line') {
+          el.setAttribute('x1', f1(q.x)); el.setAttribute('y1', f1(q.y)); el.setAttribute('x2', f1(q.x + q.w)); el.setAttribute('y2', f1(q.y));
+          el.setAttribute('stroke-dasharray', dash(q.w, q.w + 20)); el.setAttribute('stroke-dashoffset', f1(q.w * (1 - d.k)));
+        } else {
+          var per = 2 * (q.w + q.h);
+          el.setAttribute('x', f1(q.x)); el.setAttribute('y', f1(q.y)); el.setAttribute('width', f1(q.w)); el.setAttribute('height', f1(q.h));
+          el.setAttribute('stroke-dasharray', dash(per, per + 20)); el.setAttribute('stroke-dashoffset', f1(per * (1 - d.k)));
+        }
+      }
+    }
+  }
+
+  // ---------------- the loop ring (hook + close) ----------------
+  function buildRing(svg, id, R, TR, fs, reps) {
+    var C = 540, o = { C: C, R: R };
+    var defs = sv('defs', {}, svg);
+    sv('path', { id: 'tp' + id, d: ['M', C - TR, C, 'A', TR, TR, 0, 1, 1, C + TR, C, 'A', TR, TR, 0, 1, 1, C - TR, C].join(' ') }, defs);
+    o.glow = sv('circle', { cx: C, cy: C, r: R, fill: 'none', stroke: CORAL, 'stroke-width': 120, opacity: 0.08 }, svg);
+    o.band = sv('circle', { cx: C, cy: C, r: R, fill: 'none', stroke: CORAL, 'stroke-width': 28 }, svg);
+    o.rot = sv('g', {}, svg);
+    var chev = ['M', -8, -10, 'L', 5, 0, 'L', -8, 10].join(' ');
+    for (var i = 0; i < 12; i++) sv('path', { d: chev, fill: 'none', stroke: '#5A1C14', 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', transform: svR(i * 30 + 15, C, C) + ' ' + svT(C, C - R) }, o.rot);
+    var tx = sv('text', { 'font-family': "'JetBrains Mono', monospace", 'font-weight': 700, 'font-size': fs, fill: '#FF9A8B' }, o.rot);
+    var tp = sv('textPath', { href: '#tp' + id, textLength: f1(2 * Math.PI * TR - 26), lengthAdjust: 'spacing' }, tx);
+    var s = ''; for (var j = 0; j < reps; j++) s += 'RETRY ' + DOT + ' AGAIN ' + DOT + ' ';
+    tp.textContent = s;
+    o.Cc = 2 * Math.PI * R;
+    o.trail = [];
+    for (var k = 0; k < 6; k++) o.trail.push(sv('circle', { cx: C, cy: C, r: R, fill: 'none', stroke: '#FFC4BA', 'stroke-width': 20, 'stroke-linecap': 'round', opacity: 0 }, svg));
+    o.headG = sv('circle', { r: 46, fill: CORAL, opacity: 0.35 }, svg);
+    o.head = sv('circle', { r: 19, fill: '#FFF1EC' }, svg);
+    return o;
+  }
+  function ringPt(o, phi, rr) { var a = phi * Math.PI / 180, r = rr || o.R; return { x: o.C + r * Math.sin(a), y: o.C - r * Math.cos(a) }; }
+  function setComet(o, phi, trailDeg, hop) {
+    var p = ringPt(o, phi);
+    o.head.setAttribute('cx', f1(p.x)); o.head.setAttribute('cy', f1(p.y)); o.head.setAttribute('opacity', hop.toFixed(3));
+    o.headG.setAttribute('cx', f1(p.x)); o.headG.setAttribute('cy', f1(p.y)); o.headG.setAttribute('opacity', (0.35 * hop).toFixed(3));
+    for (var k = 0; k < o.trail.length; k++) {
+      var len = trailDeg * (k + 1) / o.trail.length, el = o.trail[k];
+      if (len < 0.6) { el.setAttribute('opacity', 0); continue; }
+      el.setAttribute('opacity', (0.17 * hop).toFixed(3));
+      el.setAttribute('stroke-dasharray', dash(len / 360 * o.Cc, o.Cc));
+      el.setAttribute('transform', svR(phi - len - 90, o.C, o.C));
+    }
+  }
+  function buildClamp(parent) {
+    var g = sv('g', {}, parent), inner = sv('g', {}, g), o = { g: g, inner: inner };
+    o.top = sv('rect', { x: -74, y: -52, width: 148, height: 38, rx: 11, fill: LIME }, inner);
+    o.bot = sv('rect', { x: -74, y: 14, width: 148, height: 38, rx: 11, fill: LIME }, inner);
+    o.sp = sv('rect', { x: 58, y: -52, width: 38, height: 104, rx: 11, fill: LIME }, inner);
+    o.bolt = sv('rect', { x: 70, y: -9, width: 14, height: 18, rx: 4, fill: DARK }, inner);
+    return o;
+  }
+  function clampHollow(o, h) {
+    [o.top, o.bot, o.sp].forEach(function (r) {
+      r.setAttribute('fill', h ? 'none' : LIME); r.setAttribute('stroke', h ? LIME : 'none');
+      r.setAttribute('stroke-width', h ? 5 : 0); r.setAttribute('stroke-dasharray', h ? dash(12, 9) : 'none');
+    });
+    o.bolt.setAttribute('opacity', h ? 0 : 1);
+  }
+  function setClamp(o, pos, phi, off, gap, s, opac) {
+    o.g.setAttribute('transform', svT(pos.x, pos.y) + ' ' + svR(phi));
+    o.inner.setAttribute('transform', svT(0, -off) + ' ' + svS(s));
+    o.top.setAttribute('y', f1(-52 - gap)); o.bot.setAttribute('y', f1(14 + gap));
+    o.sp.setAttribute('y', f1(-52 - gap)); o.sp.setAttribute('height', f1(104 + 2 * gap));
+    o.g.setAttribute('opacity', clamp(opac, 0, 1).toFixed(3));
+  }
+
+  // ---------------- element refs (built in setup) ----------------
+  var X = {};
+  var PA, PB, PC, PD, PE;
+  var r1, c1, c2, c3, shock1, badges = [];
+  var SLOT = [0, 120, 240];
+  var s3 = {}, s4 = {}, s7 = {}, boks = [];
+
+  function setup() {
+    NS = $('s1svg').namespaceURI;
+    ['s1', 's1svg', 's1x', 's1stop', 's1plate', 's1flash', 's1b1', 's1b2', 's1b3',
+     's2', 's2hero', 's2kick', 's2one', 's2t1', 's2t2', 's2head', 's3live', 's2lanes', 's2per', 's2most', 'ln1', 'ln2', 'ln3',
+     's3', 's3cam', 's3in', 's3skp', 's3rtp', 's3rth', 'clAo', 'clAt', 'clBo', 'clBt', 'clA', 'clB', 's3x', 's3pl', 's3plg', 'pvAn', 'pvAs', 'pvBn', 'pvBs', 's3skip', 's3ret', 's3retx',
+     's4', 's4head', 's4dial', 's4lim', 's4hard', 's4run', 's4run2', 's4cur', 's4per', 's4num', 's4sec', 's4def', 's4up', 's4crown', 's4stem', 's4track', 's4arc',
+     's4tree', 's4tlab', 's4par', 's4c0', 's4c1', 's4c2', 's4l0', 's4l1', 's4l2', 's4x0', 's4x1', 's4x2', 's4x3', 's4killed',
+     's5', 's5kick', 's5title', 's5ticket', 's5used', 's5ok', 's5no', 's5stamp', 's5btn', 's5bt', 's5bt2', 's5play', 's5slash', 's5sh', 's5body', 's5lsvg',
+     's6', 's6tag', 's6lab', 's6chips', 's6c1', 's6c2', 's6c3', 's6amb', 's6a1', 's6a2', 's6a3', 's6a3i',
+     's7', 's7svg', 's7q1', 's7q2',
+     'grid', 'floor', 'glowL', 'glowC', 'grain'].forEach(function (k) { X[k] = $(k); });
+
+    // grain: drawn once, jittered per frame
+    var gctx = X.grain.getContext('2d'), rnd = V.rng(4711), im = gctx.createImageData(540, 960);
+    for (var i = 0; i < im.data.length; i += 4) { var n = rnd() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = n; im.data[i + 3] = 255; }
+    gctx.putImageData(im, 0, 0);
+
+    // midground bokeh (depth): positions fixed here, motion is a function of t
+    var rb = V.rng(99), tints = [[199, 249, 78], [255, 107, 87], [245, 245, 240]];
+    for (var bi = 0; bi < 9; bi++) {
+      var d = mk('div', 'bok', $('bokeh')), size = 90 + rb() * 210, tc = tints[bi % 3];
+      d.style.width = px(size); d.style.height = px(size);
+      d.style.background = 'radial-gradient(circle, ' + rgba(tc[0], tc[1], tc[2], bi % 3 === 2 ? 0.05 : 0.085) + ' ' + 0 + '%, ' + rgba(tc[0], tc[1], tc[2], 0) + ' ' + 70 + '%)';
+      boks.push({ el: d, x: rb() * 1080, y: rb() * 1920, s: size, dep: 0.4 + rb() * 0.8, ph: rb() * 6.28 });
+    }
+
+    // proof windows (real pictures, cropped by camera keys, highlights are overlays)
+    PA = Proof('pwA', 'a-code', { pd: ['line', LIME], m1: ['box', LIME], m2: ['box', LIME] });
+    PB = Proof('pwB', 'a-code', { mq: ['box', CORAL], mc: ['box', LIME] });
+    PC = Proof('pwC', 'a-code', { mt: ['box', CORAL], mk: ['box', CORAL] });
+    PD = Proof('pwD', 'a-code', { mu: ['box', LIME], m1: ['box', CORAL], m2: ['box', CORAL] });
+    PE = Proof('pwE', 'a-tests', { s5: ['box', LIME], sf: ['box', LIME] });
+
+    // ---- s1: ring, clamp, empty slots ----
+    r1 = buildRing(X.s1svg, 'a', 330, 395, 44, 6);
+    r1.rip = sv('circle', { cx: 540, cy: 540, r: 330, fill: 'none', stroke: CORAL, 'stroke-width': 10, opacity: 0 }, X.s1svg);
+    r1.rip2 = sv('circle', { cx: 540, cy: 520, r: 70, fill: 'none', stroke: '#FF9A8B', 'stroke-width': 6, opacity: 0 }, X.s1svg);
+    c1 = buildClamp(X.s1svg); c2 = buildClamp(X.s1svg); c3 = buildClamp(X.s1svg);
+    clampHollow(c2, true); clampHollow(c3, true);
+    shock1 = sv('circle', { cx: 0, cy: 0, r: 30, fill: 'none', stroke: LIME, 'stroke-width': 10, opacity: 0 }, X.s1svg);
+    badges = [X.s1b1, X.s1b2, X.s1b3];
+    badges.forEach(function (b) { X.s1svg.appendChild(b); });
+
+    // ---- s2 refs ----
+    X.s2t1s = X.s2t1.querySelector('.wipe > span'); X.s2t2s = X.s2t2.querySelector('.wipe > span');
+    X.s2hbar = X.s2head.querySelector('i'); X.s4hbar = X.s4head.querySelector('i');
+    ['ln1', 'ln2', 'ln3'].forEach(function (k) {
+      var el = X[k];
+      X[k] = { el: el, fill: el.querySelector('.fill'), lt: el.querySelector('.lt'), mx: el.querySelector('.mx'), lv: el.querySelector('.lv'), nr: el.querySelector('.nr'), strike: el.querySelector('.strike'), wall: el.querySelector('.wall'), chip: el.querySelector('.rchip') };
+    });
+    X.k5bar = X.s5kick.querySelector('i'); X.t5 = X.s5title.querySelector('.wipe > span');
+    X.s6a2s = X.s6a2.querySelector('.wipe > span'); X.s6a3s = X.s6a3.querySelector('.wipe > span');
+    X.s5bf = X.s5btn.querySelector('.bf');
+
+    // ---- s3: request path, skip arc, retry arrow ----
+    s3.inP = poly([[-340, 700], [160, 700]]);
+    var sk = bez([300, 582], [300, 412], [780, 412], [780, 582], 60);
+    s3.skP = poly(sk); X.s3skp.setAttribute('d', dOf(sk));
+    var rt = bez([780, 936], [780, 1028], [300, 1028], [300, 936], 60);
+    s3.k = [$('s3k1'), $('s3k2'), $('s3k3')];
+    X.s3rtp.setAttribute('d', dOf(rt));
+    var re = rt[rt.length - 1], re2 = rt[rt.length - 3], ang = Math.atan2(re[1] - re2[1], re[0] - re2[0]) * 180 / Math.PI;
+    X.s3rth.setAttribute('transform', svT(re[0], re[1]) + ' ' + svR(ang));
+
+    // ---- s4: dial ticks, tree ----
+    var tg = $('s4ticks');
+    for (var tk = 0; tk < 60; tk++) { var maj = tk % 5 === 0, an = tk * 6 * Math.PI / 180, r0 = maj ? 334 : 348, r9 = 370; sv('line', { x1: f1(r0 * Math.sin(an)), y1: f1(-r0 * Math.cos(an)), x2: f1(r9 * Math.sin(an)), y2: f1(-r9 * Math.cos(an)), stroke: maj ? '#4A4D52' : '#303338', 'stroke-width': maj ? 7 : 4, 'stroke-linecap': 'round' }, tg); }
+    s4.C = 2 * Math.PI * 306;
+    X.s4arc.setAttribute('stroke-dasharray', dash(s4.C, s4.C + 40));
+    s4.nodes = [X.s4par, X.s4c0, X.s4c1, X.s4c2];
+    s4.xs = [X.s4x0, X.s4x1, X.s4x2, X.s4x3];
+    s4.lines = [X.s4l0, X.s4l1, X.s4l2];
+
+    // ---- s7: the loop returns, three clamps ----
+    s7.r = buildRing(X.s7svg, 'b', 220, 276, 42, 4);
+    s7.c = SLOT.map(function () { return buildClamp(X.s7svg); });
+    s7.sh = SLOT.map(function () { return sv('circle', { r: 30, fill: 'none', stroke: LIME, 'stroke-width': 8, opacity: 0 }, X.s7svg); });
+    s7.rows = ['ck0', 'ck1', 'ck2'].map(function (k) { var el = $(k); return { el: el, bx: el.querySelector('.bx'), path: el.querySelector('.bx path'), q: el.querySelector('.bx b'), tx: el.querySelector('.tx') }; });
+
+    var waits = [];
+    [PA, PB, PC, PD, PE].forEach(function (p) { if (p.img.decode) waits.push(p.img.decode().catch(function () {})); });
+    if (V.fontsReady) waits.push(Promise.resolve(V.fontsReady()).catch(function () {}));
+    return Promise.all(waits);
+  }
+
+  // ---------------- background ----------------
+  function rBG(t) {
+    X.grid.style.backgroundPositionY = px(-((t * 18) % 46));
+    var coral = 0.95 * (1 - P(t, 0.95, 0.5)) + 0.6 * win(t, 14.9, 15.9, 0.1, 0.5) + 0.75 * win(t, 24.1, 25.1, 0.1, 0.6)
+      + 0.55 * win(t, 26.0, 27.1, 0.1, 0.6) + 0.65 * win(t, 32.4, 33.7, 0.1, 0.6);
+    var lime = 0.35 + 0.6 * win(t, 0.95, 2.8, 0.12, 0.4) + 0.35 * win(t, 6.3, 10.3, 0.3, 0.5) + 0.3 * win(t, 15.6, 17.2, 0.2, 0.5)
+      + 0.3 * win(t, 18.9, 23.4, 0.3, 0.5) + 0.4 * win(t, 29.5, 30.7, 0.1, 0.4) + 0.45 * win(t, 40.2, 41.6, 0.15, 0.5) + 0.45 * win(t, 44.5, 46.4, 0.3, 0.4);
+    ov(X.glowC, clamp(coral, 0, 1) * 0.95); ov(X.glowL, clamp(lime, 0, 1));
+    X.glowC.style.top = px(300 + 24 * Math.sin(t * 0.7));
+    X.glowL.style.top = px(180 + 40 * Math.sin(t * 0.37 + 1));
+    var f = Math.floor(t * 24);
+    X.grain.style.transform = tr(((f * 37) % 13) - 6, ((f * 53) % 11) - 5);
+    boks.forEach(function (b) {
+      var y = ((b.y - t * 16 * b.dep) % 2200 + 2200) % 2200 - 140;
+      b.el.style.transform = tr(b.x + Math.sin(t * 0.3 + b.ph) * 34 * b.dep - b.s / 2, y - b.s / 2);
+    });
+    // the floor drifts toward the camera; the provider whip slides it sideways
+    var side = -380 * E.ioC(P(t, 13.75, 0.4));
+    X.floor.style.backgroundPosition = px(side) + ' ' + px((t * 64) % 135);
+  }
+
+  // ---------------- b1 hook ----------------
+  function rS1(t) {
+    var on = t < 3.12; disp(X.s1, on); if (!on) return;
+    var tc = 0.95, phiT = -14, u = clamp(t / tc, 0, 1);
+    // camera: creeping push on the ring, tension shake, hit shake, then a dive into clamp 1 (kept fixed on screen)
+    var D = 1 + 5 * E.iC(P(t, 2.6, 0.5));
+    var push = 1 + 0.06 * E.ioS(P(t, 0, 2.6));
+    var shk = t < tc ? 6 * u * u * Math.sin(t * 61) : 20 * (1 - P(t, tc, 0.42)) * Math.sin((t - tc) * 72);
+    X.s1.style.transform = tr(shk, shk * -0.5 + 330 * (D - 1)) + sc(push * D);
+    ov(X.s1, 1 - P(t, 2.8, 0.26));
+    // the comet laps faster and faster: every lap is one more retry
+    var phi, spd;
+    if (t < tc) { phi = phiT - 1260 * (1 - (0.3 * u + 0.7 * u * u)); spd = 1260 * (0.3 + 1.4 * u) / tc; }
+    else { var kb = P(t, tc, 0.32); phi = phiT - 6 * Math.sin(kb * Math.PI) * (1 - kb); spd = 0; }
+    var trail = t < tc ? clamp(spd * 0.06, 18, 130) : 130 * (1 - E.oC(P(t, tc, 0.24)));
+    var after = P(t, tc + 0.05, 0.5);
+    setComet(r1, phi, trail, 1 - 0.55 * after);
+    // every pass over the top is one more retry: the failed step flashes and a ripple leaves the ring
+    var lap = (((phi % 360) + 360) % 360) / 360;
+    var fl = t < tc ? Math.max(0, 1 - lap * 3.2) : 0;
+    var rl = t < tc ? lap : 1;
+    r1.rip.setAttribute('r', f1(330 + 190 * E.oC(rl)));
+    r1.rip.setAttribute('stroke-width', f1(3 + 16 * (1 - rl)));
+    r1.rip.setAttribute('opacity', (0.7 * (1 - rl) * (1 - rl)).toFixed(3));
+    r1.rip2.setAttribute('r', f1(70 + 110 * E.oC(rl)));
+    r1.rip2.setAttribute('opacity', (0.8 * (1 - rl) * (1 - rl)).toFixed(3));
+    var rr = t < tc ? 40 * t + 90 * t * t : 40 * tc + 90 * tc * tc;
+    r1.rot.setAttribute('transform', svR(rr, 540, 540));
+    r1.rot.setAttribute('opacity', (1 - 0.66 * after).toFixed(3));
+    r1.band.setAttribute('opacity', (1 - 0.55 * after).toFixed(3));
+    r1.band.setAttribute('stroke-width', f1(28 + 12 * fl));
+    r1.glow.setAttribute('opacity', (0.09 * (1 - 0.7 * after) + 0.16 * fl).toFixed(3));
+    var xk = 1 - P(t, 0.95, 0.16);
+    X.s1x.setAttribute('opacity', xk.toFixed(3));
+    X.s1x.setAttribute('transform', svT(540, 560) + ' ' + svS((1 + 0.18 * fl) * (0.78 + 0.22 * xk)) + ' ' + svT(-540, -560));
+    // the clamp locks the loop
+    var cp = ringPt(r1, SLOT[0]);
+    var fly = E.iC(P(t, 0.68, 0.25)), gap = 44 * (1 - E.oX(P(t, 0.93, 0.08)));
+    var bump = 1 + 0.14 * Math.sin(P(t, 0.97, 0.3) * Math.PI);
+    setClamp(c1, cp, SLOT[0], 560 * (1 - fly), gap, bump, P(t, 0.68, 0.06));
+    // two more empty slots: three limits
+    [c2, c3].forEach(function (c, i) {
+      var k = P(t, 1.98 + i * 0.16, 0.35), e = E.oB(k);
+      setClamp(c, ringPt(r1, SLOT[i + 1]), SLOT[i + 1], 0, 0, Math.max(0.01, e), Math.min(1, k * 3));
+    });
+    badges.forEach(function (b, i) {
+      var k = P(t, 1.82 + i * 0.16, 0.35), e = E.oB(k), p = ringPt(r1, SLOT[i], 462);
+      b.setAttribute('transform', svT(p.x, p.y) + ' ' + svS(Math.max(0.01, e)));
+      b.setAttribute('opacity', Math.min(1, k * 3).toFixed(3));
+    });
+    var sk = P(t, 0.97, 0.55);
+    shock1.setAttribute('cx', f1(cp.x)); shock1.setAttribute('cy', f1(cp.y));
+    shock1.setAttribute('r', f1(30 + 300 * E.oC(sk))); shock1.setAttribute('stroke-width', f1(12 * (1 - sk) + 1));
+    shock1.setAttribute('opacity', (t >= 0.97 ? 1 - sk : 0).toFixed(3));
+    var fk = P(t, 0.96, 0.4);
+    X.s1flash.style.left = px(cp.x - 350); X.s1flash.style.top = px(320 + cp.y - 350);
+    ov(X.s1flash, t >= 0.96 ? 0.95 * (1 - fk) : 0);
+    X.s1flash.style.transform = sc(0.4 + 1.2 * E.oC(fk));
+    ov(X.s1plate, P(t, 0.98, 0.25));
+    var ks = P(t, 0.98, 0.24), es = E.oB(ks);
+    ov(X.s1stop, Math.min(1, ks * 4));
+    X.s1stop.style.transform = sc((1 + (1 - es) * 0.9) * (1 + 0.03 * P(t, 1.3, 1.5)));
+  }
+
+  // ---------------- b2 budget (+ b3 live-call rule on the same lanes) ----------------
+  function lane(t, L, tFill, drainT, liveT) {
+    var f = E.oC(P(t, tFill, 0.32)), dk = drainT ? E.ioC(P(t, drainT, 0.45)) : 0;
+    L.fill.style.transform = scX(f * (1 - dk));
+    var filled = t >= tFill;
+    L.el.style.borderStyle = filled ? 'solid' : 'dashed';
+    L.el.style.borderColor = !filled ? LINE : (dk > 0 ? mixC(LIME, CORAL, dk) : LIME);
+    var g = pulse(t, tFill + 0.15, 0.4);
+    L.el.style.boxShadow = shd([[0, 0, 60 * g, 0, rgba(199, 249, 78, 0.5 * g)]]);
+    var kt = P(t, tFill, 0.3), et = E.oB(kt);
+    ov(L.lt, Math.min(1, kt * 3)); L.lt.style.transform = sc(1 + (1 - et) * 0.4);
+    L.lt.style.color = mixC(DARK, MUTE, dk);
+    var km = P(t, tFill + 0.2, 0.3), emx = E.oB(km);
+    var out = Math.max(drainT ? P(t, drainT, 0.15) : 0, liveT ? P(t, liveT, 0.15) : 0);
+    ov(L.mx, Math.min(1, km * 3) * (1 - out)); L.mx.style.transform = sc(Math.max(0.01, emx));
+    if (L.lv) { var kv = liveT ? P(t, liveT + 0.05, 0.3) : 0; ov(L.lv, Math.min(1, kv * 3)); L.lv.style.transform = sc(Math.max(0.01, E.oB(kv))); }
+    if (L.nr) {
+      var kn = drainT ? P(t, drainT + 0.25, 0.3) : 0; ov(L.nr, Math.min(1, kn * 3)); L.nr.style.transform = sc(Math.max(0.01, E.oB(kn)));
+      L.strike.style.transform = scX(drainT ? E.oC(P(t, drainT + 0.12, 0.35)) : 0);
+    }
+  }
+  function rS2(t) {
+    var on = t >= 2.84 && t < 14.3; disp(X.s2, on); if (!on) return;
+    // kinetic chapter title: clamp 1 becomes the "1"
+    var hOn = t < 5.45; disp(X.s2hero, hOn);
+    if (hOn) {
+      var k1 = E.oC(P(t, 2.86, 0.5));
+      X.s2one.style.transform = tr(380 * (1 - k1), -266 * (1 - k1)) + sc(lerp(0.3, 1, k1));
+      ov(X.s2one, P(t, 2.86, 0.12));
+      var kk = E.oC(P(t, 2.98, 0.4)); ov(X.s2kick, kk); X.s2kick.style.transform = tr((1 - kk) * -60, 0);
+      wipeY(X.s2t1s, E.oC(P(t, 3.3, 0.42)));
+      wipeY(X.s2t2s, E.oC(P(t, 3.52, 0.42)));
+      // the camera pushes through the title into the code
+      var ex = E.iC(P(t, 4.68, 0.34));
+      X.s2hero.style.transform = sc(1 + 0.55 * ex);
+      ov(X.s2hero, 1 - P(t, 4.72, 0.24));
+    }
+    var lx = E.ioC(P(t, 13.75, 0.4));
+    var kh = E.oC(P(t, 5.0, 0.35));
+    ov(X.s2head, kh); X.s2head.style.transform = tr((1 - kh) * -40 - 1080 * lx, 0);
+    X.s2hbar.style.transform = scX(kh);
+    var kl = E.oC(P(t, 4.95, 0.45));
+    X.s2lanes.style.transform = tr(-1080 * lx, (1 - kl) * 90);
+    ov(X.s2lanes, P(t, 4.95, 0.25));
+    ov(X.s2most, P(t, 5.95, 0.25));
+    lane(t, X.ln1, 6.45, 0, 12.05);
+    lane(t, X.ln2, 7.65, 12.75, 0);
+    // then it stops: a retry hits the wall
+    var L3 = X.ln3, hit = 9.6, hitK = t >= hit;
+    L3.el.style.borderStyle = hitK ? 'solid' : 'dashed';
+    L3.el.style.borderColor = hitK ? mixC(CORAL, '#4A4D52', P(t, hit, 0.6)) : LINE;
+    var cx = t < hit ? lerp(470, 714, E.iC(P(t, 9.08, 0.52))) : 714 - 130 * E.oC(P(t, hit, 0.4));
+    L3.chip.style.transform = tr(cx, 0) + rot(hitK ? -6 * P(t, hit, 0.3) : 0);
+    ov(L3.chip, P(t, 9.02, 0.12) * (1 - 0.55 * P(t, hit + 0.3, 0.4)));
+    L3.chip.style.borderColor = hitK ? '#6B6E73' : CORAL; L3.chip.style.color = hitK ? MUTE : '#FFA394';
+    var wp = pulse(t, hit + 0.05, 0.4);
+    L3.wall.style.transform = tr(7 * pulse(t, hit + 0.03, 0.12), 0) + ' scaleY(' + (1 + 0.12 * pulse(t, hit + 0.02, 0.2)).toFixed(3) + ')';
+    L3.wall.style.boxShadow = shd([[0, 0, 34 + 70 * wp, 0, rgba(199, 249, 78, 0.55 + 0.4 * wp)]]);
+    var kt3 = P(t, hit + 0.02, 0.3), et3 = E.oB(kt3);
+    ov(L3.lt, Math.min(1, kt3 * 3)); L3.lt.style.transform = sc(1 + (1 - et3) * 0.45);
+    // b3: LIVE CALLS lands where the code was
+    var kv = E.oC(P(t, 11.7, 0.42));
+    ov(X.s3live, P(t, 11.68, 0.15)); X.s3live.style.transform = tr((1 - kv) * 140 - 1080 * lx, 0);
+  }
+
+  // a-code line 93: whole, then push to each token as it is said, then pull back
+  var KA = [
+    { t: 4.95, S: 1.17, ix: 66, iy: 172 },
+    { t: 6.0, S: 1.17, ix: 66, iy: 172 },
+    { t: 6.42, S: 1.5, ix: 326, iy: 209 },
+    { t: 7.2, S: 1.5, ix: 326, iy: 209 },
+    { t: 7.62, S: 1.5, ix: 30, iy: 209 },
+    { t: 8.6, S: 1.5, ix: 30, iy: 209 },
+    { t: 9.1, S: 1.17, ix: 66, iy: 172 }
+  ];
+  function rPA(t) {
+    if (!(t >= 4.93 && t < 11.9)) { disp(PA.wrap, false); return; }
+    var s = kf(KA, t), ent = E.oC(P(t, 4.95, 0.55)), ex = E.iC(P(t, 11.45, 0.4));
+    s.x = 12; s.y = 378; s.w = 1056; s.h = 156;
+    s.o = P(t, 4.95, 0.2) * (1 - P(t, 11.55, 0.3));
+    s.rx = (1 - ent) * 28; s.ty = (1 - ent) * 260 - 220 * ex; s.tx = 0; s.sc = 1;
+    s.marks = {
+      pd: { r: [722, 262, 152, 0], k: E.oC(P(t, 5.15, 0.35)), o: 1 - P(t, 6.0, 0.3) },
+      m1: { r: [580, 221, 352, 42], k: E.oC(P(t, 6.3, 0.35)), o: 1 },
+      m2: { r: [70, 265, 234, 42], k: E.oC(P(t, 7.5, 0.35)), o: 1 }
+    };
+    setProof(PA, s);
+  }
+
+  // ---------------- b3 provider skip ----------------
+  function rS3(t) {
+    var on = t >= 13.7 && t < 17.9; disp(X.s3, on); if (!on) return;
+    var wi = E.ioC(P(t, 13.75, 0.4)), up = E.iC(P(t, 17.6, 0.28));
+    X.s3.style.transform = tr(1080 * (1 - wi), 0) + sc(1 - 0.08 * up);
+    ov(X.s3, 1 - P(t, 17.62, 0.22));
+    // camera: tight on provider A, then follows the skip out to B
+    var cm = E.ioC(P(t, 15.45, 0.8)), z = lerp(1.22, 1, cm), fx = lerp(300, 540, cm), fy = 700;
+    X.s3cam.style.transform = tr(540 - fx * z, fy - fy * z) + sc(z);
+    ov(X.pvBn, P(t, 15.5, 0.4)); ov(X.pvBs, P(t, 15.5, 0.4));
+    // kinetic words: one at a time, on the spoken beat
+    var KW = [[14.95, 15.62], [15.7, 16.85], [16.9, 99]];
+    s3.k.forEach(function (el, i) {
+      var k = P(t, KW[i][0], 0.3), e = E.oB(k), o = E.iC(P(t, KW[i][1], 0.14));
+      ov(el, Math.min(1, k * 3) * (1 - o));
+      el.style.transform = tr(0, -40 * o) + sc(1 + (1 - e) * 0.4);
+    });
+    var aHit = t >= 14.72, aQ = t >= 14.95, aS = t >= 15.62, bOn = t >= 16.0;
+    var shake = 10 * pulse(t, 15.02, 0.2) * Math.sin(t * 95);
+    X.clA.setAttribute('transform', svT(shake, 0));
+    X.clAo.setAttribute('fill', aS ? '#2C2F34' : aQ ? CORAL : aHit ? LIME : LINE);
+    X.clAt.setAttribute('fill', aS ? '#4A4D52' : aQ ? CORAL : aHit ? LIME : MUTE);
+    X.pvAs.textContent = aS ? 'skipped' : aQ ? 'QUOTA' : 'ready';
+    X.pvAs.style.color = aS ? '#6B6E73' : aQ ? '#FF8A7A' : MUTE;
+    ov(X.pvAn, 1 - 0.45 * P(t, 15.62, 0.3));
+    var kx = P(t, 14.95, 0.3), exx = E.oB(kx);
+    X.s3x.setAttribute('opacity', (Math.min(1, kx * 3) * (1 - 0.45 * P(t, 15.62, 0.3))).toFixed(3));
+    X.s3x.setAttribute('transform', svS(Math.max(0.01, exx)));
+    var bp = pulse(t, 16.05, 0.3);
+    X.clBo.setAttribute('fill', bOn ? LIME : LINE);
+    X.clBt.setAttribute('fill', bOn ? LIME : MUTE);
+    X.clB.setAttribute('transform', svS(1 + 0.06 * bp));
+    X.pvBs.textContent = bOn ? 'next provider' : 'waiting';
+    X.pvBs.style.color = bOn ? LIME : MUTE;
+    // request pulse: in to A, blocked, then hops over A to B
+    var kin = E.ioS(P(t, 14.2, 0.55)), ksk = E.ioC(P(t, 15.55, 0.45)), pt = null;
+    if (t >= 14.2 && t < 14.76) pt = polyAt(s3.inP, kin);
+    else if (t >= 15.55 && t < 16.02) pt = polyAt(s3.skP, ksk);
+    if (pt) { [X.s3pl, X.s3plg].forEach(function (c) { c.setAttribute('cx', f1(pt.x)); c.setAttribute('cy', f1(pt.y)); }); X.s3pl.setAttribute('opacity', 1); X.s3plg.setAttribute('opacity', 0.35); }
+    else { X.s3pl.setAttribute('opacity', 0); X.s3plg.setAttribute('opacity', 0); }
+    X.s3in.setAttribute('stroke', aHit && !aS ? CORAL : LINE);
+    X.s3skp.style.strokeDasharray = dash(s3.skP.len, s3.skP.len + 40);
+    X.s3skp.style.strokeDashoffset = f1(s3.skP.len * (1 - ksk));
+    X.s3skp.setAttribute('opacity', t >= 15.55 ? 1 : 0);
+    var kt = E.oB(P(t, 15.75, 0.3)); ov(X.s3skip, P(t, 15.75, 0.08)); X.s3skip.style.transform = sc(Math.max(0.01, kt));
+    // the retry path back to A is struck out
+    var kr = P(t, 16.55, 0.3), strike = E.oC(P(t, 16.95, 0.25));
+    X.s3rtp.setAttribute('opacity', (kr * (1 - 0.6 * strike)).toFixed(3)); X.s3rtp.style.strokeDashoffset = f1(t * 40);
+    X.s3rth.setAttribute('opacity', (kr * (1 - 0.6 * strike)).toFixed(3));
+    ov(X.s3ret, kr); X.s3ret.style.transform = sc(0.8 + 0.2 * E.oB(kr));
+    X.s3retx.style.transform = scX(strike);
+  }
+  // a-code 1629/1658: whole, push to 'QUOTA' on the hit, pan to `continue;` on the skip
+  var KB = [
+    { t: 14.25, S: 1.12, ix: 66, iy: 389 },
+    { t: 14.72, S: 1.12, ix: 66, iy: 389 },
+    { t: 15.05, S: 1.45, ix: 300, iy: 389 },
+    { t: 15.5, S: 1.45, ix: 300, iy: 389 },
+    { t: 15.85, S: 1.45, ix: 92, iy: 389 }
+  ];
+  function rPB(t) {
+    if (!(t >= 14.2 && t < 17.9)) { disp(PB.wrap, false); return; }
+    var ki = E.oC(P(t, 14.25, 0.45)), up = E.iC(P(t, 17.6, 0.28));
+    var s = kf(KB, t);
+    s.x = 26; s.y = 1066; s.w = 1028; s.h = 150;
+    s.o = P(t, 14.25, 0.2) * (1 - P(t, 17.62, 0.22)); s.ty = (1 - ki) * 200 - 60 * up; s.tx = 0; s.rx = (1 - ki) * 20; s.sc = 1 - 0.08 * up;
+    s.marks = {
+      mq: { r: [528, 439, 134, 42], k: E.oC(P(t, 14.95, 0.3)), o: 1 },
+      mc: { r: [192, 396, 604, 42], k: E.oC(P(t, 15.7, 0.35)), o: 1 }
+    };
+    setProof(PB, s);
+  }
+
+  // ---------------- b4 timer ----------------
+  function rS4(t) {
+    var on = t >= 17.75 && t < 27.7; disp(X.s4, on); if (!on) return;
+    var kin = E.oC(P(t, 17.8, 0.5)), ex = E.iC(P(t, 27.22, 0.4));
+    X.s4.style.transform = tr(0, (1 - kin) * 340 - 420 * ex);
+    ov(X.s4, P(t, 17.8, 0.25) * (1 - P(t, 27.3, 0.3)));
+    var kh = E.oC(P(t, 18.9, 0.35));
+    ov(X.s4head, kh * (1 - P(t, 24.35, 0.25))); X.s4hbar.style.transform = scX(kh);
+    X.s4head.style.transform = tr((1 - kh) * -40, 0);
+    // the dial
+    var dOut = E.iC(P(t, 24.5, 0.24));
+    X.s4dial.style.transform = sc((0.9 + 0.1 * kin) * (1 + 0.04 * E.ioS(P(t, 18.9, 5.2))) * (1 + 0.6 * dOut)) + rot((1 - kin) * -8);
+    ov(X.s4dial, 1 - dOut);
+    var arm = E.ioC(P(t, 18.3, 0.8)), run = 0.18 * P(t, 19.2, 2.25), refill = E.oC(P(t, 21.5, 0.35)), drain = E.iQ(P(t, 23.45, 0.7));
+    var fill = arm * (1 - run * (1 - refill)) * (1 - drain);
+    X.s4arc.setAttribute('stroke-dashoffset', f1(s4.C * (1 - fill)));
+    X.s4arc.setAttribute('opacity', fill > 0.003 ? 1 : 0);
+    X.s4arc.setAttribute('stroke', drain < 0.5 ? mixC(LIME, AMBER, drain * 2) : mixC(AMBER, CORAL, (drain - 0.5) * 2));
+    var up = pulse(t, 24.2, 0.35);
+    X.s4track.setAttribute('stroke', mixC('#222428', CORAL, t >= 24.1 ? Math.max(up, 0.55) : 0));
+    var lit = arm > 0.5 && t < 24.1;
+    X.s4crown.setAttribute('fill', lit ? LIME : (t >= 24.1 ? CORAL : GREY)); X.s4stem.setAttribute('fill', lit ? LIME : (t >= 24.1 ? CORAL : GREY));
+    // inside the dial: chapter, the running call, 180, time's up
+    var k0 = E.oC(P(t, 17.85, 0.4)), o0 = 1 - P(t, 18.85, 0.2);
+    ov(X.s4lim, k0 * o0); ov(X.s4hard, k0 * o0);
+    X.s4hard.style.transform = sc(1 + (1 - k0) * 0.3);
+    var pre = P(t, 19.0, 0.3) * (1 - P(t, 21.3, 0.15));
+    ov(X.s4run, pre); ov(X.s4run2, pre); X.s4cur.style.opacity = Math.floor(t * 2.6) % 2 === 0 ? 1 : 0;
+    var lab = 1 - P(t, 24.02, 0.12);
+    var kn = P(t, 21.5, 0.42), en = E.oB(kn); ov(X.s4num, Math.min(1, kn * 3) * lab); X.s4num.style.transform = sc(1 + (1 - en) * 0.55);
+    X.s4num.style.color = mixC(INK, CORAL, P(t, 23.75, 0.3));
+    ov(X.s4per, E.oC(P(t, 21.65, 0.35)) * lab); ov(X.s4sec, E.oC(P(t, 21.8, 0.35)) * lab);
+    var kd = P(t, 22.85, 0.3), ed = E.oB(kd); ov(X.s4def, Math.min(1, kd * 3) * lab); X.s4def.style.transform = sc(Math.max(0.01, ed));
+    var ku = P(t, 24.1, 0.3), eu = E.oB(ku); ov(X.s4up, Math.min(1, ku * 3)); X.s4up.style.transform = sc(1 + (1 - eu) * 0.6);
+    // process tree, killed node by node
+    X.s4tree.style.transform = tr(0, 70);
+    var tIn = E.oC(P(t, 25.0, 0.35));
+    ov(X.s4tlab, tIn); X.s4tlab.style.transform = tr(0, (1 - tIn) * 30);
+    var kills = [26.0, 26.08, 26.16, 26.24];
+    s4.nodes.forEach(function (n, i) {
+      var dead = t >= kills[i], drop = E.ioC(P(t, 26.55 + i * 0.05, 0.4));
+      ov(n, tIn * (1 - 0.6 * drop));
+      n.style.transform = tr(0, (1 - tIn) * 40 + drop * 26) + sc(1 + 0.08 * pulse(t, kills[i] + 0.05, 0.15));
+      n.style.borderColor = dead ? CORAL : LIME;
+      n.style.background = dead ? '#24130F' : '#17191C';
+      n.style.color = dead ? '#FF8A7A' : INK;
+      var xk = E.oB(P(t, kills[i], 0.25));
+      s4.xs[i].setAttribute('opacity', (P(t, kills[i], 0.08) * (1 - 0.5 * drop)).toFixed(3));
+      s4.xs[i].setAttribute('transform', svT(0, drop * 26) + ' ' + svS(Math.max(0.01, xk)));
+    });
+    var snap = P(t, 26.3, 0.25);
+    s4.lines.forEach(function (l) {
+      l.setAttribute('stroke', t >= 26.05 ? CORAL : LIME);
+      l.setAttribute('opacity', (tIn * (1 - 0.75 * snap)).toFixed(3));
+      l.setAttribute('stroke-dasharray', snap > 0 ? dash(40 - 30 * snap, 10 + 40 * snap) : 'none');
+      l.setAttribute('transform', svT(0, 18 * E.ioC(P(t, 26.55, 0.4))));
+    });
+    var kk = P(t, 26.3, 0.3), ek = E.oB(kk);
+    ov(X.s4killed, Math.min(1, kk * 3));
+    X.s4killed.style.transform = tr(318, 884) + rot(-6) + sc(1 + (1 - ek) * 0.9);
+  }
+  function rPC(t) {
+    if (!(t >= 24.66 && t < 27.7)) { disp(PC.wrap, false); return; }
+    var ki = E.oC(P(t, 24.68, 0.42)), ex = E.iC(P(t, 27.22, 0.4));
+    var s = { x: 54, y: 290, w: 972, h: 414, S: 1.32, ix: 58, iy: 712, o: P(t, 24.68, 0.16) * (1 - P(t, 27.3, 0.3)), ty: (1 - ki) * -160 - 420 * ex, rx: (1 - ki) * -22, tx: 0, sc: 1 };
+    s.marks = {
+      mt: { r: [190, 891, 284, 42], k: E.oC(P(t, 24.95, 0.3)), o: 1 },
+      mk: { r: [66, 803, 352, 42], k: E.oC(P(t, 25.5, 0.35)), o: 1 }
+    };
+    setProof(PC, s);
+  }
+
+  // ---------------- b5 approval ----------------
+  function header(t, kick, bar, ttl, span, tIn, tOut) {
+    var kb = E.oC(P(t, tIn, 0.35)), kt = E.oC(P(t, tIn + 0.08, 0.4)), tw = E.oC(P(t, tIn + 0.16, 0.5));
+    var out = E.iC(P(t, tOut, 0.3)), fo = 1 - P(t, tOut, 0.25);
+    bar.style.transform = scX(kb);
+    ov(kick, kt * fo); kick.style.transform = tr((1 - kt) * -40, -out * 110);
+    span.style.transform = 'translateY(' + f1((1 - tw) * 112) + '%)';
+    ov(ttl, fo); ttl.style.transform = tr(0, -out * 110);
+  }
+  function rS5(t) {
+    var on = t >= 27.2 && t < 36.1; disp(X.s5, on); if (!on) return;
+    var ki = E.oC(P(t, 27.3, 0.5)), ex = E.iC(P(t, 35.55, 0.4));
+    X.s5.style.transform = tr(0, (1 - ki) * 320) + sc(1 - 0.08 * ex);
+    ov(X.s5, P(t, 27.3, 0.22) * (1 - P(t, 35.6, 0.35)));
+    header(t, X.s5kick, X.k5bar, X.s5title, X.t5, 27.45, 31.0);
+    // ticket: appears, goes in, comes back USED, tries again, bounces off
+    var a0 = E.oB(P(t, 27.85, 0.45)), a2 = E.ioC(P(t, 29.1, 0.45)), a3 = E.ioC(P(t, 30.45, 0.4)), a4 = E.ioC(P(t, 31.85, 0.55)), a5 = E.oC(P(t, 32.4, 0.4));
+    var x = 54, rt = 0;
+    if (t >= 29.1) x = lerp(54, 380, a2);
+    if (t >= 30.45) x = lerp(380, 54, a3);
+    if (t >= 31.85) x = lerp(54, 330, a4);
+    if (t >= 32.4) { x = lerp(330, 40, a5); rt = -4 * E.oC(P(t, 32.4, 0.3)); }
+    var hop = t >= 32.4 ? -14 * Math.sin(P(t, 32.4, 0.4) * Math.PI) : 0;
+    var bob = 8 * Math.sin((t - 27.85) * 3.2) * (1 - P(t, 28.6, 0.5));
+    X.s5ticket.style.transform = tr(x - 90 * (1 - a0), 847 + hop + bob) + rot(rt - 3 * (1 - a0));
+    ov(X.s5ticket, P(t, 27.85, 0.2));
+    var ku = E.oB(P(t, 30.62, 0.3)); ov(X.s5used, P(t, 30.62, 0.08)); X.s5used.style.transform = rot(8) + sc(Math.max(0.01, 1 + (1 - ku) * 0.8));
+    // the lock: opens once, refuses the reused ticket
+    var open = E.oB(P(t, 29.55, 0.3)) * (1 - E.ioC(P(t, 30.5, 0.25)));
+    X.s5sh.setAttribute('transform', svT(0, -46 * open));
+    var okOn = t >= 29.55 && t < 30.6;
+    X.s5body.setAttribute('stroke', okOn ? LIME : (t >= 32.4 && t < 33.3 ? mixC(CORAL, GREY, P(t, 32.8, 0.5)) : GREY));
+    X.s5sh.setAttribute('stroke', okOn ? LIME : '#8B8E93');
+    X.s5lsvg.style.transform = tr(10 * pulse(t, 32.45, 0.2) * Math.sin(t * 90), 0);
+    var kok = P(t, 29.6, 0.3), eok = E.oB(kok);
+    ov(X.s5ok, Math.min(1, kok * 3) * (1 - P(t, 30.7, 0.2))); X.s5ok.style.transform = sc(Math.max(0.01, eok));
+    var kno = P(t, 32.45, 0.3), eno = E.oB(kno);
+    ov(X.s5no, Math.min(1, kno * 3)); X.s5no.style.transform = sc(Math.max(0.01, eno));
+    var kst = P(t, 32.85, 0.28), est = E.oB(kst);
+    ov(X.s5stamp, Math.min(1, kst * 3));
+    X.s5stamp.style.transform = tr(x + 6, 880 + hop) + rot(-10) + sc(1 + (1 - est) * 1.1);
+    // the LIVE CALL button: runs once, then the process never starts
+    var run = P(t, 29.65, 0.7), runOn = t >= 29.65 && t < 30.6;
+    X.s5bf.style.transform = scX(runOn ? run : 0);
+    var dead = t >= 34.3;
+    X.s5btn.style.borderColor = dead ? mixC('#34373C', CORAL, 0.6 + 0.4 * pulse(t, 34.5, 0.3)) : runOn ? LIME : '#34373C';
+    X.s5btn.style.transform = sc(1 - 0.05 * pulse(t, 34.5, 0.15));
+    X.s5bt.style.color = runOn && run > 0.25 ? DARK : '#7D8085';
+    ov(X.s5bt, 1 - P(t, 34.3, 0.15)); ov(X.s5bt2, P(t, 34.35, 0.2)); X.s5bt2.style.transform = tr((1 - E.oC(P(t, 34.35, 0.3))) * 30, 0);
+    X.s5play.setAttribute('fill', runOn ? DARK : '#7D8085');
+    X.s5slash.setAttribute('opacity', P(t, 34.3, 0.12).toFixed(3));
+    ov(X.s5btn, E.oC(P(t, 27.6, 0.5)));
+  }
+  function rPD(t) {
+    if (!(t >= 31.0 && t < 36.1)) { disp(PD.wrap, false); return; }
+    var ki = E.oC(P(t, 31.05, 0.45)), ex = E.iC(P(t, 35.55, 0.4));
+    var s = { x: 24, y: 290, w: 1032, h: 150, S: 1.08, ix: 58, iy: 552, o: P(t, 31.05, 0.2) * (1 - P(t, 35.6, 0.35)), ty: (1 - ki) * -90, rx: 0, tx: 0, sc: 1 - 0.08 * ex };
+    s.marks = {
+      mu: { r: [186, 598, 254, 44], k: E.oC(P(t, 31.9, 0.3)), o: 1 },
+      m1: { r: [590, 598, 414, 44], k: E.oC(P(t, 32.7, 0.3)), o: 1 },
+      m2: { r: [66, 642, 456, 44], k: E.oC(P(t, 32.85, 0.3)), o: 1 }
+    };
+    setProof(PD, s);
+  }
+
+  // ---------------- b6 tests ----------------
+  function rS6(t) {
+    var on = t >= 35.7 && t < 44.2; disp(X.s6, on); if (!on) return;
+    var ex = E.iC(P(t, 43.8, 0.35));
+    X.s6.style.transform = sc(1 - 0.12 * ex);
+    ov(X.s6, 1 - P(t, 43.82, 0.28));
+    var lift = E.ioC(P(t, 38.95, 0.5));
+    var kt = E.oB(P(t, 36.05, 0.35)); ov(X.s6tag, P(t, 36.05, 0.1)); X.s6tag.style.transform = tr(0, 180 * (1 - lift)) + sc(Math.max(0.01, kt));
+    // the three limits wait as empty chips, then tick as "these limits" is said
+    var kl = E.oC(P(t, 36.7, 0.4)); ov(X.s6lab, kl); X.s6lab.style.transform = tr((1 - kl) * -30, 226 * (1 - lift));
+    X.s6chips.style.transform = tr(0, 226 * (1 - lift));
+    [X.s6c1, X.s6c2, X.s6c3].forEach(function (c, i) {
+      var ki = E.oC(P(t, 36.8 + i * 0.08, 0.35)), tk = 39.35 + i * 0.25, k = P(t, tk, 0.3), on = t >= tk;
+      ov(c, ki); c.style.transform = tr(0, (1 - ki) * 30) + sc((1 + 0.12 * Math.sin(k * Math.PI)) * (1 + 0.06 * pulse(t, 40.3 + i * 0.06, 0.25)));
+      c.style.borderStyle = on ? 'solid' : 'dashed';
+      c.style.borderColor = on ? LIME : '#4A4D52';
+      c.style.background = on ? '#1B230C' : rgba(23, 25, 28, 0.6);
+      c.style.color = on ? INK : '#7D8085';
+      c.firstChild.style.opacity = (0.22 + 0.78 * E.oC(k)).toFixed(3);
+      c.firstChild.style.transform = sc(1 + 0.4 * Math.sin(k * Math.PI));
+      var g = pulse(t, 40.3 + i * 0.06, 0.4) + 0.8 * pulse(t, tk + 0.1, 0.3);
+      c.style.boxShadow = shd([[0, 0, 50 * g, 0, rgba(199, 249, 78, 0.55 * clamp(g, 0, 1))]]);
+    });
+    var kc = E.oC(P(t, 40.85, 0.45)); ov(X.s6amb, kc); X.s6amb.style.transform = tr(0, (1 - kc) * 120);
+    ov(X.s6a1, E.oC(P(t, 41.0, 0.35)));
+    wipeY(X.s6a2s, E.oC(P(t, 41.6, 0.4)));
+    wipeY(X.s6a3s, E.oC(P(t, 42.65, 0.4)));
+    X.s6a3i.style.transform = scX(E.oC(P(t, 42.95, 0.4)));
+  }
+  // a-tests summary only: big push-in, a short pan to "31 skipped (36)", then pull back and lift
+  var KE = [
+    { t: 35.85, S: 2.0, ix: 50 },
+    { t: 37.6, S: 2.0, ix: 50 },
+    { t: 38.7, S: 2.0, ix: 126 },
+    { t: 38.95, S: 2.0, ix: 126 },
+    { t: 39.45, S: 1.6, ix: 50 }
+  ];
+  function rPE(t) {
+    if (!(t >= 35.8 && t < 44.2)) { disp(PE.wrap, false); return; }
+    var ent = E.oC(P(t, 35.85, 0.6)), ex = E.iC(P(t, 43.8, 0.35));
+    var lift = E.ioC(P(t, 38.95, 0.5)), s = kf(KE, t);
+    s.iy = 1278; s.x = lerp(24, 52, lift); s.w = lerp(1032, 976, lift); s.h = 116 * s.S; s.y = lerp(560, 380, lift);
+    s.o = P(t, 35.85, 0.2) * (1 - P(t, 43.82, 0.28)); s.rx = (1 - ent) * 32; s.ty = (1 - ent) * 300; s.tx = 0; s.sc = 1 - 0.12 * ex;
+    s.marks = {
+      s5: { r: [66, 1334, 272, 44], k: E.oC(P(t, 37.25, 0.35)), o: 1 },
+      sf: { r: [66, 1290, 430, 44], k: E.oC(P(t, 40.25, 0.35)), o: 1 }
+    };
+    setProof(PE, s);
+  }
+
+  // ---------------- b7 close ----------------
+  function rS7(t) {
+    var on = t >= 44.05; disp(X.s7, on); if (!on) return;
+    var ink = E.oC(P(t, 44.08, 0.55)), q = E.ioC(P(t, 46.3, 0.6));
+    X.s7svg.style.transform = tr(0, -86 * q) + sc(lerp(1.5, 1, ink) * lerp(1, 0.72, q));
+    ov(X.s7svg, P(t, 44.1, 0.25));
+    var R = s7.r;
+    R.rot.setAttribute('transform', svR(112.8 + 6 * E.ioS(P(t, 44.1, 5.2)), 540, 540)); R.rot.setAttribute('opacity', 0.34);
+    R.band.setAttribute('opacity', 0.5); R.glow.setAttribute('opacity', 0.04);
+    setComet(R, 31, 0, 0.45);
+    var TT = [44.6, 45.05, 45.5];
+    s7.c.forEach(function (c, i) {
+      var tt = TT[i], fly = E.iC(P(t, tt - 0.22, 0.22)), gap = 40 * (1 - E.oX(P(t, tt - 0.02, 0.1)));
+      var bump = 1 + 0.14 * Math.sin(P(t, tt, 0.3) * Math.PI);
+      var hollow = t >= 46.5 + i * 0.12, hp = pulse(t, 47.6 + i * 0.45, 0.3);
+      clampHollow(c, hollow);
+      setClamp(c, ringPt(R, SLOT[i]), SLOT[i], 230 * (1 - fly), gap, bump * (hollow ? 1 + 0.08 * hp : 1), P(t, tt - 0.22, 0.06));
+      var sk = P(t, tt, 0.5), p = ringPt(R, SLOT[i]);
+      s7.sh[i].setAttribute('cx', f1(p.x)); s7.sh[i].setAttribute('cy', f1(p.y));
+      s7.sh[i].setAttribute('r', f1(30 + 110 * E.oC(sk))); s7.sh[i].setAttribute('opacity', (t >= tt ? 0.9 * (1 - sk) * (1 - sk) : 0).toFixed(3));
+    });
+    s7.rows.forEach(function (r, i) {
+      var tt = TT[i], ki = E.oC(P(t, tt - 0.15, 0.35));
+      ov(r.el, ki); r.el.style.transform = tr((1 - ki) * -80, 0);
+      var tick = E.oC(P(t, tt, 0.3)) * (1 - E.ioC(P(t, 46.45 + i * 0.12, 0.3)));
+      r.path.style.strokeDashoffset = f1(64 * (1 - tick));
+      var tq = 46.55 + i * 0.12, qm = E.oB(P(t, tq, 0.35));
+      ov(r.q, P(t, tq, 0.1)); r.q.style.transform = sc(Math.max(0.01, qm));
+      var ask = t >= 46.5 + i * 0.12;
+      r.bx.style.borderColor = ask ? AMBER : LIME; r.bx.style.borderStyle = ask ? 'dashed' : 'solid';
+      var hp = pulse(t, 47.6 + i * 0.45, 0.3);
+      r.bx.style.boxShadow = shd([[0, 0, 40 * hp, 0, rgba(255, 181, 71, 0.6 * hp)]]);
+      r.bx.style.transform = sc(1 + 0.08 * hp);
+      r.tx.style.color = ask ? mixC(INK, AMBER, hp) : INK;
+    });
+    var k1 = E.oC(P(t, 46.4, 0.45)); ov(X.s7q1, k1); X.s7q1.style.transform = tr(0, (1 - k1) * 50);
+    var k2 = P(t, 46.6, 0.4), e2 = E.oB(k2); ov(X.s7q2, Math.min(1, k2 * 3)); X.s7q2.style.transform = sc(1 + (1 - e2) * 0.35);
+  }
+
+  function render(t) {
+    rBG(t);
+    rS1(t); rS2(t); rPA(t);
+    rS3(t); rPB(t);
+    rS4(t); rPC(t);
+    rS5(t); rPD(t);
+    rS6(t); rPE(t);
+    rS7(t);
+  }
+
+  VideoScene.define({ setup: setup, render: render });
+})();
+</script>
+</body>
+</html>

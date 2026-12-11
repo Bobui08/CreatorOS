@@ -1,0 +1,17 @@
+{
+  "url": "https://elevenlabs.io/terms-of-use",
+  "finalUrl": "https://elevenlabs.io/terms-of-use",
+  "httpStatus": 200,
+  "capturedAtUtc": "2026-12-11T15:22:09.078Z",
+  "pageTitle": "ElevenLabs Terms Of Service (Non-EEA)",
+  "lastUpdated": "Last Updated: 09 October 2026",
+  "consentAction": "no consent banner found",
+  "selector": "first <p> containing \"Free User\"",
+  "viewport": "900x1400 @2x",
+  "browser": "Chromium 158.0.8127.18 headless (Playwright)",
+  "paragraphText": "(c) Use Restrictions. Your access to and use of the Services and your use of any Output (defined below) must comply with these Terms. Without limiting the forgoing: (i) if you access or use our Services free of charge (such a user, a “Free User”), you may only use the Services for non-commercial purposes; (ii) if you access or use our Services through a paid subscription plan (such a user, a “Paid User”), you may use the Services for commercial purposes, but in either case, your access and use of the Services and any Output must still comply with the Prohibited Use Policy. Use of the Services by Government Entities (as defined in the Prohibited Use Policy) is subject to the terms of the Prohibited Use Policy. If using the Services for non-commercial purposes, a personal e-mail address must be used. To the extent you register for the Services using a business entity’s email address, you acknowledge that we may deem such entity a Controller (as defined in the Data Processing Addendum) as it relates to the Personal Data contained in your account, and we may take action on your account at the direction of the Controller.",
+  "files": {
+    "elevenlabs-terms-1c-use-restrictions.png": "81d6142cf06f4a334c3d86d817feff473f3df651800a497335638636c0e8af58",
+    "elevenlabs-terms-context-viewport.png": "0bc50d254cbc188edb5a78b45bc106cbefc0b3452a6c4ac4b3a84d1b77484dd6"
+  }
+}

@@ -1,0 +1,549 @@
+{
+  "schema": "wr.scene-lineage/1",
+  "compiler": "wr.scene-compiler/2",
+  "bundleSha256": "784cc393e81c63e28f5bfa86c0c191104ceb373ff631c58c263e3788394b58ff",
+  "totalSec": 47.4,
+  "beats": [
+    {
+      "id": "b1-hook",
+      "startSec": 0,
+      "endSec": 3,
+      "template": "shots",
+      "illustration": true
+    },
+    {
+      "id": "b2-budget",
+      "startSec": 3,
+      "endSec": 11,
+      "template": "shots",
+      "illustration": true
+    },
+    {
+      "id": "b3-skip",
+      "startSec": 11,
+      "endSec": 16.2,
+      "template": "shots",
+      "illustration": true
+    },
+    {
+      "id": "b4-timer",
+      "startSec": 16.2,
+      "endSec": 25.8,
+      "template": "shots",
+      "illustration": true
+    },
+    {
+      "id": "b5-approval",
+      "startSec": 25.8,
+      "endSec": 34.6,
+      "template": "shots",
+      "illustration": true
+    },
+    {
+      "id": "b6-tests",
+      "startSec": 34.6,
+      "endSec": 42.8,
+      "template": "shots",
+      "illustration": false
+    },
+    {
+      "id": "b7-close",
+      "startSec": 42.8,
+      "endSec": 47.4,
+      "template": "shots",
+      "illustration": true
+    }
+  ],
+  "voiceLines": [
+    {
+      "beatId": "b1-hook",
+      "t": 0.15
+    },
+    {
+      "beatId": "b2-budget",
+      "t": 3.15
+    },
+    {
+      "beatId": "b3-skip",
+      "t": 11.15
+    },
+    {
+      "beatId": "b4-timer",
+      "t": 16.35
+    },
+    {
+      "beatId": "b5-approval",
+      "t": 25.95
+    },
+    {
+      "beatId": "b6-tests",
+      "t": 34.75
+    },
+    {
+      "beatId": "b7-close",
+      "t": 42.95
+    }
+  ],
+  "fitIssues": [],
+  "timing": {
+    "source": "MEASURED_TTS",
+    "retimed": [
+      {
+        "beatId": "b4-timer",
+        "plannedSec": 8.4,
+        "sec": 9.6,
+        "voiceSec": 9.041
+      },
+      {
+        "beatId": "b5-approval",
+        "plannedSec": 7.8,
+        "sec": 8.8,
+        "voiceSec": 8.219
+      },
+      {
+        "beatId": "b6-tests",
+        "plannedSec": 8,
+        "sec": 8.2,
+        "voiceSec": 7.692
+      }
+    ]
+  },
+  "filesSha256": {
+    "index.html": "ad4d22c7579c65c18f852ed0b9dd5cd8eaaf2c584b66d359625d27134126db6b",
+    "audio.json": "86822c916d50d616864c2d30fc413dc6b8fe48d9754d3f53408ac0fe0190ea92",
+    "style.css": "34f63252da57d77c799990484d52f9ce8120f91d5b5608b3a512dcb79fc8ce76",
+    "assets/media-50d51a62470d756e.png": "50d51a62470d756ec4cd9d86238f404a228fb23e1b449a59071dc3810112c038",
+    "assets/media-61769c5dd1b7f46e.png": "61769c5dd1b7f46e4ffda3ebcaaa3970c8e4f70b96733d169138f9f2e68e138f"
+  },
+  "shots": [
+    {
+      "beatId": "b1-hook",
+      "s": 0,
+      "e": 3,
+      "type": "native",
+      "camera": "native",
+      "palette": "native",
+      "transition": "native",
+      "words": 0,
+      "icons": 0,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "picture": true,
+      "events": [
+        0.75,
+        2.25
+      ]
+    },
+    {
+      "beatId": "b2-budget",
+      "s": 3,
+      "e": 11,
+      "type": "native",
+      "camera": "native",
+      "palette": "native",
+      "transition": "native",
+      "words": 0,
+      "icons": 0,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "picture": true,
+      "events": [
+        3.38,
+        6.84,
+        7.89,
+        9.42
+      ]
+    },
+    {
+      "beatId": "b3-skip",
+      "s": 11,
+      "e": 16.2,
+      "type": "native",
+      "camera": "native",
+      "palette": "native",
+      "transition": "native",
+      "words": 0,
+      "icons": 0,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "picture": true,
+      "events": [
+        11.6,
+        14.9
+      ]
+    },
+    {
+      "beatId": "b4-timer",
+      "s": 16.2,
+      "e": 25.8,
+      "type": "native",
+      "camera": "native",
+      "palette": "native",
+      "transition": "native",
+      "words": 0,
+      "icons": 0,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "picture": true,
+      "events": [
+        17.45,
+        22.65,
+        23.86
+      ]
+    },
+    {
+      "beatId": "b5-approval",
+      "s": 25.8,
+      "e": 34.6,
+      "type": "native",
+      "camera": "native",
+      "palette": "native",
+      "transition": "native",
+      "words": 0,
+      "icons": 0,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "picture": true,
+      "events": [
+        29.45,
+        31.55,
+        33.45
+      ]
+    },
+    {
+      "beatId": "b6-tests",
+      "s": 34.6,
+      "e": 42.8,
+      "type": "native",
+      "camera": "native",
+      "palette": "native",
+      "transition": "native",
+      "words": 0,
+      "icons": 0,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "picture": true,
+      "events": [
+        34.6,
+        35.62,
+        36.2,
+        38.85,
+        39.65
+      ]
+    },
+    {
+      "beatId": "b7-close",
+      "s": 42.8,
+      "e": 47.4,
+      "type": "native",
+      "camera": "native",
+      "palette": "native",
+      "transition": "native",
+      "words": 0,
+      "icons": 0,
+      "textOnly": false,
+      "proof": false,
+      "illustration": false,
+      "picture": true,
+      "events": [
+        42.98,
+        43.47,
+        43.92
+      ]
+    }
+  ],
+  "captions": [
+    {
+      "s": 0.15,
+      "e": 2.649,
+      "text": "Three hard limits stop my agents looping."
+    },
+    {
+      "s": 3.15,
+      "e": 4.892,
+      "text": "Limit one: a call budget."
+    },
+    {
+      "s": 4.892,
+      "e": 5.937,
+      "text": "Per exact input,"
+    },
+    {
+      "s": 5.937,
+      "e": 8.724,
+      "text": "at most one call plus one repair can"
+    },
+    {
+      "s": 8.724,
+      "e": 10.367,
+      "text": "answer, then it stops."
+    },
+    {
+      "s": 11.15,
+      "e": 13.204,
+      "text": "A failing provider is never retried"
+    },
+    {
+      "s": 13.204,
+      "e": 15.851,
+      "text": "for that input; the code skips it."
+    },
+    {
+      "s": 16.35,
+      "e": 17.136,
+      "text": "Limit two:"
+    },
+    {
+      "s": 17.136,
+      "e": 20.281,
+      "text": "a hard timer on every Claude CLI call,"
+    },
+    {
+      "s": 20.281,
+      "e": 22.639,
+      "text": "180 seconds by default,"
+    },
+    {
+      "s": 22.639,
+      "e": 25.641,
+      "text": "then the code kills the process tree."
+    },
+    {
+      "s": 25.95,
+      "e": 27.783,
+      "text": "Limit three: single-use approval."
+    },
+    {
+      "s": 27.783,
+      "e": 30.379,
+      "text": "Each live call needs my okay"
+    },
+    {
+      "s": 30.379,
+      "e": 32.109,
+      "text": "on its exact input."
+    },
+    {
+      "s": 32.109,
+      "e": 34.522,
+      "text": "A used approval is refused."
+    },
+    {
+      "s": 34.75,
+      "e": 37.584,
+      "text": "These limits ran in my project's tests"
+    },
+    {
+      "s": 37.584,
+      "e": 38.798,
+      "text": "on this PC."
+    },
+    {
+      "s": 38.798,
+      "e": 39.608,
+      "text": "Five passed,"
+    },
+    {
+      "s": 39.608,
+      "e": 40.83,
+      "text": "with scripted replies,"
+    },
+    {
+      "s": 40.83,
+      "e": 42.7,
+      "text": "not live model runs."
+    },
+    {
+      "s": 42.95,
+      "e": 44.283,
+      "text": "Budget, timer, approval."
+    },
+    {
+      "s": 44.283,
+      "e": 46.796,
+      "text": "Which one is your agent missing?"
+    }
+  ],
+  "voiceInserts": [],
+  "heroSource": {
+    "file": "packages/production/assets/hero/heroes.js",
+    "sha256": "29009cb782a4fcce6b4a953bfe193e94f4cb9bcb7e1c70fe6535664b35270ee4"
+  },
+  "capture": null,
+  "style": {
+    "brand": true,
+    "captionBand": {
+      "top": 1420,
+      "bottom": 1600
+    },
+    "stageH": 1088,
+    "fit": "PER_SHOT"
+  },
+  "native": {
+    "version": "wr.native-composition/1",
+    "source": "AUTHOR_SESSION:claude-opus-5-5",
+    "compositionSha256": "aeab133a24e37e1b4a085b0629930c61cc6de3dde7736d2636bf96d84af2308c",
+    "dataSha256": "a59d05a2f54503564a1f1d72cfc0aca23ec27a801bd95087dae45508a649db5d",
+    "overlaySha256": "c774ca5d25cd7229283dda5c1c6672ba3cefe579d167eda9d359c0cc14ad0c5f",
+    "layout": {
+      "width": 1080,
+      "height": 1920,
+      "brandTop": 160,
+      "contentTop": 236,
+      "side": 54,
+      "captionTop": 1400,
+      "captionBottom": 1570
+    },
+    "sfx": [
+      {
+        "t": 0.75,
+        "name": "riser",
+        "beatId": "b1-hook"
+      },
+      {
+        "t": 2.25,
+        "name": "stamp",
+        "beatId": "b1-hook"
+      },
+      {
+        "t": 3.38,
+        "name": "whoosh",
+        "beatId": "b2-budget"
+      },
+      {
+        "t": 6.84,
+        "name": "pop",
+        "beatId": "b2-budget"
+      },
+      {
+        "t": 7.89,
+        "name": "pop",
+        "beatId": "b2-budget"
+      },
+      {
+        "t": 9.42,
+        "name": "thud",
+        "beatId": "b2-budget"
+      },
+      {
+        "t": 11.6,
+        "name": "error",
+        "beatId": "b3-skip"
+      },
+      {
+        "t": 14.9,
+        "name": "swoosh",
+        "beatId": "b3-skip"
+      },
+      {
+        "t": 17.45,
+        "name": "tick",
+        "beatId": "b4-timer"
+      },
+      {
+        "t": 22.65,
+        "name": "beep",
+        "beatId": "b4-timer"
+      },
+      {
+        "t": 23.86,
+        "name": "zap",
+        "beatId": "b4-timer"
+      },
+      {
+        "t": 29.45,
+        "name": "stamp",
+        "beatId": "b5-approval"
+      },
+      {
+        "t": 31.55,
+        "name": "click",
+        "beatId": "b5-approval"
+      },
+      {
+        "t": 33.45,
+        "name": "stamp",
+        "beatId": "b5-approval"
+      },
+      {
+        "t": 34.6,
+        "name": "swipe",
+        "beatId": "b6-tests"
+      },
+      {
+        "t": 35.62,
+        "name": "swoosh",
+        "beatId": "b6-tests"
+      },
+      {
+        "t": 36.2,
+        "name": "paper",
+        "beatId": "b6-tests"
+      },
+      {
+        "t": 38.85,
+        "name": "success",
+        "beatId": "b6-tests"
+      },
+      {
+        "t": 39.65,
+        "name": "stamp",
+        "beatId": "b6-tests"
+      },
+      {
+        "t": 42.98,
+        "name": "click",
+        "beatId": "b7-close"
+      },
+      {
+        "t": 43.47,
+        "name": "click",
+        "beatId": "b7-close"
+      },
+      {
+        "t": 43.92,
+        "name": "ding",
+        "beatId": "b7-close"
+      }
+    ],
+    "media": [
+      {
+        "artefactId": "a-code",
+        "file": "assets/media-50d51a62470d756e.png"
+      },
+      {
+        "artefactId": "a-tests",
+        "file": "assets/media-61769c5dd1b7f46e.png"
+      }
+    ],
+    "checks": [
+      {
+        "id": "composition_safety",
+        "status": "PASS",
+        "value": 0,
+        "limit": "offline, deterministic page: engine lib files and checked pictures only",
+        "detail": ""
+      },
+      {
+        "id": "composition_numbers",
+        "status": "PASS",
+        "value": 0,
+        "limit": "every number written as text cites a brief fact or the narration",
+        "detail": ""
+      },
+      {
+        "id": "composition_sfx",
+        "status": "PASS",
+        "value": 0,
+        "limit": "every SFX cue falls inside its measured beat",
+        "detail": ""
+      }
+    ]
+  }
+}

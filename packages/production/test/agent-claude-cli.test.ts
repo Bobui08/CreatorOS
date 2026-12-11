@@ -21,6 +21,7 @@ else if (input.includes('MODE_SLEEP')) setTimeout(() => {}, 60000);
 else if (input.includes('MODE_REFUSE')) console.log(JSON.stringify({ type: 'result', is_error: false, stop_reason: 'refusal', result: '' }));
 else if (input.includes('MODE_QUOTA')) console.log(JSON.stringify({ type: 'result', is_error: true, subtype: 'error_during_execution', errors: ['usage limit reached (429)'] }));
 else if (input.includes('MODE_BUDGET')) console.log(JSON.stringify({ type: 'result', is_error: true, subtype: 'error_max_budget_usd', errors: ['Reached maximum budget ($0.02)'], total_cost_usd: 0.21, modelUsage: { m: { inputTokens: 1202, outputTokens: 38, cacheCreationInputTokens: 213291, costBasis: 'list' } } }));
+else if (input.includes('MODE_PAGE')) console.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: JSON.stringify({ html: '<p class="x">'.repeat(6000) }), structured_output: { html: '<p class="x">'.repeat(6000) }, total_cost_usd: 0.5, modelUsage: {} }));
 else if (input.includes('MODE_BIG')) console.log(JSON.stringify({ type: 'result', is_error: false, structured_output: { blob: 'x'.repeat(30000) } }));
 else console.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, structured_output: { ok: true }, total_cost_usd: 0.001, modelUsage: { m: { inputTokens: 900, outputTokens: 20, cacheCreationInputTokens: 0, cacheReadInputTokens: 0, costBasis: 'list' } } }));
 `,
@@ -55,7 +56,15 @@ describe('R1-T08 Claude CLI LIVE adapter: approval, billing and tool scope fail 
     // ... while an oversized fixed option (here the JSON schema) still trips the command-line check
     const wide = cfg({ jsonSchema: JSON.stringify({ description: '"'.repeat(16_000) }) });
     expect(claudeCliGateProblems(wide, input, approve(wide, input), 0, SUB, cleanEnv).join()).toMatch(/command line ~\d+ chars > 30000/);
-    const slow = cfg({ timeoutMs: 181_000 });
+    // A7 Professional Mode: up to 10 min, chosen by the owner and bound in the digest
+    const ten = cfg({ timeoutMs: 600_000 });
+    expect(claudeCliGateProblems(ten, input, approve(ten, input), 0, SUB, cleanEnv)).toEqual([]);
+    expect(claudeCliDigest(ten, input)).not.toBe(claudeCliDigest(c, input));
+    const cap = cfg({ maxOutputTokens: 64_000 });
+    expect(claudeCliGateProblems(cap, input, approve(cap, input), 0, SUB, cleanEnv)).toEqual([]);
+    expect(claudeCliGateProblems(cap, input, approve(c, input), 0, SUB, cleanEnv).join()).toMatch(/digest does not match/);
+    for (const n of [7_999, 128_001, 1.5]) { const b = cfg({ maxOutputTokens: n }); expect(claudeCliGateProblems(b, input, approve(b, input), 0, SUB, cleanEnv).join()).toMatch(/max output tokens/); }
+    const slow = cfg({ timeoutMs: 601_000 });
     expect(claudeCliGateProblems(slow, input, approve(slow, input), 0, SUB, cleanEnv).join()).toMatch(/timeout/);
     expect(claudeCliGateProblems(c, '--tools Bash', approve(c, '--tools Bash'), 0, SUB, cleanEnv).join()).toMatch(/must not start with/);
   });
@@ -101,6 +110,21 @@ describe('R1-T08 Claude CLI LIVE adapter: approval, billing and tool scope fail 
     expect((await again.health()).available).toBe(false);
     await expect(again.invoke(input, { maxOutputChars: 24_000 })).rejects.toThrow(/single-use/);
     expect(calls()).toBe(before + 1);
+  });
+
+  it('A7 Professional Mode: an owner-set output cap reaches the child as CLAUDE_CODE_MAX_OUTPUT_TOKENS (and nothing else is added)', async () => {
+    const c = cfg({ maxOutputTokens: 64_000 });
+    const input = 'Write a JSON storyboard with a page. MODE_OK';
+    const a = new ClaudeCliCreativeAgent(c, approve(c, input), { authProbe: () => SUB, env: cleanEnv });
+    await expect(a.invoke(input, { maxOutputChars: 24_000 })).resolves.toMatchObject({ outcome: 'OK' });
+    const log = JSON.parse(fs.readFileSync(path.join(tmp, 'calls.log'), 'utf8').trim().split('\n').at(-1)!) as { envKeys: string[] };
+    expect(log.envKeys.filter((k) => /TOKEN/i.test(k))).toEqual(['CLAUDE_CODE_MAX_OUTPUT_TOKENS']);
+    // a page-sized envelope (~170k chars: the escaped page twice) is captured whole, not cut to INVALID_OUTPUT
+    const page = 'A page. MODE_PAGE';
+    const b = new ClaudeCliCreativeAgent(c, approve(c, page), { authProbe: () => SUB, env: cleanEnv });
+    const got = await b.invoke(page, { maxOutputChars: 96_000 });
+    expect(b.receipts[0]!.outcome).toBe('OK');
+    expect(JSON.parse(got.text).html.length).toBe(13 * 6000);
   });
 
   it('an already-cancelled call never consumes the approval; another executable at the same name needs a new approval', async () => {
@@ -154,7 +178,22 @@ describe('R1-T08 Claude CLI LIVE adapter: approval, billing and tool scope fail 
     expect(parseClaudeCliEnvelope('{"type":"result","is_error":true,"errors":["usage limit reached (429)"]}').outcome).toBe('QUOTA');
     const b = parseClaudeCliEnvelope(JSON.stringify({ type: 'result', is_error: true, subtype: 'error_max_budget_usd', errors: ['Reached maximum budget ($0.02)'], total_cost_usd: 0.213473, modelUsage: { 'claude-haiku-5-5': { inputTokens: 1202, outputTokens: 38, cacheCreationInputTokens: 213291, costBasis: 'list' } } }));
     expect(b).toMatchObject({ outcome: 'TRANSIENT', subtype: 'error_max_budget_usd', usage: { outputTokens: 38, cacheCreationTokens: 213291, listPriceUsd: 0.213473 } });
+    expect(b.usage.servedModels).toEqual(['claude-haiku-5-5']); // the model that actually served the call (not only the requested one)
+    expect(parseClaudeCliEnvelope('{"type":"result","stop_reason":"refusal"}').usage).toMatchObject({ outputTokens: null });
     expect(parseClaudeCliEnvelope('not json').outcome).toBe('INVALID_OUTPUT');
     expect(parseClaudeCliEnvelope('{"type":"result","is_error":false}').outcome).toBe('INVALID_OUTPUT');
+ 
+  });
+  it('A7 recovery: an error envelope keeps the CLI result text and HTTP status in the reason (subtype "success" said nothing)', () => {
+    // the a7-05 SCRIPT failure: exit 1, is_error, subtype "success", reason recorded only as "success"
+    const lim = parseClaudeCliEnvelope(JSON.stringify({ type: 'result', subtype: 'success', is_error: true, api_error_status: 429, result: "You've hit your 5-hour limit" }));
+    expect(lim).toMatchObject({ outcome: 'QUOTA', reason: "success | HTTP 429 | You've hit your 5-hour limit" });
+    expect(parseClaudeCliEnvelope(JSON.stringify({ type: 'result', subtype: 'success', is_error: true, result: 'API Error: 529 Overloaded' })).outcome).toBe('QUOTA');
+    const other = parseClaudeCliEnvelope(JSON.stringify({ type: 'result', subtype: 'success', is_error: true, api_error_status: 400, result: 'API Error: 400 model not available' }));
+    expect(other).toMatchObject({ outcome: 'TRANSIENT', reason: 'success | HTTP 400 | API Error: 400 model not available' });
+    // the text is redacted and cut
+    const sec = parseClaudeCliEnvelope(JSON.stringify({ type: 'result', is_error: true, result: 'bad key sk-ant-api03-' + 'a'.repeat(40) + ' ' + 'x'.repeat(400) }));
+    expect(sec.reason).not.toMatch(/sk-ant-api03-a{10}/);
+    expect(sec.reason.length).toBeLessThanOrEqual(300);
   });
 });

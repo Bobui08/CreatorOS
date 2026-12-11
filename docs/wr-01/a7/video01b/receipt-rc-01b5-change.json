@@ -1,0 +1,12 @@
+{
+  "receiptId": "rc-01b5-change",
+  "kind": "DEMO_CAPTURE",
+  "source": "Captured locally by scripts/a7-frame-capture.ts (playwright-chromium) from .tmp/a7-01b/ba5/index.html (larger labels): heroes.js as shipped and a copy with q 3 changed to q 5; network requests blocked: 0",
+  "license": "WR original (WR code rendered in a local browser; no third-party content)",
+  "licenseUrl": null,
+  "attribution": "",
+  "restrictions": "Still frame of a local run; shown as recorded",
+  "fileSha256": "49cb5ebe544636a840734a0ad4f2048b1e9eaebe850951b97724e08317ee27ae",
+  "verifiedBy": "OWNER_ATTESTATION",
+  "status": "CLEARED"
+}

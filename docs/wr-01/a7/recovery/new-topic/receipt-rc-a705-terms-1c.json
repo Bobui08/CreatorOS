@@ -1,0 +1,12 @@
+{
+  "receiptId": "rc-a705-terms-1c",
+  "kind": "DEMO_CAPTURE",
+  "source": "Screenshot of https://elevenlabs.io/terms-of-use (ElevenLabs Terms of Service, non-EEA, Last Updated 09 October 2026), Section 1(c) Use Restrictions, captured 2026-12-11T15:22Z, unedited",
+  "license": "Third-party text (ElevenLabs), quoted briefly for commentary with the source named; not endorsed",
+  "licenseUrl": "https://elevenlabs.io/terms-of-use",
+  "attribution": "Source: ElevenLabs Terms of Service, Section 1(c)",
+  "restrictions": "Quote only the clause the video discusses; keep wording unedited; WR marks are labelled as added; not legal advice; terms can change (dated 09 Oct 2026)",
+  "fileSha256": "81d6142cf06f4a334c3d86d817feff473f3df651800a497335638636c0e8af58",
+  "verifiedBy": "OWNER_ATTESTATION",
+  "status": "CLEARED"
+}

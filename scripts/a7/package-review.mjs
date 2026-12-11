@@ -82,6 +82,7 @@ const excluded = inventory.filter((x) => SKIP_FILE.test(path.basename(x.file)));
 /** the real reason a file is not packaged */
 const whyExcluded = (f) => /\.(?:mp4|mov|wav|mp3|m4a|png|jpe?g|webp|gif)$/i.test(f) ? 'binary media' : /\.(?:db|db-wal|db-shm)$/i.test(f) ? 'database' : /\.key$/i.test(f) ? 'key file' : /^\.env/i.test(path.basename(f)) ? 'env file (may hold secrets)' : /\.zip$/i.test(f) ? 'archive' : 'build artefact';
 const gitHead = (() => { try { return execFileSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { return 'NO_GIT'; } })();
+const headSubject = (() => { try { return execFileSync('git', ['-C', ROOT, 'log', '-1', '--format=%h %s'], { encoding: 'utf8' }).trim(); } catch { return 'no git'; } })();
 const dirty = (() => { try { return execFileSync('git', ['-C', ROOT, 'status', '--porcelain', '--', 'packages', 'apps', 'tests', 'scripts'], { encoding: 'utf8' }).split('\n').filter(Boolean).length; } catch { return null; } })();
 const docsExcluded = [];
 const walkAll = (rel) => {
@@ -98,8 +99,8 @@ fs.writeFileSync(path.join(ROOT, REC), [
   'WR-01.A7 source reconciliation (written by scripts/a7/package-review.mjs)',
   `tested source tree: ${inventory.length} files, totalSha256 ${FINAL.totalSha256} (evidence/content-hash-final.json = this inventory, re-derived at packaging)`,
   `git HEAD of the checkout: ${gitHead}; ${dirty ?? '?'} path(s) under packages/apps/tests/scripts differ from HEAD (uncommitted A7 work).`,
-  'The tests, the e2e run and every mutant ran on the WORKING TREE identified by totalSha256, not on HEAD. HEAD is only the',
-  'last local commit (the S15 publisher release); it does not contain the A7 changes after it. Nothing was committed or pushed.',
+  'The tests, the e2e run and every mutant ran on the WORKING TREE identified by totalSha256. HEAD is the last local commit',
+  `(${headSubject}); the paths above that differ from it are uncommitted work on top. Nothing was pushed.`,
   `in the ZIP: ${inventory.length - excluded.length} of ${inventory.length} inventory files (byte-identical; check each against MANIFEST.sha256).`,
   `not in the ZIP: ${excluded.length} inventory file(s); their sha256 is in SOURCE_INVENTORY.sha256:`,
   ...excluded.map((x) => `  ${x.sha}  ${x.file}  (${whyExcluded(x.file)}, not packaged)`),

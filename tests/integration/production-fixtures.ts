@@ -33,7 +33,7 @@ export function fxPilotRequest(requestId: string, over: Record<string, unknown> 
     schemaVersion: 'wr.production-request/1', requestId, channelId: PILOT, mode: 'ISOLATED_PILOT',
     pilotAuth: { grantedBy: 'DEV_TASK_A4', scope: 'production-only, no publish', note: 'FIXTURE pilot' }, contentKey: `pilot:${requestId}`, claimIds: ['c1'], language: 'en-US',
     format: { aspect: '9:16', width: 1080, height: 1920, fps: 30, targetSec: [30, 60] }, brandStyle: 'dark, lime accent', receipts: { rights: ['rc-music', 'rc-voice'] },
-    budget: { maxModelCalls: 0, maxRenderMin: 5, maxDiskMB: 50 }, enginePin: { name: 'fake', head: 'fixture', version: '0.0.0-fixture' },
+    budget: { maxModelCalls: 2, maxRenderMin: 5, maxDiskMB: 50 }, enginePin: { name: 'fake', head: 'fixture', version: '0.0.0-fixture' },
     creative: { source: 'FIXTURE', bundle: fxBundle() }, quality: 'draft', ...over,
   };
 }

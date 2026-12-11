@@ -88,6 +88,13 @@ describe('A7 P1 scene inputs: resolve', () => {
       expect(resolve(w, bundle([capShot])).problems).toEqual([expect.stringMatching(re)]);
     }
   });
+  it('A7 CR-03: an INTERNAL artefact (verification evidence) is never shown, even with a cleared receipt', () => {
+    const w = world();
+    (w.brief.artefacts[1] as Record<string, unknown>).tier = 'INTERNAL';
+    expect(resolve(w, bundle([capShot])).problems).toEqual(['a-cap: tier INTERNAL: verification evidence is kept in receipts, never shown in the video']);
+    (w.brief.artefacts[1] as Record<string, unknown>).tier = 'SUPPORTING';
+    expect(resolve(w, bundle([capShot])).problems).toEqual([]);
+  });
   it('blocks an artefact the brief does not list, a kind the shot cannot show, and a missing receipt or hash', () => {
     const w = world();
     expect(resolve(w, bundle([{ type: 'image', media: { artefactId: 'a-cap' } }])).problems).toEqual(['a-cap: a RENDERED_ANIMATION artefact cannot be shown by image']);
@@ -126,6 +133,8 @@ describe('A7 P1 scene inputs: resolve', () => {
     const k = importSceneInput(w.inputs, path.join(w.dir, 'k.js'));
     const ex = artefactExcerpts([...w.brief.artefacts, { id: 'a-k', kind: 'CODE_FILE', description: 'd', source: 'k.js', sha256: k.sha256 }, { id: 'a-none', kind: 'CODE_FILE', description: 'd', source: 'n', sha256: 'f'.repeat(64) }], w.inputs);
     expect(ex).toEqual({ 'a-code': ['const ring = circle({ r: 150 });', '  ring.dash({ spin: 260 });', 'bars([0.45, 0.8]);', ''], 'a-k': ['const ok = 1;', ''] });
+    // A7 review: INTERNAL evidence is never offered to the script agent as copyable text
+    expect(artefactExcerpts([{ id: 'a-k', kind: 'CODE_FILE', description: 'd', source: 'k.js', sha256: k.sha256, tier: 'INTERNAL' }], w.inputs)).toEqual({});
   });
   it('fact sources are host plus date (a non-URL source is cut at a word boundary, never mid-word, never fetched)', () => {
     expect(factSourceLabels([{ id: 'f', text: 't', source: 'Owner render log', retrievedAt: '2026-12-08' }])).toEqual({ f: 'Owner render log, 2026-12-08' });
@@ -169,7 +178,7 @@ describe('A7 P1 scene inputs: resolve', () => {
 
 describe('A7 P1 director pack', () => {
   it('every real pack file matches its pin and its word cap (a pack edit without a reviewed pin change fails here)', () => {
-    const caps: Record<string, number> = { core: 260, standards: 110, format: 120, role: 70, primitive: 55, hero: 60, assets: 60 };
+    const caps: Record<string, number> = { core: 260, standards: 110, format: 120, mode: 90, native: 220, role: 70, primitive: 55, hero: 60, assets: 60 };
     const names = fs.readdirSync(DIRECTOR_PACK_DIR).filter((n) => n.endsWith('.md')).sort();
     expect(names).toEqual(Object.keys(DIRECTOR_PACK_SHA256).sort());
     for (const n of names) {
@@ -177,6 +186,22 @@ describe('A7 P1 director pack', () => {
       expect(sha(t), n).toBe(DIRECTOR_PACK_SHA256[n]);
       expect(t.split(/\s+/).filter(Boolean).length, n).toBeLessThanOrEqual(caps[n.split(/[-.]/)[0]!]!);
     }
+  });
+  it('A7 AUDIENCE_FIRST: the audience note replaces the format note and charts come before the particle heroes', () => {
+    const f = packFileOrder({ formatId: 'F', mode: 'AUDIENCE_FIRST', artefactKinds: ['RENDERED_ANIMATION'], demo: false });
+    expect(f.slice(0, 3)).toEqual(['core.md', 'standards.md', 'mode-audience.md']);
+    expect(f).not.toContain('format-F.md');
+    expect(f.indexOf('primitive-data_chart.md')).toBeLessThan(f.indexOf('primitive-hero.md'));
+    for (const n of ['role-close.md', 'primitive-endcard.md', 'primitive-hook_result.md']) expect(f.indexOf(n), n).toBeLessThan(f.indexOf('primitive-hero.md'));
+    expect(new Set(f).size).toBe(f.length); // nothing listed twice
+    // A7 CR-02: audience-first briefs get the story structures right after the audience note; engineering briefs do not
+    expect(f.slice(f.indexOf('mode-audience.md'), f.indexOf('mode-audience.md') + 2)).toEqual(['mode-audience.md', 'mode-story.md']);
+    expect(directorPack({ formatId: 'F', mode: 'AUDIENCE_FIRST', artefactKinds: ['RENDERED_ANIMATION'], demo: false }).files.map((x) => x.name)).toContain('mode-story.md');
+    const e = packFileOrder({ formatId: 'F', artefactKinds: ['RENDERED_ANIMATION'], demo: false });
+    expect(e).toContain('format-F.md');
+    expect(e).not.toContain('mode-audience.md');
+    expect(packFileOrder({ formatId: 'F', mode: 'ENGINEERING_BENCHMARK', artefactKinds: ['RENDERED_ANIMATION'], demo: false })).toEqual(e);
+    expect(e).not.toContain('mode-story.md');
   });
   it('selects by format, artefact kinds and demo; proof the brief cannot supply is not taught', () => {
     const f = packFileOrder({ formatId: 'F', artefactKinds: ['CODE_FILE', 'RENDERED_ANIMATION'], demo: false });

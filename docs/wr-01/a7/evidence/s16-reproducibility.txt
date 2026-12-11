@@ -1,0 +1,13 @@
+WR-01.A7 S16 release candidate reproducibility (agent builds, non-elevated, scripts/native-boundary/r1/build-release.ps1), 2026-12-10
+commit 3a7d0555ae00b3505e65c8ce728d38c74e6f5841  tree 1aeda74913e6d5cd14c8c06716f4c33996fc32c9
+lockfile-sha256 58c9cea0605b3078ae61e37a6b0a98e157c0e790e6aa27c5f927f0c5ea31d468 (unchanged since S15)
+build A  .tmp/wr-release/<commit>    digest 2094dc44a4fda95d85635212865c85257e3779738a256c65c2fbe593d7a8e02d   (the one the owner installs)
+build B  .tmp/wr-release-b/<commit>  digest 23926e588d8208162f611300883b98eeeb5718a0339fe50bb8e43f08966c75df
+files: 40066 each; identical manifest lines: 40064/40066
+differing files (same accepted pattern as S15 and A5.R1 cp-a/a2-reproducibility.txt):
+  app/node_modules/.modules.yaml                  differs only in prunedAt (install time) and virtualStoreDir (absolute build path)
+  app/node_modules/.pnpm-workspace-state-v1.json  differs only in lastValidatedTimestamp and absolute build paths
+source files referencing those two names outside pnpm itself: 0
+update-release.ps1 sha256 ae5e64e3f1c81c64c1bdea44543b833d92291e1146b9a9903c609c1fcd6b828a (unchanged since S14)
+pub-launcher.ps1   sha256 21fdc5555c71bdd76eab1f28172fb2cd1baa45a409dfcaf4aa27a34c6f60dca6 (unchanged since S14)
+Residual risk (unchanged from A5.R1): both builds ran as the agent user; the owner's Stage 2 re-hashes the staged copy.

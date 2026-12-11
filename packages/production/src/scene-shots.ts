@@ -50,6 +50,8 @@ const PALETTES = [
 export interface SceneStyle {
   brand?: { background: string; accent: string; text: string; palette?: Record<string, string> };
   captionBand?: { top: number; bottom: number };
+  /** A7 AUDIENCE_FIRST: screen_capture / image pictures use the whole stage, and window bars show no sha256 (receipts keep it). */
+  audienceFirst?: boolean;
 }
 /** A7 P1: a hashed picture for a screen_capture (kind capture) or image shot; the caller checked it against the brief artefact. */
 export interface SceneMedia { bytes: Buffer; ext: 'png' | 'jpg' | 'webp'; sha256: string; kind: 'capture' | 'image'; credit: string; width: number; height: number }
@@ -255,6 +257,7 @@ export function compileShotScene(b: CreativeBundle, opts: { measuredVoiceSec?: R
   const shots: S[] = [];
   const inserts: Array<{ t: number; voice: string; dur: number }> = [];
   const cc: Array<{ s: number; e: number; text: string }> = [];
+  const shotRetimed: Array<{ beatId: string; shot: number; fromSec: number; toSec: number }> = [];
   for (const [i, x] of b.beats.entries()) {
     const { s, e, planned, speech } = times[i]!;
     const k = (e - s) / planned;
@@ -272,10 +275,19 @@ export function compileShotScene(b: CreativeBundle, opts: { measuredVoiceSec?: R
     // A7 RCA F5: captions end with the speech (plus a short tail), never seconds later at the beat end
     const narrEnd = smp.length ? Math.min(e, s + VOICE_OFFSET_SEC + speech + 0.2) : Math.min(e, s + VOICE_OFFSET_SEC + speech + CAPTION_TAIL_SEC);
     cc.push(...easeCaptions(captionChunks(narr, s, narrEnd, measured?.[x.id]), Math.max(narrEnd, e - 0.05)));
+    const cut = list.map((sh) => r3(s + sh.at * k));
+    cut.push(e);
+    // B5: a code_swarm hero planned just short of its word time takes the gap from the next shot of its beat, only when
+    // that shot keeps its own minimum (timing only, recorded; the creative gate still checks SWARM_MIN_SEC)
     list.forEach((sh, j) => {
-      const s0 = r3(s + sh.at * k);
-      const e0 = j + 1 < list.length ? r3(s + list[j + 1]!.at * k) : e;
-      shots.push({ beatId: x.id, s: s0, e: e0, shot: sh, pal: 0, tr: '', smp: sh.type === 'voice_compare' ? beatSamples : [] });
+      if (j + 1 >= list.length || sh.type !== 'hero' || sh.hero?.id !== 'code_swarm') return;
+      const need = r3(SWARM_MIN_SEC - (cut[j + 1]! - cut[j]!));
+      const nx = list[j + 1]!;
+      const slack = cut[j + 2]! - cut[j + 1]! - (MIN_SHOT_SEC[nx.type] ?? DEFAULT_MIN_SHOT_SEC);
+      if (need > 0 && need <= slack + 1e-9) { shotRetimed.push({ beatId: x.id, shot: j, fromSec: cut[j + 1]!, toSec: r3(cut[j + 1]! + need) }); cut[j + 1] = r3(cut[j + 1]! + need); }
+    });
+    list.forEach((sh, j) => {
+      shots.push({ beatId: x.id, s: cut[j]!, e: cut[j + 1]!, shot: sh, pal: 0, tr: '', smp: sh.type === 'voice_compare' ? beatSamples : [] });
     });
   }
   const brand = opts.style?.brand ?? null;
@@ -335,6 +347,8 @@ export function compileShotScene(b: CreativeBundle, opts: { measuredVoiceSec?: R
   // ---- index.html ----
   const sz = b.safeZones;
   const top = Math.max(sz.topPx, 160);
+  // B4 review item 5: a disclosure stays on screen for the whole video whenever it has narration (the voice is always AI)
+  const aiTag = b.voice.lines.length > 0;
   // A7 P0-2: captions in the profile's caption band when there is one (VIDEO_01 put them at y ~1480, below the band)
   const band = opts.style?.captionBand ?? null;
   const capH = band ? Math.min(180, band.bottom - band.top) : 180;
@@ -342,7 +356,10 @@ export function compileShotScene(b: CreativeBundle, opts: { measuredVoiceSec?: R
   const stageTop = top + 110, stageH = capY - 30 - stageTop;
   const side = Math.max(sz.sidePx, 70);
   /** The tallest a screen_capture / image picture may be drawn (its width follows from its aspect ratio). */
-  const VW_MAX_H = Math.max(420, Math.min(860, stageH - 220));
+  const audience = opts.style?.audienceFirst === true;
+  const VW_MAX_H = audience ? Math.max(420, stageH - 40) : Math.max(420, Math.min(860, stageH - 220));
+  /** AUDIENCE_FIRST pictures may use the frame width minus a 40 px margin (not the text side margin). */
+  const PIC_SIDE = audience ? 40 : side;
   /** A7 01b QA: code_to_motion with its code panel AND a word under it (heading + 4 code lines + canvas + word fit the stage). */
   const HERO_CODE_TEXT_H = Math.max(270, Math.min(800, stageH - 180) - 350);
   // A7 step 6: with a caption band the stage is shorter. Shots keep full size and each is scaled down only when its own
@@ -461,6 +478,7 @@ export function compileShotScene(b: CreativeBundle, opts: { measuredVoiceSec?: R
   .badge { right:${side}px; top:${top - 4}px; padding:6px 18px; border-radius:20px; font-family:'Manrope',sans-serif; font-weight:800; font-size:28px; letter-spacing:0.06em; }
   #brand { left:${side}px; top:${top - 4}px; padding:6px 18px; border-radius:20px; background:rgba(11,11,12,0.78); font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:28px; letter-spacing:0.14em; color:${K.fg}; }
   #brand b { color:${K.acc}; }
+  #aitag { left:${side}px; top:${top + 52}px; z-index:50; padding:4px 14px; border-radius:16px; background:rgba(11,11,12,0.78); border:1px solid #8E8C86; font-family:'Manrope',sans-serif; font-weight:800; font-size:20px; letter-spacing:0.08em; color:#E6E4DD; }
   #capBg { left:60px; top:${capY}px; width:960px; height:${capH}px; border-radius:32px; ${K.capBg}; }
   #cap { left:90px; top:${capY}px; width:900px; height:${capH}px; display:flex; align-items:center; justify-content:center; text-align:center; font-family:'Manrope',sans-serif; font-weight:800; font-size:${K.capPx}px; line-height:1.18; color:${K.capFg};${K.capWrap} }
 </style>
@@ -469,6 +487,7 @@ export function compileShotScene(b: CreativeBundle, opts: { measuredVoiceSec?: R
 <div id="root" data-composition-id="main" data-duration="${total}" data-fps="30" data-width="1080" data-height="1920">
   <div id="shots" class="a" style="left:0;top:0;width:1080px;height:1920px;z-index:0"></div>
   <div id="brand" class="a">WORK <b>REWIRED</b></div>
+  ${aiTag ? '<div id="aitag" class="a">AI-ASSISTED</div>' : ''}
   <div id="illus" class="a badge" style="background:rgba(11,11,12,0.78);color:#E6E4DD;border:2px solid #8E8C86">Illustration</div>
   <div id="realb" class="a badge" style="background:${K.acc};color:${K.dark}">REAL OUTPUT</div>
   <div id="capBg" class="a"></div>
@@ -597,15 +616,15 @@ export function compileShotScene(b: CreativeBundle, opts: { measuredVoiceSec?: R
       x.mx.c.forEach(function (c) { var hc = mk('div', 'chd', c, gx); hc.style.background = pal.card; hc.style.color = pal.cardFg; });
       r.mr = x.mx.r.map(function (q) { var lab = mk('div', '', q[0], gx); return { lab: lab, cells: [q[1], q[2]].map(function (m) { var c = mk('div', 'cell', '', gx); c.appendChild(svg(m === 'yes' ? ICON.check : m === 'no' ? ICON.cross : 'M26 50 H74', 92, m === 'yes' ? pal.accent : m === 'no' ? '#FF3B30' : pal.sub, 11)); return c; }) }; });
     } else if (x.tp === 'code_view') {
-      var cv = mk('div', 'term', '', cam), cbar = mk('div', 'bar', '', cv); mk('i', '', '', cbar); mk('i', '', '', cbar); mk('i', '', '', cbar); mk('span', '', x.cd.name + ' · sha256 ' + x.cd.sha, cbar);
+      var cv = mk('div', 'term', '', cam), cbar = mk('div', 'bar', '', cv); mk('i', '', '', cbar); mk('i', '', '', cbar); mk('i', '', '', cbar); mk('span', '', x.cd.name${audience ? '' : " + ' · sha256 ' + x.cd.sha"}, cbar);
       r.cl = x.cd.l.map(function (l, j) { var ln = mk('div', 'cln', '', cv); ln.style.fontSize = x.cd.fs + 'px'; mk('span', 'no', String(j + 1), ln); mk('span', '', l, ln); return ln; });
       mk('div', 'foot', 'Real code from the hashed file, not a mock-up.', cv);
     } else if (x.tp === 'screen_capture' || x.tp === 'image') {
       var fr = mk('div', x.md.cap ? 'term shotimg' : 'shotimg', '', cam);
-      if (x.md.cap) { var ib = mk('div', 'bar', '', fr); mk('i', '', '', ib); mk('i', '', '', ib); mk('i', '', '', ib); mk('span', '', 'sha256 ' + x.md.sha, ib); }
+      if (x.md.cap) { var ib = mk('div', 'bar', '', fr); mk('i', '', '', ib); mk('i', '', '', ib); mk('i', '', '', ib); ${audience ? '' : "mk('span', '', 'sha256 ' + x.md.sha, ib); "}}
       var vw = mk('div', 'vw', '', fr), im = $(x.md.id); if (im.parentNode && im.parentNode.id !== 'media') im = im.cloneNode(false); vw.appendChild(im);
       // the whole picture at its own aspect ratio (never cropped to the frame); a narrow picture is centred in a frame wide enough for its title bar
-      var ar = x.md.ph / x.md.pw, pH = Math.min(${VW_MAX_H}, ${1080 - 2 * side - 4} * ar), pW = pH / ar, fW = Math.max(pW, x.md.cap ? 560 : 0);
+      var ar = x.md.ph / x.md.pw, pH = Math.min(${VW_MAX_H}, ${1080 - 2 * PIC_SIDE - 4} * ar), pW = pH / ar, fW = Math.max(pW, x.md.cap ? 560 : 0);
       fr.style.width = Math.round(fW + (x.md.cap ? 4 : 0)) + 'px'; vw.style.height = Math.round(pH) + 'px';
       im.style.left = Math.round((fW - pW) / 2) + 'px'; im.style.width = Math.round(pW) + 'px'; im.style.height = Math.round(pH) + 'px';
       im.style.transformOrigin = '0 0'; r.img = im;
@@ -748,7 +767,7 @@ export function compileShotScene(b: CreativeBundle, opts: { measuredVoiceSec?: R
       beats: b.beats.map((x, i) => ({ id: x.id, startSec: times[i]!.s, endSec: times[i]!.e, template: x.shots ? 'shots' : (x.layout?.template ?? 'card'), illustration: (x.shots ?? []).some((s) => s.illustration && !REAL_TYPES.has(s.type)) })),
       voiceLines: voiceLines.map(({ beatId, t }) => ({ beatId, t })),
       fitIssues,
-      timing: { source: measured ? 'MEASURED_TTS' : 'PLANNED', retimed },
+      timing: { source: measured ? 'MEASURED_TTS' : 'PLANNED', retimed, ...(shotRetimed.length ? { shotRetimed } : {}) },
       filesSha256,
       shots: shotLineage,
       captions: cc,

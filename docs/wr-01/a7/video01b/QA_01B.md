@@ -396,7 +396,7 @@ Also: 22-33 s is still mostly text cards, and the payoff repeats the hook.
 ### Status
 - B4 is the best benchmark so far: TECHNICAL PASS, with HUMAN_PLAYBACK pending with the owner.
 - It is **not a public release candidate** until items 1 and 2 are fixed, and those need new script text.
-- Per the owner directive, no B5 round is opened just for this. Items 3-5 and the pack rules (heading time, a spoken disclosure) are recorded for the next video.
+- Per the owner directive, no B5 round is opened just for this (superseded 2026-12-10: the owner then approved one B5 call for the private upload test, `video01b/QA_01B.md` §13). Items 3-5 and the pack rules (heading time, a spoken disclosure) are recorded for the next video.
 
 ## 12. Owner decision on B4 V7 (2026-12-09, after the ChatGPT independent review)
 
@@ -415,7 +415,7 @@ Creative scores:
 - TECHNICAL_BENCHMARK = ACCEPTED: B4 is the best technical benchmark.
 - CREATIVE_QA = NEEDS_IMPROVEMENT.
 - PUBLIC_RELEASE_READY = NO.
-- No B5 model call. No upload of B4.
+- No B5 model call (superseded 2026-12-10: the owner then approved one B5 call for the private upload test, `video01b/QA_01B.md` §13). No upload of B4.
 - Benchmark 01 is not optimised further.
 
 **Improvements recorded:**
@@ -427,3 +427,64 @@ Creative scores:
 - progress on native scene authoring.
 
 **What happens next:** The reviewer findings stand. The 10 remaining issues go into the reusable production standards: the director pack `standards.md`, plus checks in code where a check can be honest. See CAPABILITY_MATRIX and the A7 acceptance matrix.
+
+## 13. B5 (2026-12-10): one owner-approved call for the private upload test
+
+**Owner approval (chat, 2026-12-10):** "Allow 1 call", for the video of the private upload test before Saturday.
+
+**Brief** `request-video01b5.json` (slot `a7-01-w3-s01`, plan v2), built from r4 with the fixes the B4 reviews asked for:
+- the AI disclosure is spoken; "No AI model draws the frames" replaces the unscoped render claim;
+- 226.8 s only beside its context (a separate 30.9 s test Short);
+- "about 55 more lines draw it" under the five lines;
+- a large follow CTA held to the last frame; the payoff must not repeat the hook; 34-40 s, 6 beats;
+- `a-change5`: the before/after re-captured with labels at 36 px and the code line at 30 px (were 22/26 px), sha256 `49cb5ebe…27ae`, receipt `rc-01b5-change` (capture tool status UNKNOWN, so the owner attests it).
+
+**Code (no new call):** shot scenes with narration keep an on-screen `AI-ASSISTED` tag under the wordmark for the whole video (`scene-shots.ts`; test in `p1-primitives.test.ts`; mutant M458 KILLED).
+
+| Item | Value |
+|---|---|
+| Request | `a7-01-video01b5` |
+| Input | sha256 `189179e88db6c9af7a5cf04d220ba4b3779b50d61c4b2ea2d12d90012360dce6`, 23,947 chars |
+| Approved digest | `4025abb9934d80a67e3dafa14f51ce6c511819afbf80c26dffb13db1d4ad7d1e` (claude-sonnet-5-5) |
+| Call | OK, 67.2 s, 9,633 output tokens, list price $0.16 (Team plan), one receipt |
+| Script | 38.5 s, 6 beats; wording gate: no problems; every code line on screen exists in `heroes.js` |
+
+Voice lines:
+1. "No AI model drew these frames. Claude drafted the script, and the voice is synthetic."
+2. "Five lines set it up. About 55 more reviewed lines draw it."
+3. "Change one number, q 3 to q 5, and the knot changes."
+4. "A 30.9 second test Short took 226.8 seconds to render here."
+5. "The catch: a person writes and reviews the code. It draws shapes and text, not photoreal footage."
+6. "Follow Work Rewired for more honest tests."
+
+STORYBOARD waited for the owner's receipt `rc-01b5-change` (correct: the agent never clears its own capture).
+
+### 13.1 Render (2026-12-10, no new model call; agent receipts stayed at 7)
+
+- Owner added receipt `rc-01b5-change` (CLEARED, OWNER_ATTESTATION).
+- `production retry` then stopped at the creative gate: `swarm_word_time` 3.5 s < 3.6 s. **Cause was ours:** the pack note `hero-code_swarm.md` told the model "3.5 s or more" while the gate needs 3.6 s; the model followed the pack. Fixes:
+  - the pack note now says 3.6 s (pin updated; word cap kept);
+  - the shot compiler moves the boundary after a code_swarm hero later, only when the next shot of the beat keeps its own minimum, and records it in `lineage.timing.shotRetimed` (B5: b1 3.5 → 3.6 s). The gate threshold is unchanged. Test in `p1-primitives.test.ts`; mutants M459 and M460 KILLED.
+- Second retry: every stage SUCCEEDED. Creative gate PASS. TECH_QA PASS, no findings (-14.0 LUFS, -1.3 dBTP). CONTENT_QA: HUMAN_PLAYBACK_REQUIRED. Rights pending: none.
+
+| Master | Value |
+|---|---|
+| File | `.tmp\a7-data\artifacts\wr01\work-rewired\_production\a7-01-video01b5\render\attempt-1-prun-knq8bagmeme6\out\master.mp4` |
+| sha256 | `478ac075892ad362787117b48077ca6dd594993685ef30e2bc061f522a59abcd` |
+| Artifact id | `art-wo2flfltia4n` |
+| Format | 1080x1920, 30 fps, 37.0 s, 15,711,685 bytes |
+
+### 13.2 Independent review (fresh subagent, read-only)
+
+TECHNICAL PASS (minor). HONESTY: needs fixes for public; acceptable for a private test. CREATIVE_QUALITY 6/10. PRIVATE_UPLOAD_TEST_OK: yes, after the owner settles item 2. PUBLIC_RELEASE_READY: **no**.
+
+Main problems (timestamps in the master):
+1. 19.2-23.6 s: the caption "A 30.9 second test Short took 226.8" leaves the unit to the next caption (number without unit, forbidden by the brief).
+2. **26.9-29.5 s: the narration says "a person writes and reviews the code". That is not true: the agent (Claude Code) wrote `heroes.js`.** The error is in the brief fact `f-limits`, which the agent wrote; the script model only repeated it. B5 must never be made public with this line.
+3. 26-29.5 s: the "Reviewed by a person" code card shows `code_to_motion` lines, not code that draws this knot.
+4. 3.6-7 s: the heading "Frame at 0.5 s" is still a frame position written like a time.
+5. Others: before/after 68% width and only 3 s; 16-29.5 s are cards in a row (slide-deck feel); counters animate under a heading that already shows the value; the end reuses the hook's particle device with no payoff line; small sha/source text; wipe transitions overlap text for 2-3 frames.
+
+B4 findings: fixed: unscoped "no AI", spoken disclosure, 226.8 s context, AI tag for the whole video, large CTA. Partly fixed: frame-time heading, label size, payoff. Not fixed: before/after width, counter fade, card run.
+
+**Disposition (agent):** B5 is fit only as a PRIVATE pipeline test (one private upload, never public). Public release: NO. HUMAN_PLAYBACK is the owner's.

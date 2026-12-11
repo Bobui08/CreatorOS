@@ -1,0 +1,8 @@
+{
+  "resumedFrom": "attempt-2-prun-jghi3prbzlgf",
+  "digest": "43ffcfd7f6d6a2664548057b22527246de0da3125f228f6ea612ef5683a17e0f",
+  "priorOutcome": "TIMEOUT",
+  "priorSubtype": null,
+  "voiceMatched": 9,
+  "note": "checkpoint of an approved session that ran out of time or turns; no new model call"
+}

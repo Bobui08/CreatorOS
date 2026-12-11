@@ -1,0 +1,12 @@
+{
+  "receiptId": "rc-08-code",
+  "kind": "DEMO_CAPTURE",
+  "source": "Local capture on this PC of the guardrail source lines page (code-v3.html), captured 2026-12-10",
+  "license": "WR original (WR source code and its own test output rendered in a local browser; no third-party content)",
+  "licenseUrl": null,
+  "attribution": "",
+  "restrictions": "Still frame of a local run; shown as recorded",
+  "fileSha256": "fe0c4586eac0eba406e964de491e1b47af5533bbeaca7c932d8669ea87e9f4f2",
+  "verifiedBy": "OWNER_ATTESTATION",
+  "status": "CLEARED"
+}

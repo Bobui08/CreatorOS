@@ -1,0 +1,37 @@
+{
+  "version": "wr.authoring/1",
+  "digest": "03a81a0256879e1125c3fb7594855f8002cf01deb4ec27eec3e31b920292ad43",
+  "model": "claude-opus-5-5",
+  "effort": "max",
+  "taskSha256": "85c43fd96930f8ddc78db41ec3f4f165985afb497ca560d67afa344c39fe2478",
+  "approval": {
+    "digest": "03a81a0256879e1125c3fb7594855f8002cf01deb4ec27eec3e31b920292ad43",
+    "approvedBy": "owner",
+    "approvedAt": "2026-12-11T07:56:41.274Z",
+    "note": "Owner approval 2026-12-11 in chat: 'Approve 03a81a02' for authoring 03a81a02...ad43 (90 min, 200 turns, prior v4-prior), retry after the 5-hour usage limit; EXTRA_COST=0"
+  },
+  "outcome": "OK",
+  "reason": null,
+  "exitCode": 0,
+  "durationMs": 4256790,
+  "numTurns": 213,
+  "subtype": "success",
+  "usage": {
+    "inputTokens": 150,
+    "outputTokens": 297162,
+    "cacheReadTokens": 30916780,
+    "cacheCreationTokens": 654833,
+    "listPriceUsd": 17.36586
+  },
+  "toolUses": {
+    "Read": 98,
+    "Glob": 2,
+    "Write": 5,
+    "Edit": 88,
+    "mcp__wr__check_page": 5,
+    "mcp__wr__render_preview": 14
+  },
+  "permissionDenials": 0,
+  "workspace": "C:\\Users\\quock\\AppData\\Local\\Temp\\wr-author\\ws-St8lOT",
+  "workspaceFiles": 185
+}

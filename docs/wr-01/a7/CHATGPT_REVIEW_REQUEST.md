@@ -19,7 +19,7 @@ Please review **WR-01.A7 Unified Final Execution** from this package. Judge the 
   - TECHNICAL_BENCHMARK = ACCEPTED;
   - CREATIVE_QA = NEEDS_IMPROVEMENT;
   - PUBLIC_RELEASE_READY = NO.
-- No B5 model call, no B4 upload, and no further optimisation of Benchmark 01.
+- No B4 upload, and no further optimisation of Benchmark 01. No B5 model call at the B4 decision (superseded 2026-12-10: the owner then approved one B5 call for the private upload test, `video01b/QA_01B.md` §13).
 - The 10 reviewer findings on B4 became production standards (`PRODUCTION_STANDARDS_A7.md`).
 
 ## Please answer

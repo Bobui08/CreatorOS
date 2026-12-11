@@ -335,6 +335,22 @@ export function creativeGate(i: { bundle: CreativeBundle; lineage: CompiledScene
   const hard: CreativeCheck[] = [];
   const H = (id: string, ok: boolean | null, value: number | string | null, limit: string, detail = '') => hard.push({ id, status: ok === null ? 'NOT_MEASURED' : ok ? 'PASS' : 'FAIL', value, limit, detail });
   const fromQa = (id: string, detail = '') => { const c = by.get(id); if (c) hard.push({ ...c, status: c.status === 'WARN' ? 'FAIL' : c.status, detail: [c.detail, detail].filter(Boolean).join('; ') }); };
+  // A7 Professional Mode: the frames are a native composition, so the shot-plan rules (cards, type runs, words per shot,
+  // hero timing) do not describe them. Its own checks (safety, numbers, proof, SFX) are hard; wording and captions stay.
+  if (lineage.native) {
+    for (const c of lineage.native.checks) H(c.id, c.status === 'PASS', c.value, c.limit, c.detail);
+    const wpn = wordingProblems(b);
+    H('honest_wording', wpn.length === 0, wpn.length, 'no heading with a bare time; every "no AI" says it covers the frames', wpn.join('; '));
+    if (i.timing === 'MEASURED') { fromQa('caption_cps'); fromQa('caption_min_display'); }
+    else H('caption_readability', null, null, 'checked on the measured scene', 'timing not measured yet');
+    const ids = new Set(hard.map((c) => c.id));
+    const notes = q.checks.filter((c) => !ids.has(c.id) && c.id.startsWith('caption_') && i.timing === 'MEASURED').map((c) => ({ ...c, status: c.status === 'FAIL' ? ('WARN' as const) : c.status }));
+    const bad = hard.some((c) => c.status === 'FAIL');
+    return {
+      version: CREATIVE_GATE_VERSION, kind: 'PRE_RENDER_CREATIVE_GATE', timing: i.timing, verdict: bad ? 'FAIL' : notes.some((c) => c.status === 'WARN') ? 'PASS_WITH_NOTES' : 'PASS', limits: G, hard, guidelines: notes,
+      note: 'Automated pre-render gate (Professional Mode: native composition). A PASS is not creative approval: the independent review and the owner playback decide.',
+    };
+  }
   // 1. an agent video is built from shots: one text card per beat is the V1 slideshow the owner rejected
   const v2 = !!lineage.shots?.length;
   H('shots_present', v2, v2 ? lineage.shots!.length : 0, 'the scene is compiled from shots (no one-card-per-beat slideshow)');
@@ -429,7 +445,61 @@ export interface ReviewEvidence {
   sceneChanges: number[] | null;
   frames: Array<{ t: number; ymin: number | null; ymax: number | null; yavg: number | null }>;
   contactSheet: { file: string; sha256: string; times: Array<{ t: number; why: string }> } | null;
+  /** A7 CR-08: coarse gray frames of the master (LAYOUT_GRID), row-major, one Uint8Array per frame */
+  layout?: { fps: number; w: number; h: number; frames: Uint8Array[] } | null;
   error: string | null;
+}
+
+/**
+ * A7 CR-08 visual diversity, measured on the rendered master. TECH_QA PASS says nothing about whether every beat looks
+ * the same; these guidelines catch the A7 failure modes (the same label + object + caption layout beat after beat, one
+ * subject scale, an empty lower frame) from a coarse layout signature. They can only WARN: a varied video still needs
+ * the reviewer's judgement (purpose, real assets, progression) and the owner's playback.
+ */
+export const LAYOUT_GRID = { fps: 2, w: 18, h: 32 } as const;
+export const DIVERSITY_LIMITS = { inkDelta: 22, sameLayoutIoU: 0.72, maxSameLayoutRun: 2, minDistinctLayouts: 4, lowerFromRow: 16, maxLowerEmptyShare: 0.5, lowerEmptyInk: 0.12 } as const;
+/** The cells of a frame that differ from its median (what the eye reads as content, not the background). */
+export function inkMask(g: Uint8Array): Uint8Array {
+  const sorted = [...g].sort((a, b) => a - b);
+  const med = sorted[Math.floor(sorted.length / 2)]!;
+  return Uint8Array.from(g, (v) => (Math.abs(v - med) > DIVERSITY_LIMITS.inkDelta ? 1 : 0));
+}
+const iou = (a: Uint8Array, b: Uint8Array) => {
+  let i = 0, u = 0;
+  for (let k = 0; k < a.length; k++) { if (a[k] || b[k]) u++; if (a[k] && b[k]) i++; }
+  return u ? i / u : 1;
+};
+export function visualDiversity(layout: NonNullable<ReviewEvidence['layout']>, beats: ReadonlyArray<{ id: string; s: number; e: number }>): CreativeCheck[] {
+  const D = DIVERSITY_LIMITS;
+  const at = (t: number) => layout.frames[Math.min(layout.frames.length - 1, Math.max(0, Math.round(t * layout.fps)))];
+  const reps = beats.map((b) => ({ id: b.id, m: at((b.s + b.e) / 2) })).filter((x): x is { id: string; m: Uint8Array } => !!x.m).map((x) => ({ id: x.id, m: inkMask(x.m) }));
+  const out: CreativeCheck[] = [];
+  if (reps.length < 2) return [{ id: 'visual_diversity', status: 'NOT_MEASURED', value: null, limit: 'two or more beats with frames', detail: 'too few frames' }];
+  // the same composition beat after beat
+  let run = 1, worst = 1, worstAt = reps[0]!.id;
+  for (let k = 1; k < reps.length; k++) {
+    run = iou(reps[k]!.m, reps[k - 1]!.m) >= D.sameLayoutIoU ? run + 1 : 1;
+    if (run > worst) { worst = run; worstAt = reps[k - run + 1]!.id; }
+  }
+  out.push({ id: 'layout_repeat_run', status: worst > D.maxSameLayoutRun ? 'WARN' : 'PASS', value: worst, limit: `<= ${D.maxSameLayoutRun} beats in a row with the same layout (IoU >= ${D.sameLayoutIoU})`, detail: worst > D.maxSameLayoutRun ? `${worst} beats from ${worstAt} share one layout` : '' });
+  // how many different compositions the video has (greedy clusters)
+  const clusters: Uint8Array[] = [];
+  for (const r of reps) if (!clusters.some((c) => iou(c, r.m) >= D.sameLayoutIoU)) clusters.push(r.m);
+  const want = Math.min(D.minDistinctLayouts, reps.length);
+  out.push({ id: 'distinct_layouts', status: clusters.length < want ? 'WARN' : 'PASS', value: clusters.length, limit: `>= ${want} distinct layouts across ${reps.length} beats`, detail: '' });
+  // the lower frame left empty (content crammed into the upper half); a caption band alone (about 10 % of the lower
+  // half) does not count as using it
+  const lowerEmpty = layout.frames.filter((g) => {
+    const m = inkMask(g);
+    let ink = 0;
+    for (let y = D.lowerFromRow; y < layout.h; y++) for (let x = 0; x < layout.w; x++) ink += m[y * layout.w + x]!;
+    return ink / ((layout.h - D.lowerFromRow) * layout.w) < D.lowerEmptyInk;
+  }).length / Math.max(1, layout.frames.length);
+  out.push({ id: 'lower_frame_used', status: lowerEmpty > D.maxLowerEmptyShare ? 'WARN' : 'PASS', value: r2(lowerEmpty), limit: `<= ${D.maxLowerEmptyShare} of frames with an empty lower half`, detail: '' });
+  // subject scale: share of the frame the content covers, in three classes
+  const cls = new Set(reps.map((r) => { const s = r.m.reduce((a, v) => a + v, 0) / r.m.length; return s < 0.2 ? 'small' : s < 0.5 ? 'medium' : 'large'; }));
+  out.push({ id: 'scale_variety', status: cls.size < 2 ? 'WARN' : 'PASS', value: cls.size, limit: '>= 2 subject scales (small / medium / large share of the frame)', detail: [...cls].join(', ') });
+  return out;
 }
 export interface PostRenderCreativeReport {
   version: typeof POST_RENDER_QA_VERSION;
@@ -473,6 +543,9 @@ export function postRenderCreativeQa(i: { bundle: CreativeBundle; lineage: Compi
       const share = cuts.length ? seen.length / cuts.length : 1;
       guidelines.push({ id: 'planned_cuts_visible', status: share >= P.minVisibleCutShare ? 'PASS' : 'WARN', value: r2(share), limit: `>= ${P.minVisibleCutShare} of planned cuts show a pixel scene change`, detail: `${seen.length}/${cuts.length}; a brand canvas with similar layouts can hide cuts from the detector` });
     } else guidelines.push({ id: 'pixel_scene_gap', status: 'NOT_MEASURED', value: null, limit: `<= ${CREATIVE_LIMITS_V1.maxPixelGapSec} s`, detail: 'no scene detection' });
+    // A7 CR-08: composition variety on the rendered frames (guidelines: a WARN asks the reviewer to look, never passes)
+    if (r.layout?.frames.length) guidelines.push(...visualDiversity(r.layout, i.lineage.beats.map((b) => ({ id: b.id, s: b.startSec, e: b.endSec }))));
+    else guidelines.push({ id: 'visual_diversity', status: 'NOT_MEASURED', value: null, limit: 'layout strip of the master', detail: 'the engine gave no layout strip' });
   }
   const failed = hard.some((c) => c.status === 'FAIL');
   const measured = !!r && !r.error;
@@ -564,6 +637,7 @@ export const VISUAL_STORYTELLING_RUBRIC = [
   { id: 'readability', question: 'Is every on-screen text readable in the time it is shown, captions included?' },
   { id: 'audio_story', question: 'Do the voice, music and effects support the story (samples audible, no clutter)?' },
   { id: 'payoff_cta', question: 'Does the ending pay off the hook and give one clear next step?' },
+  { id: 'composition_variety', question: 'Do scale, framing and composition change with the story (not one template), with purposeful motion and real assets?' },
 ] as const;
 export function visualStorytellingTemplate() {
   return { kind: 'VISUAL_STORYTELLING_QA' as const, status: 'REVIEWER_ASSESSMENT_REQUIRED' as const, reviewer: null as string | null, basis: 'contact sheet + full playback', items: VISUAL_STORYTELLING_RUBRIC.map((r) => ({ ...r, rating: null as null | 1 | 2 | 3 | 4 | 5, note: '' })) };

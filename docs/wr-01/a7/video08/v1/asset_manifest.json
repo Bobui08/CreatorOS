@@ -1,0 +1,62 @@
+{
+  "schema": "wr.asset-manifest/1",
+  "artefacts": [
+    {
+      "artefactId": "a-code",
+      "artefactKind": "DEMO_CAPTURE",
+      "use": "capture",
+      "sha256": "fe0c4586eac0eba406e964de491e1b47af5533bbeaca7c932d8669ea87e9f4f2",
+      "bytes": 139727,
+      "sceneFile": "assets/media-fe0c4586eac0eba4.png",
+      "source": "local page built by docs/wr-01/a7/video08/proof-page.mjs from the repo files, captured 2026-12-10",
+      "receiptId": "rc-08-code",
+      "receiptKind": "DEMO_CAPTURE",
+      "rightsStatus": "CLEARED",
+      "license": "WR original (WR source code and its own test output rendered in a local browser; no third-party content)",
+      "attribution": "",
+      "shots": [
+        {
+          "beatId": "b3-budget",
+          "shot": 1,
+          "type": "screen_capture"
+        },
+        {
+          "beatId": "b4-failover",
+          "shot": 2,
+          "type": "screen_capture"
+        },
+        {
+          "beatId": "b6-approval",
+          "shot": 2,
+          "type": "screen_capture"
+        }
+      ]
+    },
+    {
+      "artefactId": "a-tests",
+      "artefactKind": "DEMO_CAPTURE",
+      "use": "capture",
+      "sha256": "61769c5dd1b7f46e4ffda3ebcaaa3970c8e4f70b96733d169138f9f2e68e138f",
+      "bytes": 188610,
+      "sceneFile": "assets/media-61769c5dd1b7f46e.png",
+      "source": "local page built by docs/wr-01/a7/video08/proof-page.mjs from the vitest log (sha256 ada23684850a9245), captured 2026-12-10",
+      "receiptId": "rc-08-tests",
+      "receiptKind": "DEMO_CAPTURE",
+      "rightsStatus": "CLEARED",
+      "license": "WR original (WR source code and its own test output rendered in a local browser; no third-party content)",
+      "attribution": "",
+      "shots": [
+        {
+          "beatId": "b5-timer",
+          "shot": 2,
+          "type": "screen_capture"
+        },
+        {
+          "beatId": "b7-tests",
+          "shot": 1,
+          "type": "screen_capture"
+        }
+      ]
+    }
+  ]
+}

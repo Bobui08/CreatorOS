@@ -1,0 +1,143 @@
+{
+ "schemaVersion": "wr.production-request/1",
+ "requestId": "a7-13-v08d",
+ "channelId": "work-rewired",
+ "mode": "PLANNER",
+ "planRef": {
+  "planId": "a7-plan",
+  "version": 2,
+  "slotId": "a7-13-w3-s19",
+  "authorizationId": "auth-8mwfrxdynzcq"
+ },
+ "contentKey": "work-rewired:a7-13-w3-s19",
+ "claimIds": [
+  "f-three",
+  "f-budget",
+  "f-failover",
+  "f-timeout",
+  "f-approval",
+  "f-tests",
+  "f-fixture"
+ ],
+ "language": "en-US",
+ "format": {
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "targetSec": [
+   30,
+   60
+  ]
+ },
+ "brandStyle": "Work Rewired: carbon black, electric lime accent, off-white text; clear, practical, no hype",
+ "receipts": {
+  "rights": [
+   "rr-voice-kokoro",
+   "rr-music-lumreels",
+   "rr-sfx-lumreels",
+   "rr-font-ofl",
+   "rr-engine-lumreels"
+  ]
+ },
+ "budget": {
+  "maxModelCalls": 0,
+  "maxRenderMin": 30,
+  "maxDiskMB": 1200
+ },
+ "enginePin": {
+  "name": "lumreels",
+  "head": "355da7331bab9d9f02ae70cec415de9a3de0766d",
+  "version": "0.1.0"
+ },
+ "quality": "looks",
+ "brief": {
+  "topic": "For US freelancers who run AI agents: why an agent can loop on a failing step, and 3 hard limits that stop it, shown on real WR-01 guardrail code and its passing tests (replies are fixtures). 40-55 s, max 120 spoken words. End: ask which limit their agent is missing.",
+  "title": "How I Stop My AI Agents From Looping: 3 Hard Limits",
+  "hookConcept": "Frame 0: a red retry loop spinning (an illustration, no counts or codes). By 1.2 s a lime clamp locks it and a large STOPPED lands. Then the real code and passing tests prove each limit, in short zooms. Payoff: the locked loop returns with the 3 limits as a checklist.",
+  "formatId": "B",
+  "mode": "AUDIENCE_FIRST",
+  "facts": [
+   {
+    "id": "f-three",
+    "text": "The WR-01 agent code (Node.js) has 3 hard limits on its model calls: a call budget per exact input, a hard time limit on every Claude CLI call, and single-use owner approval for every live call, with no automatic retry.",
+    "source": "packages/service/src/production-service.ts sha256 85497905d34e; packages/production/src/agent-claude-cli.ts c66dd793a38e; packages/production/src/proc.ts 1f7188e8cb17",
+    "retrievedAt": "2026-12-10"
+   },
+   {
+    "id": "f-budget",
+    "text": "Limit 1, the call budget: for each exact agent input, at most 1 call plus 1 repair may produce an answer (AGENT_BUDGET = { maxCallsPerDigest: 1, maxRepairs: 1 }); then it stops. A live model call gets no automatic repair at all.",
+    "source": "packages/service/src/production-service.ts sha256 85497905d34e lines 93 and 1616",
+    "retrievedAt": "2026-12-10"
+   },
+   {
+    "id": "f-failover",
+    "text": "A provider that hits a quota or temporary error is never retried for that input: the code skips it and moves on to the next provider (failedOver). A failing provider cannot loop.",
+    "source": "packages/service/src/production-service.ts sha256 85497905d34e lines 1629 and 1658",
+    "retrievedAt": "2026-12-10"
+   },
+   {
+    "id": "f-timeout",
+    "text": "Limit 2, the time limit: every Claude CLI call runs under a hard wall-clock timer, 180 seconds by default; when it runs out the code sets timedOut = true and kills the whole process tree.",
+    "source": "packages/production/src/proc.ts lines 84-87 sha256 1f7188e8cb17; packages/production/src/agent-claude-cli.ts line 33 (defaultTimeoutMs: 180_000)",
+    "retrievedAt": "2026-12-10"
+   },
+   {
+    "id": "f-approval",
+    "text": "Limit 3, single-use approval: a live call needs the owner's approval of its exact input; a used approval is refused ('approval is single-use and was already consumed') and the process never starts.",
+    "source": "packages/production/src/agent-claude-cli.ts line 154 sha256 c66dd793a38e",
+    "retrievedAt": "2026-12-10"
+   },
+   {
+    "id": "f-tests",
+    "text": "These limits ran in the project's own tests on this PC: Test Files 3 passed (3); Tests 5 passed, 31 skipped by the name filter (36).",
+    "source": "vitest verbose log .tmp/a7-q/proof/guardrail-tests-v2.log sha256 ada23684850a9245; capture a-tests 61769c5d",
+    "retrievedAt": "2026-12-10"
+   },
+   {
+    "id": "f-fixture",
+    "text": "The model replies in these tests are fixtures (scripted answers), not live model runs; the video shows the guardrail behaviour only.",
+    "source": "tests/integration/production.test.ts, tests/integration/planner.test.ts, packages/production/test/agent-claude-cli.test.ts (FIXTURE providers)",
+    "retrievedAt": "2026-12-10"
+   }
+  ],
+  "forbidden": [
+   "any statistic about how often AI agents loop in general",
+   "a live model run (the test replies are fixtures)",
+   "any agent framework or product name other than Claude CLI",
+   "this makes agents safe or bug-free",
+   "any price, cost, savings or time-saved claim",
+   "render receipts, hashes or file sizes on screen",
+   "code typed on screen that is not in the proof pictures",
+   "one shot type three times running",
+   "the payoff repeating the hook",
+   "follow for more",
+   "a retry count or status code (the retry loop is an illustration)",
+   "'2 calls max' or any total call count (failover is a separate call)",
+   "'on every model call'",
+   "count-ups showing numbers not in the facts",
+   "crops that cut a highlighted line or push text under the captions"
+  ],
+  "artefacts": [
+   {
+    "id": "a-tests",
+    "kind": "DEMO_CAPTURE",
+    "description": "Real vitest run on this PC: five guardrail tests passing (fixture replies), summary 'Test Files 3 passed (3) / Tests 5 passed | 31 skipped (36)'. Show it phone-readable; zoom on the timeout test and the summary.",
+    "source": "local page built by docs/wr-01/a7/video08/proof-page.mjs from the vitest log (sha256 ada23684850a9245), captured 2026-12-10",
+    "sha256": "61769c5dd1b7f46e4ffda3ebcaaa3970c8e4f70b96733d169138f9f2e68e138f",
+    "receiptId": "rc-08-tests",
+    "required": true
+   },
+   {
+    "id": "a-code",
+    "kind": "DEMO_CAPTURE",
+    "description": "Exact guardrail source lines with file names and line numbers: AGENT_BUDGET (1 call + 1 repair), the provider skip (failedOver), the single-use approval check, the timer that kills the process. Keep each highlighted line whole and phone-readable.",
+    "source": "local page built by docs/wr-01/a7/video08/proof-page.mjs from the repo files, captured 2026-12-10",
+    "sha256": "87b1ddd12e976fbe460b6ced2dca7356cf71c2fcb69b69aec5f0587c0011cd33",
+    "receiptId": "rc-08-code-v2",
+    "required": true
+   }
+  ],
+  "production": "PROFESSIONAL"
+ }
+}

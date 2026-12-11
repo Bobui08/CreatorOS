@@ -16,6 +16,27 @@ export const CREATIVE_BUNDLE_SCHEMA = 'wr.creative-bundle/1' as const;
 /** Caps for creative input/output (contract: 24k chars in / 24k out). */
 export const CREATIVE_LIMITS = { maxInputChars: 24_000, maxOutputChars: 24_000, minSec: 30, maxSec: 60, beatEpsilon: 1e-6 } as const;
 
+// ---------------- WR-01.A7 Professional Mode: a native LumReels composition ----------------
+/** Caps for a native composition (the page an agent writes under the LumReels AUTHORING contract). */
+export const COMPOSITION_LIMITS = { maxHtmlChars: 64_000, minHtmlChars: 400, maxSfx: 40 } as const;
+/** A PROFESSIONAL agent answer is the bundle (<= maxOutputChars) plus its composition. */
+export const PROFESSIONAL_OUTPUT_CHARS = CREATIVE_LIMITS.maxOutputChars + COMPOSITION_LIMITS.maxHtmlChars + 8_000;
+/** The LumReels synthesized SFX names (engine/AUTHORING.md); no downloaded sound is ever used. */
+export const NATIVE_SFX = ['whoosh', 'swoosh', 'swipe', 'pop', 'bubble', 'water-drop', 'click', 'tick', 'typing', 'ding', 'chime', 'coin', 'notification', 'success', 'error', 'riser', 'impact', 'boom', 'thud', 'punch', 'stamp', 'glitch', 'sparkle', 'paper', 'page-flip', 'heartbeat', 'camera-shutter', 'zap', 'braam', 'hiss', 'beep'] as const;
+/**
+ * Professional Mode (A7): the agent designs the frames as one self-contained LumReels page (HTML/CSS/SVG/GSAP/Three core)
+ * instead of picking compiler shots. WR still owns the voice (measured), captions, brand, AI tag, facts and rights: it
+ * injects them around the page (`window.WR`) and checks the page before any TTS. SFX are tied to beats, not seconds,
+ * so they follow the measured voice.
+ */
+export const CompositionSchema = z
+  .object({
+    html: z.string().min(COMPOSITION_LIMITS.minHtmlChars).max(COMPOSITION_LIMITS.maxHtmlChars),
+    sfx: z.array(z.object({ beatId: Id, at: z.number().min(0).max(30), name: z.enum(NATIVE_SFX), gain: z.number().min(-30).max(-6).optional() }).strict()).max(COMPOSITION_LIMITS.maxSfx),
+  })
+  .strict();
+export type Composition = z.infer<typeof CompositionSchema>;
+
 export const ASSET_KINDS = ['VOICE', 'MUSIC', 'SFX', 'FONT', 'IMAGE', 'FOOTAGE', 'DEMO_CAPTURE', 'CODE_ENGINE'] as const;
 
 /**
@@ -189,11 +210,16 @@ export const CreativeBundleSchema = z
     direction: z.object({ story: Text(300), hook: Text(300), visual: Text(300), motion: Text(300), camera: Text(300), proof: Text(300), voice: Text(300), captions: Text(300), musicSfx: Text(300), payoff: Text(300) }).strict().optional(),
     /** A6 V2: real recorded voice samples (DEMO_CAPTURE outputs) played in order inside a voice_compare beat. */
     voiceSamples: z.array(z.object({ outputId: Id, beatId: Id }).strict()).max(3).optional(),
+    /** A7 Professional Mode: the native page that draws the frames (its own cap; the beats and words stay under maxOutputChars). */
+    composition: CompositionSchema.optional(),
   })
   .strict()
   .superRefine((b, ctx) => {
     for (const m of bundleIssues(b)) ctx.addIssue({ code: 'custom', message: m });
-    if (canonicalJson(b).length > CREATIVE_LIMITS.maxOutputChars) ctx.addIssue({ code: 'custom', message: `bundle exceeds ${CREATIVE_LIMITS.maxOutputChars} chars` });
+    const { composition, ...plan } = b;
+    if (canonicalJson(plan).length > CREATIVE_LIMITS.maxOutputChars) ctx.addIssue({ code: 'custom', message: `bundle exceeds ${CREATIVE_LIMITS.maxOutputChars} chars` });
+    const ids = new Set(b.beats.map((x) => x.id));
+    for (const s of composition?.sfx ?? []) if (!ids.has(s.beatId)) ctx.addIssue({ code: 'custom', message: `composition sfx names unknown beat ${s.beatId}` });
   });
 export type CreativeBundle = z.infer<typeof CreativeBundleSchema>;
 export const bundleTotalSec = (b: Pick<CreativeBundle, 'beats'>) => b.beats[b.beats.length - 1]?.endSec ?? 0;
@@ -308,7 +334,9 @@ export const ProductionRequestSchema = z
     format: z.object({ aspect: z.literal('9:16'), width: z.literal(1080), height: z.literal(1920), fps: z.literal(30), targetSec: z.tuple([z.literal(30), z.literal(60)]) }).strict(),
     brandStyle: Text(200),
     receipts: z.object({ demo: Id.optional(), rights: z.array(Id).max(40) }).strict(),
-    budget: z.object({ maxModelCalls: z.literal(0), maxRenderMin: z.number().int().min(1).max(120), maxDiskMB: z.number().int().min(1).max(50_000) }).strict(),
+    // RCV-05: LIVE model sessions this request may start in its lifetime (SCRIPT calls + authoring sessions; a resumed
+    // checkpoint is not a new session). 0 = none. Each one still needs its own single-use owner approval of its exact digest.
+    budget: z.object({ maxModelCalls: z.number().int().min(0).max(4), maxRenderMin: z.number().int().min(1).max(120), maxDiskMB: z.number().int().min(1).max(50_000) }).strict(),
     enginePin: z.object({ name: Text(40).min(1), head: Text(64).min(1), version: Text(40).min(1) }).strict(),
     /** FIXTURE / DEV_AGENT_AUTHORED creative input. Absent => the SCRIPT stage needs an agent (WAITING_AGENT in A4). */
     creative: z
@@ -343,7 +371,23 @@ export const ProductionRequestSchema = z
          */
         /** A7 P1: the creative-profile format this short follows (selects the director-pack format snippet). */
         formatId: z.enum(['A', 'B', 'E', 'F']).optional(),
-        artefacts: z.array(z.object({ id: Id, kind: z.enum(BRIEF_ARTEFACT_KINDS), description: Text(300).min(1), source: Text(300).min(1), sha256: z.string().regex(/^[0-9a-f]{64}$/).optional(), receiptId: Id.optional() }).strict()).max(8).optional(),
+        /**
+         * A7 (ChatGPT B5 review): ENGINEERING_BENCHMARK (default, the A7 benchmark rules) or AUDIENCE_FIRST (the pack's
+         * mode-audience note replaces the format note; pictures fill the stage; hashes stay in receipts, not on screen).
+         * Evidence, rights and wording gates are the same in both modes.
+         */
+        mode: z.enum(['ENGINEERING_BENCHMARK', 'AUDIENCE_FIRST']).optional(),
+        /** A7: PROFESSIONAL asks the agent for a native composition (Professional Mode); STANDARD (default) = scene compiler shots. */
+        production: z.enum(['STANDARD', 'PROFESSIONAL']).optional(),
+        artefacts: z.array(z.object({ id: Id, kind: z.enum(BRIEF_ARTEFACT_KINDS), description: Text(300).min(1), source: Text(300).min(1), sha256: z.string().regex(/^[0-9a-f]{64}$/).optional(), receiptId: Id.optional(),
+          // A7 quality-first: proof the video's claims depend on; Professional Mode must really SHOW it (measured on the rendered page)
+          required: z.boolean().optional(),
+          /**
+           * A7 CR-03 evidence intelligence: AUDIENCE_PROOF must be shown while its claim is spoken (same as required);
+           * SUPPORTING may be shown when it helps the viewer; INTERNAL verifies a fact for WR's receipts and is never shown.
+           * Absent: AUDIENCE_PROOF when required, else SUPPORTING (older requests read as before).
+           */
+          tier: z.enum(['AUDIENCE_PROOF', 'SUPPORTING', 'INTERNAL']).optional() }).strict()).max(8).optional(),
       })
       .strict()
       .optional(),
@@ -356,6 +400,9 @@ export const ProductionRequestSchema = z
       for (const c of r.claimIds) if (!ids.has(c)) ctx.addIssue({ code: 'custom', message: `claimId ${c} is not a brief fact id` });
       const aids = (r.brief.artefacts ?? []).map((a) => a.id);
       if (new Set(aids).size !== aids.length) ctx.addIssue({ code: 'custom', message: 'brief artefact ids must be unique' });
+      for (const a of r.brief.artefacts ?? []) {
+        if (a.required && a.tier && a.tier !== 'AUDIENCE_PROOF') ctx.addIssue({ code: 'custom', message: `brief artefact ${a.id}: required proof must be tier AUDIENCE_PROOF, not ${a.tier}` });
+      }
     }
     if (r.mode === 'PLANNER') {
       if (!r.planRef) ctx.addIssue({ code: 'custom', message: 'PLANNER mode requires planRef' });
@@ -416,3 +463,8 @@ export type AssetReceipt = z.infer<typeof AssetReceiptSchema>;
 /** Release status of a request (computed; nothing here is publish approval). */
 export const RELEASE_STATES = ['TECH_QA_PENDING', 'TECH_QA_FAIL', 'HUMAN_PLAYBACK_PENDING', 'CONTENT_QA_FAIL', 'RELEASE_RIGHTS_PENDING', 'RELEASE_READY'] as const;
 export type ReleaseState = (typeof RELEASE_STATES)[number];
+
+/** A7 CR-03: the evidence tier of a brief artefact (an absent tier keeps the older meaning of `required`). */
+export function artefactTier(a: { required?: boolean | undefined; tier?: 'AUDIENCE_PROOF' | 'SUPPORTING' | 'INTERNAL' | undefined }): 'AUDIENCE_PROOF' | 'SUPPORTING' | 'INTERNAL' {
+  return a.tier ?? (a.required ? 'AUDIENCE_PROOF' : 'SUPPORTING');
+}

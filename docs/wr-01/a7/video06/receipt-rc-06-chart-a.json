@@ -1,0 +1,12 @@
+{
+  "receiptId": "rc-06-chart-a",
+  "kind": "DEMO_CAPTURE",
+  "source": "Captured locally by scripts/a7-frame-capture.ts (playwright-chromium) from a page built by docs/wr-01/a7/video06/csv-chart.mjs from sample-week.csv (made-up sample data, no PII); network requests blocked: 0",
+  "license": "WR original (WR code and WR sample data rendered in a local browser; no third-party content)",
+  "licenseUrl": null,
+  "attribution": "",
+  "restrictions": "Still frame of a local run; shown as recorded",
+  "fileSha256": "316800ba3d6df0807c70491bac00c1274e736e618be5d067466a60e942dbcf89",
+  "verifiedBy": "OWNER_ATTESTATION",
+  "status": "CLEARED"
+}

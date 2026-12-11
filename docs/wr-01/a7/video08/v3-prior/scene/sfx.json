@@ -1,0 +1,19 @@
+[
+  { "beatId": "b1-hook", "at": 1.2, "name": "impact", "gain": -10 },
+  { "beatId": "b2-setup", "at": 0.94, "name": "error", "gain": -16 },
+  { "beatId": "b2-setup", "at": 4.2, "name": "tick", "gain": -10 },
+  { "beatId": "b3-budget", "at": 0.05, "name": "whoosh", "gain": -14 },
+  { "beatId": "b3-budget", "at": 3.45, "name": "pop", "gain": -13 },
+  { "beatId": "b3-budget", "at": 5.96, "name": "thud", "gain": -11 },
+  { "beatId": "b4-failover", "at": 2.32, "name": "swoosh", "gain": -14 },
+  { "beatId": "b5-timer", "at": 0.35, "name": "tick", "gain": -15 },
+  { "beatId": "b5-timer", "at": 3.55, "name": "thud", "gain": -10 },
+  { "beatId": "b5-timer", "at": 6.3, "name": "beep", "gain": -12 },
+  { "beatId": "b6-approval", "at": 0.05, "name": "whoosh", "gain": -15 },
+  { "beatId": "b6-approval", "at": 2.6, "name": "ding", "gain": -13 },
+  { "beatId": "b6-approval", "at": 5.12, "name": "stamp", "gain": -10 },
+  { "beatId": "b7-tests", "at": 0.25, "name": "whoosh", "gain": -14 },
+  { "beatId": "b7-tests", "at": 4.35, "name": "success", "gain": -12 },
+  { "beatId": "b8-close", "at": 0.25, "name": "click", "gain": -12 },
+  { "beatId": "b8-close", "at": 2.8, "name": "notification", "gain": -14 }
+]

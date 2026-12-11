@@ -124,11 +124,14 @@ describe('A4 review fixes (C1, I1, I2, I4)', () => {
     fs.mkdirSync(path.join(sc, 'lib', 'runtime'), { recursive: true });
     for (const f of ['index.html', 'audio.json', 'assets/logo.png', 'lib/runtime/scene.js']) fs.writeFileSync(path.join(sc, f), '');
     expect(sceneFileProblems(sc, eng)).toEqual([]);
-    for (const f of ['app.js', 'assets/x.js', 'assets/x.svg', 'lib/runtime/extra.js', 'other.html']) fs.writeFileSync(path.join(sc, f), '');
+    // A7 quality-first: an authored page's own files sit next to index.html (lowercase .js/.css/.json/.svg, capped)
+    for (const f of ['app.js', 'style.css', 'shots.json', 'mark.svg']) fs.writeFileSync(path.join(sc, f), '');
+    expect(sceneFileProblems(sc, eng)).toEqual([]);
+    for (const f of ['Big.js', 'x.mjs', 'assets/x.js', 'assets/x.svg', 'lib/runtime/extra.js', 'other.html']) fs.writeFileSync(path.join(sc, f), '');
     fs.mkdirSync(path.join(sc, '.hyperframes'));
     expect(sceneFileProblems(sc, eng).sort()).toEqual([
-      'directory not allowed: .hyperframes', 'file not allowed in an authored scene: app.js', 'file not allowed in an authored scene: assets/x.js',
-      'file not allowed in an authored scene: assets/x.svg', 'file not allowed in an authored scene: lib/runtime/extra.js', 'file not allowed in an authored scene: other.html',
+      'directory not allowed: .hyperframes', 'file not allowed in an authored scene: Big.js', 'file not allowed in an authored scene: assets/x.js',
+      'file not allowed in an authored scene: assets/x.svg', 'file not allowed in an authored scene: lib/runtime/extra.js', 'file not allowed in an authored scene: other.html', 'file not allowed in an authored scene: x.mjs',
     ]);
     fs.rmSync(base, { recursive: true, force: true });
   });

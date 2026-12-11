@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#08090A; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:'Manrope', sans-serif; color:#F4F2EC; }
+  .L { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+  .a { position:absolute; }
+  /* two full-frame worlds; AFTER is revealed over BEFORE by a moving diagonal clip */
+  #before { background: radial-gradient(1000px 1100px at 50% 40%, #2A0D0B 0%, #120808 55%, #070606 100%); }
+  #after  { background: radial-gradient(1000px 1100px at 50% 40%, #1A2408 0%, #0C0F08 55%, #060706 100%); }
+  .tag { left:54px; top:270px; padding:10px 22px; border-radius:999px; font-weight:800; font-size:36px; letter-spacing:0.16em; }
+  #before .tag { background:rgba(255,90,78,0.16); color:#FF8A80; border:2px solid rgba(255,90,78,0.5); }
+  #after .tag { background:rgba(198,255,0,0.14); color:#C6FF00; border:2px solid rgba(198,255,0,0.5); }
+  .card { left:54px; top:380px; width:972px; height:760px; border-radius:40px; box-sizing:border-box; padding:56px 60px; transform-origin:50% 60%; }
+  #before .card { background:#170B0A; border:3px solid rgba(255,90,78,0.35); box-shadow:0 60px 140px rgba(0,0,0,0.6); }
+  #after .card { background:#10140A; border:3px solid rgba(198,255,0,0.35); box-shadow:0 60px 140px rgba(0,0,0,0.6); }
+  .row { display:flex; justify-content:space-between; align-items:baseline; height:200px; border-bottom:2px solid rgba(255,255,255,0.08); }
+  .row:last-child { border-bottom:none; }
+  .k { font-weight:700; font-size:46px; color:#B9BBBF; }
+  .v { font-family:'Barlow Condensed', sans-serif; font-weight:800; font-size:150px; line-height:150px; letter-spacing:-0.01em; }
+  #before .v { color:#FF6B5E; } #after .v { color:#C6FF00; }
+  #seam { left:0; top:0; width:1080px; height:1920px; overflow:visible; }
+  #end { left:54px; width:972px; top:1150px; }
+  #end .t { font-weight:800; font-size:84px; line-height:92px; letter-spacing:-0.02em; }
+  #end .w { display:inline-block; overflow:hidden; vertical-align:top; margin-right:20px; }
+  #end .w i { display:inline-block; font-style:normal; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="8" data-fps="30" data-width="1080" data-height="1920">
+  <div id="before" class="L">
+    <div class="a tag">BEFORE</div>
+    <div class="a card" id="cb">
+      <div class="row"><span class="k">Tries</span><span class="v" id="v1">0</span></div>
+      <div class="row"><span class="k">Minutes</span><span class="v" id="v2">0</span></div>
+      <div class="row"><span class="k">Result</span><span class="v" style="font-size:96px">none</span></div>
+    </div>
+  </div>
+  <div id="after" class="L">
+    <div class="a tag">AFTER</div>
+    <div class="a card" id="ca">
+      <div class="row"><span class="k">Tries</span><span class="v">3</span></div>
+      <div class="row"><span class="k">Minutes</span><span class="v">2</span></div>
+      <div class="row"><span class="k">Result</span><span class="v" style="font-size:96px">a report</span></div>
+    </div>
+  </div>
+  <svg id="seam" class="a" viewBox="0 0 1080 1920"><line id="sl" x1="0" y1="0" x2="0" y2="0" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" /><line id="sg" x1="0" y1="0" x2="0" y2="0" stroke="#C6FF00" stroke-width="40" stroke-linecap="round" opacity="0.35" /></svg>
+  <div id="end" class="a"><div class="t" id="endt"></div></div>
+</div>
+<script>
+(function () {
+  var D = window.WR || { totalSec: 8, beats: [{ id: 'b1', s: 0, e: 2.8 }, { id: 'b2', s: 2.8, e: 5.4 }, { id: 'b3', s: 5.4, e: 8 }] };
+  var V = VideoScene, E = V.ease, P = V.prog, lerp = V.lerp;
+  var b1 = D.beats[0], b2 = D.beats[1], b3 = D.beats[2];
+  // SAMPLE numbers. In a real video each number must come from a brief fact or the narration.
+  var el = {}, endWords = ['Add', 'the', 'limits', 'before', 'the', 'next', 'run.'];
+  VideoScene.define({
+    duration: D.totalSec, fps: 30, width: 1080, height: 1920,
+    setup: function () {
+      ['before', 'after', 'cb', 'ca', 'v1', 'v2', 'sl', 'sg', 'end', 'endt'].forEach(function (k) { el[k] = document.getElementById(k); });
+      el.endt.innerHTML = endWords.map(function (w) { return '<span class="w"><i>' + w + '</i></span>'; }).join('');
+    },
+    render: function (t) {
+      // b1: BEFORE counts up with a slow push-in (the cost keeps growing)
+      var k1 = E.outCubic(P(t, b1.s, b1.e - b1.s));
+      el.v1.textContent = Math.round(lerp(0, 47, k1)); el.v2.textContent = Math.round(lerp(0, 22, k1));
+      var push = 1 + 0.05 * P(t, b1.s, b2.s + 0.6 - b1.s);
+      el.cb.style.transform = 'perspective(1800px) rotateY(' + (6 - 6 * k1).toFixed(2) + 'deg) scale(' + push.toFixed(4) + ')';
+      // b2: a diagonal seam sweeps from the right; AFTER is the area left behind it (clip-path polygon from t)
+      var w = E.inOutCubic(P(t, b2.s + 0.1, 0.9));
+      var x0 = lerp(1080 + 700, -200, w), x1 = x0 - 700;       // seam from (x0, 0) to (x1, 1920)
+      el.after.style.clipPath = 'polygon(' + Math.max(x0, -1) + 'px 0, 1081px 0, 1081px 1920px, ' + Math.max(x1, -1) + 'px 1920px)';
+      el.after.style.visibility = w > 0 ? 'visible' : 'hidden';
+      // the seam is reversed: AFTER enters from the right edge, so show the region RIGHT of the seam
+      var seamOn = w > 0 && w < 1;
+      [el.sl, el.sg].forEach(function (l) { l.setAttribute('x1', x0); l.setAttribute('y1', 0); l.setAttribute('x2', x1); l.setAttribute('y2', 1920); l.style.opacity = seamOn ? '' : 0; });
+      var k2 = E.outBack(P(t, b2.s + 0.6, 0.6));
+      el.ca.style.transform = 'perspective(1800px) rotateY(' + (-8 + 8 * k2).toFixed(2) + 'deg) scale(' + (0.96 + 0.04 * k2).toFixed(4) + ')';
+      // b3: the AFTER card settles up and back; the takeaway lands word by word
+      var k3 = E.inOutCubic(P(t, b3.s, 0.7));
+      el.ca.style.transform += ' translateY(' + (-k3 * 40).toFixed(1) + 'px) scale(' + (1 - 0.1 * k3).toFixed(4) + ')';
+      var ws = el.endt.querySelectorAll('i');
+      for (var i = 0; i < ws.length; i++) { var k = E.outCubic(P(t, b3.s + 0.45 + i * 0.09, 0.4)); ws[i].style.transform = 'translateY(' + ((1 - k) * 110).toFixed(1) + '%)'; }
+      el.end.style.opacity = t >= b3.s ? 1 : 0;
+    }
+  });
+})();
+</script>
+</body>
+</html>

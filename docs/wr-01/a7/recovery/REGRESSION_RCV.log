@@ -1,0 +1,20 @@
+== 2026-12-11T16:12:44Z tsc root
+TSC_ROOT_OK
+== tsc dashboard
+TSC_DASH_OK
+== lint
+lint: OK (10 rules, 166 files)
+LINT_EXIT 0
+== vitest
+     ✓ an automated FAIL (a blank shot) is final: a later human PASS cannot release that master 4121ms
+     ✓ A1-T08-poison a job that kills its worker on every attempt reaches FAILED_FINAL and is never claimed again 10893ms
+ Test Files  79 passed (79)
+      Tests  868 passed (868)
+== playwright
+  ok 39 [mobile] › tests\e2e\research.spec.ts:115:3 › Market Research workspace (real backend, FIXTURE, no network) › R2 imports through the UI: channels, videos (valid rows only), hostile evidence rendered inert (6.5s)
+  ok 40 [mobile] › tests\e2e\research.spec.ts:131:3 › Market Research workspace (real backend, FIXTURE, no network) › R3 outlier run from the UI: known answer ratio 4 for the target (4.7s)
+  ok 41 [mobile] › tests\e2e\research.spec.ts:143:3 › Market Research workspace (real backend, FIXTURE, no network) › R4 candidates: CLI proposal (agent path) → score in UI → owner review → A3 export (14.8s)
+  ok 42 [mobile] › tests\e2e\research.spec.ts:182:3 › Market Research workspace (real backend, FIXTURE, no network) › R5 profile change in the UI: invalid JSON refused locally, valid edit saved as a new revision (4.9s)
+
+  42 passed (6.1m)
+== end 2026-12-11T16:22:01Z

@@ -1,0 +1,215 @@
+{
+  "schema": "wr.a1.mutation-report/1",
+  "task": "A1-T22",
+  "command": "node tests/mutation/run-mutations.ts --only M478,M487,M488 --no-a0 --concurrency 2 --out docs/wr-01/a7/evidence/mutation-author-2",
+  "startedAt": "2026-12-10T11:53:48.655Z",
+  "finishedAt": "2026-12-10T11:55:29.695Z",
+  "durationMs": 101040,
+  "host": {
+    "platform": "win32 10.0.26340",
+    "arch": "x64",
+    "hostname": "DESKTOP-HCELT23",
+    "cpus": 12,
+    "totalMemGb": 23.8,
+    "freeMemGbAtStart": 10.8
+  },
+  "node": "v24.15.0",
+  "gitHead": "3a7d0555ae00b3505e65c8ce728d38c74e6f5841",
+  "gitHeadNote": "working tree differs from HEAD in 25 path(s) under packages/apps/tests (mutants ran against the working tree; the commit that adds this report contains it): apps/cli/src/production-cmd.ts, packages/contracts/src/production.ts, packages/production/src/agent-claude-cli.ts, packages/production/src/creative-qa.ts, packages/production/src/director-pack.ts, packages/production/src/index.ts, packages/production/src/scene-compiler.ts, packages/production/src/scene-inputs.ts, packages/production/src/scene-shots.ts, packages/production/test/agent-claude-cli.test.ts, packages/production/test/p1-primitives.test.ts, packages/production/test/scene-inputs.test.ts, packages/service/src/live-agents.ts, packages/service/src/production-service.ts, tests/integration/a7-live-queue.test.ts, tests/mutation/run-mutations.ts, packages/production/src/authoring-mcp.ts, packages/production/src/authoring.ts, packages/production/src/native-composition.ts, packages/production/src/proof-probe.ts, packages/production/test/authoring.test.ts, packages/production/test/native-composition.test.ts, packages/production/test/proof-probe.test.ts, tests/integration/a7-authoring.test.ts, tests/integration/a7-professional-mode.test.ts",
+  "concurrency": 2,
+  "perMutantTimeoutMs": 240000,
+  "isolation": "per-mutant copy in os.tmpdir() excluding .git/.tmp/docs/spikes/node_modules; node_modules rebuilt with junctions to the original store, @wr/* re-pointed into the copy (verified by realpath before each run)",
+  "classificationRules": {
+    "KILLED": ">= 1 targeted test failed with an assertion failure (vitest JSON assertionResults)",
+    "SURVIVED": "all targeted tests passed",
+    "INVALID": "replacement did not apply exactly once, typecheck (tsc -p tsconfig.json) failed, test files failed to collect/load, or tests failed only with non-assertion errors",
+    "TIMEOUT": "per-mutant deadline 240s; process tree killed",
+    "INFRA": "harness/runner problem (no JSON report, copy failure)"
+  },
+  "baseline": {
+    "status": "PASS",
+    "files": [
+      "packages/production/test/proof-probe.test.ts",
+      "tests/integration/a7-authoring.test.ts"
+    ],
+    "typecheck": {
+      "ok": true,
+      "ms": 17186,
+      "errors": ""
+    },
+    "tests": {
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "perFileMs": {
+      "tests/integration/a7-authoring.test.ts": 3592,
+      "packages/production/test/proof-probe.test.ts": 3616
+    },
+    "failures": [],
+    "ms": 11029,
+    "cleanup": null
+  },
+  "a1": {
+    "summary": {
+      "selected": 3,
+      "executed": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "timeout": 0,
+      "infra": 0
+    },
+    "survivors": [],
+    "mutants": [
+      {
+        "id": "M478",
+        "guard": "a7-author",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "a required proof picture that is not shown still renders",
+        "search": "          if (proof.problems.length) return",
+        "replace": "          if (proof.problems.length < 0) return",
+        "targetTests": [
+          "tests/integration/a7-authoring.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 6,
+          "passed": 5,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 quality-first: Professional Mode authoring stage a required proof picture that is not really shown blocks before the render (PROOF_NOT_SHOWN)",
+          "file": "tests/integration/a7-authoring.test.ts",
+          "message": "AssertionError: expected 'accepted psr-2cdspqvonict' to match /^PROOF_NOT_SHOWN: a-proof: on screen …/ | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M478-YZF3rc/tests/integration/a7-authoring.test.ts:153:60"
+        },
+        "failingTests": [
+          "A7 quality-first: Professional Mode authoring stage a required proof picture that is not really shown blocks before the render (PROOF_NOT_SHOWN)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 27346,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 17797
+        },
+        "durationMs": 46198,
+        "cleanup": null
+      },
+      {
+        "id": "M487",
+        "guard": "a7-author",
+        "file": "packages/production/src/proof-probe.ts",
+        "desc": "an opaque overlay with pointer-events:none hides the proof unnoticed",
+        "search": "    await page.addStyleTag({ content: '*, *::before, *::after { pointer-events: auto !important; }' });",
+        "replace": "",
+        "targetTests": [
+          "packages/production/test/proof-probe.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 2,
+          "passed": 1,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 quality-first: proof probe on a real page an opaque overlay that ignores the mouse, and a canvas drawn over the picture, still cover it",
+          "file": "production/test/proof-probe.test.ts",
+          "message": "AssertionError: expected [ [ 'ghost', 3.2 ], [ 'gl', +0 ] ] to deeply equal [ [ 'ghost', +0 ], [ 'gl', +0 ] ] | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M487-VXz2Ds/packages/production/test/proof-probe.test.ts:64:56"
+        },
+        "failingTests": [
+          "A7 quality-first: proof probe on a real page an opaque overlay that ignores the mouse, and a canvas drawn over the picture, still cover it"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 27433,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 7620
+        },
+        "durationMs": 36292,
+        "cleanup": null
+      },
+      {
+        "id": "M488",
+        "guard": "a7-author",
+        "file": "packages/production/src/proof-probe.ts",
+        "desc": "a canvas drawn over the proof is not counted as covering it",
+        "search": " || el.tagName === 'CANVAS') return true;",
+        "replace": ") return true;",
+        "targetTests": [
+          "packages/production/test/proof-probe.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 2,
+          "passed": 1,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 quality-first: proof probe on a real page an opaque overlay that ignores the mouse, and a canvas drawn over the picture, still cover it",
+          "file": "production/test/proof-probe.test.ts",
+          "message": "AssertionError: expected [ [ 'ghost', +0 ], [ 'gl', 3.2 ] ] to deeply equal [ [ 'ghost', +0 ], [ 'gl', +0 ] ] | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M488-iYYCNi/packages/production/test/proof-probe.test.ts:64:56"
+        },
+        "failingTests": [
+          "A7 quality-first: proof probe on a real page an opaque overlay that ignores the mouse, and a canvas drawn over the picture, still cover it"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 26781,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 4806
+        },
+        "durationMs": 33202,
+        "cleanup": null
+      }
+    ]
+  },
+  "a0": null,
+  "summary": {
+    "selected": 3,
+    "executed": 3,
+    "killed": 3,
+    "survived": 0,
+    "invalid": 0,
+    "timeout": 0,
+    "infra": 0
+  },
+  "integrity": {
+    "ok": true,
+    "rule": "every production file targeted by a mutant has the same SHA-256 in the real repo before and after the run (all mutations are written only inside per-mutant temp copies; the harness asserts each write path is inside its copy)",
+    "targetFilesChecked": 65,
+    "targetFilesChanged": [],
+    "treeFilesHashed": 315,
+    "otherTreeChangesObserved": [],
+    "otherTreeChangesNote": "none",
+    "gitStatusBefore": " M apps/cli/src/production-cmd.ts\n M packages/contracts/src/production.ts\n M packages/production/src/agent-claude-cli.ts\n M packages/production/src/creative-qa.ts\n M packages/production/src/director-pack.ts\n M packages/production/src/index.ts\n M packages/production/src/scene-compiler.ts\n M packages/production/src/scene-inputs.ts\n M packages/production/src/scene-shots.ts\n M packages/production/test/agent-claude-cli.test.ts\n M packages/production/test/p1-primitives.test.ts\n M packages/production/test/scene-inputs.test.ts\n M packages/service/src/live-agents.ts\n M packages/service/src/production-service.ts\n?? packages/production/src/authoring-mcp.ts\n?? packages/production/src/authoring.ts\n?? packages/production/src/native-composition.ts\n?? packages/production/src/proof-probe.ts\n?? packages/production/test/authoring.test.ts\n?? packages/production/test/native-composition.test.ts\n?? packages/production/test/proof-probe.test.ts\n",
+    "gitStatusAfter": " M apps/cli/src/production-cmd.ts\n M packages/contracts/src/production.ts\n M packages/production/src/agent-claude-cli.ts\n M packages/production/src/creative-qa.ts\n M packages/production/src/director-pack.ts\n M packages/production/src/index.ts\n M packages/production/src/scene-compiler.ts\n M packages/production/src/scene-inputs.ts\n M packages/production/src/scene-shots.ts\n M packages/production/test/agent-claude-cli.test.ts\n M packages/production/test/p1-primitives.test.ts\n M packages/production/test/scene-inputs.test.ts\n M packages/service/src/live-agents.ts\n M packages/service/src/production-service.ts\n?? packages/production/src/authoring-mcp.ts\n?? packages/production/src/authoring.ts\n?? packages/production/src/native-composition.ts\n?? packages/production/src/proof-probe.ts\n?? packages/production/test/authoring.test.ts\n?? packages/production/test/native-composition.test.ts\n?? packages/production/test/proof-probe.test.ts\n",
+    "gitHeadBefore": "3a7d0555ae00b3505e65c8ce728d38c74e6f5841",
+    "gitHeadAfter": "3a7d0555ae00b3505e65c8ce728d38c74e6f5841",
+    "realNodeModulesIntact": true
+  }
+}

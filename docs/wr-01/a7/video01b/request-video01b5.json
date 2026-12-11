@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "wr.production-request/1",
+  "requestId": "a7-01-video01b5",
+  "channelId": "work-rewired",
+  "mode": "PLANNER",
+  "planRef": {
+    "planId": "a7-plan",
+    "version": 2,
+    "slotId": "a7-01-w3-s01",
+    "authorizationId": "auth-8mwfrxdynzcq"
+  },
+  "contentKey": "work-rewired:a7-01-w3-s01",
+  "claimIds": [
+    "f-swarm",
+    "f-change",
+    "f-offline",
+    "f-testrender",
+    "f-limits",
+    "f-script",
+    "f-voice"
+  ],
+  "language": "en-US",
+  "format": {
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "targetSec": [
+      30,
+      60
+    ]
+  },
+  "brandStyle": "Work Rewired: carbon black, electric lime accent, off-white text; clear, practical, no hype",
+  "receipts": {
+    "rights": [
+      "rr-voice-kokoro",
+      "rr-music-lumreels",
+      "rr-sfx-lumreels",
+      "rr-font-ofl",
+      "rr-engine-lumreels"
+    ]
+  },
+  "budget": {
+    "maxModelCalls": 0,
+    "maxRenderMin": 20,
+    "maxDiskMB": 800
+  },
+  "enginePin": {
+    "name": "lumreels",
+    "head": "355da7331bab9d9f02ae70cec415de9a3de0766d",
+    "version": "0.1.0"
+  },
+  "quality": "looks",
+  "brief": {
+    "topic": "Format F for US creators: a story, not a report. 34-40 s, 6 beats, at most 85 spoken words. Speak the AI disclosure in one short line. Check: no shot type 3 times running; at most 2 kinetic shots; after 10 s show pictures, not text cards.",
+    "title": "This Animation Was Built With Code, Not an AI Video Generator",
+    "hookConcept": "Frame 0: code_swarm bursting into CODE by 2 s; no logo. Then the five lines with 'about 55 more lines draw it', the spoken disclosure by 10 s, a real render frame, 226.8 s only beside its test-Short context, the before/after full width, one honest limit, a large follow CTA to the last frame.",
+    "formatId": "F",
+    "facts": [
+      {
+        "id": "f-swarm",
+        "text": "Five lines at the top of heroes.js set it up: 2,400 points, a torus knot (p 2, q 3), a camera orbit, the word at 1.6 s; about 55 more reviewed lines draw it. Say 'five lines set it up'.",
+        "source": "heroes.js sha256 29009cb782a4fcce; test p1-primitives",
+        "retrievedAt": "2026-12-09"
+      },
+      {
+        "id": "f-change",
+        "text": "Change one number and it changes: the same code with q 3 changed to q 5 draws a different knot (local browser render, 2026-12-10).",
+        "source": "a-change5 capture 49cb5ebe; heroes.js",
+        "retrievedAt": "2026-12-10"
+      },
+      {
+        "id": "f-offline",
+        "text": "No AI model draws the frames: the scene is HTML and JavaScript drawn in a local browser, offline. (The narration is an AI voice; see f-voice.)",
+        "source": "LumReels scene lint, offline guard",
+        "retrievedAt": "2026-12-08"
+      },
+      {
+        "id": "f-testrender",
+        "text": "Test render on this PC, 2026-12-09 (a 30.9 s test Short, not this video; 1080x1920, 30 fps): render took 226.8 seconds.",
+        "source": "test render herocheck 2026-12-09T0221 stage log, ffprobe",
+        "retrievedAt": "2026-12-09"
+      },
+      {
+        "id": "f-limits",
+        "text": "Honest limits: a person writes and reviews the code; it draws points, shapes and text, not photoreal footage; rendering takes longer than the video.",
+        "source": "heroes.js; test render herocheck 2026-12-09T0221",
+        "retrievedAt": "2026-12-09"
+      },
+      {
+        "id": "f-script",
+        "text": "Claude drafted the script in one owner-approved call from these facts; every number on screen cites one.",
+        "source": "request a7-01-video01b5, SCRIPT rules",
+        "retrievedAt": "2026-12-10"
+      },
+      {
+        "id": "f-voice",
+        "text": "The narration is synthesized locally with the open-weight Kokoro-82M voice model (Apache-2.0).",
+        "source": "https://huggingface.co/hexgrad/Kokoro-82M",
+        "retrievedAt": "2026-12-07"
+      }
+    ],
+    "forbidden": [
+      "100% free",
+      "zero-cost production",
+      "made 100% with code",
+      "free forever",
+      "any LumReels v0.3.0 feature",
+      "any claim about what AI video generators cannot do",
+      "replaces After Effects",
+      "bit-identical every time",
+      "no AI was used",
+      "any price or subscription cost",
+      "renders in seconds",
+      "any frame-matching or encoder-noise claim",
+      "presenting the test render's numbers as this video's",
+      "a time or count shown without its unit",
+      "a heading time that reads as how long a render took",
+      "the animation is five lines of code",
+      "one shot type three times running",
+      "no AI model runs during rendering",
+      "a frame position written like a duration",
+      "the payoff repeating the hook"
+    ],
+    "artefacts": [
+      {
+        "id": "a-code",
+        "kind": "CODE_FILE",
+        "description": "heroes.js: reviewed hero compositions; the five code_swarm lines come first",
+        "source": "packages/production/assets/hero/heroes.js",
+        "sha256": "29009cb782a4fcce6b4a953bfe193e94f4cb9bcb7e1c70fe6535664b35270ee4",
+        "receiptId": "rc-01b4-code"
+      },
+      {
+        "id": "a-render",
+        "kind": "RENDERED_ANIMATION",
+        "description": "Frame at 0.5 s of the 2026-12-09 test render: the knot of points. Show it whole: zoom 1.0-1.1.",
+        "source": "test master.mp4 sha256 76453fb993273467 @ 0.5s",
+        "sha256": "462faa9c38e67426bf0f76c9897a1db9dac1f1a5d62814fbdbddec4791b0fa89",
+        "receiptId": "rc-01b4r4-render"
+      },
+      {
+        "id": "a-change5",
+        "kind": "BEFORE_AFTER",
+        "description": "Before/after: the swarm as shipped (q 3) beside the same code with q 5, each labelled with its code line in large type. Show it whole and full width.",
+        "source": "local browser render of heroes.js, 2026-12-10",
+        "sha256": "49cb5ebe544636a840734a0ad4f2048b1e9eaebe850951b97724e08317ee27ae",
+        "receiptId": "rc-01b5-change"
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+[
+ [
+  "R01 overlay lock check removed",
+  "KILLED",
+  "\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af"
+ ],
+ [
+  "R02 freeze pattern removed",
+  "KILLED",
+  "\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 2 \u23af\u23af\u23af\u23af\u23af\u23af\u23af"
+ ],
+ [
+  "R03 overlay selector pattern removed",
+  "KILLED",
+  "\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 2 \u23af\u23af\u23af\u23af\u23af\u23af\u23af"
+ ],
+ [
+  "R04 AI tag on-top check removed",
+  "KILLED",
+  "\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af"
+ ],
+ [
+  "R05 caption zone check removed",
+  "KILLED",
+  "\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af"
+ ],
+ [
+  "R06 required code proof not enforced",
+  "KILLED",
+  "\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af"
+ ],
+ [
+  "R07 small type not checked",
+  "KILLED",
+  "\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af"
+ ],
+ [
+  "R08 covered text not checked",
+  "KILLED",
+  "\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af"
+ ],
+ [
+  "R09 unmeasurable clip not checked",
+  "KILLED",
+  "\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af"
+ ],
+ [
+  "R10 marks not merged",
+  "KILLED",
+  "\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af"
+ ],
+ [
+  "R11 ambiguous source lines accepted",
+  "KILLED",
+  "\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af"
+ ],
+ [
+  "R12 @wr packages not pinned",
+  "KILLED",
+  "\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af"
+ ],
+ [
+  "R13 quota stop discards the scene",
+  "KILLED",
+  "\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af"
+ ],
+ [
+  "R14 body margin not reset",
+  "KILLED",
+  "\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af"
+ ],
+ [
+  "R15 INTERNAL excerpts offered",
+  "KILLED",
+  "\u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af"
+ ]
+]

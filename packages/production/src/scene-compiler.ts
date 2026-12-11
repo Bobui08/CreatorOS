@@ -20,6 +20,8 @@ const SFX_OK = new Set(['whoosh', 'swoosh', 'swipe', 'pop', 'bubble', 'click', '
 export const VOICE_OFFSET_SEC = 0.15;
 export const WORDS_PER_SEC = 2.6;
 const CAPTION_MAX_CHARS = 38;
+/** CR-05: a chunk may run to this length only to keep a meaning-critical phrase together. */
+const CAPTION_HARD_CHARS = 52;
 /** Words a caption chunk should not end on (it reads as a dangling fragment). */
 const WEAK_END = /^(a|an|the|to|of|and|or|but|not|no|by|with|for|in|on|at|from|is|are|was|were|your|my|our|this|that|its)$/i;
 /** A7 RCA F5: a caption stays at most this long after its speech ends (VIDEO_01 / fixtures kept captions for seconds of silence). */
@@ -58,7 +60,12 @@ export interface CompiledScene {
      * Beat timing source. PLANNED = the bundle's own times. MEASURED_TTS = beats lengthened (never shortened) so each voice
      * line, at its measured TTS length, ends before the next beat; the bundle text is unchanged.
      */
-    timing: { source: 'PLANNED' | 'MEASURED_TTS'; retimed: Array<{ beatId: string; plannedSec: number; sec: number; voiceSec: number }> };
+    timing: {
+      source: 'PLANNED' | 'MEASURED_TTS';
+      retimed: Array<{ beatId: string; plannedSec: number; sec: number; voiceSec: number }>;
+      /** B5: a shot boundary moved later so a code_swarm hero reaches its word time (the next shot keeps its minimum). */
+      shotRetimed?: Array<{ beatId: string; shot: number; fromSec: number; toSec: number }>;
+    };
     filesSha256: Record<string, string>;
     /** A6 V2 shot scenes only: one entry per shot (creative QA input), caption windows, real voice inserts, capture. */
     shots?: ShotLineage[];
@@ -69,7 +76,18 @@ export interface CompiledScene {
     heroSource?: { file: string; sha256: string };
     /** A7 P0-3: the profile look applied (brand canvas, caption band actually used, stage scale). Absent = A6 defaults. */
     style?: { brand: boolean; captionBand: { top: number; bottom: number } | null; stageH: number; fit: 'PER_SHOT' | 'NONE' };
+    /** A7 Professional Mode: the frames come from a native composition (the compiler only timed the voice and captions). */
+    native?: NativeSceneLineage;
   };
+}
+export interface NativeSceneLineage {
+  version: string; source: string; compositionSha256: string; dataSha256: string; overlaySha256: string;
+  layout: Readonly<Record<string, number | Readonly<Record<string, number>>>>;
+  /** CR-01: the page's per-beat placement of WR's overlay */
+  presentation?: unknown;
+  sfx: Array<{ t: number; name: string; beatId: string }>;
+  media: Array<{ artefactId: string; file: string }>;
+  checks: Array<{ id: string; status: 'PASS' | 'FAIL'; value: number | string; limit: string; detail: string }>;
 }
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
@@ -80,6 +98,67 @@ export const estSpeechSec = (s: string) => r3(spokenWords(s) / WORDS_PER_SEC);
 /** Silence kept after a voice line before the next beat starts (measured timing only). */
 export const VOICE_TAIL_SEC = 0.35;
 
+/**
+ * A7 CR-05 semantic captions: a chunk boundary must never change what a factual sentence means while it is on screen.
+ * Three bindings (a break between word i and i+1 is refused when one holds):
+ *   - a number stays with the word after it ("180 | seconds", "5 | passed");
+ *   - an absolute or limiting word ("never", "every", "only", "at most", "no", ...) stays with the next words up to the
+ *     end of its phrase (3 words, or the first punctuation): "never retried | for that input" would read as "never retried";
+ *   - a claim that ends in an absolute word stays with a qualifier that follows ("for", "per", "unless", "when", ...).
+ */
+const ABSOLUTE = /^(never|always|every|each|all|any|no|none|nothing|nobody|only|zero|cannot|can't|won't|guaranteed|most|least|max|maximum|minimum|unlimited)$/i;
+const QUALIFIER = /^(for|per|on|in|at|by|when|unless|if|except|within|with|without|under|over|after|before|until|while|during|only|that|which|who|whose|to|from|once|than)$/i;
+const clean = (w: string) => w.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, '');
+const endsClause = (w: string) => /[,;:.!?)\]"]$/.test(w);
+/** Why a break between ws[i-1] and ws[i] would change the meaning (null: the break is fine). */
+export function captionBreakProblem(ws: readonly string[], i: number): string | null {
+  if (i <= 0 || i >= ws.length) return null;
+  const a = ws[i - 1]!;
+  if (endsClause(a)) return null;
+  if (/\d/.test(a) && !/^[\d.,]+[%x]?$/.test(clean(ws[i]!)) ) return `number "${clean(a)}" split from "${clean(ws[i]!)}"`;
+  for (let k = Math.max(0, i - 3); k < i; k++) {
+    if (!ABSOLUTE.test(clean(ws[k]!))) continue;
+    // the phrase of the absolute word runs to the first punctuation, at most 3 words after it
+    let closed = false;
+    for (let j = k; j < i; j++) if (endsClause(ws[j]!)) closed = true;
+    if (!closed) return `"${ws.slice(k, i).map(clean).join(' ')}" split from "${clean(ws[i]!)}"`;
+  }
+  if (QUALIFIER.test(clean(ws[i]!)) && ws.slice(Math.max(0, i - 4), i).some((w) => ABSOLUTE.test(clean(w)))) return `claim split from its qualifier "${clean(ws[i]!)}"`;
+  return null;
+}
+/** Every caption boundary inside one narration line that changes its meaning (the CR-05 gate; [] = fine). */
+export function captionSemanticProblems(chunks: ReadonlyArray<{ text: string }>): string[] {
+  const out: string[] = [];
+  let ws: string[] = [];
+  const bounds: number[] = [];
+  for (const c of chunks) {
+    const w = words(c.text);
+    if (ws.length) bounds.push(ws.length);
+    ws = ws.concat(w);
+  }
+  for (const b of bounds) {
+    const p = captionBreakProblem(ws, b);
+    if (p) out.push(`"${ws.slice(Math.max(0, b - 4), b).join(' ')} | ${ws.slice(b, b + 4).join(' ')}": ${p}`);
+  }
+  return out;
+}
+
+/**
+ * The CR-05 gate over a whole video: captions are grouped by the beat they start in, and each beat's narration line is
+ * checked on its own. The end of one line and the start of the next are separate sentences ("... in 2 | Then ...").
+ */
+export function captionSemanticProblemsByLine(captions: ReadonlyArray<{ s: number; text: string }>, beats: ReadonlyArray<{ id: string; startSec: number }>): string[] {
+  const groups = new Map<string, Array<{ text: string }>>();
+  for (const c of captions) {
+    let id = '';
+    for (const b of beats) if (c.s >= b.startSec - 1e-6) id = b.id;
+    const g = groups.get(id) ?? [];
+    g.push({ text: c.text });
+    groups.set(id, g);
+  }
+  return [...groups.values()].flatMap((g) => captionSemanticProblems(g));
+}
+
 /** Splits narration into caption chunks (<= CAPTION_MAX_CHARS, word boundaries) timed by the speech-rate model. */
 export function captionChunks(text: string, start: number, end: number, speechSec?: number): Array<{ s: number; e: number; text: string }> {
   const w = words(text);
@@ -87,6 +166,7 @@ export function captionChunks(text: string, start: number, end: number, speechSe
   if (!w.length) return [];
   const chunks: string[][] = [];
   let cur: string[] = [];
+  let done = 0; // words already in chunks
   for (const x of w) {
     const next = [...cur, x].join(' ');
     if (cur.length && (next.length > CAPTION_MAX_CHARS || /[.!?]$/.test(cur[cur.length - 1]!))) {
@@ -97,9 +177,18 @@ export function captionChunks(text: string, start: number, end: number, speechSe
         if (comma >= 1) cut = comma + 1;
         else while (cut > 2 && WEAK_END.test(cur[cut - 1]!.replace(/[^A-Za-z']/g, ''))) cut--;
       }
+      // CR-05: move the break back to the start of a bound phrase, so no chunk changes the meaning; when no break of the
+      // chunk is allowed, let it run a little long (up to CAPTION_HARD_CHARS) rather than split the phrase
+      const want = cut;
+      while (cut > 1 && captionBreakProblem(w, done + cut)) cut--;
+      if (captionBreakProblem(w, done + cut)) {
+        if (next.length <= CAPTION_HARD_CHARS) { cur.push(x); continue; }
+        cut = want;
+      }
       const rest = cur.slice(cut);
+      done += cut;
       chunks.push(cur.slice(0, cut));
-      if (rest.length && [...rest, x].join(' ').length > CAPTION_MAX_CHARS) { chunks.push(rest); cur = [x]; } else cur = [...rest, x];
+      if (rest.length && [...rest, x].join(' ').length > CAPTION_MAX_CHARS && !captionBreakProblem(w, done + rest.length)) { chunks.push(rest); done += rest.length; cur = [x]; } else cur = [...rest, x];
     } else cur.push(x);
   }
   if (cur.length) chunks.push(cur);

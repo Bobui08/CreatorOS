@@ -1,0 +1,44 @@
+{
+  "master": {
+    "artifactId": "art-axxqffr7clto",
+    "sha256": "9bc72f6bdfc36e11cd6bc7584f8b09326aaaa56ce4735a62834c82960d6c0ad1"
+  },
+  "probedSha256": "9bc72f6bdfc36e11cd6bc7584f8b09326aaaa56ce4735a62834c82960d6c0ad1",
+  "verdict": "PASS",
+  "findings": [],
+  "thresholds": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "durationToleranceSec": 0.08333333333333334,
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "lufsMin": -16,
+    "lufsMax": -13,
+    "truePeakMaxDbtp": -1,
+    "maxBlackOrFreezeSec": 1
+  },
+  "probe": {
+    "container": "mov,mp4,m4a,3gp,3g2,mj2",
+    "durationSec": 50.7,
+    "video": {
+      "codec": "h264",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "frames": 1521,
+      "pixFmt": "yuv420p"
+    },
+    "audio": {
+      "codec": "aac",
+      "sampleRate": 48000,
+      "channels": 2
+    },
+    "decodeErrors": 0,
+    "integratedLufs": -14,
+    "truePeakDbtp": -1.4,
+    "blackSegments": [],
+    "freezeSegments": [],
+    "silenceSegments": []
+  }
+}

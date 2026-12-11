@@ -1,0 +1,296 @@
+GO WR-01.A7 — SYSTEMIC CREATIVE RECOVERY, ADAPTIVE COMPOSITION & AUDIENCE-FIRST PRODUCTION
+1. INDEPENDENT REVIEW DISPOSITION
+ChatGPT reviewed the complete VIDEO08_HANDOFF.md and INDEPENDENT_REVIEW_V4.md.
+Reported creative results:
+
+* VIDEO08 V1: 6.5/10.
+* VIDEO08 V2: 7.3/10.
+* VIDEO08 V3: 7.2/10.
+* VIDEO08 V4: 7.5/10.
+
+V4 is the best VIDEO08 candidate.
+However:
+CREATIVE_TARGET_MET = NO.
+PUBLIC_RELEASE_READY = NO.
+HUMAN_PLAYBACK = PENDING_OWNER.
+Preserve all historical versions.
+Do not create VIDEO08 V5.
+Do not perform another full authoring session merely to improve VIDEO08.
+The quality plateau is now sufficiently established to investigate and correct systemic limitations.
+2. SCOPE DECISION
+The owner authorizes the following systemic creative improvements as part of the existing WR-01.A7 quality-first recovery scope.
+These improvements are NOT an unrelated A8 project.
+Do not rebuild WR-01.
+Preserve all accepted engineering, publishing, security, research, planner and analytics capabilities.
+Focus on the Creative Production architecture.
+QUALITY FIRST remains the primary creative objective.
+Do not return to token-first optimization.
+3. CR-01 — ADAPTIVE COMPOSITION
+Investigate and remove unnecessary fixed presentation constraints from Professional Mode.
+Current reported limitations:
+
+* Persistent brand row.
+* Fixed caption band.
+* Mandatory scene kicker.
+* Repetitive label + object + caption layout.
+* Persistent unused lower-frame space.
+
+Implement a flexible composition contract allowing:
+
+* Full-screen visuals.
+* Dynamic caption placement.
+* Optional visible kickers.
+* Subject-specific layouts.
+* Variable visual hierarchy.
+* Macro and wide compositions.
+* Split-screen.
+* Foreground, midground and background.
+* Flexible brand placement.
+* Scene-specific palettes.
+
+Allow native composition authoring to control visual presentation.
+Preserve accessibility, transcript integrity, mandatory disclosures and actual platform safe zones.
+Do not simply move the existing fixed caption band to another fixed position.
+Do not replace one restrictive template with another.
+Preserve Standard Mode compatibility.
+4. CR-02 — AUDIENCE-FIRST NARRATIVE INTELLIGENCE
+Investigate the SCRIPT stage.
+The current VIDEO08 script is a factual list of three limits rather than an engaging story.
+Storytelling remained at 7/10 across V2, V3 and V4.
+Support alternative narrative structures based on content:
+
+* Problem and solution.
+* Stakes and consequences.
+* Before and after.
+* Real software demonstration.
+* Curiosity and reveal.
+* Practical experiment.
+* Transformation.
+* Educational explanation.
+
+For suitable stories:
+Show the problem.
+Make the consequences understandable.
+Show the action.
+Show the transformation.
+Show the result.
+Deliver a meaningful practical takeaway.
+Do not fabricate personal experiences, failures, savings, revenue or outcomes.
+Illustrative scenarios must remain clearly illustrative.
+The target audience is US technology users, creators, freelancers and solopreneurs, not WR engineering reviewers.
+Do not force a single narrative template on every niche.
+5. CR-03 — EVIDENCE INTELLIGENCE
+Separate evidence into:
+
+* Internal factual verification.
+* Audience-facing evidence.
+* Mandatory disclosure.
+* Optional supporting assets.
+
+Internal engineering evidence should remain in receipts, manifests and QA documentation.
+Do not force every internal proof artifact into the final video.
+Use audience-facing proof when it materially supports understanding and trust.
+Prefer meaningful software demonstrations and relevant visual results over large code walls.
+Preserve factual traceability and rights verification.
+Do not weaken mandatory visual proof where a claim genuinely depends on it.
+Prevent simulated output from being presented as real output.
+6. CR-04 — MOBILE-FIRST PROOF CAPTURE
+Redesign the proof capture workflow.
+Current long source lines appear at approximately 28–30 px in a 1080 px vertical video.
+Where code evidence is necessary:
+
+* Capture relevant statements rather than whole source files.
+* Use larger readable type.
+* Support faithful line wrapping.
+* Preserve exact source text.
+* Preserve line provenance.
+* Use clear continuation indentation.
+* Prevent highlight boxes from clipping glyphs.
+* Avoid unnecessary technical details.
+
+Use 36–40 px as an initial test range, not a universal rule.
+Verify readability on actual phone-sized previews.
+Do not fabricate source screenshots.
+If a number such as the 180-second timeout is used, ensure its claim has appropriate evidence.
+7. CR-05 — SEMANTIC CAPTION INTELLIGENCE
+Fix caption chunks that temporarily change the meaning of factual statements.
+Examples:
+
+* "Never retried" without its qualification.
+* "On every call" without the relevant scope.
+* Benchmark measurements separated from units.
+
+Meaning-critical qualifiers must appear together when needed.
+Support adaptive position, size, emphasis and timing.
+Preserve accurate speech synchronization.
+Allow scenes to avoid a persistent caption-box appearance without silently removing required information.
+Verify real Shorts/Reels/TikTok safe-zone overlays rather than relying on one generic vertical margin.
+8. CR-06 — PERCEPTUAL AUDIO QA
+Separate:
+AUDIO_TECH_QA.
+AUDIO_PERCEPTUAL_QA.
+Technical checks include:
+
+* Loudness.
+* True peak.
+* Silence.
+* Narration overlap.
+* Stem integrity.
+* Mixing levels.
+* Timing.
+
+Perceptual checks include:
+
+* Voice naturalness.
+* Pronunciation.
+* Intonation.
+* Emotional delivery.
+* Music suitability.
+* SFX taste.
+* Audio-visual synchronization.
+* Listener fatigue.
+
+Investigate actual available audio-understanding capabilities.
+Do not claim that an agent listened to audio unless it genuinely did.
+Do not assign a perceptual audio PASS or creative audio score based solely on ffmpeg metrics.
+If no suitable capability exists, report AUDIO_PERCEPTUAL_QA = NOT_RUN and retain owner listening as the acceptance gate.
+No paid audio API or subscription.
+9. CR-07 — TRANSITION AND PROOF INTEGRITY
+Investigate V4's brief code-scroll defect at approximately 10.4–10.8 s.
+The current cut-row gate permits brief cuts under 0.6 seconds.
+Distinguish:
+
+* Intentional transition clipping.
+* Readable proof display.
+* Meaning-changing evidence clipping.
+
+Prevent important symbols, keywords or qualifiers from being clipped while presented as readable proof.
+Add targeted tests.
+Do not indiscriminately reject every transition.
+Address glyph collisions and highlight-box clipping.
+Preserve creative motion freedom.
+10. CR-08 — VISUAL DIVERSITY
+Investigate repetitive visual grammar across the entire video.
+The goal is not to increase arbitrary shot counts.
+Evaluate:
+
+* Composition variety.
+* Subject scale.
+* Camera framing.
+* Visual progression.
+* Meaningful motion.
+* Real visual assets.
+* Narrative purpose.
+* Transitions.
+* Repeated layouts.
+
+Use executable visual references and existing native LumReels capabilities.
+Allow interactive authoring, preview rendering and meaningful creative revisions.
+Do not stop at TECH_QA PASS.
+Do not impose arbitrary 3D requirements.
+Professional Mode should support visually rich videos without forcing every scene into the same brand wrapper.
+11. CR-09 — NEW TOPIC GENERALIZATION
+Do not use VIDEO08, Built With Code or the six-row CSV demonstration as the next quality benchmark.
+Select a substantially different READY topic from the approved monthly plan.
+Prefer:
+
+* Real software demonstration.
+* Practical creator workflow.
+* Strong visual potential.
+* Clear viewer benefit.
+* Available verified assets.
+* Natural opportunity for storytelling.
+
+Reuse existing research and approved plan data.
+Do not change the approved plan without its existing authorization mechanism.
+First validate the systemic improvements with local previews and existing artifacts.
+Then prepare one complete new professional production experiment.
+The objective is to demonstrate that improvements generalize across topics, rather than overfitting VIDEO08.
+12. CR-10 — OPERATIONAL RECOVERY
+Preserve the improved authoring checkpoint and approval architecture.
+Review:
+
+* HTTP 429 handling.
+* Shared subscription quota.
+* SCRIPT cache reuse.
+* Authoring checkpoint recovery.
+* Model response count versus tool count.
+* Exact digest binding.
+* Module closure integrity.
+* Temporary workspace cleanup.
+* Preservation of completed work.
+
+Do not reduce creative quality to avoid quota consumption.
+When quota is exhausted, checkpoint safely and resume only under the correct authorization.
+Do not silently start another paid provider.
+13. EXECUTION STRATEGY
+Complete the entire code-only improvement scope first.
+Use existing infrastructure and reviewed dependencies.
+Use asynchronous execution for genuinely independent work where useful.
+Do not ask the owner to approve ordinary code edits one by one.
+Self-investigate.
+Self-implement.
+Self-test.
+Self-correct.
+Perform independent source review.
+Run targeted tests before one final full regression.
+Prepare a consolidated approval package for any necessary live model sessions.
+Do not reuse old approval digests.
+Preserve exact authorization boundaries.
+No Extra Usage.
+No API billing.
+No paid credits.
+No unapproved dependencies.
+No unauthorized external actions.
+No publishing.
+EXTRA_COST = $0.
+14. ACCEPTANCE
+The next video must demonstrate material improvement in:
+
+* Audience-first storytelling.
+* Visual composition.
+* Visual diversity.
+* Mobile readability.
+* Real demonstrations.
+* Caption design.
+* Meaningful motion.
+* Audio quality where verifiable.
+* Factual integrity.
+* Overall entertainment and educational value.
+
+The target remains independently assessed creative quality of at least 8/10.
+Do not fabricate scores.
+Do not optimize the reviewer rubric instead of the actual video.
+Require actual rendered evidence.
+Do not mark HUMAN_PLAYBACK automatically.
+15. FINAL HANDOFF
+Return one consolidated handoff including:
+
+* Confirmed systemic root causes.
+* CR-01 through CR-10 implementation status.
+* Source changes.
+* Before/after visual evidence.
+* Adaptive layout demonstration.
+* Narrative improvements.
+* Mobile proof capture.
+* Caption semantic tests.
+* Audio capability assessment.
+* Regression evidence.
+* Independent review.
+* New-topic production candidate.
+* Actual final MP4 if the required live authoring session has been approved and completed.
+* Exact remaining approval requirements.
+* Honest limitations.
+
+Do not stop after writing another proposal.
+Complete all independent code-only work before requesting the next owner approval.
+Preserve VIDEO08 V4 as the historical benchmark.
+No VIDEO08 V5.
+No A8.
+No unrelated rebuild.
+QUALITY FIRST.
+AUDIENCE FIRST.
+CREATIVE FREEDOM.
+SECURITY NON-NEGOTIABLE.
+EXTRA_COST = $0.
+BEGIN SYSTEMIC CREATIVE RECOVERY.

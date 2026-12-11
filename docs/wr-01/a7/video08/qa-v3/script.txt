@@ -1,0 +1,7 @@
+[0.15s +1.81s] A failing step can loop your agent.
+[3.15s +7.10s] Limit one: a call budget. Per exact input, at most one call plus one repair can answer. Then it stops.
+[11.65s +5.78s] Live calls get no auto repair. A provider hitting a quota is skipped, never retried.
+[17.65s +8.97s] Limit two: a timer on every Claude CLI call, 180 seconds by default. Time's up? The whole process tree is killed.
+[26.65s +7.99s] Limit three: my single-use approval of the exact input. A used approval is refused. The process never starts.
+[33.65s +7.44s] On my PC, five of the project's tests check these limits and pass. Model replies there are scripted, not live.
+[42.15s +3.46s] Budget, timer, approval. Which limit is your agent missing?

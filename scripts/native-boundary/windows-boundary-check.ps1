@@ -67,7 +67,8 @@ Add-Probe 'publisher-not-administrator' '-' 'ALLOWED' $(if ($isAdmin) { 'DENIED'
 
 # --- agent side (this identity) ----------------------------------------------------------------------------------
 $dataDir = Join-Path $Root 'data'
-$ownerKey = Join-Path $dataDir 'owner.key'
+# A7 S16: the live key is the DPAPI-sealed owner-key.v2.json; key-init retired the CP-A plain owner.key (renamed)
+$ownerKey = Join-Path $dataDir 'owner-key.v2.json'
 $nodeExe = Join-Path $Root 'runtime\node\node.exe'
 Add-Probe 'agent-cannot-list-data' 'agent' 'DENIED' (Test-Read $dataDir)
 Add-Probe 'agent-cannot-read-owner-key' 'agent' 'DENIED' (Test-Action { [System.IO.File]::ReadAllBytes($ownerKey) })

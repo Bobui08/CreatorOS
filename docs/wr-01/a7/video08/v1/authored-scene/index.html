@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<link rel="stylesheet" href="./style.css" />
+<style>
+  /* hit-testing: transparent full-frame wrappers never block what is under them; real cards and pictures do */
+  #stage { pointer-events:none; }
+  #stage .L { pointer-events:none; }
+  #stage .L * { pointer-events:auto; }
+  .np, .np *, .vov, .vov *, .vcam { pointer-events:none !important; }
+  .vimg { pointer-events:auto !important; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="bg" class="L np"></div>
+  <div id="tintR" class="L np"></div>
+  <div id="tintG" class="L np"></div>
+  <div id="tintA" class="L np"></div>
+  <div id="floorWrap" class="a np"><div id="floor" class="a"></div></div>
+  <canvas id="dust" class="L np" width="540" height="960"></canvas>
+  <div id="stage" class="L">
+
+    <!-- b1 + b2: hero particles, the retry loop, gates, counter -->
+    <div id="w12" class="L">
+      <canvas id="fx" class="L np" width="1080" height="1920"></canvas>
+      <div id="cap" class="a"></div>
+      <div id="status" class="a"><div class="pill"><i class="dot"></i><span class="k">AGENT</span><span class="v">RUNNING</span></div></div>
+      <div id="stepCard" class="a"><svg width="56" height="56" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#FF5A4E"/><path d="M19 19 L41 41 M41 19 L19 41" stroke="#101113" stroke-width="7" stroke-linecap="round"/></svg><span>STEP</span></div>
+      <div id="stepLbl" class="a">FAILED</div>
+      <div id="clock" class="a"><svg viewBox="0 0 132 132" width="132" height="132">
+        <circle cx="66" cy="66" r="48" fill="#17191C" stroke="#FFB547" stroke-width="6"/>
+        <g id="clkSpin"><path d="M66 4 A62 62 0 1 1 12 35" fill="none" stroke="#FFB547" stroke-width="6" stroke-linecap="round"/><path d="M12 35 L4 20 L22 24 Z" fill="#FFB547"/></g>
+        <line id="clkM" x1="66" y1="66" x2="66" y2="30" stroke="#F5F5F0" stroke-width="6" stroke-linecap="round"/>
+        <line id="clkH" x1="66" y1="66" x2="86" y2="66" stroke="#F5F5F0" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="66" cy="66" r="6" fill="#FFB547"/></svg></div>
+      <div id="clockLbl" class="a">RETRY</div>
+      <div id="log" class="a"><div class="hd"><i></i><i></i><i></i><span>agent.log</span></div><div class="body">
+        <div class="ln"><svg class="x" viewBox="0 0 36 36"><rect x="2" y="2" width="32" height="32" rx="8" fill="#3A3D42"/><path d="M14 10 L26 18 L14 26 Z" fill="#F5F5F0"/></svg><span>run step</span></div>
+        <div class="ln"><svg class="x" viewBox="0 0 36 36"><rect x="2" y="2" width="32" height="32" rx="8" fill="#FF5A4E"/><path d="M11 11 L25 25 M25 11 L11 25" stroke="#160706" stroke-width="4.5" stroke-linecap="round"/></svg><span><b>step failed</b> · <em>retrying</em></span></div>
+        <div class="ln"><svg class="x" viewBox="0 0 36 36"><rect x="2" y="2" width="32" height="32" rx="8" fill="#FF5A4E"/><path d="M11 11 L25 25 M25 11 L11 25" stroke="#160706" stroke-width="4.5" stroke-linecap="round"/></svg><span><b>step failed</b> · <em>retrying</em></span></div>
+        <div class="ln"><svg class="x" viewBox="0 0 36 36"><rect x="2" y="2" width="32" height="32" rx="8" fill="#FF5A4E"/><path d="M11 11 L25 25 M25 11 L11 25" stroke="#160706" stroke-width="4.5" stroke-linecap="round"/></svg><span><b>step failed</b> · <em>retrying</em></span></div>
+        <div class="ln"><svg class="x" viewBox="0 0 36 36"><rect x="2" y="2" width="32" height="32" rx="8" fill="#FF5A4E"/><path d="M11 11 L25 25 M25 11 L11 25" stroke="#160706" stroke-width="4.5" stroke-linecap="round"/></svg><span><b>step failed</b> · <em>retrying</em></span></div>
+        <div class="ln"><svg class="x" viewBox="0 0 36 36"><rect x="2" y="2" width="32" height="32" rx="8" fill="#FF5A4E"/><path d="M11 11 L25 25 M25 11 L11 25" stroke="#160706" stroke-width="4.5" stroke-linecap="round"/></svg><span><b>step failed</b> · <em>retrying</em></span></div>
+      </div></div>
+      <div id="cnt" class="a"><div id="cntNum"><span>1</span><span>2</span><span>3</span></div><div id="cntTxt"><b>HARD LIMITS</b><small>ON EVERY MODEL CALL</small></div></div>
+    </div>
+
+    <!-- b3: budget meter -->
+    <div id="s3" class="L">
+      <div id="meter" class="a">
+        <div id="mTitle" class="a"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M10 30 C8 18 15 8 25 8 C34 8 40 15 40 23"/><path d="M15 36 C13 30 14 22 18 18 C22 14 30 15 32 21 C33 26 33 30 31 36"/><path d="M21 40 C19 33 19 27 21 24 C23 21 27 23 27 27 C27 32 26 37 24 42"/><path d="M38 30 C37 34 36 37 35 40"/></svg><span>PER EXACT INPUT</span></div>
+        <svg class="a np" width="972" height="500" viewBox="0 0 972 500" style="left:0;top:0;overflow:visible"><path d="M100 204 L724 204" stroke="rgba(255,255,255,0.16)" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round" fill="none"/></svg>
+        <div id="mIn" class="mnode" style="left:40px;top:144px;width:120px;height:120px;color:#C7F94E"><svg width="62" height="62" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M10 30 C8 18 15 8 25 8 C34 8 40 15 40 23"/><path d="M15 36 C13 30 14 22 18 18 C22 14 30 15 32 21 C33 26 33 30 31 36"/><path d="M21 40 C19 33 19 27 21 24 C23 21 27 23 27 27 C27 32 26 37 24 42"/><path d="M38 30 C37 34 36 37 35 40"/></svg></div>
+        <div id="slot1" class="slot" style="left:196px;top:124px;width:236px;height:160px"><b>CALL</b><span class="n">1</span></div>
+        <div id="slot2" class="slot" style="left:462px;top:124px;width:236px;height:160px"><b>REPAIR</b><span class="n">1</span></div>
+        <div id="wall" class="a"></div>
+        <div id="ghost" class="slot ghost" style="left:782px;top:124px;width:186px;height:160px"><svg width="110" height="110" viewBox="0 0 110 110">
+          <path id="gLoop" d="M78 30 A34 34 0 1 0 89 58" fill="none" stroke="#6E7177" stroke-width="8" stroke-linecap="round"/><path id="gHead" d="M70 18 L92 26 L80 44 Z" fill="#6E7177"/>
+          <path id="gX" d="M22 22 L88 88 M88 22 L22 88" stroke="#FF5A4E" stroke-width="10" stroke-linecap="round" stroke-dasharray="94 94"/></svg></div>
+        <div id="mBrace" class="a"></div>
+        <div id="mTotal" class="a">= 2 CALLS MAX</div>
+        <div id="never" class="a"><i>NEVER</i> A LOOP</div>
+        <div id="mOrb" class="a"></div>
+      </div>
+    </div>
+
+    <!-- b4: quota failover -->
+    <div id="s4" class="L">
+      <svg id="s4svg" class="a np" width="1080" height="1920" viewBox="0 0 1080 1920">
+        <path id="w4a" d="M240 456 C240 500 290 510 290 556" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5" stroke-dasharray="6 12" stroke-linecap="round"/>
+        <path id="w4bg" d="M290 556 C380 330 690 330 782 556" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="5" stroke-dasharray="6 12" stroke-linecap="round"/>
+        <path id="w4hop" d="M290 556 C380 330 690 330 782 556" fill="none" stroke="#C7F94E" stroke-width="8" stroke-linecap="round"/>
+      </svg>
+      <div id="callPill" class="a">AGENT CALL</div>
+      <div id="provA" class="prov" style="left:80px;top:560px"><svg viewBox="0 0 150 100"><path d="M38 86 C18 86 8 72 10 58 C12 45 24 38 36 40 C40 22 56 12 74 14 C92 16 104 30 106 44 C122 42 138 54 138 68 C138 80 128 86 116 86 Z" fill="none" stroke="#C9CCD0" stroke-width="7" stroke-linejoin="round"/></svg><b>PROVIDER A</b></div>
+      <div id="provB" class="prov" style="left:572px;top:560px"><svg viewBox="0 0 150 100"><path d="M38 86 C18 86 8 72 10 58 C12 45 24 38 36 40 C40 22 56 12 74 14 C92 16 104 30 106 44 C122 42 138 54 138 68 C138 80 128 86 116 86 Z" fill="none" stroke="#C9CCD0" stroke-width="7" stroke-linejoin="round"/></svg><b>PROVIDER B</b></div>
+      <div id="aBadge" class="a" style="left:462px;top:522px;width:76px;height:76px"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#FF5A4E"/><path d="M19 19 L41 41 M41 19 L19 41" stroke="#101113" stroke-width="7" stroke-linecap="round"/></svg></div>
+      <div id="bBadge" class="a" style="left:954px;top:522px;width:76px;height:76px"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#C7F94E"/><path d="M17 31 L26 40 L44 21" fill="none" stroke="#101113" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div id="quota" class="a" style="left:196px;top:768px">QUOTA</div>
+      <div id="fover" class="a" style="left:178px;top:494px">FAILED OVER</div>
+      <div id="once" class="a" style="left:432px;top:420px">ONCE</div>
+      <div id="orb4" class="a"></div>
+    </div>
+
+    <!-- b5: hard timer around the process tree -->
+    <div id="s5" class="L">
+      <svg id="s5svg" class="a np" width="1080" height="1920" viewBox="0 0 1080 1920"><g id="tks"></g>
+        <circle cx="540" cy="640" r="268" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="24"/>
+        <circle id="ringFg" cx="540" cy="640" r="268" fill="none" stroke="#C7F94E" stroke-width="24" stroke-linecap="round" transform="rotate(-90 540 640)"/>
+        <circle id="shock" cx="540" cy="640" r="260" fill="none" stroke="#FF5A4E" stroke-width="14" opacity="0"/>
+        <g id="treeL" fill="none" stroke-linecap="round" stroke-width="5">
+          <path d="M540 581 L400 644"/><path d="M540 581 L540 644"/><path d="M540 581 L680 644"/>
+          <path d="M400 716 L360 762"/><path d="M400 716 L450 772"/><path d="M680 716 L630 772"/><path d="M680 716 L720 762"/></g>
+        <g id="pulses"></g></svg>
+      <div id="pRoot" class="pnode" style="left:430px;top:509px;width:220px;height:72px">claude</div>
+      <div class="pnode" style="left:356px;top:644px;width:88px;height:72px">&gt;_</div>
+      <div class="pnode" style="left:496px;top:644px;width:88px;height:72px">&gt;_</div>
+      <div class="pnode" style="left:636px;top:644px;width:88px;height:72px">&gt;_</div>
+      <div class="pnode" style="left:340px;top:760px;width:40px;height:40px;border-radius:50%"></div>
+      <div class="pnode" style="left:430px;top:770px;width:40px;height:40px;border-radius:50%"></div>
+      <div class="pnode" style="left:610px;top:770px;width:40px;height:40px;border-radius:50%"></div>
+      <div class="pnode" style="left:700px;top:760px;width:40px;height:40px;border-radius:50%"></div>
+      <div id="tTop" class="a">PROCESS TREE</div>
+      <div id="tFlag" class="a" style="left:370px;top:412px">timedOut = true</div>
+      <div id="killSt" class="stamp" style="color:#FF5A4E;left:330px;top:574px">KILLED</div>
+      <div id="tRead" class="a"><div id="tNum"></div><div id="tUnit">s</div><div id="tLbl"><b>CLAUDE CLI</b><span>time limit<br>per call</span></div></div>
+    </div>
+
+    <!-- b6: single-use approval -->
+    <div id="s6" class="L">
+      <div id="tktGroup" class="a" style="left:0;top:0;width:1080px;height:1920px;transform-origin:540px 430px">
+        <div id="ticket" class="a">
+          <div class="main"><div class="k">OWNER APPROVAL</div><div class="t">EXACT INPUT</div></div>
+          <div class="stub"><b>SINGLE<br>USE</b></div>
+          <div id="punch" class="a" style="left:640px;top:28px"></div>
+          <div id="stA" class="stamp" style="color:#4F8A00;background:transparent;left:44px;top:178px;transform-origin:left top">APPROVED</div>
+          <div id="stU" class="stamp" style="color:#55585E;background:transparent;font-size:64px;border-width:6px;left:582px;top:186px">USED</div>
+          <div id="stR" class="stamp" style="color:#FF5A4E;background:rgba(16,17,19,0.82);left:150px;top:86px">REFUSED</div>
+        </div>
+        <div id="scanner" class="a"><div class="slotline"></div><div class="led"></div><div class="lab">APPROVAL CHECK</div></div>
+        <div id="proc" class="a"><div class="pill"><svg class="pw" viewBox="0 0 52 52" fill="none" stroke="#9EA1A6" stroke-width="5.5" stroke-linecap="round"><path d="M17 12 C9 16 6 23 6 28 C6 39 15 47 26 47 C37 47 46 39 46 28 C46 23 43 16 35 12"/><path d="M26 5 L26 26"/></svg><span class="k">PROCESS</span><span class="v">WAITING</span></div></div>
+      </div>
+    </div>
+
+    <!-- proof viewers are created here -->
+    <div id="vwrap" class="L"></div>
+
+    <!-- b7: test receipt -->
+    <div id="s7" class="L">
+      <div id="receipt" class="a">
+        <div class="rh">GUARDRAIL TESTS · MY PC</div><div class="rule"></div>
+        <div class="row"><span>TEST FILES</span><span>3 PASSED</span></div>
+        <div class="row"><span>TESTS</span><span>5 PASSED</span></div>
+        <div class="row"><span>SKIPPED BY FILTER</span><span class="gray">31</span></div>
+        <div class="rule"></div>
+        <div class="catch"><div class="hl"></div><span>CATCH: SCRIPTED FIXTURES</span></div>
+        <div class="sub">model replies, not live model runs</div>
+      </div>
+    </div>
+
+    <!-- b8 + b9: guardrail panel -->
+    <div id="s8" class="L">
+      <div id="panelWrap" class="a"><div id="panel" class="a">
+        <div id="pSheen" class="np"></div>
+        <div class="ph"><div id="pTitle">AGENT GUARDRAILS</div><div id="pBadge">3 HARD LIMITS</div></div>
+        <div class="prow" id="pr0"><div class="sweep"></div>
+          <div class="ic"><svg viewBox="0 0 144 144"><rect x="20" y="46" width="42" height="52" rx="10" fill="#C7F94E"/><rect x="70" y="46" width="42" height="52" rx="10" fill="#C7F94E"/><rect x="120" y="34" width="10" height="76" rx="5" fill="#F5F5F0"/></svg></div>
+          <div class="tx"><b>CALL BUDGET</b><span>1 call + 1 repair</span></div>
+          <div class="tg"><div class="kn"><svg viewBox="0 0 40 40"><path d="M8 21 L16 29 L32 11" fill="none" stroke="#101113" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="q">?</div></div></div></div>
+        <div class="prow" id="pr1"><div class="sweep"></div>
+          <div class="ic"><svg viewBox="0 0 144 144"><circle cx="72" cy="74" r="42" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="10"/><path d="M72 32 A42 42 0 1 1 30 74" fill="none" stroke="#C7F94E" stroke-width="10" stroke-linecap="round"/><path d="M72 74 L72 48" stroke="#F5F5F0" stroke-width="7" stroke-linecap="round"/><rect x="62" y="14" width="20" height="10" rx="4" fill="#F5F5F0"/></svg></div>
+          <div class="tx"><b>HARD TIMER</b><span>180 s, then kill</span></div>
+          <div class="tg"><div class="kn"><svg viewBox="0 0 40 40"><path d="M8 21 L16 29 L32 11" fill="none" stroke="#101113" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="q">?</div></div></div></div>
+        <div class="prow" id="pr2"><div class="sweep"></div>
+          <div class="ic"><svg viewBox="0 0 144 144"><path d="M18 46 H126 V64 A10 10 0 0 0 126 84 V102 H18 V84 A10 10 0 0 0 18 64 Z" fill="#ECEAE2"/><path d="M92 50 V98" stroke="#101113" stroke-width="4" stroke-dasharray="6 6"/><circle cx="109" cy="74" r="8" fill="#101113"/><path d="M32 66 H76 M32 82 H66" stroke="#4F8A00" stroke-width="6" stroke-linecap="round"/></svg></div>
+          <div class="tx"><b>SINGLE-USE APPROVAL</b><span>used once, then refused</span></div>
+          <div class="tg"><div class="kn"><svg viewBox="0 0 40 40"><path d="M8 21 L16 29 L32 11" fill="none" stroke="#101113" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="q">?</div></div></div></div>
+      </div></div>
+    </div>
+
+    <!-- b9: comment box -->
+    <div id="s9" class="L">
+      <div id="cbox" class="a"><div class="av"></div><div class="txt"><span id="cTyped"></span><span id="cPh" class="ph2">Add a comment…</span><span id="cCaret" class="caret"></span></div></div>
+      <svg id="arrow" class="a" viewBox="0 0 100 150"><path d="M50 10 V118 M18 88 L50 122 L82 88" fill="none" stroke="#C7F94E" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <svg id="links" class="L np" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+    <div id="chap" class="a np"><div class="tile"><span id="chapN">1</span></div><div class="tclip"><div id="chapT">CALL BUDGET</div></div><div class="pips"><i></i><i></i><i></i></div></div>
+  </div>
+  <div id="flash" class="L np"></div>
+  <div id="vig" class="L np"></div>
+  <div id="grainWrap" class="a np"></div>
+</div>
+<script src="./kit.js"></script>
+<script src="./fx.js"></script>
+<script src="./shots.js"></script>
+<script>
+  VideoScene.define({
+    setup: function () { return SH.setup(); },
+    render: function (t) { SH.render(t); }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#08090B; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:'Manrope', sans-serif; color:#EDEBE4; }
+  .L { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+  .a { position:absolute; }
+  /* background */
+  #bg { background: radial-gradient(1200px 900px at 50% 18%, #16200A 0%, #0B0D0E 45%, #07080A 100%); }
+  #floor { left:-540px; top:1060px; width:2160px; height:1400px; transform-origin:50% 0; transform: perspective(900px) rotateX(64deg);
+    background-image: linear-gradient(rgba(198,255,0,0.10) 2px, transparent 2px), linear-gradient(90deg, rgba(198,255,0,0.10) 2px, transparent 2px);
+    background-size: 120px 120px; -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 75%); mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 75%); }
+  .bok { border-radius:50%; filter: blur(46px); }
+  #grain { left:0; top:0; width:1080px; height:1920px; opacity:0.07; mix-blend-mode: overlay; image-rendering: pixelated; }
+  #fadeB { background: linear-gradient(to bottom, transparent 0, transparent 1330px, rgba(7,8,10,0.88) 1470px, #07080A 1640px); }
+  #scrimT { background: linear-gradient(to bottom, rgba(7,8,10,0.92) 0, rgba(7,8,10,0.80) 330px, transparent 470px); }
+  #vig { background: radial-gradient(130% 90% at 50% 45%, transparent 55%, rgba(0,0,0,0.65) 100%); }
+  /* headline */
+  #head { left:54px; top:236px; width:972px; font-weight:800; font-size:80px; line-height:1.04; letter-spacing:-0.025em; color:#F4F2EC; }
+  #head .ln { display:block; white-space:nowrap; }
+  #head .w { display:inline-block; margin-right:0.24em; }
+  #head .acc { color:#C6FF00; }
+  #head .str { position:relative; color:#8E8C86; }
+  #head .str::after { content:''; position:absolute; left:-4px; right:-4px; top:52%; height:8px; background:#FF6B4A; transform-origin:0 50%; transform:scaleX(var(--k, 0)); border-radius:4px; }
+  /* world camera */
+  #cam { left:0; top:0; width:1080px; height:2400px; transform-origin:0 0; }
+  /* chart */
+  .row { position:absolute; left:54px; height:84px; width:900px; }
+  .row .lab { position:absolute; left:0; top:14px; width:290px; text-align:right; font-weight:700; font-size:40px; color:#EDEBE4; white-space:nowrap; }
+  .row .trk { position:absolute; left:310px; top:10px; width:470px; height:64px; border-radius:14px; background:rgba(255,255,255,0.045); }
+  .row .bar { position:absolute; left:310px; top:10px; height:64px; border-radius:14px; background: linear-gradient(90deg, #9BE000, #C6FF00 70%, #E4FF7A); box-shadow: 0 0 34px rgba(198,255,0,0.30), inset 0 -10px 18px rgba(0,0,0,0.18), inset 0 8px 10px rgba(255,255,255,0.28); }
+  .row .ghost { position:absolute; left:310px; top:10px; height:64px; border-radius:14px; border:4px dashed rgba(198,255,0,0.65); box-sizing:border-box; }
+  .row .val { position:absolute; top:12px; font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:44px; color:#F4F2EC; white-space:nowrap; }
+  .row .csv { position:absolute; left:0; top:18px; width:290px; text-align:right; font-family:'JetBrains Mono', monospace; font-weight:700; font-size:32px; color:#C6FF00; white-space:nowrap; }
+  .row .chk { position:absolute; left:318px; top:18px; width:48px; height:48px; border-radius:50%; background:#10140A; color:#C6FF00; font-size:30px; font-weight:800; text-align:center; line-height:48px; }
+  .delta { position:absolute; padding:6px 20px; border-radius:30px; background:#FF6B4A; color:#160A06; font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:40px; white-space:nowrap; }
+  #scan { left:60px; width:960px; height:12px; border-radius:6px; background: linear-gradient(90deg, transparent, #E4FF7A, transparent); box-shadow: 0 0 40px 12px rgba(198,255,0,0.45); }
+  /* sheet */
+  #sheet { left:110px; top:300px; width:860px; border-radius:26px; background:#F6F5F0; box-shadow: 0 50px 110px rgba(0,0,0,0.62), 0 0 0 2px rgba(255,255,255,0.4); overflow:hidden; color:#18191B; }
+  #sheet .top { height:62px; background:#E7E5DD; display:flex; align-items:center; gap:12px; padding:0 26px; font-family:'JetBrains Mono', monospace; font-size:30px; color:#55524A; }
+  #sheet .top i { width:16px; height:16px; border-radius:50%; background:#C9C6BC; display:inline-block; }
+  #sheet .fx { height:66px; display:flex; align-items:center; gap:18px; padding:0 26px; border-bottom:2px solid #DDDAD0; font-family:'JetBrains Mono', monospace; font-size:32px; color:#3C3A35; }
+  #sheet .fx b { background:#1F2A0A; color:#C6FF00; padding:2px 12px; border-radius:8px; font-size:28px; }
+  .sr { position:relative; height:58px; display:flex; align-items:center; border-bottom:2px solid #E6E3DA; font-family:'JetBrains Mono', monospace; font-size:36px; }
+  .sr .n { width:64px; text-align:center; font-size:28px; color:#9A968B; }
+  .sr .c1 { flex:1; padding-left:14px; }
+  .sr .c2 { width:250px; text-align:right; padding-right:28px; border-left:2px solid #E6E3DA; height:100%; line-height:58px; position:relative; box-sizing:border-box; }
+  .sr.h { background:#EFEDE6; font-size:30px; color:#6E6A60; height:50px; }
+  .sr.h .c2 { line-height:50px; }
+  #sel { position:absolute; border:5px solid #7FB800; border-radius:6px; box-shadow: 0 0 0 6px rgba(198,255,0,0.35); }
+  #caret { position:absolute; width:4px; height:44px; background:#18191B; }
+  #stamp { left:520px; top:600px; padding:10px 26px; border:6px solid #FF6B4A; border-radius:14px; color:#FF6B4A; font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:40px; letter-spacing:0.06em; white-space:nowrap; background:rgba(246,245,240,0.86); }
+  #rebuild { position:absolute; right:18px; top:8px; padding:4px 22px; border-radius:26px; background:#C6FF00; color:#0B0B0C; font-family:'Manrope', sans-serif; font-weight:800; font-size:30px; white-space:nowrap; }
+  #cursor { left:0; top:0; width:64px; height:64px; z-index:5; }
+  #ripple { width:110px; height:110px; border-radius:50%; border:6px solid #C6FF00; }
+  /* pipeline */
+  .card { border-radius:28px; background:#121519; border:2px solid #2A3038; box-shadow: 0 40px 90px rgba(0,0,0,0.55); }
+  #file { left:300px; top:440px; width:480px; height:150px; display:flex; align-items:center; gap:26px; padding:0 30px; box-sizing:border-box; }
+  #file .ic { width:78px; height:96px; border-radius:10px; background:#F6F5F0; position:relative; flex:none; }
+  #file .ic::after { content:'CSV'; position:absolute; left:0; right:0; bottom:12px; text-align:center; font-weight:800; font-size:22px; color:#3D5A00; }
+  #file .nm { font-family:'JetBrains Mono', monospace; font-size:34px; color:#EDEBE4; }
+  #file .sb { font-size:28px; color:#9A968B; margin-top:4px; }
+  #tpl { left:190px; top:690px; width:700px; height:230px; box-sizing:border-box; padding:34px 40px; border-color:#C6FF00; background: linear-gradient(160deg, #1A2210, #101318 60%); }
+  #tpl .t1 { font-weight:800; font-size:48px; color:#F4F2EC; }
+  #tpl .t2 { font-size:32px; color:#B9C2A6; margin-top:10px; }
+  #tpl .tag { position:absolute; right:40px; top:40px; font-family:'JetBrains Mono', monospace; font-weight:700; font-size:60px; color:#C6FF00; }
+  #ring { left:0; top:0; width:1080px; height:1920px; }
+  .chip { position:absolute; padding:8px 18px; border-radius:12px; background:#F6F5F0; color:#18191B; font-family:'JetBrains Mono', monospace; font-weight:700; font-size:32px; white-space:nowrap; }
+  .mbar { position:absolute; height:34px; border-radius:8px; background: linear-gradient(90deg, #9BE000, #C6FF00); box-shadow: 0 0 20px rgba(198,255,0,0.35); }
+  #tally { left:0; width:1080px; top:1288px; text-align:center; font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:44px; color:#C6FF00; }
+  #shot { left:140px; top:900px; width:800px; border-radius:30px; overflow:hidden; background:#0B0B0C; border:3px solid #2E343C; box-shadow: 0 60px 140px rgba(0,0,0,0.7); transform-origin:50% 0; }
+  #shot .bar { height:56px; background:#1A1D22; display:flex; align-items:center; gap:12px; padding:0 22px; }
+  #shot .bar i { width:16px; height:16px; border-radius:50%; background:#3A3F47; display:inline-block; }
+  #shot .bar span { margin-left:16px; font-family:'JetBrains Mono', monospace; font-size:38px; color:#9A968B; white-space:nowrap; }
+  #shot .bar { height:72px; }
+  #shot .vw { position:relative; width:800px; height:1141px; overflow:hidden; }
+  #shot img { position:absolute; left:0; top:0; width:800px; height:1141px; }
+  #real { left:140px; padding:10px 24px; border-radius:30px; background:#C6FF00; color:#0B0B0C; font-weight:800; font-size:32px; letter-spacing:0.04em; white-space:nowrap; }
+  #noai { padding:10px 24px; border-radius:30px; background:rgba(11,11,12,0.9); border:3px solid #FF6B4A; color:#F4F2EC; font-weight:800; font-size:32px; white-space:nowrap; }
+  #credit { font-size:28px; color:#8E8C86; white-space:nowrap; }
+  /* loop */
+  .tok { width:400px; height:200px; box-sizing:border-box; padding:30px 34px; }
+  .tok .k { font-size:30px; font-weight:700; color:#9A968B; letter-spacing:0.08em; }
+  .tok .v { font-size:58px; font-weight:800; color:#F4F2EC; margin-top:8px; }
+  .tok .v b { color:#C6FF00; }
+  .node { width:200px; height:200px; margin:-100px 0 0 -100px; border-radius:50%; background:#121519; border:4px solid #2A3038; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; box-shadow: 0 30px 70px rgba(0,0,0,0.6); }
+  .node .lb { font-size:32px; font-weight:800; color:#EDEBE4; }
+  #big { left:0; width:1080px; top:1240px; text-align:center; font-weight:800; font-size:96px; letter-spacing:-0.03em; line-height:1; white-space:nowrap; }
+  #big .r { color:#C6FF00; }
+  #big .x { position:relative; color:#8E8C86; margin-left:0.3em; }
+  #big .x::after { content:''; position:absolute; left:-6px; right:-6px; top:50%; height:12px; background:#FF6B4A; border-radius:6px; transform-origin:0 50%; transform:scaleX(var(--k, 0)); }
+  /* close */
+  #ticks { left:0; width:1080px; top:1236px; display:flex; justify-content:center; gap:14px; }
+  .tick { padding:10px 20px; border-radius:36px; background:#14171A; border:2px solid #2B3036; font-size:30px; font-weight:800; color:#EDEBE4; white-space:nowrap; }
+  .tick b { color:#C6FF00; margin-right:8px; }
+  #cta { left:60px; width:960px; top:1250px; height:110px; border-radius:56px; background:#C6FF00; color:#0B0B0C; display:flex; align-items:center; justify-content:center; gap:20px; font-weight:800; font-size:34px; box-shadow: 0 24px 60px rgba(198,255,0,0.35); white-space:nowrap; }
+  #cta .bub { width:56px; height:46px; border-radius:14px; background:#0B0B0C; position:relative; }
+  #cta .bub::after { content:''; position:absolute; left:10px; bottom:-12px; border:10px solid transparent; border-top-color:#0B0B0C; border-left-color:#0B0B0C; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="bg" class="L"></div>
+  <div class="L" id="bokeh"></div>
+  <div id="floor" class="a"></div>
+
+  <!-- world: sheet + chart share one camera -->
+  <div id="cam" class="a">
+    <svg id="flow" class="a" width="1080" height="2400" viewBox="0 0 1080 2400" style="left:0;top:0;overflow:visible"></svg>
+    <div id="chart" class="a" style="left:0;top:0;width:1080px;height:2400px"></div>
+    <div id="scan" class="a"></div>
+    <div id="sheet" class="a">
+      <div class="top"><i></i><i></i><i></i><span style="margin-left:14px">sample-week.csv</span><div id="rebuild">&#9654; Rebuild page</div></div>
+      <div class="fx">fx <b id="fxcell">B4</b><span id="fxval"></span></div>
+      <div id="rows"></div>
+      <div id="sel"></div><div id="caret"></div>
+    </div>
+    <div id="stamp" class="a">MADE-UP SAMPLE DATA</div>
+    <div id="ripple" class="a"></div>
+    <svg id="cursor" class="a" viewBox="0 0 64 64"><path d="M8 4 L8 52 L21 40 L30 60 L39 56 L30 36 L48 36 Z" fill="#FFFFFF" stroke="#0B0B0C" stroke-width="3.5" stroke-linejoin="round"/></svg>
+  </div>
+
+  <!-- pipeline: file -> template -> the real page it built -->
+  <div id="pipe" class="L">
+    <svg id="ring" class="a" viewBox="0 0 1080 1920"></svg>
+    <div id="file" class="a card"><div class="ic"></div><div><div class="nm">sample-week.csv</div><div class="sb">read as is</div></div></div>
+    <div id="tpl" class="a card"><div class="t1">Chart template</div><div class="t2">one small local HTML page</div><div class="tag">&lt;/&gt;</div></div>
+    <div id="chips"></div>
+    <div id="mbars"></div>
+    <div id="tally" class="a">one bar per row</div>
+    <div id="shot" class="a"><div class="bar"><i></i><i></i><i></i><span id="shotcap">the page the template built</span></div><div class="vw"><img id="shotimg" alt="" /></div></div>
+    <div id="real" class="a">REAL OUTPUT</div>
+    <div id="noai" class="a">No AI drawing</div>
+  </div>
+
+  <!-- the rule: numbers in a CSV, chart in a template, rebuild loop -->
+  <div id="loop" class="L">
+    <svg id="loopsvg" class="a" viewBox="0 0 1080 1920" style="left:0;top:0;width:1080px;height:1920px"></svg>
+    <div id="tokA" class="a card tok" style="left:80px;top:470px"><div class="k">NUMBERS LIVE IN</div><div class="v">a plain <b>CSV</b></div></div>
+    <div id="tokB" class="a card tok" style="left:600px;top:470px"><div class="k">CHART LIVES IN</div><div class="v">a <b>template</b></div></div>
+    <div id="n0" class="a node"><svg width="70" height="70" viewBox="0 0 70 70"><path d="M14 52 L18 38 L46 10 L58 22 L30 50 Z M14 52 L28 48" fill="none" stroke="#C6FF00" stroke-width="5" stroke-linejoin="round"/></svg><div class="lb">edit</div></div>
+    <div id="n1" class="a node"><svg width="70" height="70" viewBox="0 0 70 70"><path d="M20 12 L56 35 L20 58 Z" fill="#C6FF00"/></svg><div class="lb">rebuild</div></div>
+    <div id="n2" class="a node"><svg width="70" height="70" viewBox="0 0 70 70"><rect x="10" y="12" width="40" height="11" rx="4" fill="#C6FF00"/><rect x="10" y="30" width="24" height="11" rx="4" fill="#C6FF00"/><rect x="10" y="48" width="50" height="11" rx="4" fill="#C6FF00"/></svg><div class="lb">chart</div></div>
+    <div id="big" class="a"><span class="r">Rebuild</span><span class="x" id="bigx">redraw</span></div>
+  </div>
+
+  <!-- close -->
+  <div id="close" class="L">
+    <div id="ticks" class="a"><div id="tk0" class="tick"><b>&#10003;</b>Same template</div><div id="tk1" class="tick"><b>&#10003;</b>New number</div><div id="tk2" class="tick"><b>&#10003;</b>New chart</div></div>
+    <div id="cta" class="a"><div class="bub"></div>Send a 6-row dataset idea in the comments</div>
+  </div>
+
+  <div id="fadeB" class="L"></div>
+  <div id="scrimT" class="L"></div>
+  <div id="head" class="a"></div>
+  <canvas id="grain" class="a" width="270" height="480"></canvas>
+  <div id="vig" class="L"></div>
+</div>
+
+<script>
+(function () {
+  var V = VideoScene, P = V.prog, L = V.lerp, E = V.ease, C = V.clamp;
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = $('flow').namespaceURI;
+  // ---- data: the CSV text itself (the same six rows as the brief fact f-rows; Email edited 6 -> 2) ----
+  var CSV = 'task,hours_per_week\nClient work,22\nEditing,8\nEmail,6\nSocial posts,5\nAdmin,4\nInvoicing,3';
+  var EDIT_TO = 2;
+  var lines = CSV.split('\n'), header = lines[0].split(',');
+  var D = lines.slice(1).map(function (l) { var p = l.split(','); return { task: p[0], v: Number(p[1]) }; });
+  var EI = D.map(function (d) { return d.task; }).indexOf('Email');
+  var VMAX = Math.max.apply(null, D.map(function (d) { return d.v; }));
+  // ---- measured beats from WR (the picture follows the voice) ----
+  var WB = WR.beats, b1 = WB[0], b2 = WB[1], b3 = WB[2], b4 = WB[3], b5 = WB[4], b6 = WB[5];
+  function op(el, k) { el.style.opacity = C(k, 0, 1).toFixed(3); }
+  function tr(el, x, y, s, r) { el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)' + (s !== undefined ? ' scale(' + s.toFixed(4) + ')' : '') + (r ? ' rotate(' + r.toFixed(2) + 'deg)' : ''); }
+  function win(t, s, e, f) { f = f || 0.35; return Math.min(P(t, s, f), 1 - P(t, e - f, f)); }
+  function mk(tag, cls, parent, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; parent.appendChild(e); return e; }
+  function svg(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+
+  // ---- background ----
+  var bok = [], rnd = V.rng(7);
+  for (var k = 0; k < 7; k++) { var o = mk('div', 'a bok', $('bokeh')); var sz = 160 + rnd() * 220; o.style.width = o.style.height = sz.toFixed(0) + 'px'; o.style.background = k % 3 === 0 ? 'rgba(198,255,0,0.18)' : k % 3 === 1 ? 'rgba(80,200,255,0.10)' : 'rgba(255,107,74,0.10)'; bok.push({ el: o, x: rnd() * 1080, y: 200 + rnd() * 1500, d: 0.3 + rnd() * 0.7, ph: rnd() * 6.28 }); }
+  var gctx = $('grain').getContext('2d'), gimg = gctx.createImageData(270, 480);
+
+  // ---- chart (world coordinates) ----
+  var CH = { top: 880, gap: 92, w: 470, left: 54 + 310 };
+  var rows = D.map(function (d, i) {
+    var r = mk('div', 'row', $('chart'));
+    r.style.top = (CH.top + i * CH.gap) + 'px';
+    mk('div', 'trk', r);
+    var ghost = mk('div', 'ghost', r);
+    var bar = mk('div', 'bar', r);
+    var lab = mk('div', 'lab', r, d.task);
+    var csv = mk('div', 'csv', r, d.task + ',' + d.v);
+    var val = mk('div', 'val', r);
+    var chk = mk('div', 'chk', r, '&#10003;');
+    return { r: r, bar: bar, ghost: ghost, lab: lab, csv: csv, val: val, chk: chk, d: d };
+  });
+  var delta = mk('div', 'delta', rows[EI].r, '&minus;4 h');
+  // ---- sheet ----
+  var SR = [mk('div', 'sr h', $('rows'), '<div class="n"></div><div class="c1">A &nbsp;' + header[0] + '</div><div class="c2">B &nbsp;hours</div>')];
+  D.forEach(function (d, i) { var r = mk('div', 'sr', $('rows'), '<div class="n">' + (i + 2) + '</div><div class="c1">' + d.task + '</div><div class="c2"><span class="cv">' + d.v + '</span></div>'); SR.push(r); });
+  var SHEET = { x: 110, y: 300, w: 860, hdr: 62 + 68 + 52, rh: 60 };
+  var cellCenter = function (i) { return { x: SHEET.x + SHEET.w - 125, y: SHEET.y + SHEET.hdr + i * SHEET.rh + 34 }; };
+  var barStart = function (i) { return { x: CH.left, y: CH.top + i * CH.gap + 42 }; };
+  // flow paths: each value cell -> its own bar
+  var paths = D.map(function (d, i) {
+    var a = cellCenter(i), b = barStart(i);
+    var p = svg('path', { d: 'M' + a.x + ' ' + a.y + ' C ' + (a.x + 150) + ' ' + (a.y + 140) + ', ' + (b.x - 260) + ' ' + (b.y - 200) + ', ' + b.x + ' ' + b.y, fill: 'none', stroke: '#C6FF00', 'stroke-width': 4, 'stroke-linecap': 'round', opacity: 0 }, $('flow'));
+    var dot = svg('circle', { r: 12, fill: '#E4FF7A', opacity: 0 }, $('flow'));
+    return { p: p, dot: dot, len: p.getTotalLength ? p.getTotalLength() : 600 };
+  });
+  var editPath = (function () { var a = cellCenter(EI), b = { x: CH.left + 40, y: CH.top + EI * CH.gap + 42 }; return svg('path', { d: 'M' + a.x + ' ' + a.y + ' C ' + (a.x + 200) + ' ' + (a.y + 220) + ', ' + (b.x + 380) + ' ' + (b.y - 260) + ', ' + b.x + ' ' + b.y, fill: 'none', stroke: '#FF6B4A', 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0 }, $('flow')); })();
+  var editDot = svg('circle', { r: 14, fill: '#FF6B4A', opacity: 0 }, $('flow'));
+  var editLen = editPath.getTotalLength ? editPath.getTotalLength() : 700;
+
+  // ---- pipeline pieces ----
+  var chips = D.map(function (d) { return mk('div', 'chip', $('chips'), d.task + ',' + (d.task === 'Email' ? EDIT_TO : d.v)); });
+  var mbars = D.map(function () { return mk('div', 'mbar', $('mbars')); });
+  var ringC = svg('circle', { cx: 540, cy: 715, r: 150, fill: 'none', stroke: '#C6FF00', 'stroke-width': 4, 'stroke-dasharray': '14 18', opacity: 0.0 }, $('ring'));
+  var pipeLine = svg('path', { d: 'M540 590 L540 690 M540 920 L540 960', stroke: '#2E343C', 'stroke-width': 6, 'stroke-dasharray': '10 14', fill: 'none' }, $('ring'));
+  var mediaB = WR.media['a-chart-b'] || WR.media['a-chart-a'];
+  if (mediaB) { $('shotimg').src = mediaB.src; $('shotcap').textContent = mediaB.credit || 'the template\u2019s page'; }
+  // ---- loop ----
+  var LC = { x: 540, y: 985, r: 190 };
+  var ringL = svg('circle', { cx: LC.x, cy: LC.y, r: LC.r, fill: 'none', stroke: '#2E343C', 'stroke-width': 6 }, $('loopsvg'));
+  var arcL = svg('circle', { cx: LC.x, cy: LC.y, r: LC.r, fill: 'none', stroke: '#C6FF00', 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-dasharray': '1 2000', transform: 'rotate(-90 ' + LC.x + ' ' + LC.y + ')' }, $('loopsvg'));
+  var comet = svg('circle', { r: 16, fill: '#E4FF7A' }, $('loopsvg'));
+  var feedA = svg('path', { d: 'M280 670 C 290 720, 360 790, 450 810', fill: 'none', stroke: '#C6FF00', 'stroke-width': 4, 'stroke-dasharray': '10 12', opacity: 0 }, $('loopsvg'));
+  var feedB = svg('path', { d: 'M800 670 C 790 720, 720 790, 630 810', fill: 'none', stroke: '#C6FF00', 'stroke-width': 4, 'stroke-dasharray': '10 12', opacity: 0 }, $('loopsvg'));
+  var NODES = [$('n0'), $('n1'), $('n2')];
+
+  // ---- headlines (word by word); timed on the measured beats ----
+  var HEADS = [
+    { s: b1.s, e: b2.s + 0.15, l: [['This', 'chart', 'is'], ['*6', '*rows', '*of', '*CSV']] },
+    { s: b2.s + 0.15, e: b3.s + 0.1, l: [['Made-up', 'sample', 'data:'], ['*one', '*freelancer’s', '*week']] },
+    { s: b3.s + 0.1, e: b3.s + 3.0, l: [['Change'], ['*one', '*number']] },
+    { s: b3.s + 3.0, e: b3.s + 4.1, l: [['Rebuild'], ['*the', '*page']] },
+    { s: b3.s + 4.1, e: b4.s + 0.1, l: [['Only'], ['*Email', '*moves']] },
+    { s: b4.s + 0.1, e: b4.s + 5.5, l: [['One', 'template,'], ['*one', '*bar', '*per', '*row']] },
+    { s: b4.s + 5.5, e: b5.s + 0.1, l: [['The', 'chart', 'is', 'drawn'], ['by', '*the', '*template']] },
+    { s: b5.s + 0.1, e: b6.s + 0.1, l: [['Keep', 'the', 'data'], ['*apart', '*from', '*the', '*chart']] },
+    { s: b6.s + 0.1, e: WR.totalSec + 1, l: [['Same', 'template,'], ['*new', '*chart']] },
+  ];
+  var head = $('head'), curH = -1, words = [];
+  function setHead(i) {
+    curH = i; head.innerHTML = ''; words = [];
+    if (i < 0) return;
+    HEADS[i].l.forEach(function (ln) { var d = mk('span', 'ln', head); ln.forEach(function (w) { var acc = w.charAt(0) === '*'; var s = mk('span', 'w' + (acc ? ' acc' : ''), d); s.textContent = acc ? w.slice(1) : w; words.push(s); }); });
+  }
+  function drawHead(t) {
+    var idx = -1;
+    for (var i = 0; i < HEADS.length; i++) if (t >= HEADS[i].s && t < HEADS[i].e) idx = i;
+    if (idx !== curH) setHead(idx);
+    if (idx < 0) return;
+    var h = HEADS[idx], out = 1 - P(t, h.e - 0.22, 0.22);
+    words.forEach(function (w, k) { var a = idx === 0 ? 1 : E.outCubic(P(t, h.s + 0.05 + k * 0.06, 0.32)); w.style.opacity = (a * out).toFixed(3); w.style.transform = 'translateY(' + ((1 - a) * 46 - (1 - out) * 30).toFixed(1) + 'px)'; });
+  }
+
+  // camera keyframes on the world [t, scale, centre x, centre y] -> screen point (540, 900)
+  // chart block: world x 54..954 (centre 504), y 880..1424; sheet: y 300..~880
+  function camKeys() {
+    var e1 = cellCenter(EI), chartY = CH.top + (5 * CH.gap + 84) / 2;
+    return [
+      [b1.s, 1.10, 504, chartY + 10], [b1.e - 0.35, 1.06, 504, chartY],
+      [b2.s + 0.75, 0.86, 520, 862], [b3.s + 0.2, 0.86, 520, 862],
+      [b3.s + 1.1, 1.12, 540, e1.y - 60], [b3.s + 2.95, 1.12, 540, e1.y - 120],
+      [b3.s + 3.9, 1.06, 504, chartY], [b4.s, 1.08, 504, chartY],
+      [b6.s, 0.98, 504, chartY - 40], [WR.totalSec, 1.03, 504, chartY - 40],
+    ];
+  }
+  var CK = camKeys();
+  function cam(t) {
+    var a = CK[0], b = CK[CK.length - 1];
+    for (var i = 0; i < CK.length - 1; i++) if (t >= CK[i][0] && t <= CK[i + 1][0]) { a = CK[i]; b = CK[i + 1]; break; }
+    if (t < CK[0][0]) b = a;
+    var k = a === b ? 1 : E.inOutCubic(P(t, a[0], b[0] - a[0]));
+    return { s: L(a[1], b[1], k), x: L(a[2], b[2], k), y: L(a[3], b[3], k) };
+  }
+
+  VideoScene.define({
+    render: function (t) {
+      // background: slow drift, parallax with the vertical camera moves
+      var crane = E.inOutCubic(P(t, b4.s - 0.25, 0.9)) - E.inOutCubic(P(t, b6.s - 0.2, 0.9));
+      bok.forEach(function (o, i) { tr(o.el, o.x - 150 + Math.sin(t * 0.35 + o.ph) * 40, o.y - crane * 500 * o.d + Math.cos(t * 0.3 + o.ph) * 30); });
+      $('floor').style.backgroundPosition = '0px ' + ((t * 38 + crane * 400) % 120).toFixed(1) + 'px';
+      var gr = V.rng(1 + Math.round(t * 30)), px = gimg.data;
+      for (var g = 0; g < px.length; g += 4) { var n = gr() * 255; px[g] = px[g + 1] = px[g + 2] = n; px[g + 3] = 255; }
+      gctx.putImageData(gimg, 0, 0);
+
+      // ---- world camera ----
+      var c = cam(t);
+      $('cam').style.transform = 'translate(' + (540 - c.x * c.s).toFixed(1) + 'px,' + (900 - c.y * c.s - crane * 1920).toFixed(1) + 'px) scale(' + c.s.toFixed(4) + ')';
+      op($('cam'), 1);
+
+      // chart bars: grow one by one in the hook, Email drops after the rebuild
+      var edited = E.outBack(P(t, b3.s + 4.15, 0.75));
+      var showCsv = win(t, b1.s + 1.45, b2.s + 0.35, 0.3);
+      rows.forEach(function (r, i) {
+        var grow = 0.55 + 0.45 * E.outCubic(P(t, b1.s + i * 0.12, 0.55));
+        var target = r.d.v;
+        if (i === EI) target = L(r.d.v, EDIT_TO, edited);
+        var w = Math.max(18, CH.w * target / VMAX * grow);
+        r.bar.style.width = w.toFixed(1) + 'px';
+        var hot = i === EI && edited > 0.02;
+        r.bar.style.background = hot ? 'linear-gradient(90deg, #E2552F, #FF6B4A 70%, #FF9B7F)' : '';
+        r.bar.style.boxShadow = hot ? '0 0 40px rgba(255,107,74,0.45)' : '';
+        var gw = i === EI && edited > 0.02 ? CH.w * r.d.v / VMAX : 0;
+        r.val.style.left = (310 + Math.max(w, gw) + 22).toFixed(1) + 'px';
+        r.val.textContent = (i === EI && edited > 0.5 ? EDIT_TO : r.d.v) + ' h';
+        r.val.style.color = hot ? '#FF8C70' : '#F4F2EC';
+        op(r.val, 0.6 + 0.4 * P(t, b1.s + i * 0.12, 0.4));
+        // the hook reveal: each bar shows the CSV row it came from
+        var rk2 = showCsv * E.outCubic(P(t, b1.s + 1.45 + i * 0.1, 0.3));
+        op(r.csv, rk2); op(r.lab, 1 - rk2);
+        r.csv.style.transform = 'translateY(' + ((1 - rk2) * 24).toFixed(1) + 'px)'; r.lab.style.transform = 'translateY(' + (rk2 * -24).toFixed(1) + 'px)';
+        // ghost of the old Email bar and checks on the five unchanged bars
+        if (i === EI) { r.ghost.style.width = (CH.w * r.d.v / VMAX).toFixed(1) + 'px'; op(r.ghost, P(t, b3.s + 4.2, 0.3) * (1 - P(t, b6.s + 3.0, 0.5))); }
+        else op(r.ghost, 0);
+        var ck = E.outBack(P(t, b3.s + 4.6 + (i > EI ? i - 1 : i) * 0.1, 0.35)) * (1 - P(t, b4.s - 0.3, 0.3));
+        op(r.chk, i === EI ? 0 : ck); r.chk.style.transform = 'scale(' + Math.max(0.01, ck).toFixed(3) + ')';
+        // pulse when its data dot lands
+        var land = b2.s + 1.05 + i * 0.32 + 0.55;
+        var pulse = Math.max(0, 1 - Math.abs(t - land) / 0.18);
+        r.bar.style.filter = 'brightness(' + (1 + pulse * 0.6).toFixed(2) + ')';
+      });
+      delta.style.left = (310 + CH.w * D[EI].v / VMAX + 130).toFixed(1) + 'px'; delta.style.top = '10px';
+      var dk = E.outBack(P(t, b3.s + 4.7, 0.4)) * (1 - P(t, b6.s + 3.0, 0.4));
+      op(delta, dk); delta.style.transform = 'scale(' + Math.max(0.01, dk).toFixed(3) + ')';
+
+      // ---- sheet ----
+      var sheetIn = E.outBack(P(t, b2.s + 0.2, 0.7)), sheetOut = P(t, b3.s + 3.45, 0.45);
+      op($('sheet'), Math.min(sheetIn * 1.4, 1) * (1 - sheetOut));
+      tr($('sheet'), 0, (1 - sheetIn) * -140, 0.94 + sheetIn * 0.06);
+      SR.forEach(function (r, i) { var k = E.outCubic(P(t, b2.s + 0.35 + i * 0.09, 0.3)); op(r, k); r.style.transform = 'translateX(' + ((1 - k) * 40).toFixed(1) + 'px)'; });
+      // stamp + who chip
+      var st = E.outBack(P(t, b2.s + 1.6, 0.35));
+      op($('stamp'), st * (1 - P(t, b3.s + 0.2, 0.3))); tr($('stamp'), 0, 0, 1.6 - st * 0.6, -8);
+      // flows: value cell -> bar
+      paths.forEach(function (p, i) {
+        var s0 = b2.s + 1.05 + i * 0.32, k = P(t, s0, 0.55);
+        var vis = win(t, s0 - 0.05, b3.s + 0.3, 0.25);
+        p.p.setAttribute('opacity', (vis * 0.55).toFixed(3));
+        p.p.setAttribute('stroke-dasharray', p.len.toFixed(0)); p.p.setAttribute('stroke-dashoffset', ((1 - E.outCubic(P(t, s0 - 0.1, 0.4))) * p.len).toFixed(0));
+        if (k > 0 && k < 1 && p.p.getPointAtLength) { var pt = p.p.getPointAtLength(E.inOutCubic(k) * p.len); p.dot.setAttribute('cx', pt.x.toFixed(1)); p.dot.setAttribute('cy', pt.y.toFixed(1)); p.dot.setAttribute('opacity', '1'); }
+        else p.dot.setAttribute('opacity', '0');
+        var cell = SR[i + 1].querySelector('.c2');
+        var lit = Math.max(0, 1 - Math.abs(t - s0) / 0.3);
+        cell.style.background = lit > 0 ? 'rgba(198,255,0,' + (lit * 0.55).toFixed(2) + ')' : '';
+      });
+      // the edit: cursor clicks B4, deletes 6, types 2, Enter
+      var tClick = b3.s + 1.3, tDel = b3.s + 1.8, tType = b3.s + 2.3, tEnter = b3.s + 2.65, tBtn = b3.s + 3.25;
+      var ec = SR[EI + 1], ecv = ec.querySelector('.cv'), e1 = cellCenter(EI);
+      var selOn = t >= tClick && t < b3.s + 3.6;
+      var sel = $('sel'); op(sel, selOn ? 1 : 0);
+      sel.style.left = (SHEET.w - 250 - 2) + 'px'; sel.style.top = (SHEET.hdr + EI * SHEET.rh - 2) + 'px'; sel.style.width = '252px'; sel.style.height = '62px';
+      var typed = t >= tType ? String(EDIT_TO) : t >= tDel ? '' : String(D[EI].v);
+      ecv.textContent = typed;
+      $('fxval').textContent = t >= tClick ? typed : '';
+      var car = $('caret'); car.style.left = (SHEET.w - 44) + 'px'; car.style.top = (SHEET.hdr + EI * SHEET.rh + 9) + 'px';
+      op(car, t >= tDel && t < tEnter && Math.floor(t * 4) % 2 === 0 ? 1 : 0);
+      var flash = Math.max(0, 1 - Math.abs(t - tEnter - 0.1) / 0.35);
+      ec.style.background = flash > 0 ? 'rgba(198,255,0,' + (flash * 0.7).toFixed(2) + ')' : t >= tEnter ? 'rgba(198,255,0,0.18)' : '';
+      // cursor path: enters, to the cell, to Rebuild
+      var cx, cy;
+      var pIn = E.inOutCubic(P(t, b3.s + 0.3, 0.9)), pBtn = E.inOutCubic(P(t, tEnter + 0.05, 0.45));
+      var btn = { x: SHEET.x + SHEET.w - 130, y: SHEET.y + 30 };
+      cx = L(L(1100, e1.x + 60, pIn), btn.x, pBtn); cy = L(L(1250, e1.y + 6, pIn), btn.y, pBtn);
+      tr($('cursor'), cx, cy, 1 - (Math.max(0, 1 - Math.abs(t - tClick) / 0.12) + Math.max(0, 1 - Math.abs(t - tBtn) / 0.12)) * 0.18);
+      op($('cursor'), win(t, b3.s + 0.3, b3.s + 3.9, 0.25));
+      var rp = Math.max(P(t, tClick, 0.4) * (t < tClick + 0.4 ? 1 : 0), P(t, tBtn, 0.4) * (t >= tBtn && t < tBtn + 0.4 ? 1 : 0));
+      var rpAt = t >= tBtn ? btn : { x: e1.x + 60, y: e1.y + 6 };
+      $('ripple').style.left = (rpAt.x - 55) + 'px'; $('ripple').style.top = (rpAt.y - 55) + 'px';
+      op($('ripple'), rp > 0 && rp < 1 ? 1 - rp : 0); $('ripple').style.transform = 'scale(' + (0.4 + rp * 1.2).toFixed(3) + ')';
+      // Rebuild button, scan sweep, the edited value travels to its bar
+      var bk = E.outBack(P(t, b3.s + 2.5, 0.35));
+      op($('rebuild'), bk); $('rebuild').style.transform = 'scale(' + (Math.max(0.01, bk) * (1 - Math.max(0, 1 - Math.abs(t - tBtn) / 0.12) * 0.12)).toFixed(3) + ')';
+      $('rebuild').style.boxShadow = '0 0 ' + (Math.max(0, 1 - Math.abs(t - tBtn) / 0.4) * 40).toFixed(0) + 'px rgba(198,255,0,0.8)';
+      var sc = P(t, tBtn + 0.15, 0.75);
+      op($('scan'), sc > 0 && sc < 1 ? 1 : 0); $('scan').style.top = L(CH.top - 30, CH.top + 6 * CH.gap, sc).toFixed(1) + 'px';
+      var ek = P(t, tEnter + 0.1, 0.9);
+      editPath.setAttribute('opacity', (win(t, tEnter, b3.s + 4.6, 0.2) * 0.8).toFixed(3));
+      editPath.setAttribute('stroke-dasharray', editLen.toFixed(0)); editPath.setAttribute('stroke-dashoffset', ((1 - E.inOutCubic(ek)) * editLen).toFixed(0));
+      if (ek > 0 && ek < 1 && editPath.getPointAtLength) { var ep = editPath.getPointAtLength(E.inOutCubic(ek) * editLen); editDot.setAttribute('cx', ep.x.toFixed(1)); editDot.setAttribute('cy', ep.y.toFixed(1)); editDot.setAttribute('opacity', '1'); } else editDot.setAttribute('opacity', '0');
+
+      // ---- pipeline (beat 4): the camera cranes down from the chart ----
+      var pin = crane, pout = P(t, b5.s - 0.1, 0.6);
+      $('pipe').style.transform = 'translateY(' + ((1 - pin) * 1920 * (t < b5.s ? 1 : 0)).toFixed(1) + 'px) scale(' + (1 + pout * 0.35).toFixed(3) + ')';
+      $('pipe').style.transformOrigin = '540px 900px';
+      op($('pipe'), (t >= b4.s - 0.4 ? 1 : 0) * (1 - pout));
+      var fk = E.outBack(P(t, b4.s + 0.3, 0.5)); op($('file'), fk); tr($('file'), 0, (1 - fk) * 40);
+      var tk = E.outBack(P(t, b4.s + 0.55, 0.55)); op($('tpl'), tk); tr($('tpl'), 0, (1 - tk) * 60, 0.9 + tk * 0.1);
+      ringC.setAttribute('opacity', (P(t, b4.s + 1.0, 0.4) * 0.0).toFixed(2));
+      pipeLine.setAttribute('stroke-dashoffset', (-t * 60).toFixed(0));
+      $('tpl').style.boxShadow = '0 40px 90px rgba(0,0,0,0.55), 0 0 ' + (30 + 30 * Math.sin(t * 6)).toFixed(0) + 'px rgba(198,255,0,' + (0.18 + 0.1 * Math.sin(t * 6)).toFixed(2) + ')';
+      // rows travel file -> template, bars leave the template, one bar per row
+      chips.forEach(function (ch, i) {
+        var s0 = b4.s + 1.1 + i * 0.42, k = E.inOutCubic(P(t, s0, 0.7));
+        var x = 540 - 150 + (i % 2) * 40, y = L(600, 760, k);
+        ch.style.left = (x - 40).toFixed(0) + 'px'; ch.style.top = y.toFixed(1) + 'px';
+        op(ch, win(t, s0, s0 + 0.75, 0.15)); ch.style.transform = 'scale(' + (1 - k * 0.1).toFixed(3) + ')';
+        var m = mbars[i], mk2 = E.outCubic(P(t, s0 + 0.7, 0.5));
+        m.style.left = '290px'; m.style.top = (970 + i * 46) + 'px';
+        m.style.width = (Math.max(8, 500 * D[i].v / VMAX) * mk2).toFixed(1) + 'px';
+        if (D[i].task === 'Email') { m.style.width = (Math.max(8, 500 * EDIT_TO / VMAX) * mk2).toFixed(1) + 'px'; m.style.background = 'linear-gradient(90deg, #E2552F, #FF6B4A)'; }
+        op(m, P(t, s0 + 0.7, 0.2) * (1 - P(t, b4.s + 4.4, 0.4)));
+      });
+      op($('tally'), win(t, b4.s + 3.9, b4.s + 5.0, 0.3)); $('tally').style.top = '1268px';
+      // the real page the template built (proof): large, then the camera pushes in
+      var sk = E.outCubic(P(t, b4.s + 4.6, 0.7)), push = E.inOutCubic(P(t, b4.s + 5.4, 1.4));
+      op($('shot'), sk);
+      var shotTop = L(1180, 306, sk), shotScale = L(0.74, 0.86, sk) * L(1, 1.04, push);
+      $('shot').style.top = (shotTop - push * 14).toFixed(1) + 'px'; $('shot').style.transform = 'scale(' + shotScale.toFixed(4) + ')';
+      op($('file'), fk * (1 - sk)); op($('tpl'), tk * (1 - sk)); op(pipeLine, 1 - sk);
+      var rk = E.outBack(P(t, b4.s + 5.2, 0.35));
+      op($('real'), rk); $('real').style.top = '236px'; $('real').style.left = '196px'; $('real').style.transform = 'scale(' + Math.max(0.01, rk).toFixed(3) + ')';
+      op($('head'), 1 - sk * (t < b5.s ? 1 : 0)); op($('scrimT'), 1 - sk * (t < b5.s ? 1 : 0));
+      var nk = E.outBack(P(t, b4.s + 5.65, 0.35));
+      op($('noai'), nk); $('noai').style.left = '520px'; $('noai').style.top = '236px'; $('noai').style.transform = 'scale(' + Math.max(0.01, nk).toFixed(3) + ')';
+
+      // ---- the rule (beat 5) ----
+      var lin = P(t, b5.s - 0.1, 0.6), lout = P(t, b6.s - 0.25, 0.5);
+      op($('loop'), lin * (1 - lout)); $('loop').style.transform = 'scale(' + (1.25 - lin * 0.25 + lout * 0.1).toFixed(3) + ')'; $('loop').style.transformOrigin = '540px 900px';
+      var ta = E.outBack(P(t, b5.s + 0.35, 0.45)), tb = E.outBack(P(t, b5.s + 2.0, 0.45));
+      op($('tokA'), ta); tr($('tokA'), (1 - ta) * -80, 0); op($('tokB'), tb); tr($('tokB'), (1 - tb) * 80, 0);
+      feedA.setAttribute('opacity', (P(t, b5.s + 2.9, 0.3) * 0.9).toFixed(2)); feedB.setAttribute('opacity', (P(t, b5.s + 3.0, 0.3) * 0.9).toFixed(2));
+      feedA.setAttribute('stroke-dashoffset', (-t * 50).toFixed(0)); feedB.setAttribute('stroke-dashoffset', (-t * 50).toFixed(0));
+      var ring = P(t, b5.s + 2.9, 0.6);
+      ringL.setAttribute('opacity', ring.toFixed(2));
+      var circ = 2 * Math.PI * LC.r, sweep = (t - (b5.s + 2.9)) / 1.6;
+      var ang = -Math.PI / 2 + Math.max(0, sweep) * 2 * Math.PI;
+      arcL.setAttribute('stroke-dasharray', (circ * Math.min(1, Math.max(0, sweep)) * 0.999 + 1).toFixed(0) + ' 4000'); arcL.setAttribute('opacity', ring.toFixed(2));
+      comet.setAttribute('cx', (LC.x + Math.cos(ang) * LC.r).toFixed(1)); comet.setAttribute('cy', (LC.y + Math.sin(ang) * LC.r).toFixed(1)); comet.setAttribute('opacity', (ring * (sweep > 0 ? 1 : 0)).toFixed(2));
+      NODES.forEach(function (n, i) {
+        var a = -Math.PI / 2 + i * 2 * Math.PI / 3, k = E.outBack(P(t, b5.s + 3.0 + i * 0.25, 0.4));
+        n.style.left = (LC.x + Math.cos(a) * LC.r).toFixed(1) + 'px'; n.style.top = (LC.y + Math.sin(a) * LC.r).toFixed(1) + 'px';
+        var near = Math.max(0, 1 - Math.abs(((ang - a) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI)) / 0.5);
+        op(n, k); n.style.transform = 'scale(' + (Math.max(0.01, k) * (1 + near * 0.12)).toFixed(3) + ')';
+        n.style.borderColor = near > 0.2 ? '#C6FF00' : '#2A3038';
+      });
+      var bg2 = E.outCubic(P(t, b5.s + 4.25, 0.45));
+      op($('big'), bg2); $('big').style.transform = 'translateY(' + ((1 - bg2) * 40).toFixed(1) + 'px)';
+      $('bigx').style.setProperty('--k', E.inOutCubic(P(t, b5.s + 5.4, 0.45)).toFixed(3));
+
+      // ---- close (beat 6): back on the final chart ----
+      [$('tk0'), $('tk1'), $('tk2')].forEach(function (el, i) {
+        var k = E.outBack(P(t, b6.s + 0.2 + i * 0.55, 0.4));
+        op(el, k * (1 - P(t, b6.s + 2.7, 0.3))); el.style.transform = 'scale(' + Math.max(0.01, k).toFixed(3) + ')';
+      });
+      var ctk = E.outBack(P(t, b6.s + 2.85, 0.5));
+      op($('cta'), ctk); $('cta').style.transform = 'translateY(' + ((1 - ctk) * 60).toFixed(1) + 'px) scale(' + (Math.max(0.01, ctk) * (1 + 0.025 * Math.sin((t - b6.s) * 5) * P(t, b6.s + 3.4, 0.3))).toFixed(3) + ')';
+      var sheetHide = P(t, b6.s, 0.01);
+      if (sheetHide > 0) op($('sheet'), 0);
+
+      drawHead(t);
+    }
+  });
+})();
+</script>
+</body>
+</html>

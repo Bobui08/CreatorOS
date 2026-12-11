@@ -1,0 +1,30 @@
+{
+ "voice-90c4c7bbc58e.wav": {
+  "dur": 2.249041666666667,
+  "spoken": "Three hard limits stop my agents looping."
+ },
+ "voice-324f681c75ec.wav": {
+  "dur": 6.96725,
+  "spoken": "Limit one: a call budget. Per exact input, at most one call plus one repair can answer, then it stops."
+ },
+ "voice-3cca2d8e6409.wav": {
+  "dur": 4.450875,
+  "spoken": "A failing provider is never retried for that input; the code skips it."
+ },
+ "voice-40788449e9cc.wav": {
+  "dur": 9.040645833333333,
+  "spoken": "Limit two: a hard timer on every Claude C L I call, one hundred eighty seconds by default, then the code kills the process tree."
+ },
+ "voice-78b0dbe60063.wav": {
+  "dur": 8.2188125,
+  "spoken": "Limit three: single-use approval. Each live call needs my okay on its exact input. A used approval is refused."
+ },
+ "voice-fd6772b1137f.wav": {
+  "dur": 7.691604166666667,
+  "spoken": "These limits ran in my project's tests on this PC. Five passed, with scripted replies, not live model runs."
+ },
+ "voice-0e7ede80d90f.wav": {
+  "dur": 3.3954375,
+  "spoken": "Budget, timer, approval. Which one is your agent missing?"
+ }
+}

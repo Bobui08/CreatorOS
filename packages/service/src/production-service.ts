@@ -8,8 +8,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {
-  AppError, AssetReceiptInputSchema, CREATIVE_BUNDLE_EXAMPLE, DEMONSTRABLE_ARTEFACT_KINDS, CREATIVE_BUNDLE_RULES, CreativeBundleSchema, CreativeProfileSchema, Id, redact, type CreativeProfile, PRODUCTION_STAGES, ProductionRequestSchema, ProductionStageSchema, bundleTotalSec, canonicalJson, digest, sha256Hex,
+import { artefactTier,
+  AppError, AssetReceiptInputSchema, CREATIVE_BUNDLE_EXAMPLE, CREATIVE_LIMITS, PROFESSIONAL_OUTPUT_CHARS, DEMONSTRABLE_ARTEFACT_KINDS, CREATIVE_BUNDLE_RULES, CreativeBundleSchema, CreativeProfileSchema, Id, redact, type CreativeProfile, PRODUCTION_STAGES, ProductionRequestSchema, ProductionStageSchema, bundleTotalSec, canonicalJson, digest, sha256Hex,
   type AssetReceipt, type CreativeBundle, type JobState, type ProductionRequest, type ProductionStage, type ReleaseState,
 } from '@wr/contracts';
 import {
@@ -19,7 +19,7 @@ import {
 import { scope, type Db, type Scope } from '@wr/storage';
 import {
   assertContained, assertTreeClean, compileScene, copyTreeContained, dirBytes, ensureDirContained, killTree, manifestDiff, offlineGuardProblem, pidAlive, placeholderScene, processStartTime, realInside, sha256File, storyboard, techQa, treeManifest, voiceProvenanceProblem, voiceTimingAudit, kokoroVoiceId, voiceLinesOf, voiceSynthProblems, creativeGate, gateFailures, contactSheetTimes, CREATIVE_GATE_LIMITS, CREATIVE_LIMITS_V1, postRenderCreativeQa, postRenderFailures,
-  artefactExcerpts, artefactUses, directorPack, importSceneInput, resolveSceneInputs, type DirectorPack, type InputReceipt,
+  artefactExcerpts, artefactUses, assembleNativeScene, audioQa, inputFileFor, authorGateProblems, buildAuthoringWorkspace, bundleStrings, forbiddenWordingProblems, requiredCodeProof, workspaceCaptures, compositionChecks, directorPack, importSceneInput, nativeFailures, newAuthoringWorkspace, proofProblems, readAuthoredComposition, resolveSceneInputs, runAuthorSession, type AuthorApproval, type AuthorConfig, type AuthoredComposition, type AuthorRequestKey, type DirectorPack, type InputReceipt, type ProofReport, type ProofTarget,
   type CompiledScene, type CreativeAgent, type EngineAdapter, type ManifestEntry, type PostRenderCreativeReport, type ReviewEvidence, type SceneStyle, type VoiceTimingAudit, type VoiceStem, type VoiceSynthReceipt,
 } from '@wr/production';
 
@@ -64,7 +64,7 @@ export function productionAgentInput(req: Pick<ProductionRequest, 'contentKey' |
     example: CREATIVE_BUNDLE_EXAMPLE,
     contentKey: req.contentKey, claimIds: req.claimIds, language: req.language, brandStyle: req.brandStyle, format: req.format,
     // A7: present only when the request carries a brief, so inputs (and approved digests) without one are unchanged
-    ...(req.brief ? { brief: req.brief, briefRule: 'Use only brief.facts; every claim cites fact ids in sourceIds; never use brief.forbidden wording.' } : {}),
+    ...(req.brief ? { brief: req.brief, briefRule: 'Use only brief.facts; every claim cites fact ids in sourceIds; never use brief.forbidden wording (it is checked; a negated disclaimer such as "not legal advice" is allowed).' } : {}),
     // A7 P1: present only when given, so inputs (and approved digests) built without them are unchanged
     ...(extra.pack ? { directorPack: { version: extra.pack.version, digest: extra.pack.digest, files: extra.pack.files.map((f) => f.name), rules: extra.pack.text } } : {}),
     ...(extra.artefactText && Object.keys(extra.artefactText).length ? { artefactText: extra.artefactText } : {}),
@@ -112,7 +112,22 @@ export interface ProductionOptions {
   engineFactory?: EngineFactory | null;
   agents?: readonly CreativeAgent[];
   authority: OwnerAuthority | null;
+  /** A7 quality-first: the approved native authoring session for PROFESSIONAL requests (CLI: --author ... --approve-author <digest>). */
+  author?: ProfessionalAuthor | null;
+  /** A7 quality-first: measures on the rendered page whether required proof pictures are really shown. */
+  proofProbe?: ProofProbeFn | null;
 }
+export interface ProfessionalAuthor {
+  config: AuthorConfig;
+  approval: AuthorApproval | null;
+  refsDir: string | null;
+  auth: () => { loggedIn?: boolean | null; authMethod?: string | null; apiProvider?: string | null } | null;
+  env?: NodeJS.ProcessEnv;
+  /** tests inject a fake session; production uses runAuthorSession */
+  run?: typeof runAuthorSession;
+  workspaceRoot?: string;
+}
+export type ProofProbeFn = (sceneDir: string, targets: ProofTarget[], beats: Array<{ id: string; s: number; e: number }>) => Promise<ProofReport>;
 
 type StageResult =
   | { kind: 'ACCEPT'; files: Array<{ abs: string; artifactKind: 'metadata' | 'script' | 'render' | 'qa' | 'release'; master?: boolean }>; detail: Record<string, unknown> }
@@ -172,6 +187,19 @@ export class ProductionService {
   setAgents(a: readonly CreativeAgent[]) {
     this.o.agents = a;
   }
+  /** A7 quality-first: the approved authoring session and the proof probe for this process. */
+  setAuthor(a: ProfessionalAuthor | null) {
+    this.o.author = a;
+  }
+  setProofProbe(p: ProofProbeFn | null) {
+    this.o.proofProbe = p;
+  }
+  /** What an authoring approval binds: the request (by content digest), so it never authors another video. */
+  authorKeyFor(p: Principal, ws: string, ch: string, requestId: string): AuthorRequestKey {
+    requireOwner(p, 'reading what an authoring approval binds');
+    const { req } = this.loadRequest(this.sc(ws, ch), requestId);
+    return { ws, ch, requestId, requestDigest: sha256Hex(canonicalJson(req)) };
+  }
   /** A7: the exact SCRIPT-stage input of a stored request (what each provider receives), so the owner can approve its digest first. */
   agentInputFor(p: Principal, ws: string, ch: string, requestId: string) {
     requireOwner(p, 'reading the exact agent input of a production request');
@@ -190,8 +218,31 @@ export class ProductionService {
    * A7 P1: the exact agent input for a request: prompt, the director pack selected for its brief (format, artefact
    * kinds, demo) and the verified first lines of its hashed CODE_FILE artefacts. Throws when the pack fails its pins.
    */
+  /** A7 CR-08: the engine's layout strip (raw gray frames) read back from inside the review folder; null when absent. */
+  private layoutStrip(rdir: string, l: { file: string; fps: number; w: number; h: number } | null): ReviewEvidence['layout'] {
+    if (!l || !fs.existsSync(l.file)) return null;
+    assertContained(rdir, l.file, 'layout strip');
+    const buf = fs.readFileSync(l.file);
+    const n = l.w * l.h;
+    if (n <= 0 || buf.length > 20_000_000) return null;
+    const frames: Uint8Array[] = [];
+    for (let k = 0; k + n <= buf.length; k += n) frames.push(new Uint8Array(buf.subarray(k, k + n)));
+    return { fps: l.fps, w: l.w, h: l.h, frames };
+  }
+  /** A7 CR-04: the verified text of the code artefacts a Professional bundle shows (for the workspace's phone-size captures). */
+  private authoringCode(s: Scope, req: ProductionRequest, code: Readonly<Record<string, { sha256: string }>>): Record<string, { text: string; source: string }> {
+    const out: Record<string, { text: string; source: string }> = {};
+    for (const [id, c] of Object.entries(code)) {
+      const f = inputFileFor(this.inputsDir(s), c.sha256);
+      if ('problem' in f) continue;
+      const bytes = fs.readFileSync(f.file);
+      if (sha256Hex(bytes) !== c.sha256) continue;
+      out[id] = { text: bytes.toString('utf8'), source: req.brief?.artefacts?.find((a) => a.id === id)?.source ?? id };
+    }
+    return out;
+  }
   private agentInput(s: Scope, req: ProductionRequest): { input: string; pack: DirectorPack } {
-    const pack = directorPack({ formatId: req.brief?.formatId, artefactKinds: (req.brief?.artefacts ?? []).map((a) => a.kind), demo: !!req.receipts.demo });
+    const pack = directorPack({ formatId: req.brief?.formatId, mode: req.brief?.mode, production: req.brief?.production, artefactKinds: (req.brief?.artefacts ?? []).map((a) => a.kind), demo: !!req.receipts.demo });
     const artefactText = req.brief?.artefacts?.length ? artefactExcerpts(req.brief.artefacts, this.inputsDir(s)) : {};
     return { input: productionAgentInput(req, this.creativeProfile(s), { pack, artefactText }), pack };
   }
@@ -667,6 +718,39 @@ export class ProductionService {
     }
     return voiceTimingAudit(read(path.join(sceneDir, 'audio.json')), read(path.join(outDir, 'audio', 'voice-meta.json')), totalSec, read(path.join(outDir, 'audio', 'tts-jobs.json')), expected ? { stems: expected.stems, renderSha } : undefined, captions);
   }
+  /** RCV-05: LIVE SCRIPT calls that reached a provider for this request's input (BLOCKED refusals never dispatched). */
+  private liveSessionsUsed(s: Scope, req: ProductionRequest, inputDigest: string | null): number {
+    void req;
+    if (!inputDigest) return 0;
+    const rows = this.db.all<{ mode: string; outcome: string }>('SELECT mode, outcome FROM planner_strategy_calls WHERE workspace_id = ? AND channel_id = ? AND input_digest = ?', [s.ws, s.ch, inputDigest]);
+    return rows.filter((r) => r.mode !== 'FIXTURE' && r.outcome !== 'BLOCKED').length;
+  }
+  /** RCV-05: authoring sessions this stage already started (each attempt folder with a dispatched authoring receipt). */
+  private authorSessionsUsed(dir: string): number {
+    const parent = path.dirname(dir);
+    if (!fs.existsSync(parent)) return 0;
+    let n = 0;
+    for (const d of fs.readdirSync(parent)) {
+      const p = path.join(parent, d);
+      if (path.resolve(p) === path.resolve(dir)) continue;
+      const r = this.readJsonQuiet(path.join(p, 'authoring_receipt.json')) as { outcome?: string } | null;
+      if (r && r.outcome && r.outcome !== 'BLOCKED' && !fs.existsSync(path.join(p, 'authoring_resume.json'))) n++;
+    }
+    return n;
+  }
+  /** A7 quality-first: the latest earlier attempt of this stage whose approved session (same digest) left a checkpoint. */
+  private authorCheckpoint(dir: string, digest: string | undefined): string | null {
+    if (!digest) return null;
+    const parent = path.dirname(dir);
+    if (!fs.existsSync(parent)) return null;
+    for (const d of fs.readdirSync(parent).sort().reverse()) {
+      const p = path.join(parent, d);
+      if (path.resolve(p) === path.resolve(dir)) continue;
+      const r = this.readJsonQuiet(path.join(p, 'authoring_receipt.json')) as { digest?: string; approval?: { digest?: string }; outcome?: string; subtype?: string | null } | null;
+      if (r && r.digest === digest && r.approval?.digest === digest && authorCheckpointOutcome(r) && fs.existsSync(path.join(p, 'authored', 'scene', 'index.html'))) return p;
+    }
+    return null;
+  }
   private readJsonQuiet(f: string): unknown {
     try {
       assertContained(this.mediaRoot, f, 'json input');
@@ -1075,6 +1159,9 @@ export class ProductionService {
             const ids = new Set(req.brief.facts.map((f) => f.id));
             const bad = [...new Set(bundle.claims.flatMap((c) => c.sourceIds).filter((x) => !ids.has(x)))];
             if (bad.length) return { kind: 'JOB', to: 'BLOCKED', reason: `AGENT_CLAIM_SOURCE_NOT_IN_BRIEF: ${bad.slice(0, 5).join(',')}`.slice(0, 300) };
+            // RCV-04: the brief's forbidden wording is checked, not only asked for
+            const words = forbiddenWordingProblems(bundleStrings(bundle).join(' '), req.brief.forbidden);
+            if (words.length) return { kind: 'JOB', to: 'BLOCKED', reason: `AGENT_FORBIDDEN_WORDING: ${words.slice(0, 2).join('; ')}`.slice(0, 300) };
           }
           // A7: a bundle from a LIVE runtime agent is NATIVE_AGENT (V2 scene compile); fixture agents stay AGENT_FIXTURE.
           const live = (this.o.agents ?? []).find((a) => a.id === out.provider)?.label !== 'FIXTURE';
@@ -1093,12 +1180,43 @@ export class ProductionService {
         const sb = this.writeJson(dir, 'storyboard.json', storyboard(bundle));
         // A7 CR-A7-02: a bundle written by an agent in the queue (or a NATIVE_AGENT bundle without an authored scene) is
         // compiled with the A6 V2 deterministic scene compiler, the same one the pilot used; FIXTURE/DEV bundles keep the placeholder.
-        const useCompiler = !(req.creative?.scene?.length || (req.creative && req.creative.source !== 'NATIVE_AGENT'));
+        // A7 Professional Mode: a bundle with a native composition is timed by the compiler (measured voice, captions)
+        // and drawn by its own page, whatever its source; a hand-written req.creative.scene still bypasses both.
+        let comp: AuthoredComposition | null = req.creative?.scene?.length ? null : (bundle.composition ?? null);
+        // A7 quality-first: a PROFESSIONAL brief is drawn by a native page. Without one in the bundle, an approved authoring
+        // session writes it after the voice is measured. Never a silent fall back to the Standard compiler.
+        const professional = req.brief?.production === 'PROFESSIONAL' && !req.creative?.scene?.length;
+        const needsAuthor = professional && (!comp || (!!this.o.author && !req.creative)); if (needsAuthor) comp = null; // a SCRIPT agent's own page never skips the authoring stage
+        const authorKey: AuthorRequestKey = { ws: s.ws, ch: s.ch, requestId, requestDigest: sha256Hex(canonicalJson(req)) };
+        let resumeFrom: string | null = null;
+        if (needsAuthor) {
+          const A = this.o.author;
+          if (!A) return { kind: 'JOB', to: 'BLOCKED', reason: 'PROFESSIONAL_AUTHORING_UNAVAILABLE: the brief asks for Professional Mode and the bundle has no page; run with an approved authoring session (no fall back to the Standard compiler)', errorClass: 'PROFESSIONAL' };
+          // A7 quality-first: an approved session that ran out of time or turns left a checkpoint; resuming it is not a new call
+          resumeFrom = this.authorCheckpoint(dir, A.approval?.digest);
+          const gp = authorGateProblems(A.config, authorKey, A.approval, A.env ?? process.env, A.auth()).filter((g) => !(resumeFrom && /already consumed/.test(g)));
+          if (gp.length) return { kind: 'JOB', to: 'BLOCKED', reason: `PROFESSIONAL_AUTHORING_NOT_APPROVED: ${gp.join('; ')}`.slice(0, 300), errorClass: 'PROFESSIONAL' };
+          // RCV-05: a new authoring session counts against the request's LIVE session cap (resuming a checkpoint does not)
+          if (!resumeFrom) {
+            let inputDigest: string | null = null;
+            try { inputDigest = sha256Hex(this.agentInput(s, req).input); } catch { /* no SCRIPT input: no SCRIPT sessions to count */ }
+            const used = this.liveSessionsUsed(s, req, inputDigest) + this.authorSessionsUsed(dir);
+            if (used >= req.budget.maxModelCalls) return { kind: 'JOB', to: 'BLOCKED', reason: `MODEL_CALL_BUDGET: the request allows ${req.budget.maxModelCalls} LIVE model session(s) and ${used} already ran; raising it needs a new request`.slice(0, 300), errorClass: 'PROFESSIONAL' };
+          }
+        }
+        // A7 CR-03: AUDIENCE_PROOF must be shown, SUPPORTING may be, INTERNAL stays in receipts (never offered to the page)
+        const proofArtefacts = professional ? (req.brief?.artefacts ?? []).filter((a) => a.kind !== 'CODE_FILE' && a.kind !== 'DATA_SERIES' && artefactTier(a) !== 'INTERNAL' && (artefactTier(a) === 'AUDIENCE_PROOF' || (a.sha256 && a.receiptId))) : [];
+        const requiredProof = proofArtefacts.filter((a) => artefactTier(a) === 'AUDIENCE_PROOF').map((a) => a.id);
+        // A7 review: audience code proof must really be shown too (as WR's capture, measured as readable text)
+        const requiredCode = professional ? (req.brief?.artefacts ?? []).filter((a) => a.kind === 'CODE_FILE' && artefactTier(a) === 'AUDIENCE_PROOF').map((a) => a.id) : [];
+        const useCompiler = needsAuthor || !(req.creative?.scene?.length || (req.creative && req.creative.source !== 'NATIVE_AGENT' && !comp));
         // A7 P0-3: the channel look (brand canvas, caption band) comes from the creative profile, when one is set
-        const style = this.sceneStyle(s);
+        const style0 = this.sceneStyle(s);
+        // AUDIENCE_FIRST: pictures fill the stage, hashes stay in receipts (same gates and evidence)
+        const style = req.brief?.mode === 'AUDIENCE_FIRST' ? { ...(style0 ?? {}), audienceFirst: true } : style0;
         let compiled: ReturnType<typeof compileScene> | null = null;
         // A7 P1 (A3): pictures and code come only from hashed brief artefacts with CLEARED receipts; any doubt blocks
-        const ins = useCompiler ? resolveSceneInputs({ bundle, brief: req.brief, inputsDir: this.inputsDir(s), receipts: this.inputReceipts(s) }) : null;
+        const ins = useCompiler ? resolveSceneInputs({ bundle, brief: req.brief, inputsDir: this.inputsDir(s), receipts: this.inputReceipts(s), require: proofArtefacts.map((a) => ({ id: a.id, use: a.kind === 'IMAGE' ? ('image' as const) : ('capture' as const) })) }) : null;
         if (ins?.problems.length) {
           this.writeJson(dir, 'asset_manifest.json', { ...ins.manifest, problems: ins.problems });
           return { kind: 'JOB', to: 'BLOCKED', reason: `SCENE_INPUTS: ${ins.problems.slice(0, 4).join('; ')}`.slice(0, 300), errorClass: 'SCENE_INPUTS' };
@@ -1111,7 +1229,18 @@ export class ProductionService {
         }
         // A7 P0-4: pre-render creative gate, first on the planned scene (timing-free hard rules) so a doomed storyboard costs no TTS
         const gateCtx = { demoReceiptCleared: this.demoCleared(s, req), expectBrand: !!style?.brand };
-        if (compiled) {
+        let nativeSource = comp ? (req.creative ? req.creative.source : String(this.accepted(s, requestId, 'SCRIPT')?.detail.source ?? 'AGENT')) : '';
+        const facts = req.brief?.facts ?? [];
+        if (comp && compiled) {
+          // fail fast: an unsafe page or an unsourced number costs no TTS
+          const mediaPaths = new Set(Object.values(inputs.media ?? {}).map((m) => `assets/media-${m.sha256.slice(0, 16)}.${m.ext}`));
+          const pre = compositionChecks({ bundle, composition: comp, facts, mediaPaths, forbidden: req.brief?.forbidden ?? [] });
+          if (pre.some((c) => c.status === 'FAIL')) {
+            this.writeJson(dir, 'creative_gate.json', { kind: 'PRE_RENDER_CREATIVE_GATE', native: true, verdict: 'FAIL', hard: pre });
+            return { kind: 'JOB', to: 'BLOCKED', reason: `CREATIVE_GATE: ${nativeFailures(pre).join('; ')}`.slice(0, 300), errorClass: 'CREATIVE_GATE' };
+          }
+        }
+        if (compiled && !comp && !needsAuthor) {
           const g0 = creativeGate({ bundle, lineage: compiled.lineage, timing: 'PLANNED', ...gateCtx });
           if (g0.verdict === 'FAIL') {
             this.writeJson(dir, 'creative_gate.json', g0);
@@ -1139,16 +1268,100 @@ export class ProductionService {
           if (finalLines.length !== plannedLines.length || finalLines.some((l, k) => l.text !== plannedLines[k]!.text || (l.say ?? '') !== (plannedLines[k]!.say ?? '')))
             return { kind: 'JOB', to: 'BLOCKED', reason: 'VOICE_TEXT_DRIFT: the retimed scene speaks different text than was measured', errorClass: 'VOICE_SYNTH' };
         }
+        // A7 quality-first: the dedicated authoring stage, on the MEASURED timeline (approval checked above, before any TTS)
+        let authoring: Record<string, unknown> | null = null;
+        if (needsAuthor && compiled && resumeFrom) {
+          // resume: same approved digest (same request and command), and the narration measured now must be the one the
+          // checkpoint was built on (WR's own voice files, never the agent's workspace); otherwise a new session is needed
+          const prior = this.readJsonQuiet(path.join(resumeFrom, 'authoring_receipt.json')) as Record<string, unknown>;
+          const meta = ((this.readJsonQuiet(path.join(resumeFrom, 'authoring_voice.json')) as Array<{ dur?: number; spoken?: string }> | null) ?? Object.values((this.readJsonQuiet(path.join(resumeFrom, 'voice', 'voice-meta.json')) ?? {}) as Record<string, { dur?: number; spoken?: string }>));
+          const left = [...meta];
+          const same = !!voice && voice.stems.length === meta.length && voice.stems.every((st) => {
+            const k = left.findIndex((m) => m.spoken === st.spoken && typeof m.dur === 'number' && Math.abs(m.dur - st.dur) <= RESUME_VOICE_TOLERANCE_SEC);
+            return k >= 0 && !!left.splice(k, 1).length;
+          });
+          if (!same) return { kind: 'JOB', to: 'BLOCKED', reason: 'AUTHORING_RESUME_MISMATCH: the narration measured now differs from the one the checkpoint was built on; a new session needs a new approval', errorClass: 'PROFESSIONAL' };
+          const got = readAuthoredComposition(path.join(resumeFrom, 'authored'));
+          if (!got.composition || got.problems.length) return { kind: 'JOB', to: 'BLOCKED', reason: `AUTHORING_OUTPUT: ${got.problems.slice(0, 3).join('; ')}`.slice(0, 300), errorClass: 'PROFESSIONAL' };
+          comp = got.composition;
+          nativeSource = `AUTHOR_SESSION:${String(prior.model)}`;
+          authoring = { ...prior, checkpoint: true, resumedFrom: path.basename(resumeFrom) };
+          this.writeJson(dir, 'authoring_resume.json', { resumedFrom: path.basename(resumeFrom), digest: prior.digest, priorOutcome: prior.outcome, priorSubtype: prior.subtype, voiceMatched: meta.length, note: 'checkpoint of an approved session that ran out of time or turns; no new model call' });
+          const mediaPaths = new Set(Object.values(inputs.media ?? {}).map((m) => `assets/media-${m.sha256.slice(0, 16)}.${m.ext}`));
+          const pre = compositionChecks({ bundle, composition: comp, facts, mediaPaths, forbidden: req.brief?.forbidden ?? [] });
+          if (pre.some((c) => c.status === 'FAIL')) {
+            this.writeJson(dir, 'creative_gate.json', { kind: 'PRE_RENDER_CREATIVE_GATE', native: true, verdict: 'FAIL', hard: pre });
+            return { kind: 'JOB', to: 'BLOCKED', reason: `CREATIVE_GATE: ${nativeFailures(pre).join('; ')}`.slice(0, 300), errorClass: 'CREATIVE_GATE' };
+          }
+        } else if (needsAuthor && compiled) {
+          const A = this.o.author!;
+          // the measured narration this session builds on (a later resume of its checkpoint must match it)
+          this.writeJson(dir, 'authoring_voice.json', (voice?.stems ?? []).map((st) => ({ spoken: st.spoken, dur: st.dur })));
+          const wsDir = newAuthoringWorkspace(A.workspaceRoot);
+          const built = buildAuthoringWorkspace({ workspace: wsDir, bundle, compiled, media: inputs.media ?? {}, code: this.authoringCode(s, req, inputs.code ?? {}), required: requiredProof, requiredCode, forbidden: req.brief?.forbidden ?? [], facts, brand: style?.brand ? { background: style.brand.background, accent: style.brand.accent, text: style.brand.text } : null, source: `AUTHOR_SESSION:${A.config.model}`, refsDir: A.refsDir, priorDir: A.config.priorDir ?? null, lumreelsDir: A.config.lumreelsDir, audience: bundle.audienceHypothesis || 'US independent creators, freelancers and solopreneurs (practical technology users, beginner to intermediate)' });
+          const rec = await (A.run ?? runAuthorSession)(A.config, authorKey, A.approval, wsDir, path.join(dir, 'authoring_stream.jsonl'), { ...(A.env ? { env: A.env } : {}), auth: A.auth, signal, taskSha256: built.taskSha256 });
+          // the deliverable, the plan, the self-review and every preview the agent looked at are kept as evidence
+          const ev = ensureDirContained(this.mediaRoot, path.join(dir, 'authored'));
+          for (const sub of ['scene', 'previews']) {
+            const from = path.join(wsDir, sub);
+            if (fs.existsSync(from)) fs.cpSync(from, path.join(ev, sub), { recursive: true, filter: (f) => !/[\\/](lib|\.hyperframes)([\\/]|$)/.test(f.slice(from.length)) && !fs.lstatSync(f).isSymbolicLink() });
+          }
+          authoring = { ...rec, workspaceFiles: built.files };
+          this.writeJson(dir, 'authoring_receipt.json', { ...rec, workspace: wsDir, workspaceFiles: built.files });
+          if (signal.aborted) return { kind: 'JOB', to: 'CANCELLED', reason: 'CANCELLED_BY_OWNER' };
+          // out of time or turns: the last scene it wrote is a checkpoint (TASK.md asks to keep it check-passing); WR re-checks it all
+          // A7 review: a usage-limit stop keeps the last scene the agent wrote (TASK: the last good version is used); it is checked like any other
+          const checkpoint = authorCheckpointOutcome(rec) || (rec.outcome === 'ERROR' && rec.quota === true && fs.existsSync(path.join(wsDir, 'scene', 'index.html')));
+          // A7 CR-10: a usage limit is named as such (shared subscription quota): no retry, no other provider, the approval is spent
+          if (rec.outcome !== 'OK' && !checkpoint) return { kind: 'JOB', to: 'BLOCKED', reason: (rec.quota ? `AUTHORING_QUOTA: stopped by the subscription usage limit (shared with every Claude session of the account) before the agent wrote a scene; no retry, no other provider; the approval is spent, a new session needs a new approval in a fresh limit window` : `AUTHORING_${rec.outcome}: ${rec.reason ?? ''} (the approval is spent; a new session needs a new approval)`).slice(0, 300), errorClass: 'PROFESSIONAL' };
+          if (checkpoint) authoring = { ...authoring, checkpoint: true };
+          const got = readAuthoredComposition(wsDir);
+          if (!got.composition || got.problems.length) return { kind: 'JOB', to: 'BLOCKED', reason: `AUTHORING_OUTPUT: ${got.problems.slice(0, 3).join('; ')}`.slice(0, 300), errorClass: 'PROFESSIONAL' };
+          comp = got.composition;
+          nativeSource = `AUTHOR_SESSION:${A.config.model}`;
+          const mediaPaths = new Set(Object.values(inputs.media ?? {}).map((m) => `assets/media-${m.sha256.slice(0, 16)}.${m.ext}`));
+          const pre = compositionChecks({ bundle, composition: comp, facts, mediaPaths, forbidden: req.brief?.forbidden ?? [] });
+          if (pre.some((c) => c.status === 'FAIL')) {
+            this.writeJson(dir, 'creative_gate.json', { kind: 'PRE_RENDER_CREATIVE_GATE', native: true, verdict: 'FAIL', hard: pre });
+            return { kind: 'JOB', to: 'BLOCKED', reason: `CREATIVE_GATE: ${nativeFailures(pre).join('; ')}`.slice(0, 300), errorClass: 'CREATIVE_GATE' };
+          }
+        }
+        // A7 Professional Mode: the page is wrapped with WR data + overlay and gets its beat-tied SFX on measured times
+        const nat = comp && compiled ? assembleNativeScene({ bundle, composition: comp, compiled, media: inputs.media ?? {}, facts, brand: style?.brand ? { background: style.brand.background, accent: style.brand.accent, text: style.brand.text } : null, source: nativeSource }) : null;
+        const lineage = nat ? nat.lineage : compiled?.lineage;
+        // A7 quality-first: required proof must really be SHOWN (measured on the assembled page), not just named
+        let proof: { problems: string[]; targets: ProofReport['targets'] } | null = null;
+        if (nat && professional) {
+          if (!this.o.proofProbe) return { kind: 'JOB', to: 'BLOCKED', reason: 'PROOF_PROBE_UNAVAILABLE: Professional Mode measures the proof pictures on the page before any render', errorClass: 'PROFESSIONAL' };
+          const tmpScene = fs.mkdtempSync(path.join(os.tmpdir(), 'wr-proof-scene-'));
+          try {
+            for (const f of nat.files) {
+              const abs = path.join(tmpScene, ...f.path.split('/'));
+              fs.mkdirSync(path.dirname(abs), { recursive: true });
+              fs.writeFileSync(abs, 'encoding' in f && f.encoding === 'base64' ? Buffer.from(f.content, 'base64') : f.content);
+            }
+            const targets = Object.entries(inputs.media ?? {}).map(([id, m]) => ({ id, src: `assets/media-${m.sha256.slice(0, 16)}.${m.ext}` }));
+            const rep = await this.o.proofProbe(tmpScene, targets, nat.lineage.beats.map((b) => ({ id: b.id, s: b.startSec, e: b.endSec })));
+            // RCV-01/02: obligations come from the brief; a required code artefact without a valid capture fails closed
+            const codeProof = requiredCodeProof(requiredCode, workspaceCaptures({ bundle, code: this.authoringCode(s, req, inputs.code ?? {}) }));
+            const requiredText = codeProof.expect;
+            proof = { problems: [...codeProof.problems, ...proofProblems(rep, requiredProof, requiredText)], targets: rep.targets };
+            this.writeJson(dir, 'proof_report.json', { ...rep, required: requiredProof, requiredText, problems: proof.problems });
+          } finally {
+            fs.rmSync(tmpScene, { recursive: true, force: true });
+          }
+          if (proof.problems.length) return { kind: 'JOB', to: 'BLOCKED', reason: `PROOF_NOT_SHOWN: ${proof.problems.slice(0, 3).join('; ')}`.slice(0, 300), errorClass: 'CREATIVE_GATE' };
+        }
         // A7 P0-4: the full gate on the final (measured) scene; a FAIL blocks before any render
-        const gate = compiled ? creativeGate({ bundle, lineage: compiled.lineage, timing: voice ? 'MEASURED' : 'PLANNED', ...(measuredVoiceSec ? { measuredVoiceSec } : {}), ...gateCtx }) : null;
+        const gate = compiled ? creativeGate({ bundle, lineage: lineage!, timing: voice ? 'MEASURED' : 'PLANNED', ...(measuredVoiceSec ? { measuredVoiceSec } : {}), ...gateCtx }) : null;
         if (gate?.verdict === 'FAIL') {
           this.writeJson(dir, 'creative_gate.json', gate);
           return { kind: 'JOB', to: 'BLOCKED', reason: `CREATIVE_GATE: ${gateFailures(gate).join('; ')}`.slice(0, 300), errorClass: 'CREATIVE_GATE' };
         }
-        const scene = req.creative?.scene?.length ? req.creative.scene : compiled ? compiled.files : placeholderScene(bundle);
+        const scene = req.creative?.scene?.length ? req.creative.scene : nat ? nat.files : compiled ? compiled.files : placeholderScene(bundle);
         const sceneDir = ensureDirContained(this.mediaRoot, path.join(dir, 'scene'));
         const files: Array<{ abs: string; artifactKind: 'script' | 'metadata' }> = [{ abs: sb, artifactKind: 'script' as const }];
-        if (compiled) files.push({ abs: this.writeJson(dir, 'scene_lineage.json', compiled.lineage), artifactKind: 'script' });
+        if (lineage) files.push({ abs: this.writeJson(dir, 'scene_lineage.json', lineage), artifactKind: 'script' });
         if (gate) files.push({ abs: this.writeJson(dir, 'creative_gate.json', gate), artifactKind: 'metadata' });
         if (ins?.manifest.artefacts.length) files.push({ abs: this.writeJson(dir, 'asset_manifest.json', ins.manifest), artifactKind: 'metadata' });
         if (voice) {
@@ -1163,7 +1376,7 @@ export class ProductionService {
           fs.writeFileSync(abs, 'encoding' in f && f.encoding === 'base64' ? Buffer.from(f.content, 'base64') : f.content, { flag: 'wx' });
           files.push({ abs, artifactKind: 'script' });
         }
-        return { kind: 'ACCEPT', files, detail: { sceneSource: req.creative?.scene?.length ? req.creative.source : compiled ? compiled.lineage.compiler : 'PLACEHOLDER', sceneFiles: scene.length, ...(compiled ? { fitIssues: compiled.lineage.fitIssues.length, timing: compiled.lineage.timing.source, totalSec: compiled.lineage.totalSec, retimed: compiled.lineage.timing.retimed.length } : {}), ...(voice ? { voice: { speaker: voice.speaker, engine: voice.engine, provenance: voice.provenance, guard: voice.offlineGuard.status, stems: voice.stems } } : {}), ...(gate ? { gate: { verdict: gate.verdict, timing: gate.timing, notes: gate.guidelines.filter((c) => c.status === 'WARN').map((c) => c.id) } } : {}), ...(ins?.manifest.artefacts.length ? { artefacts: ins.manifest.artefacts.map((a) => ({ id: a.artefactId, use: a.use, sha256: a.sha256, receiptId: a.receiptId })) } : {}) } };
+        return { kind: 'ACCEPT', files, detail: { sceneSource: req.creative?.scene?.length ? req.creative.source : nat ? `NATIVE_COMPOSITION:${nativeSource}` : compiled ? compiled.lineage.compiler : 'PLACEHOLDER', renderPath: nat ? 'PROFESSIONAL_NATIVE' : compiled ? 'STANDARD_COMPILER' : 'AUTHORED_OR_PLACEHOLDER', ...(authoring ? { authoring: { model: authoring.model, effort: authoring.effort, outcome: authoring.outcome, durationMs: authoring.durationMs, numTurns: authoring.numTurns, usage: authoring.usage, toolUses: authoring.toolUses, permissionDenials: authoring.permissionDenials, digest: authoring.digest, checkpoint: authoring.checkpoint === true, resumedFrom: authoring.resumedFrom ?? null } } : {}), ...(proof ? { proof: proof.targets.map((x) => ({ id: x.id, visibleSec: x.visibleSec, longestRunSec: x.longestRunSec, maxWidthPx: x.maxWidthPx, beats: x.beats, required: requiredProof.includes(x.id) })) } : {}), sceneFiles: scene.length, ...(compiled ? { fitIssues: compiled.lineage.fitIssues.length, timing: compiled.lineage.timing.source, totalSec: compiled.lineage.totalSec, retimed: compiled.lineage.timing.retimed.length } : {}), ...(voice ? { voice: { speaker: voice.speaker, engine: voice.engine, provenance: voice.provenance, guard: voice.offlineGuard.status, stems: voice.stems } } : {}), ...(gate ? { gate: { verdict: gate.verdict, timing: gate.timing, notes: gate.guidelines.filter((c) => c.status === 'WARN').map((c) => c.id) } } : {}), ...(ins?.manifest.artefacts.length ? { artefacts: ins.manifest.artefacts.map((a) => ({ id: a.artefactId, use: a.use, sha256: a.sha256, receiptId: a.receiptId })) } : {}) } };
       }
       case 'ASSETS': {
         const bundle = this.bundleOf(s, req);
@@ -1280,7 +1493,7 @@ export class ProductionService {
         const native = req.enginePin.name !== 'fake';
         const rd = this.accepted(s, requestId, 'RENDER')?.detail as { voiceTiming?: VoiceTimingAudit } | undefined;
         const q = techQa(probe, this.plannedTotalSec(s, req), native || rd?.voiceTiming ? { voice: { audit: rd?.voiceTiming ?? null, lines: bundle.voice.lines.length } } : {});
-        return { kind: 'ACCEPT', files: [{ abs: this.writeJson(dir, 'techqa.json', { master: { artifactId: master.id, sha256: master.sha256 }, probedSha256: probed, ...q, probe }), artifactKind: 'qa' }], detail: { verdict: q.verdict, findings: q.findings.map((f) => `${f.severity}:${f.code}`), masterArtifactId: master.id, masterSha256: probed } };
+        return { kind: 'ACCEPT', files: [{ abs: this.writeJson(dir, 'techqa.json', { master: { artifactId: master.id, sha256: master.sha256 }, probedSha256: probed, ...q, audio: audioQa(q.findings, { silence: Array.isArray(probe.silenceSegments), voiceTiming: !!rd?.voiceTiming }), probe }), artifactKind: 'qa' }], detail: { verdict: q.verdict, audio: audioQa(q.findings, { silence: Array.isArray(probe.silenceSegments), voiceTiming: !!rd?.voiceTiming }), findings: q.findings.map((f) => `${f.severity}:${f.code}`), masterArtifactId: master.id, masterSha256: probed } };
       }
       case 'CONTENT_QA': {
         const master = this.master(s, requestId);
@@ -1470,11 +1683,18 @@ export class ProductionService {
         `INSERT INTO planner_strategy_calls(workspace_id, channel_id, id, cache_key, input_digest, provider, mode, attempt, outcome, input_chars, output_chars, tokens_in, tokens_out, tokens_basis, duration_ms, output_json, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,NULL,NULL,'UNKNOWN',?,?,?)`,
         [s.ws, s.ch, newId('pac'), outcome === 'BLOCKED' ? 'n/a' : keyOf(a.id), inputDigest, a.id, a.label, attempt, outcome, inChars, outChars, ms, output === null ? null : JSON.stringify(output), this.clock.nowIso()],
       );
+    // A7 Professional Mode: the answer also carries the native composition page (its own cap)
+    const outCap = req.brief?.production === 'PROFESSIONAL' ? PROFESSIONAL_OUTPUT_CHARS : CREATIVE_LIMITS.maxOutputChars;
     for (const a of agents) {
       const live = a.label !== 'FIXTURE';
       if (failedOver.has(a.id)) continue;
       // R1 review: at most one LIVE call per digest per provider across runs/processes (no LIVE repair after a retry)
       if (live && ledger.some((x) => x.cache_key === keyOf(a.id))) continue;
+      // RCV-05: the request's own cap on LIVE model sessions (SCRIPT calls + authoring sessions) is part of the ledger
+      if (live && this.liveSessionsUsed(s, req, inputDigest) >= req.budget.maxModelCalls) {
+        record(a, 'BLOCKED', 1, input.length, 0, null, 0);
+        continue;
+      }
       const h = live && a.liveApproved?.() !== true ? { available: false, reason: 'LIVE agent without an owner approval' } : await a.health();
       if (!h.available) {
         // R1 CR-A4-01: a LIVE agent runs only with a single-use owner approval of the exact command (adapter gates);
@@ -1490,7 +1710,7 @@ export class ProductionService {
         const t0 = Date.now();
         let out: Awaited<ReturnType<CreativeAgent['invoke']>>;
         try {
-          out = await a.invoke(input, { maxOutputChars: 24_000, signal });
+          out = await a.invoke(input, { maxOutputChars: outCap, signal });
         } catch (e) {
           if (!live) throw e; // FIXTURE adapter bugs are not disguised as a refusal
           record(a, 'BLOCKED', attempt, input.length, 0, null, Date.now() - t0); // refused before dispatch by the adapter
@@ -1507,7 +1727,7 @@ export class ProductionService {
         }
         used++;
         let bundle: CreativeBundle | null = null;
-        if (out.text.length <= 24_000) {
+        if (out.text.length <= outCap) {
           try {
             bundle = CreativeBundleSchema.parse(JSON.parse(out.text));
           } catch {
@@ -1567,7 +1787,7 @@ export class ProductionService {
     fs.rmSync(copy, { force: true });
     if (signal.aborted) return { blocked: { kind: 'JOB', to: 'CANCELLED', reason: 'CANCELLED_BY_OWNER' } };
     const sheet = rv?.ok && rv.contactSheet && fs.existsSync(rv.contactSheet) ? (assertContained(rdir, rv.contactSheet, 'contact sheet'), rv.contactSheet) : null;
-    const review: ReviewEvidence | null = rv ? { sceneChanges: rv.sceneChanges, frames: rv.frames, contactSheet: sheet ? { file: 'review/contact_sheet.jpg', sha256: sha256File(sheet).sha256, times } : null, error: rv.ok ? null : (rv.error ?? 'review failed') } : null;
+    const review: ReviewEvidence | null = rv ? { sceneChanges: rv.sceneChanges, frames: rv.frames, contactSheet: sheet ? { file: 'review/contact_sheet.jpg', sha256: sha256File(sheet).sha256, times } : null, layout: rv.ok ? this.layoutStrip(rdir, rv.layout ?? null) : null, error: rv.ok ? null : (rv.error ?? 'review failed') } : null;
     const sbv = this.storyboardVoice(s, requestId);
     const beats = lineage.voiceLines?.map((v) => v.beatId) ?? [];
     const measuredVoiceSec = sbv && sbv !== 'MISSING' && beats.length === sbv.stems.length ? Object.fromEntries(sbv.stems.map((st, k) => [beats[k]!, st.dur])) : undefined;
@@ -1601,3 +1821,8 @@ export class ProductionService {
 }
 
 const principalSystem: Principal = Object.freeze({ kind: 'system' as const, id: 'production-worker' });
+
+/** A7 quality-first: a session stopped by its own limits (time, turns, budget) leaves a usable checkpoint; errors and cancels do not. */
+const authorCheckpointOutcome = (r: { outcome?: string; subtype?: string | null }) => r.outcome === 'TIMEOUT' || (r.outcome === 'ERROR' && /^error_max_/.test(r.subtype ?? ''));
+/** Local Kokoro is not bit-exact between runs (measured 2026-12-10: same text, up to 32 ms per line); the page reads WR.beats at run time. */
+const RESUME_VOICE_TOLERANCE_SEC = 0.1;

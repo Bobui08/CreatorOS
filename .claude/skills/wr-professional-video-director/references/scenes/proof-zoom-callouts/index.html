@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#07080A; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:'Manrope', sans-serif; color:#F4F2EC; }
+  .L { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+  .a { position:absolute; }
+  /* background: deep gradient + faint grid + accent glow that follows the focus */
+  #bg { background: radial-gradient(1100px 900px at 50% 30%, #141A10 0%, #0A0C0D 55%, #060708 100%); }
+  #grid { background-image: linear-gradient(rgba(255,255,255,0.035) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,0.035) 2px, transparent 2px);
+    background-size: 90px 90px; -webkit-mask-image: radial-gradient(800px 900px at 50% 40%, #000 30%, transparent 80%); mask-image: radial-gradient(800px 900px at 50% 40%, #000 30%, transparent 80%); }
+  #glow { width:900px; height:900px; border-radius:50%; background: radial-gradient(circle, rgba(198,255,0,0.16) 0%, rgba(198,255,0,0) 65%); }
+  /* the camera: one wrapper moved/scaled from t; everything inside is in IMAGE coordinates (q = 960/1080) */
+  #cam { left:0; top:0; transform-origin:0 0; }
+  #win { left:0; top:0; width:960px; border-radius:22px; overflow:hidden; box-shadow: 0 60px 120px rgba(0,0,0,0.65), 0 0 0 2px rgba(255,255,255,0.08); transform-origin:50% 0; }
+  #win img { display:block; width:960px; }
+  /* highlight box drawn with an SVG stroke (dash offset = draw-on); the spotlight dims everything else (box-shadow, see-through) */
+  #hl { left:0; top:0; border-radius:14px; box-shadow: 0 0 0 3000px rgba(4,5,6,0.0); }
+  #hlsvg { left:0; top:0; overflow:visible; }
+  /* screen-space callout (does not scale with the camera) */
+  #tag { left:54px; top:1180px; padding:18px 28px; border-radius:18px; background:#C6FF00; color:#0B0B0C; font-weight:800; font-size:44px; letter-spacing:-0.01em; white-space:nowrap; }
+  #tagline { left:0; top:0; overflow:visible; }
+  #chip { left:54px; top:262px; padding:10px 20px; border-radius:999px; border:2px solid rgba(255,255,255,0.18); font-family:'JetBrains Mono', monospace; font-size:30px; color:#C9D1D9; background:rgba(13,17,23,0.7); }
+  #vig { background: radial-gradient(1200px 1500px at 50% 45%, transparent 55%, rgba(0,0,0,0.55) 100%); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="9" data-fps="30" data-width="1080" data-height="1920">
+  <div id="bg" class="L"></div>
+  <div id="grid" class="L"></div>
+  <div id="glow" class="a"></div>
+  <div id="cam" class="a">
+    <div id="win" class="a"><img id="proof" alt="" /></div>
+    <div id="hl" class="a"></div>
+    <svg id="hlsvg" class="a" width="10" height="10"><rect id="hlr" x="0" y="0" width="10" height="10" rx="14" fill="none" stroke="#C6FF00" stroke-width="5" /></svg>
+  </div>
+  <svg id="tagline" class="L" viewBox="0 0 1080 1920"><path id="tl" d="M0 0" fill="none" stroke="#C6FF00" stroke-width="4" stroke-linecap="round" /><circle id="tld" r="9" fill="#C6FF00" /></svg>
+  <div id="tag" class="a"></div>
+  <div id="chip" class="a">npm test</div>
+  <div id="vig" class="L"></div>
+</div>
+<script>
+(function () {
+  // WR injects window.WR (measured beats, media). The fallback lets this reference render on its own.
+  var D = window.WR || { totalSec: 9, beats: [{ id: 'b1', s: 0, e: 3 }, { id: 'b2', s: 3, e: 6.4 }, { id: 'b3', s: 6.4, e: 9 }], media: { proof: { src: 'sample-proof.png', w: 1080, h: 1540 } } };
+  var M = D.media.proof || D.media[Object.keys(D.media)[0]];
+  var V = VideoScene, E = V.ease, P = V.prog, lerp = V.lerp;
+  var B = D.beats, b1 = B[0], b2 = B[1], b3 = B[2];
+  var W = 960, q = W / M.w;                       // image px -> camera px
+  // camera keys: scale S, image point (px,py) that sits at screen (cx,cy). One key per beat; moves take 0.9 s at the beat start.
+  var keys = [
+    { t: b1.s, S: 1.0, px: 540, py: 640, cx: 540, cy: 900 },
+    { t: b2.s, S: 1.45, px: 394, py: 507, cx: 540, cy: 760 },
+    { t: b3.s, S: 1.4, px: 370, py: 785, cx: 540, cy: 760 }
+  ];
+  // highlight rectangles (image px) per beat
+  var boxes = [null, { x: 44, y: 420, w: 700, h: 200 }, { x: 44, y: 735, w: 660, h: 100 }];
+  var tags = ['', 'The one that failed', 'Fix it, run it again'];
+  var cam, win, hl, hlr, hlsvg, tag, tl, tld, glow;
+  function camAt(t) {
+    var k = 0; for (var i = 0; i < keys.length; i++) if (t >= keys[i].t) k = i;
+    var a = keys[Math.max(0, k - 1)], z = keys[k], m = k === 0 ? 1 : E.inOutCubic(P(t, z.t, 0.9));
+    var S = lerp(a.S, z.S, m), px = lerp(a.px, z.px, m), py = lerp(a.py, z.py, m), cx = lerp(a.cx, z.cx, m), cy = lerp(a.cy, z.cy, m);
+    // a slow drift keeps the frame alive between moves (deterministic, from t)
+    S *= 1 + 0.012 * Math.sin(t * 0.7);
+    return { S: S, tx: cx - S * px * q, ty: cy - S * py * q };
+  }
+  VideoScene.define({
+    duration: D.totalSec, fps: 30, width: 1080, height: 1920,
+    setup: function () {
+      cam = document.getElementById('cam'); win = document.getElementById('win'); hl = document.getElementById('hl');
+      hlr = document.getElementById('hlr'); hlsvg = document.getElementById('hlsvg'); tag = document.getElementById('tag');
+      tl = document.getElementById('tl'); tld = document.getElementById('tld'); glow = document.getElementById('glow');
+      var img = document.getElementById('proof'); img.src = M.src;
+      return img.decode ? img.decode().catch(function () {}) : null;
+    },
+    render: function (t) {
+      var c = camAt(t);
+      cam.style.transform = 'translate(' + c.tx.toFixed(2) + 'px,' + c.ty.toFixed(2) + 'px) scale(' + c.S.toFixed(4) + ')';
+      // entrance: frame 0 already shows the proof (a hook frame is never empty); it settles and un-tilts in 0.9 s
+      var e = 0.35 + 0.65 * E.outCubic(P(t, b1.s, 0.9));
+      win.style.transform = 'perspective(1600px) translateY(' + ((1 - e) * 220).toFixed(1) + 'px) rotateX(' + ((1 - e) * 16).toFixed(2) + 'deg)';
+      win.style.opacity = 1;
+      document.getElementById('chip').style.opacity = (1 - P(t, b2.s, 0.3)).toFixed(3);
+      // highlight of the current beat: box draws on (stroke dash), spotlight dims the rest
+      var bi = t >= b3.s ? 2 : t >= b2.s ? 1 : 0, bx = boxes[bi], bs = B[bi].s;
+      if (bx) {
+        var x = bx.x * q, y = bx.y * q, w = bx.w * q, h = bx.h * q, per = 2 * (w + h);
+        var draw = E.outCubic(P(t, bs + 0.7, 0.6)), dim = E.inOutCubic(P(t, bs + 0.6, 0.5));
+        hl.style.left = x + 'px'; hl.style.top = y + 'px'; hl.style.width = w + 'px'; hl.style.height = h + 'px';
+        hl.style.boxShadow = '0 0 0 3000px rgba(4,5,6,' + (0.5 * dim).toFixed(3) + ')';
+        hlsvg.setAttribute('width', w + 20); hlsvg.setAttribute('height', h + 20);
+        hlsvg.style.left = (x - 10) + 'px'; hlsvg.style.top = (y - 10) + 'px';
+        hlr.setAttribute('x', 10); hlr.setAttribute('y', 10); hlr.setAttribute('width', w); hlr.setAttribute('height', h);
+        hlr.setAttribute('stroke-dasharray', per); hlr.setAttribute('stroke-dashoffset', (per * (1 - draw)).toFixed(1));
+        hlr.setAttribute('stroke-width', (5 / c.S).toFixed(2));   // constant on-screen stroke while the camera scales
+        // screen-space callout with a connector to the box corner
+        var sx = c.tx + c.S * (x + w * 0.5), sy = c.ty + c.S * (y + h);
+        var tg = E.outBack(P(t, bs + 1.1, 0.5));
+        tag.textContent = tags[bi];
+        tag.style.opacity = Math.min(1, tg * 1.4).toFixed(3);
+        tag.style.transform = 'translateY(' + ((1 - tg) * 40).toFixed(1) + 'px) scale(' + (0.9 + 0.1 * tg).toFixed(3) + ')';
+        var ty0 = 1180, k2 = E.outCubic(P(t, bs + 1.0, 0.45));
+        var ex = lerp(sx, 120, k2), ey = lerp(sy + 8, ty0, k2);
+        tl.setAttribute('d', 'M' + sx.toFixed(1) + ' ' + (sy + 8).toFixed(1) + ' L' + ex.toFixed(1) + ' ' + ey.toFixed(1));
+        tl.style.opacity = draw; tld.setAttribute('cx', sx.toFixed(1)); tld.setAttribute('cy', (sy + 8).toFixed(1)); tld.style.opacity = draw;
+      } else {
+        hl.style.boxShadow = 'none'; hlr.setAttribute('stroke-dashoffset', 99999); tag.style.opacity = 0; tl.style.opacity = 0; tld.style.opacity = 0;
+      }
+      // the glow sits behind the focus point
+      glow.style.left = (540 - 450) + 'px'; glow.style.top = (c.ty + c.S * 500 * q - 450).toFixed(1) + 'px';
+    }
+  });
+})();
+</script>
+</body>
+</html>

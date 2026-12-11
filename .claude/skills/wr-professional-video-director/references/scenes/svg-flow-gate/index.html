@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#08090B; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:'Manrope', sans-serif; color:#F4F2EC; }
+  .L { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+  .a { position:absolute; }
+  #bg { background: radial-gradient(1200px 1300px at 50% 35%, #12160E 0%, #0A0B0C 60%, #060607 100%); }
+  #dots { background-image: radial-gradient(rgba(255,255,255,0.07) 2px, transparent 2.5px); background-size: 44px 44px; }
+  /* the world is 1080 x 1560 in its own units; the camera moves and scales it */
+  #world { left:0; top:0; width:1080px; height:1560px; transform-origin:0 0; }
+  #wires { left:0; top:0; overflow:visible; }
+  .node { position:absolute; left:270px; width:540px; height:150px; margin-top:-75px; box-sizing:border-box; border-radius:30px;
+    background:#121417; border:3px solid rgba(255,255,255,0.12); display:flex; align-items:center; gap:26px; padding:0 40px;
+    font-weight:800; font-size:52px; letter-spacing:-0.01em; }
+  .node .ic { width:56px; height:56px; border-radius:16px; background:rgba(255,255,255,0.12); flex:none; display:flex; align-items:center; justify-content:center; font-size:36px; }
+  .node .ic { font-size:40px; }
+  .node small { display:block; font-weight:600; font-size:34px; color:#9A9DA3; letter-spacing:0; }
+  #gate { left:0; top:0; width:200px; height:26px; border-radius:13px; background:#C6FF00; transform-origin:50% 50%; box-shadow:0 0 40px rgba(198,255,0,0.6); }
+  #gatelab { left:0; top:0; padding:8px 18px; border-radius:12px; background:#0B0B0C; border:3px solid #C6FF00; color:#C6FF00; font-weight:800; font-size:40px; white-space:nowrap; }
+  #loops { left:0; top:0; padding:8px 18px; border-radius:12px; background:#2A0E0C; border:3px solid #FF5A4E; color:#FF8A80; font-weight:800; font-size:36px; white-space:nowrap; }
+  #head { left:54px; width:972px; top:1262px; font-weight:800; font-size:76px; line-height:84px; letter-spacing:-0.02em; text-align:center; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="10" data-fps="30" data-width="1080" data-height="1920">
+  <div id="bg" class="L"></div>
+  <div id="dots" class="L"></div>
+  <div id="world" class="a">
+    <svg id="wires" class="a" width="1080" height="1560" viewBox="0 0 1080 1560">
+      <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" /></filter></defs>
+      <path id="pMain" d="M540 230 L540 570 M540 570 L540 690 L540 990" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="10" stroke-linecap="round" />
+      <path id="pA" d="M540 230 L540 610" fill="none" stroke="#C6FF00" stroke-width="10" stroke-linecap="round" />
+      <path id="pB" d="M540 610 L540 990" fill="none" stroke="#C6FF00" stroke-width="10" stroke-linecap="round" />
+      <path id="pLoopBg" d="M810 990 C 1010 990, 1010 230, 810 230" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="10" stroke-linecap="round" />
+      <path id="pLoop" d="M810 990 C 1010 990, 1010 230, 810 230" fill="none" stroke="#FF5A4E" stroke-width="10" stroke-linecap="round" />
+      <path id="pOut" d="M270 990 C 120 990, 120 1360, 270 1360" fill="none" stroke="#C6FF00" stroke-width="10" stroke-linecap="round" />
+      <circle id="pulseGlow" r="34" fill="#C6FF00" filter="url(#glow)" opacity="0.8" />
+      <circle id="pulse" r="18" fill="#FFFFFF" />
+    </svg>
+    <div class="node" id="nAgent" style="top:230px"><span class="ic">◆</span><span>Agent<small>plans the next step</small></span></div>
+    <div class="node" id="nTool" style="top:610px"><span class="ic">⚙</span><span>Tool call<small>runs one action</small></span></div>
+    <div class="node" id="nCheck" style="top:990px"><span class="ic">?</span><span>Check<small>did it work?</small></span></div>
+    <div class="node" id="nStop" style="top:1360px"><span class="ic"><i style="display:block;width:22px;height:22px;border-radius:5px;background:currentColor"></i></span><span>Stop + report<small>hands back to you</small></span></div>
+    <div id="gate" class="a"></div>
+    <div id="gatelab" class="a">max 3</div>
+    <div id="loops" class="a">loop 1</div>
+  </div>
+  <div id="head" class="a">A loop needs a wall</div>
+</div>
+<script>
+(function () {
+  var D = window.WR || { totalSec: 10, beats: [{ id: 'b1', s: 0, e: 3.3 }, { id: 'b2', s: 3.3, e: 6.8 }, { id: 'b3', s: 6.8, e: 10 }] };
+  var V = VideoScene, E = V.ease, P = V.prog, lerp = V.lerp;
+  var b1 = D.beats[0], b2 = D.beats[1], b3 = D.beats[2];
+  var el = {}, len = {};
+  // camera keys in world units: focus point (fx,fy) placed at screen (540, cy) with scale S
+  var cams = [
+    { t: b1.s, S: 1.35, fx: 540, fy: 300, cy: 760 },
+    { t: b1.s + 1.6, S: 1.2, fx: 560, fy: 760, cy: 800 },
+    { t: b2.s, S: 1.0, fx: 700, fy: 640, cy: 790 },
+    { t: b3.s, S: 0.78, fx: 600, fy: 832, cy: 760 }
+  ];
+  function cam(t) {
+    var k = 0; for (var i = 0; i < cams.length; i++) if (t >= cams[i].t) k = i;
+    var a = cams[Math.max(0, k - 1)], z = cams[k], m = k === 0 ? 1 : E.inOutCubic(P(t, z.t, 1.0));
+    return { S: lerp(a.S, z.S, m), fx: lerp(a.fx, z.fx, m), fy: lerp(a.fy, z.fy, m), cy: lerp(a.cy, z.cy, m) };
+  }
+  function at(id, k) { var p = el[id].getPointAtLength(len[id] * V.clamp(k, 0, 1)); return { x: p.x, y: p.y }; }
+  function draw(id, k) { el[id].style.strokeDasharray = len[id]; el[id].style.strokeDashoffset = (len[id] * (1 - V.clamp(k, 0, 1))).toFixed(1); }
+  function lit(n, state) {
+    var c = state === 'on' ? '#C6FF00' : state === 'err' ? '#FF5A4E' : 'rgba(255,255,255,0.12)';
+    n.style.borderColor = c; n.style.boxShadow = state ? '0 0 50px ' + (state === 'on' ? 'rgba(198,255,0,0.28)' : 'rgba(255,90,78,0.3)') : 'none';
+    n.firstChild.style.background = state === 'on' ? '#C6FF00' : state === 'err' ? '#FF5A4E' : 'rgba(255,255,255,0.12)';
+    n.firstChild.style.color = state ? '#0B0B0C' : '#F4F2EC';
+  }
+  VideoScene.define({
+    duration: D.totalSec, fps: 30, width: 1080, height: 1920,
+    setup: function () {
+      ['world', 'pA', 'pB', 'pLoop', 'pOut', 'pulse', 'pulseGlow', 'nAgent', 'nTool', 'nCheck', 'nStop', 'gate', 'gatelab', 'loops', 'head'].forEach(function (k) { el[k] = document.getElementById(k); });
+      ['pA', 'pB', 'pLoop', 'pOut'].forEach(function (k) { len[k] = el[k].getTotalLength(); });
+    },
+    render: function (t) {
+      var c = cam(t);
+      el.world.style.transform = 'translate(' + (540 - c.S * c.fx).toFixed(2) + 'px,' + (c.cy - c.S * c.fy).toFixed(2) + 'px) scale(' + c.S.toFixed(4) + ')';
+      // b1: Agent -> Tool -> Check; the wire draws ahead of the pulse
+      var kA = E.inOutCubic(P(t, b1.s + 0.3, 1.2)), kB = E.inOutCubic(P(t, b1.s + 1.6, 1.2));
+      draw('pA', kA); draw('pB', kB);
+      lit(el.nAgent, 'on'); lit(el.nTool, kA >= 1 ? 'on' : null);
+      // b2: the check fails, the pulse takes the loop back twice (red), then the gate drops on the loop
+      var loopT0 = b2.s + 0.2, lap = 0.9, laps = 2;
+      var inLoop = t >= loopT0 && t < loopT0 + lap * laps, lapsDone = Math.floor(V.clamp((t - loopT0) / lap, 0, laps));
+      draw('pLoop', t < loopT0 ? 0 : inLoop ? ((t - loopT0) % lap) / lap : 1);
+      el.pLoop.style.opacity = t < loopT0 + lap * laps ? 1 : (1 - 0.7 * P(t, loopT0 + lap * laps, 0.4)).toFixed(3);
+      lit(el.nCheck, kB >= 1 ? (t >= loopT0 && t < loopT0 + lap * laps + 0.3 ? 'err' : 'on') : null);
+      el.loops.textContent = 'loop ' + Math.min(laps, lapsDone + 1);
+      var lpos = at('pLoop', 0.5);
+      el.loops.style.left = (lpos.x + 10) + 'px'; el.loops.style.top = (lpos.y - 140) + 'px';
+      el.loops.style.opacity = t >= loopT0 && t < loopT0 + lap * laps + 0.4 ? 1 : 0;
+      var gateT = loopT0 + lap * laps, gk = E.outBack(P(t, gateT, 0.35));
+      el.gate.style.left = (lpos.x - 100) + 'px'; el.gate.style.top = (lpos.y - 13) + 'px';
+      el.gate.style.transform = 'translateY(' + ((1 - gk) * -260).toFixed(1) + 'px) rotate(' + (0) + 'deg) scaleX(' + (0.6 + 0.4 * gk).toFixed(3) + ')';
+      el.gate.style.opacity = t >= gateT ? 1 : 0;
+      el.gatelab.style.left = (lpos.x - 70) + 'px'; el.gatelab.style.top = (lpos.y + 34) + 'px';
+      el.gatelab.style.opacity = P(t, gateT + 0.25, 0.25).toFixed(3);
+      // after the gate: the pulse leaves through the out wire to Stop + report
+      var outT0 = gateT + 0.5, kO = E.inOutCubic(P(t, outT0, 1.0));
+      draw('pOut', kO); lit(el.nStop, kO >= 1 ? 'on' : null);
+      // the pulse position: one path at a time
+      var pos;
+      if (t < b1.s + 1.6) pos = at('pA', kA); else if (t < loopT0) pos = at('pB', kB);
+      else if (inLoop) pos = at('pLoop', ((t - loopT0) % lap) / lap);
+      else if (t < outT0) { var bounce = Math.sin(P(t, gateT, 0.5) * Math.PI); pos = at('pLoop', 0.42 - 0.12 * bounce); }
+      else pos = at('pOut', kO);
+      el.pulse.setAttribute('cx', pos.x.toFixed(1)); el.pulse.setAttribute('cy', pos.y.toFixed(1));
+      el.pulseGlow.setAttribute('cx', pos.x.toFixed(1)); el.pulseGlow.setAttribute('cy', pos.y.toFixed(1));
+      var red = inLoop;
+      el.pulseGlow.setAttribute('fill', red ? '#FF5A4E' : '#C6FF00');
+      // b3: pull back to the whole system; the headline lands
+      // the pull-back would shrink the small lines under 30 px: they fade out, the node names stay (>= 40 px)
+      var sm = 1 - P(t, b3.s, 0.5), smalls = document.querySelectorAll('.node small');
+      for (var i = 0; i < smalls.length; i++) smalls[i].style.opacity = sm.toFixed(3);
+      var h = E.outCubic(P(t, b3.s + 0.8, 0.6));
+      el.head.style.opacity = h.toFixed(3); el.head.style.transform = 'translateY(' + ((1 - h) * 40).toFixed(1) + 'px)';
+    }
+  });
+})();
+</script>
+</body>
+</html>

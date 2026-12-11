@@ -1,0 +1,544 @@
+{
+  "schema": "wr.a1.mutation-report/1",
+  "task": "A1-T22",
+  "command": "node tests/mutation/run-mutations.ts --only M476,M477,M478,M479,M480,M481,M482,M483,M484,M485,M486 --no-a0 --concurrency 2 --out docs/wr-01/a7/evidence/mutation-author",
+  "startedAt": "2026-12-10T11:49:10.535Z",
+  "finishedAt": "2026-12-10T11:53:16.908Z",
+  "durationMs": 246373,
+  "host": {
+    "platform": "win32 10.0.26340",
+    "arch": "x64",
+    "hostname": "DESKTOP-HCELT23",
+    "cpus": 12,
+    "totalMemGb": 23.8,
+    "freeMemGbAtStart": 8.8
+  },
+  "node": "v24.15.0",
+  "gitHead": "3a7d0555ae00b3505e65c8ce728d38c74e6f5841",
+  "gitHeadNote": "working tree differs from HEAD in 25 path(s) under packages/apps/tests (mutants ran against the working tree; the commit that adds this report contains it): apps/cli/src/production-cmd.ts, packages/contracts/src/production.ts, packages/production/src/agent-claude-cli.ts, packages/production/src/creative-qa.ts, packages/production/src/director-pack.ts, packages/production/src/index.ts, packages/production/src/scene-compiler.ts, packages/production/src/scene-inputs.ts, packages/production/src/scene-shots.ts, packages/production/test/agent-claude-cli.test.ts, packages/production/test/p1-primitives.test.ts, packages/production/test/scene-inputs.test.ts, packages/service/src/live-agents.ts, packages/service/src/production-service.ts, tests/integration/a7-live-queue.test.ts, tests/mutation/run-mutations.ts, packages/production/src/authoring-mcp.ts, packages/production/src/authoring.ts, packages/production/src/native-composition.ts, packages/production/src/proof-probe.ts, packages/production/test/authoring.test.ts, packages/production/test/native-composition.test.ts, packages/production/test/proof-probe.test.ts, tests/integration/a7-authoring.test.ts, tests/integration/a7-professional-mode.test.ts",
+  "concurrency": 2,
+  "perMutantTimeoutMs": 240000,
+  "isolation": "per-mutant copy in os.tmpdir() excluding .git/.tmp/docs/spikes/node_modules; node_modules rebuilt with junctions to the original store, @wr/* re-pointed into the copy (verified by realpath before each run)",
+  "classificationRules": {
+    "KILLED": ">= 1 targeted test failed with an assertion failure (vitest JSON assertionResults)",
+    "SURVIVED": "all targeted tests passed",
+    "INVALID": "replacement did not apply exactly once, typecheck (tsc -p tsconfig.json) failed, test files failed to collect/load, or tests failed only with non-assertion errors",
+    "TIMEOUT": "per-mutant deadline 240s; process tree killed",
+    "INFRA": "harness/runner problem (no JSON report, copy failure)"
+  },
+  "baseline": {
+    "status": "PASS",
+    "files": [
+      "packages/production/test/authoring.test.ts",
+      "tests/integration/a7-authoring.test.ts",
+      "tests/integration/a7-professional-mode.test.ts"
+    ],
+    "typecheck": {
+      "ok": true,
+      "ms": 20809,
+      "errors": ""
+    },
+    "tests": {
+      "total": 22,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    "perFileMs": {
+      "tests/integration/a7-authoring.test.ts": 3950,
+      "tests/integration/a7-professional-mode.test.ts": 4605,
+      "packages/production/test/authoring.test.ts": 2085
+    },
+    "failures": [],
+    "ms": 10787,
+    "cleanup": null
+  },
+  "a1": {
+    "summary": {
+      "selected": 11,
+      "executed": 11,
+      "killed": 10,
+      "survived": 0,
+      "invalid": 1,
+      "timeout": 0,
+      "infra": 0
+    },
+    "survivors": [],
+    "mutants": [
+      {
+        "id": "M476",
+        "guard": "a7-author",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "Professional Mode silently falls back to the Standard compiler",
+        "search": "        const needsAuthor = professional && !comp;",
+        "replace": "        const needsAuthor = false;",
+        "targetTests": [
+          "tests/integration/a7-authoring.test.ts",
+          "tests/integration/a7-professional-mode.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "6 assertion failure(s)",
+        "tests": {
+          "total": 11,
+          "passed": 5,
+          "failed": 6,
+          "assertionFailures": 6,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 quality-first: Professional Mode authoring stage a PROFESSIONAL brief with no page and no authoring session is BLOCKED before any TTS (never a silent Standard fallback)",
+          "file": "tests/integration/a7-authoring.test.ts",
+          "message": "AssertionError: expected 'accepted psr-8bb1a6u3xq4c' to match /^PROFESSIONAL_AUTHORING_UNAVAILABLE/ | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M476-GQTtj2/tests/integration/a7-authoring.test.ts:98:58"
+        },
+        "failingTests": [
+          "A7 quality-first: Professional Mode authoring stage a PROFESSIONAL brief with no page and no authoring session is BLOCKED before any TTS (never a silent Standard fallback)",
+          "A7 quality-first: Professional Mode authoring stage an authoring session without a matching owner approval is BLOCKED before any TTS and never spawns",
+          "A7 quality-first: Professional Mode authoring stage an approved session authors on the measured timeline; its page is re-checked, the proof is measured, evidence is kept; the approval is single-use",
+          "A7 quality-first: Professional Mode authoring stage a required proof picture that is not really shown blocks before the render (PROOF_NOT_SHOWN)",
+          "A7 quality-first: Professional Mode authoring stage an unsafe authored page is refused by WR’s own checks after the session (the agent’s previews are advice only)",
+          "A7 Professional Mode (native composition) in the queue a PROFESSIONAL brief whose agent returns no page is BLOCKED (no silent Standard fallback)"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23619,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 23746
+        },
+        "durationMs": 48335,
+        "cleanup": null
+      },
+      {
+        "id": "M477",
+        "guard": "a7-author",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "an unapproved authoring session is only refused after the TTS ran",
+        "search": "          if (gp.length) return { kind: 'JOB', to: 'BLOCKED', reason: `PROFESSIONAL_AUTHORING_NOT_APPROVED",
+        "replace": "          if (false) return { kind: 'JOB', to: 'BLOCKED', reason: `PROFESSIONAL_AUTHORING_NOT_APPROVED",
+        "targetTests": [
+          "tests/integration/a7-authoring.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 6,
+          "passed": 5,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 quality-first: Professional Mode authoring stage an authoring session without a matching owner approval is BLOCKED before any TTS and never spawns",
+          "file": "tests/integration/a7-authoring.test.ts",
+          "message": "AssertionError: expected 'AUTHORING_BLOCKED: no owner approval …' to match /^PROFESSIONAL_AUTHORING_NOT_APPROVED:…/ | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M477-e5pYZX/tests/integration/a7-authoring.test.ts:108:59"
+        },
+        "failingTests": [
+          "A7 quality-first: Professional Mode authoring stage an authoring session without a matching owner approval is BLOCKED before any TTS and never spawns"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 23544,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 16566
+        },
+        "durationMs": 41542,
+        "cleanup": null
+      },
+      {
+        "id": "M478",
+        "guard": "a7-author",
+        "file": "packages/service/src/production-service.ts",
+        "desc": "a required proof picture that is not shown still renders",
+        "search": "          if (proof.problems.length) return",
+        "replace": "          if (false) return",
+        "targetTests": [
+          "tests/integration/a7-authoring.test.ts"
+        ],
+        "status": "INVALID",
+        "reason": "typecheck failed: packages/service/src/production-service.ts(1248,87): error TS18047: 'proof' is possibly 'null'.",
+        "tests": null,
+        "firstFailure": null,
+        "failingTests": [],
+        "applied": true,
+        "typecheck": {
+          "ok": false,
+          "ms": 25907,
+          "errors": "packages/service/src/production-service.ts(1248,87): error TS18047: 'proof' is possibly 'null'."
+        },
+        "vitest": null,
+        "durationMs": 27547,
+        "cleanup": null
+      },
+      {
+        "id": "M479",
+        "guard": "a7-author",
+        "file": "packages/production/src/authoring.ts",
+        "desc": "an authoring approval can be used more than once",
+        "search": "  fs.writeFileSync(authorConsumedMarker(c, approval!.digest), new Date().toISOString(), { flag: 'wx' });",
+        "replace": "",
+        "targetTests": [
+          "tests/integration/a7-authoring.test.ts",
+          "packages/production/test/authoring.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "2 assertion failure(s)",
+        "tests": {
+          "total": 17,
+          "passed": 15,
+          "failed": 2,
+          "assertionFailures": 2,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 quality-first: Professional Mode authoring stage an approved session authors on the measured timeline; its page is re-checked, the proof is measured, evidence is kept; the approval is single-use",
+          "file": "tests/integration/a7-authoring.test.ts",
+          "message": "AssertionError: expected 'accepted psr-gue5fqahcln4' to match /single-use/ | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M479-uSWLjt/tests/integration/a7-authoring.test.ts:144:56"
+        },
+        "failingTests": [
+          "A7 quality-first: Professional Mode authoring stage an approved session authors on the measured timeline; its page is re-checked, the proof is measured, evidence is kept; the approval is single-use",
+          "A7 quality-first: the authoring gate (single-use owner approval of the exact command + request) a gated session never spawns; an approved one spends the approval before the spawn, even when the child fails"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 27097,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 14920
+        },
+        "durationMs": 43489,
+        "cleanup": null
+      },
+      {
+        "id": "M480",
+        "guard": "a7-author",
+        "file": "packages/production/src/authoring.ts",
+        "desc": "authoring may run on paid API billing",
+        "search": "  if (env.ANTHROPIC_API_KEY || env.ANTHROPIC_AUTH_TOKEN || env.ANTHROPIC_BASE_URL) out.push(",
+        "replace": "  if (false) out.push(",
+        "targetTests": [
+          "packages/production/test/authoring.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 11,
+          "passed": 10,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 quality-first: the authoring gate (single-use owner approval of the exact command + request) passes only with the owner approval of this exact digest, the subscription login and no API env",
+          "file": "production/test/authoring.test.ts",
+          "message": "AssertionError: expected '' to match /subscription login only/ | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M480-4Nlx4J/packages/production/test/authoring.test.ts:57:90"
+        },
+        "failingTests": [
+          "A7 quality-first: the authoring gate (single-use owner approval of the exact command + request) passes only with the owner approval of this exact digest, the subscription login and no API env"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 27338,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 5689
+        },
+        "durationMs": 34649,
+        "cleanup": null
+      },
+      {
+        "id": "M481",
+        "guard": "a7-author",
+        "file": "packages/production/src/authoring.ts",
+        "desc": "the authoring agent is not restricted (command tools, web)",
+        "search": "    '--restricted',\n",
+        "replace": "",
+        "targetTests": [
+          "tests/integration/a7-authoring.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 6,
+          "passed": 5,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 quality-first: Professional Mode authoring stage the command is boxed: restricted file tools in the workspace only, no Bash/web/agents, reads and writes outside blocked, two WR tools",
+          "file": "tests/integration/a7-authoring.test.ts",
+          "message": "AssertionError: expected [ '-p', '--model', …(37) ] to include '--restricted' | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1792:15)"
+        },
+        "failingTests": [
+          "A7 quality-first: Professional Mode authoring stage the command is boxed: restricted file tools in the workspace only, no Bash/web/agents, reads and writes outside blocked, two WR tools"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 25029,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 13533
+        },
+        "durationMs": 39852,
+        "cleanup": null
+      },
+      {
+        "id": "M482",
+        "guard": "a7-author",
+        "file": "packages/production/src/native-composition.ts",
+        "desc": "an authored own file may call the network or use clocks",
+        "search": "    for (const [re, what] of FORBIDDEN) if (re.test(f.content)) p.push(`${f.path} contains ${what}`);",
+        "replace": "",
+        "targetTests": [
+          "packages/production/test/authoring.test.ts",
+          "tests/integration/a7-authoring.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "2 assertion failure(s)",
+        "tests": {
+          "total": 17,
+          "passed": 15,
+          "failed": 2,
+          "assertionFailures": 2,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 quality-first: the authoring workspace reads the page, own files and SFX; refuses odd names and folders; the safety check covers own files",
+          "file": "production/test/authoring.test.ts",
+          "message": "AssertionError: expected '' to match /motion\\.js/ | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M482-DKv2De/packages/production/test/authoring.test.ts:131:127"
+        },
+        "failingTests": [
+          "A7 quality-first: the authoring workspace reads the page, own files and SFX; refuses odd names and folders; the safety check covers own files",
+          "A7 quality-first: the agent’s tools check_page runs WR’s own checks on scene/; render_preview refuses an unsafe page without rendering"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 26811,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 11373
+        },
+        "durationMs": 39381,
+        "cleanup": null
+      },
+      {
+        "id": "M483",
+        "guard": "a7-author",
+        "file": "packages/production/src/authoring.ts",
+        "desc": "the authoring child receives API keys and tokens",
+        "search": "cwd: workspace, env: minimalEnv(env),",
+        "replace": "cwd: workspace, env: { ...env } as Record<string, string>,",
+        "targetTests": [
+          "packages/production/test/authoring.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 11,
+          "passed": 10,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 quality-first: the authoring gate (single-use owner approval of the exact command + request) the child gets no API keys or tokens, only the minimal env",
+          "file": "production/test/authoring.test.ts",
+          "message": "AssertionError: expected true to be false // Object.is equality | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M483-vWMASG/packages/production/test/authoring.test.ts:95:63"
+        },
+        "failingTests": [
+          "A7 quality-first: the authoring gate (single-use owner approval of the exact command + request) the child gets no API keys or tokens, only the minimal env"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 21883,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 7996
+        },
+        "durationMs": 30975,
+        "cleanup": null
+      },
+      {
+        "id": "M484",
+        "guard": "a7-author",
+        "file": "packages/production/src/authoring.ts",
+        "desc": "an edited MCP tool server keeps the old approval",
+        "search": "mcpScriptSha256: mcpSha, ",
+        "replace": "",
+        "targetTests": [
+          "packages/production/test/authoring.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 11,
+          "passed": 10,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 quality-first: the authoring gate (single-use owner approval of the exact command + request) the digest pins the MCP server bytes: an edited tool server needs a new approval",
+          "file": "production/test/authoring.test.ts",
+          "message": "AssertionError: expected '0d0455222caa71e1ef649f96359f90ee62bd9…' not to be '0d0455222caa71e1ef649f96359f90ee62bd9…' // Object.is equality | at C:/Users/quock/AppData/Local/Temp/wr-a1mut-M484-Xem9NJ/packages/production/test/authoring.test.ts:73:61"
+        },
+        "failingTests": [
+          "A7 quality-first: the authoring gate (single-use owner approval of the exact command + request) the digest pins the MCP server bytes: an edited tool server needs a new approval"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 24584,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 6302
+        },
+        "durationMs": 32043,
+        "cleanup": null
+      },
+      {
+        "id": "M485",
+        "guard": "a7-author",
+        "file": "packages/production/src/authoring-mcp.ts",
+        "desc": "the preview tool renders an unsafe page",
+        "search": "    if (checks.some((x) => x.id === 'composition_safety' && x.status === 'FAIL')) return",
+        "replace": "    if (false) return",
+        "targetTests": [
+          "packages/production/test/authoring.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 11,
+          "passed": 10,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 quality-first: the agent’s tools check_page runs WR’s own checks on scene/; render_preview refuses an unsafe page without rendering",
+          "file": "production/test/authoring.test.ts",
+          "message": "AssertionError: expected { ok: false, images: [], …(5) } to match object { ok: false, note: StringMatching{…} } | (6 matching properties omitted from actual)"
+        },
+        "failingTests": [
+          "A7 quality-first: the agent’s tools check_page runs WR’s own checks on scene/; render_preview refuses an unsafe page without rendering"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 25835,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 6424
+        },
+        "durationMs": 33984,
+        "cleanup": null
+      },
+      {
+        "id": "M486",
+        "guard": "a7-author",
+        "file": "packages/production/src/proof-probe.ts",
+        "desc": "a proof picture flashed in many short bits counts as shown",
+        "search": "    if (r.visibleSec < PROOF_LIMITS.minVisibleSec || r.longestRunSec < PROOF_LIMITS.minRunSec)",
+        "replace": "    if (r.visibleSec < PROOF_LIMITS.minVisibleSec)",
+        "targetTests": [
+          "packages/production/test/authoring.test.ts"
+        ],
+        "status": "KILLED",
+        "reason": "1 assertion failure(s)",
+        "tests": {
+          "total": 11,
+          "passed": 10,
+          "failed": 1,
+          "assertionFailures": 1,
+          "errorFailures": 0,
+          "collectErrors": 0
+        },
+        "firstFailure": {
+          "test": "A7 quality-first: proof problems a required picture must be on screen long enough in one run; optional pictures are not required; page errors count",
+          "file": "production/test/authoring.test.ts",
+          "message": "AssertionError: expected [] to have a length of 1 but got +0 | at Proxy.<anonymous> (file:///E:/Downloads/wr-studio/node_modules/.pnpm/vitest@5.1.1_@types+node@24_2ced412064db07202c69c6f34147aa53/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1862:20)"
+        },
+        "failingTests": [
+          "A7 quality-first: proof problems a required picture must be on screen long enough in one run; optional pictures are not required; page errors count"
+        ],
+        "applied": true,
+        "typecheck": {
+          "ok": true,
+          "ms": 27432,
+          "errors": ""
+        },
+        "vitest": {
+          "exit": 1,
+          "ms": 6082
+        },
+        "durationMs": 35333,
+        "cleanup": null
+      }
+    ]
+  },
+  "a0": null,
+  "summary": {
+    "selected": 11,
+    "executed": 11,
+    "killed": 10,
+    "survived": 0,
+    "invalid": 1,
+    "timeout": 0,
+    "infra": 0
+  },
+  "integrity": {
+    "ok": false,
+    "rule": "every production file targeted by a mutant has the same SHA-256 in the real repo before and after the run (all mutations are written only inside per-mutant temp copies; the harness asserts each write path is inside its copy)",
+    "targetFilesChecked": 65,
+    "targetFilesChanged": [
+      "packages/production/src/proof-probe.ts"
+    ],
+    "treeFilesHashed": 315,
+    "otherTreeChangesObserved": [
+      "packages/production/src/proof-probe.ts",
+      "packages/production/test/proof-probe.test.ts"
+    ],
+    "otherTreeChangesNote": "packages/ or apps/ files changed during the run that the harness never writes (concurrent activity in the working tree)",
+    "gitStatusBefore": " M apps/cli/src/production-cmd.ts\n M packages/contracts/src/production.ts\n M packages/production/src/agent-claude-cli.ts\n M packages/production/src/creative-qa.ts\n M packages/production/src/director-pack.ts\n M packages/production/src/index.ts\n M packages/production/src/scene-compiler.ts\n M packages/production/src/scene-inputs.ts\n M packages/production/src/scene-shots.ts\n M packages/production/test/agent-claude-cli.test.ts\n M packages/production/test/p1-primitives.test.ts\n M packages/production/test/scene-inputs.test.ts\n M packages/service/src/live-agents.ts\n M packages/service/src/production-service.ts\n?? packages/production/src/authoring-mcp.ts\n?? packages/production/src/authoring.ts\n?? packages/production/src/native-composition.ts\n?? packages/production/src/proof-probe.ts\n?? packages/production/test/authoring.test.ts\n?? packages/production/test/native-composition.test.ts\n?? packages/production/test/proof-probe.test.ts\n",
+    "gitStatusAfter": " M apps/cli/src/production-cmd.ts\n M packages/contracts/src/production.ts\n M packages/production/src/agent-claude-cli.ts\n M packages/production/src/creative-qa.ts\n M packages/production/src/director-pack.ts\n M packages/production/src/index.ts\n M packages/production/src/scene-compiler.ts\n M packages/production/src/scene-inputs.ts\n M packages/production/src/scene-shots.ts\n M packages/production/test/agent-claude-cli.test.ts\n M packages/production/test/p1-primitives.test.ts\n M packages/production/test/scene-inputs.test.ts\n M packages/service/src/live-agents.ts\n M packages/service/src/production-service.ts\n?? packages/production/src/authoring-mcp.ts\n?? packages/production/src/authoring.ts\n?? packages/production/src/native-composition.ts\n?? packages/production/src/proof-probe.ts\n?? packages/production/test/authoring.test.ts\n?? packages/production/test/native-composition.test.ts\n?? packages/production/test/proof-probe.test.ts\n",
+    "gitHeadBefore": "3a7d0555ae00b3505e65c8ce728d38c74e6f5841",
+    "gitHeadAfter": "3a7d0555ae00b3505e65c8ce728d38c74e6f5841",
+    "realNodeModulesIntact": true
+  }
+}

@@ -1,0 +1,78 @@
+[
+ [
+  "M01 INTERNAL artefact shown",
+  "KILLED"
+ ],
+ [
+  "M02 required INTERNAL allowed",
+  "KILLED"
+ ],
+ [
+  "M03 story pack not selected",
+  "KILLED"
+ ],
+ [
+  "M04 member-dot fill removed",
+  "KILLED"
+ ],
+ [
+  "M05 mark covers trailing space",
+  "KILLED"
+ ],
+ [
+  "M06 small code type allowed",
+  "KILLED"
+ ],
+ [
+  "M07 still meaning clip needs 3 samples",
+  "KILLED"
+ ],
+ [
+  "M08 flash never reported",
+  "KILLED"
+ ],
+ [
+  "M09 moving text judged still",
+  "KILLED"
+ ],
+ [
+  "M10 text problems not gated",
+  "KILLED"
+ ],
+ [
+  "M11 caption semantic gate across beats",
+  "KILLED"
+ ],
+ [
+  "M12 caption outside zone allowed",
+  "KILLED"
+ ],
+ [
+  "M13 brand may never show",
+  "KILLED"
+ ],
+ [
+  "M14 silence not checked",
+  "KILLED"
+ ],
+ [
+  "M15 perceptual audio passes on metrics",
+  "KILLED"
+ ],
+ [
+  "M16 empty lower frame never warns",
+  "KILLED"
+ ],
+ [
+  "M17 repeated layout never warns",
+  "KILLED"
+ ],
+ [
+  "M18 quota not flagged",
+  "KILLED"
+ ],
+ [
+  "M19 TASK loses text-proof rule",
+  "SURVIVED first run; KILLED after the TASK contract test was added"
+ ]
+]

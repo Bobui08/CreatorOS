@@ -1,0 +1,18 @@
+TSC_OK
+TSC_DASH_OK
+lint: OK (10 rules, 166 files)
+LINT_EXIT 0
+     ✓ A1-T08-poison a job that kills its worker on every attempt reaches FAILED_FINAL and is never claimed again 13321ms
+     ✓ an automated FAIL (a blank shot) is final: a later human PASS cannot release that master 5052ms
+ Test Files  79 passed (79)
+      Tests  861 passed (861)
+VITEST_DONE
+  ok 37 [mobile] › tests\e2e\publishing.spec.ts:84:3 › Publishing A5 view (real backend, FIXTURE, no live publishing) › PUB1 flags, capability evidence and the approval with its exact SHA; keyboard revoke (5.8s)
+  ok 38 [mobile] › tests\e2e\research.spec.ts:99:3 › Market Research workspace (real backend, FIXTURE, no network) › R1 research header: FIXTURE badge, manual-import-only mode, publishing simulation-only (1.6s)
+  ok 39 [mobile] › tests\e2e\research.spec.ts:115:3 › Market Research workspace (real backend, FIXTURE, no network) › R2 imports through the UI: channels, videos (valid rows only), hostile evidence rendered inert (8.8s)
+  ok 40 [mobile] › tests\e2e\research.spec.ts:131:3 › Market Research workspace (real backend, FIXTURE, no network) › R3 outlier run from the UI: known answer ratio 4 for the target (4.9s)
+  ok 41 [mobile] › tests\e2e\research.spec.ts:143:3 › Market Research workspace (real backend, FIXTURE, no network) › R4 candidates: CLI proposal (agent path) → score in UI → owner review → A3 export (13.2s)
+  ok 42 [mobile] › tests\e2e\research.spec.ts:182:3 › Market Research workspace (real backend, FIXTURE, no network) › R5 profile change in the UI: invalid JSON refused locally, valid edit saved as a new revision (5.1s)
+
+  42 passed (6.2m)
+E2E_DONE

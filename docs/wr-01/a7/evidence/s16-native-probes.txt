@@ -1,0 +1,36 @@
+WR-01.A7 S16 native probes, agent side (normal, non-elevated PowerShell), 2026-12-10, after the owner installed S16 (UPDATE OK digest=2094dc44a4fda95d85635212865c85257e3779738a256c65c2fbe593d7a8e02d)
+windows-boundary-check.ps1 (ACL negative probes): PASS 25/25
+  fix before this run: the owner-key probe now targets the live DPAPI key file owner-key.v2.json; CP-C key-init had retired (renamed) the
+  plain owner.key it used to target, so the old probe could only report 'file not found' (ERROR), never ALLOWED.
+  note: run it from native PowerShell; launched from Git Bash, `whoami` resolves to Git's whoami and the integrity probe reads empty.
+  agent-identity-not-elevated                  agent  expect ALLOWED  got ALLOWED  PASS
+  publisher-user-exists-enabled                -      expect ALLOWED  got ALLOWED  PASS
+  publisher-not-administrator                  -      expect ALLOWED  got ALLOWED  PASS
+  agent-cannot-list-data                       agent  expect DENIED   got DENIED   PASS
+  agent-cannot-read-owner-key                  agent  expect DENIED   got DENIED   PASS
+  agent-cannot-write-data                      agent  expect DENIED   got DENIED   PASS
+  agent-cannot-write-app                       agent  expect DENIED   got DENIED   PASS
+  agent-cannot-write-runtime-node              agent  expect DENIED   got DENIED   PASS
+  agent-cannot-write-outbox                    agent  expect DENIED   got DENIED   PASS
+  agent-cannot-write-logs                      agent  expect DENIED   got DENIED   PASS
+  agent-cannot-write-vault                     agent  expect DENIED   got DENIED   PASS
+  agent-cannot-replace-node-exe                agent  expect DENIED   got DENIED   PASS
+  agent-cannot-read-app                        agent  expect DENIED   got DENIED   PASS
+  agent-can-read-outbox                        agent  expect ALLOWED  got ALLOWED  PASS
+  agent-can-write-inbox                        agent  expect ALLOWED  got ALLOWED  PASS
+  agent-junction-in-inbox-to-data-denied       agent  expect DENIED   got DENIED   PASS
+  agent-integrity-medium                       agent  expect ALLOWED  got ALLOWED  PASS
+  agent-cannot-rename-root-via-parent          agent  expect DENIED   got DENIED   PASS
+  agent-cannot-change-data-acl                 agent  expect DENIED   got DENIED   PASS
+  agent-cannot-take-ownership-of-data          agent  expect DENIED   got DENIED   PASS
+  agent-cannot-change-root-acl                 agent  expect DENIED   got DENIED   PASS
+  agent-cannot-list-vault                      agent  expect DENIED   got DENIED   PASS
+  agent-cannot-write-root                      agent  expect DENIED   got DENIED   PASS
+  agent-cannot-list-root                       agent  expect DENIED   got DENIED   PASS
+  data-acl-has-no-agent-or-broad-ace           -      expect ALLOWED  got ALLOWED  PASS
+n8-probe-agent.ps1 (N8/T12 placeholder E:\node_modules): N8 PROBE PASS (10/10)
+Still owner-side (ADMIN): Invoke-Pub status, Invoke-Pub dpapi-probe; then the agent runs dpapi-cross-user.ts (C07).
+Owner side (ADMIN, 2026-12-10, screenshot): Invoke-Pub status -> {"step":"startup","publishing":"ENABLED","problems":[]} exit=0
+Owner side (ADMIN): Invoke-Pub dpapi-probe -> {"ok":true,"roundTrip":true,"update":true,"deleted":true,"blobForAgent":"outbox\\dpapi-probe.sealed"} exit=0
+Agent side (NORMAL): dpapi-cross-user.ts -> {"blobBytes":294,"isDpapiBlob":true,"agentSelfRoundTrip":true,"publisherBlobAsAgent":"DENIED"} C07 CROSS-USER PASS
+Result: runbook steps 1-4 (S15 baseline, S16 digest, S16 deploy, native probes incl. ACL negative, DPAPI, N8/T12, startup) all PASS.

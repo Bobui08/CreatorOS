@@ -85,6 +85,11 @@ describe('A7 step 8 fixes: what the feasibility render showed', () => {
     expect(h).toContain('"hl":0');
     expect(h).toContain("bb.style.background = j === hiP ? pal.accent : hexA(pal.fg, 0.5);");
   });
+  it('B4 review item 5: a video with narration keeps an AI-ASSISTED tag on screen the whole time; none without narration', () => {
+    const h = page(bundle());
+    expect(h).toContain('<div id="aitag" class="a">AI-ASSISTED</div>');
+    expect(page(bundle((x) => { (x.voice as { lines: unknown[] }).lines = []; }))).not.toContain('id="aitag"');
+  });
   it('a picture is shown whole at its own aspect ratio, and the frame bar makes no claim the credit does not', () => {
     const h = page(bundle());
     expect(h).toContain('"pw":1080,"ph":1920');
@@ -93,6 +98,18 @@ describe('A7 step 8 fixes: what the feasibility render showed', () => {
     expect(h).not.toContain('object-fit:cover');
     expect(h).not.toContain('Recorded on this PC');
     expect(h).toContain("mk('span', '', 'sha256 ' + x.md.sha, ib)");
+  });
+  it('A7 AUDIENCE_FIRST: pictures use the whole stage and no sha256 is drawn on screen; the lineage keeps every hash', () => {
+    const eng = compileScene(bundle(), inputs());
+    const aud = compileScene(bundle(), { ...inputs(), style: { audienceFirst: true } });
+    const h = (c: typeof eng) => c.files.find((f) => f.path === 'index.html')!.content;
+    const vw = (s: string) => Number(/\.shotimg \.vw \{ position:relative; height:(\d+)px/.exec(s)![1]);
+    expect(vw(h(eng))).toBeLessThanOrEqual(860);
+    expect(vw(h(aud))).toBeGreaterThan(vw(h(eng)) + 150);
+    expect(h(eng)).toContain("'sha256 ' + x.md.sha");
+    expect(h(aud)).not.toContain('sha256 ');
+    expect(h(aud)).toContain('Math.min(' + vw(h(aud)) + ', 996 * ar)'); // 1080 - 2*40 - 4
+    expect(JSON.stringify(aud.lineage)).toContain(inputs().media!['a-cap']!.sha256);
   });
   it('code_to_motion fits its canvas: nothing is cut, the ring and the bars never overlap, and the hook ring stays large', () => {
     const E = { outCubic: (k: number) => 1 - (1 - k) ** 3, outBack: (k: number) => 1 + 2.70158 * (k - 1) ** 3 + 1.70158 * (k - 1) ** 2 };
@@ -363,5 +380,27 @@ describe('A7 01b4 hero code_swarm: a 3D point swarm whose five on-screen lines a
     });
     expect(CreativeBundleSchema.safeParse(short).success).toBe(true);
     expect(gate(short)).toMatchObject({ status: 'FAIL', value: 3 });
+  });
+  it('B5: a code_swarm hero 0.1 s short takes the gap from the next shot of its beat when that shot keeps its minimum (recorded)', () => {
+    const gate = (b: CreativeBundle) => creativeGate({ bundle: b, lineage: compileScene(b, inputs()).lineage, timing: 'PLANNED', demoReceiptCleared: false, expectBrand: false }).hard.find((x) => x.id === 'swarm_word_time');
+    // every beat beatSec long; beat 1 = code_swarm hero, then a data_chart (minimum 2.5 s) from `at`
+    const mk = (at: number, beatSec: number) => bundle((x) => {
+      const bs = x.beats as Array<{ startSec: number; endSec: number; shots: Array<Record<string, unknown>> }>;
+      bs.forEach((y, i) => { y.startSec = i * beatSec; y.endSec = (i + 1) * beatSec; });
+      bs[0]!.shots[0]!.hero = { id: 'code_swarm', text: 'CODE' };
+      bs[0]!.shots.push({ ...structuredClone(bs[1]!.shots[0]!), at });
+    });
+    const b5 = mk(SWARM_MIN_SEC - 0.1, 7); // the B5 case: 3.5 s + 3.5 s
+    const lin = compileScene(b5, inputs()).lineage;
+    const first = lin.shots!.filter((x) => x.beatId === lin.shots![0]!.beatId);
+    expect(first[0]!.e - first[0]!.s).toBeCloseTo(SWARM_MIN_SEC, 6);
+    expect(first[1]!.s).toBeCloseTo(SWARM_MIN_SEC, 6);
+    expect(lin.timing.shotRetimed).toEqual([{ beatId: first[0]!.beatId, shot: 0, fromSec: SWARM_MIN_SEC - 0.1, toSec: SWARM_MIN_SEC }]);
+    expect(gate(b5)?.status).toBe('PASS');
+    // the next shot would drop under its own minimum: nothing moves and the gate still fails
+    const tight = mk(SWARM_MIN_SEC - 0.1, 5.9); // the data_chart would keep only 2.3 s
+    const lt = compileScene(tight, inputs()).lineage;
+    expect(lt.timing.shotRetimed).toBeUndefined();
+    expect(gate(tight)?.status).toBe('FAIL');
   });
 });

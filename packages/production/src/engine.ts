@@ -148,6 +148,8 @@ export interface ReviewReceipt {
   frames: Array<{ t: number; ymin: number | null; ymax: number | null; yavg: number | null }>;
   /** absolute path of the contact sheet inside outDir, or null */
   contactSheet: string | null;
+  /** A7 CR-08: absolute path of a raw 8-bit gray layout strip (fps frames per second, w x h each), or null */
+  layout?: { file: string; fps: number; w: number; h: number } | null;
   error: string | null;
   wallMs: number;
 }

@@ -1,0 +1,7 @@
+b1-hook: Three hard limits stop my agents looping.
+b2-budget: Limit one: a call budget. Per exact input, at most one call plus one repair can answer, then it stops.
+b3-skip: A failing provider is never retried for that input; the code skips it.
+b4-timer: Limit two: a hard timer on every Claude CLI call, 180 seconds by default, then the code kills the process tree.
+b5-approval: Limit three: single-use approval. Each live call needs my okay on its exact input. A used approval is refused.
+b6-tests: These limits ran in my project's tests on this PC. Five passed, with scripted replies, not live model runs.
+b7-close: Budget, timer, approval. Which one is your agent missing?

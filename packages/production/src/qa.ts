@@ -176,6 +176,8 @@ export const TECH_QA_THRESHOLDS = {
   lufsMax: -13,
   truePeakMaxDbtp: -1,
   maxBlackOrFreezeSec: 1,
+  /** A7 CR-06: the whole mix under -50 dB (ffmpeg silencedetect) for this long is dead air in a Short */
+  maxSilenceSec: 1.5,
 } as const;
 
 export function techQa(p: MediaProbe, expectedDurationSec: number, o: { intendedStills?: Array<{ start: number; end: number }>; voice?: { audit: VoiceTimingAudit | null; lines: number } } = {}): { verdict: 'PASS' | 'FAIL'; findings: QaFinding[]; thresholds: typeof TECH_QA_THRESHOLDS } {
@@ -201,6 +203,36 @@ export function techQa(p: MediaProbe, expectedDurationSec: number, o: { intended
   for (const [kind, segs] of [['BLACK', p.blackSegments], ['FREEZE', p.freezeSegments]] as const) {
     for (const s of segs) if (s.end - s.start > T.maxBlackOrFreezeSec && !covered(s)) add(`${kind}_SEGMENT`, 'major', `unintended ${kind.toLowerCase()} segment > ${T.maxBlackOrFreezeSec}s`, s, `none > ${T.maxBlackOrFreezeSec}s`);
   }
+  for (const sg of p.silenceSegments ?? []) {
+    const end = Number.isFinite(sg.end) ? sg.end : p.durationSec;
+    if (end - sg.start >= T.maxSilenceSec - 1e-9) add('SILENCE', 'major', `the whole mix is silent (under -50 dB) for ${T.maxSilenceSec}s or more`, { start: sg.start, end }, `no silence >= ${T.maxSilenceSec}s`);
+  }
   if (o.voice) f.push(...voiceTimingFindings(o.voice.audit, o.voice.lines));
   return { verdict: f.length ? 'FAIL' : 'PASS', findings: f, thresholds: T };
+}
+
+/**
+ * A7 CR-06: audio QA has two halves that must never be confused.
+ *   AUDIO_TECH_QA: measured by ffmpeg and the voice audit (loudness, true peak, silence, codec, voice overlap/masking,
+ *   stems, caption timing). It can pass or fail.
+ *   AUDIO_PERCEPTUAL_QA: does it SOUND right (voice natural, music fits, SFX in the right place, nothing grating)? That
+ *   needs something that listens. WR has no such capability: the Claude models it uses take text and images, not audio,
+ *   and no local speech/audio model is installed (assessed 2026-12-11; installing one needs owner approval). So it is
+ *   NOT_RUN and the owner's listening is the gate. Metrics never stand in for it, and no agent is ever said to have listened.
+ */
+export const AUDIO_TECH_CODES: ReadonlySet<string> = new Set(['NO_AUDIO_STREAM', 'AUDIO_CODEC', 'LOUDNESS', 'LOUDNESS_UNKNOWN', 'TRUE_PEAK', 'TRUE_PEAK_UNKNOWN', 'SILENCE', 'AUDIO_MASKING', 'VOICE_OVERLAP', 'VOICE_TIMING_UNMEASURED', 'VOICE_CACHE_MISMATCH', 'VOICE_ID_MISMATCH', 'CAPTION_TIMING']);
+export const AUDIO_PERCEPTUAL_CAPABILITY = {
+  available: false,
+  assessedAt: '2026-12-11',
+  reason: 'no audio-understanding capability: the Claude models WR uses accept text and images, not audio; no local speech or audio model is installed',
+} as const;
+export interface AudioQa {
+  /** RCV-03: PASS only when every mandatory measurement ran and none failed; a missing one is NOT_MEASURED, never PASS */
+  tech: { status: 'PASS' | 'FAIL' | 'NOT_MEASURED'; findings: string[]; notMeasured: string[] };
+  perceptual: { status: 'NOT_RUN'; gate: 'OWNER_LISTENING'; reason: string };
+}
+export function audioQa(findings: readonly QaFinding[], measured: { silence: boolean; voiceTiming: boolean }): AudioQa {
+  const a = findings.filter((x) => AUDIO_TECH_CODES.has(x.code)).map((x) => x.code);
+  const notMeasured = [...(measured.silence ? [] : ['SILENCE (no silencedetect result)']), ...(measured.voiceTiming ? [] : ['VOICE_TIMING (no voice timing audit)'])];
+  return { tech: { status: a.length ? 'FAIL' : notMeasured.length ? 'NOT_MEASURED' : 'PASS', findings: [...new Set(a)], notMeasured }, perceptual: { status: 'NOT_RUN', gate: 'OWNER_LISTENING', reason: AUDIO_PERCEPTUAL_CAPABILITY.reason } };
 }

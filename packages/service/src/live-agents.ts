@@ -6,12 +6,15 @@
  */
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { CreativeBundleSchema } from '@wr/contracts';
 import {
-  AntigravityCliCreativeAgent, CLAUDE_CLI_LIMITS, ClaudeCliCreativeAgent, agyCliDigest, agyCliGateProblems, claudeCliCommandLineChars, claudeCliDigest, claudeCliGateProblems,
-  probeClaudeAuth, readAgySettings, type AgyCliConfig, type ClaudeAuthStatus, type ClaudeCliConfig, type CreativeAgent,
+  AntigravityCliCreativeAgent, CLAUDE_CLI_EFFORTS, CLAUDE_CLI_LIMITS, CLAUDE_CLI_MODELS, ClaudeCliCreativeAgent, agyCliDigest, agyCliGateProblems, claudeCliCommandLineChars, claudeCliDigest, claudeCliGateProblems,
+  AUTHOR_EFFORTS, AUTHOR_LIMITS, AUTHOR_MODELS, authorDigest, authorGateProblems, moduleClosure, priorTree, probeProof, type AuthorConfig,
+  probeClaudeAuth, readAgySettings, type AgyCliConfig, type ClaudeAuthStatus, type ClaudeCliConfig, type ClaudeCliEffort, type CreativeAgent,
 } from '@wr/production';
+import type { ProfessionalAuthor, ProofProbeFn } from './production-service.ts';
 
 export const LIVE_PROVIDERS = ['claude', 'agy'] as const;
 export type LiveProvider = (typeof LIVE_PROVIDERS)[number];
@@ -25,7 +28,15 @@ export function parseLiveProviders(v: string): LiveProvider[] {
 }
 
 /** The same commands the A6 Claude pilot and the A7 agy canary used (draft-7 schema: the CLI validators reject 2020-12). */
-export function liveAgentConfigs(o: { home?: string; tmp?: string; env?: NodeJS.ProcessEnv; claudeModel?: string | null; agyModel?: string | null } = {}): LiveAgentConfigs {
+export function liveAgentConfigs(o: { home?: string; tmp?: string; env?: NodeJS.ProcessEnv; claudeModel?: string | null; claudeEffort?: string | null; claudeTimeoutSec?: string | number | null; claudeMaxOutputTokens?: string | number | null; agyModel?: string | null } = {}): LiveAgentConfigs {
+  const model = o.claudeModel ?? 'claude-sonnet-5-5';
+  if (!(CLAUDE_CLI_MODELS as readonly string[]).includes(model)) throw new Error(`--claude-model must be one of ${CLAUDE_CLI_MODELS.join(', ')} (got ${model})`);
+  const effort = o.claudeEffort ?? undefined;
+  if (effort !== undefined && !(CLAUDE_CLI_EFFORTS as readonly string[]).includes(effort)) throw new Error(`--claude-effort must be one of ${CLAUDE_CLI_EFFORTS.join(', ')} (got ${effort})`);
+  const tsec = o.claudeTimeoutSec === undefined || o.claudeTimeoutSec === null ? CLAUDE_CLI_LIMITS.defaultTimeoutMs / 1000 : Number(o.claudeTimeoutSec);
+  if (!Number.isInteger(tsec) || tsec < 60 || tsec * 1000 > CLAUDE_CLI_LIMITS.maxTimeoutMs) throw new Error(`--claude-timeout-sec must be a whole number of seconds from 60 to ${CLAUDE_CLI_LIMITS.maxTimeoutMs / 1000} (got ${o.claudeTimeoutSec})`);
+  const mot = o.claudeMaxOutputTokens === undefined || o.claudeMaxOutputTokens === null ? undefined : Number(o.claudeMaxOutputTokens);
+  if (mot !== undefined && !(Number.isInteger(mot) && mot >= CLAUDE_CLI_LIMITS.minOutputTokens && mot <= CLAUDE_CLI_LIMITS.maxOutputTokens)) throw new Error(`--claude-max-output-tokens must be a whole number from ${CLAUDE_CLI_LIMITS.minOutputTokens} to ${CLAUDE_CLI_LIMITS.maxOutputTokens} (got ${o.claudeMaxOutputTokens})`);
   const home = o.home ?? os.homedir();
   const tmp = o.tmp ?? os.tmpdir();
   const env = o.env ?? process.env;
@@ -34,11 +45,15 @@ export function liveAgentConfigs(o: { home?: string; tmp?: string; env?: NodeJS.
   return {
     claude: {
       exe: env.WR_CLAUDE_EXE ?? path.join(home, '.local', 'bin', win ? 'claude.exe' : 'claude'),
-      model: o.claudeModel ?? 'claude-sonnet-5-5',
+      model,
+      ...(effort ? { effort: effort as ClaudeCliEffort } : {}),
       systemPrompt: 'You write short-video creative bundles. Reply with one JSON object that matches the given schema. Use only the facts provided; do not invent data, statistics or quotes.',
       jsonSchema,
-      timeoutMs: CLAUDE_CLI_LIMITS.maxTimeoutMs,
-      maxBudgetUsd: 0.5,
+      timeoutMs: tsec * 1000,
+      // list-price cap checked by the CLI (subscription use is not billed per call): Opus costs 2x Sonnet per token and thinks more
+      // a raised output cap (Professional Mode page) raises the list-price cap with it
+      maxBudgetUsd: model === 'claude-opus-5-5' ? (mot && mot > 32_000 ? 4 : 2) : (mot && mot > 32_000 ? 1 : 0.5),
+      ...(mot !== undefined ? { maxOutputTokens: mot } : {}),
       scratchRoot: path.join(tmp, 'wr-claude-queue'),
       consumedDir: path.join(home, '.wr-studio', 'claude-canary-consumed'),
     },
@@ -85,3 +100,48 @@ export function buildLiveAgents(providers: readonly LiveProvider[], approvals: P
   return providers.map((p) => (p === 'claude' ? new ClaudeCliCreativeAgent(c.claude, appr('claude')) : new AntigravityCliCreativeAgent(c.agy, appr('agy'))));
 }
 export type { CreativeAgent };
+
+// ---------------------------------------------------------------------------------------------------------------
+// A7 quality-first: the Professional Mode authoring session and the proof probe (CLI: --author claude --approve-author <digest>)
+
+const AUTHOR_MCP_SCRIPT = fileURLToPath(new URL('../../production/src/authoring-mcp.ts', import.meta.url));
+export const DEFAULT_REFS_DIR = fileURLToPath(new URL('../../../.claude/skills/wr-professional-video-director/references/scenes', import.meta.url));
+
+/** The exact authoring command. Defaults: Opus 5.5 at max effort, 60 min, 120 turns (quality first; every value is in the digest). */
+export function authorConfigFor(o: { lumreels: string; model?: string | null; effort?: string | null; timeoutMin?: string | number | null; maxTurns?: string | number | null; prior?: string | null; home?: string; env?: NodeJS.ProcessEnv }): AuthorConfig {
+  const model = (o.model ?? 'claude-opus-5-5') as AuthorConfig['model'];
+  if (!(AUTHOR_MODELS as readonly string[]).includes(model)) throw new Error(`--author-model must be one of ${AUTHOR_MODELS.join(', ')} (got ${model})`);
+  const effort = (o.effort ?? 'max') as AuthorConfig['effort'];
+  if (!(AUTHOR_EFFORTS as readonly string[]).includes(effort)) throw new Error(`--author-effort must be one of ${AUTHOR_EFFORTS.join(', ')} (got ${effort})`);
+  const min = Number(o.timeoutMin ?? 60);
+  if (!Number.isInteger(min) || min * 60_000 < AUTHOR_LIMITS.minTimeoutMs || min * 60_000 > AUTHOR_LIMITS.maxTimeoutMs) throw new Error(`--author-timeout-min must be a whole number from ${AUTHOR_LIMITS.minTimeoutMs / 60_000} to ${AUTHOR_LIMITS.maxTimeoutMs / 60_000}`);
+  const turns = Number(o.maxTurns ?? 120);
+  if (!Number.isInteger(turns) || turns < AUTHOR_LIMITS.minTurns || turns > AUTHOR_LIMITS.maxTurns) throw new Error(`--author-max-turns must be a whole number from ${AUTHOR_LIMITS.minTurns} to ${AUTHOR_LIMITS.maxTurns}`);
+  const home = o.home ?? os.homedir();
+  const env = o.env ?? process.env;
+  return {
+    exe: env.WR_CLAUDE_EXE ?? path.join(home, '.local', 'bin', process.platform === 'win32' ? 'claude.exe' : 'claude'),
+    model,
+    effort,
+    timeoutMs: min * 60_000,
+    maxTurns: turns,
+    // list-price stop only (the subscription is not billed per call; EXTRA_COST = $0)
+    maxBudgetUsd: model === 'claude-opus-5-5' ? 40 : model === 'claude-sonnet-5-5' ? 12 : 4,
+    mcpNode: process.execPath,
+    mcpScript: AUTHOR_MCP_SCRIPT,
+    lumreelsDir: path.resolve(o.lumreels),
+    consumedDir: path.join(home, '.wr-studio', 'author-consumed'),
+    ...(o.prior ? { priorDir: path.resolve(o.prior) } : {}),
+  };
+}
+
+export function professionalAuthor(cfg: AuthorConfig, approvalDigest: string | null, note: string, refsDir: string | null, nowIso: string): ProfessionalAuthor {
+  if (approvalDigest && !note.trim()) throw new Error('--note "<owner wording>" is required with --approve-author');
+  if (approvalDigest && !/^[0-9a-f]{64}$/.test(approvalDigest)) throw new Error('an approval must be a 64-char lowercase hex digest');
+  return { config: cfg, approval: approvalDigest ? { digest: approvalDigest, approvedBy: 'owner', approvedAt: nowIso, note: note.slice(0, 300) } : null, refsDir, auth: () => probeClaudeAuth(cfg.exe) };
+}
+
+/** The real proof probe: the pinned engine's runtime and libs, an offline Chromium. */
+export const lumreelsProofProbe = (lumreels: string): ProofProbeFn => (sceneDir, targets, beats) => probeProof(sceneDir, path.join(path.resolve(lumreels), 'engine'), targets, beats);
+
+export { authorDigest, authorGateProblems, moduleClosure, priorTree, probeClaudeAuth };

@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { probeProof, proofProblems } from '../../../packages/production/src/proof-probe.ts';
+const [scene, out] = process.argv.slice(2);
+const html = fs.readFileSync(path.join(scene!, 'index.html'), 'utf8');
+const beats = JSON.parse(/"beats":(\[[^\]]*\])/.exec(html)![1]!);
+const srcs = [...new Set([...html.matchAll(/assets\/media-([0-9a-f]{16})\.png/g)].map((m) => m[0]))];
+const id = (s: string) => (s.includes('61769c5d') ? 'a-tests' : 'a-code');
+const r = await probeProof(scene!, 'E:/Downloads/lumreels/engine', srcs.map((s) => ({ id: id(s), src: s })), beats);
+fs.writeFileSync(out!, JSON.stringify(r, null, 1));
+for (const t of r.targets) console.log(t.id, 'rows', t.textRows, 'visible', t.visibleSec, 'cuts', t.cutRows?.length);
+console.log(proofProblems(r, ['a-code', 'a-tests']).join('\n'));

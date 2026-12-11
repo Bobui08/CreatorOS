@@ -1,0 +1,40 @@
+{
+  "version": "wr.proof-probe/1",
+  "stepSec": 0.2,
+  "samples": 255,
+  "durationSec": 50.8,
+  "targets": [
+    {
+      "id": "a-code",
+      "src": "assets/media-fe0c4586eac0eba4.png",
+      "visibleSec": 8.6,
+      "longestRunSec": 5.2,
+      "firstVisibleAt": 9.8,
+      "maxWidthPx": 1080,
+      "maxOpacity": 1,
+      "beats": [
+        "b3-budget",
+        "b4-failover",
+        "b6-approval"
+      ]
+    },
+    {
+      "id": "a-tests",
+      "src": "assets/media-61769c5dd1b7f46e.png",
+      "visibleSec": 6.2,
+      "longestRunSec": 6.2,
+      "firstVisibleAt": 35.8,
+      "maxWidthPx": 1080,
+      "maxOpacity": 1,
+      "beats": [
+        "b7-tests"
+      ]
+    }
+  ],
+  "pageErrors": [],
+  "required": [
+    "a-tests",
+    "a-code"
+  ],
+  "problems": []
+}

@@ -73,6 +73,15 @@ describe('A7 audio-first production (P0-1)', () => {
     const renderJson = findFiles(x.dataDir, /\/render\.json$/);
     expect(JSON.parse(fs.readFileSync(renderJson[0]!, 'utf8')).voiceSeed).toMatchObject({ status: 'SEEDED', stems: 4 });
     expect(detail(x, 'TECH_QA')).toMatchObject({ verdict: 'PASS', findings: [] });
+    expect(JSON.parse(fs.readFileSync(findFiles(x.dataDir, /\/techqa\.json$/)[0]!, 'utf8')).audio.tech).toEqual({ status: 'PASS', findings: [], notMeasured: [] });
+    x.svc.close();
+  });
+
+  it('RCV-03: when silencedetect gave no result, the audio tech QA is NOT_MEASURED, never PASS', async () => {
+    const x = setup({ voiceSec: longB2, durationSec: compileScene(fxShotBundle(), { measuredVoiceSec: MEASURED }).lineage.totalSec, probe: { silenceSegments: undefined as never } });
+    x.svc.production.start(x.owner, WS, PILOT, 'r1');
+    await drainProduction(x.svc, x.clock);
+    expect(JSON.parse(fs.readFileSync(findFiles(x.dataDir, /\/techqa\.json$/)[0]!, 'utf8')).audio.tech).toEqual({ status: 'NOT_MEASURED', findings: [], notMeasured: ['SILENCE (no silencedetect result)'] });
     x.svc.close();
   });
 

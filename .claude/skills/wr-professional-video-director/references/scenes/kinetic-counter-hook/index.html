@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="./lib/fonts/fonts.css" />
+<script src="./lib/vendor/gsap.min.js"></script>
+<script src="./lib/runtime/scene.js"></script>
+<style>
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#070708; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:'Manrope', sans-serif; color:#F4F2EC; }
+  .L { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+  .a { position:absolute; }
+  #bg { background: radial-gradient(1000px 1100px at 50% 38%, #1A0B0B 0%, #0B0909 55%, #060606 100%); }
+  #tint { background: radial-gradient(900px 900px at 50% 40%, rgba(255,59,48,0.32), rgba(255,59,48,0) 70%); }
+  #ok { background: radial-gradient(900px 900px at 50% 40%, rgba(198,255,0,0.22), rgba(198,255,0,0) 70%); opacity:0; }
+  /* 3D log wall: lines recede into the distance and scroll up while the loop runs */
+  #wallwrap { left:0; top:240px; width:1080px; height:1150px; perspective:1400px; perspective-origin:50% 30%; opacity:0.5; overflow:hidden;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 15%, #000 82%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 15%, #000 82%, transparent 100%); }
+  #wall { left:20px; top:0; width:1040px; transform-origin:50% 0; }
+  /* the counter */
+  #plate { left:90px; top:440px; width:900px; height:560px; border-radius:50%; background: radial-gradient(closest-side, rgba(6,6,7,0.92), rgba(6,6,7,0.75) 55%, rgba(6,6,7,0) 100%); }
+  #lab { left:0; width:1080px; top:500px; text-align:center; font-weight:800; font-size:46px; letter-spacing:0.32em; color:#FF6B5E; }
+  #num { left:0; width:1080px; top:560px; height:360px; text-align:center; font-family:'Barlow Condensed', sans-serif; font-weight:800; font-size:380px; line-height:360px; letter-spacing:-0.02em; color:#fff; }
+  /* the hard limit */
+  #bar { left:54px; width:972px; top:930px; height:150px; border-radius:26px; background:#C6FF00; color:#0B0B0C; display:flex; align-items:center; justify-content:center; gap:26px; font-weight:800; font-size:72px; letter-spacing:-0.01em; transform-origin:50% 0; box-shadow: 0 30px 80px rgba(198,255,0,0.25); }
+  #bar span { font-family:'Barlow Condensed', sans-serif; font-size:96px; }
+  #stamp { left:700px; top:470px; padding:12px 26px; border:6px solid #C6FF00; border-radius:14px; color:#C6FF00; font-weight:800; font-size:58px; letter-spacing:0.12em; transform-origin:50% 50%; }
+  /* payoff */
+  #head { left:54px; width:972px; top:1130px; font-weight:800; font-size:92px; line-height:100px; letter-spacing:-0.02em; }
+  #head .w { display:inline-block; overflow:hidden; vertical-align:top; margin-right:22px; }
+  #head .w i { display:inline-block; font-style:normal; }
+  #chips { left:54px; top:1250px; width:972px; display:flex; gap:18px; }
+  .chip { flex:1; height:112px; border-radius:22px; background:rgba(255,255,255,0.06); border:2px solid rgba(255,255,255,0.14); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:38px; }
+  #flash { background:#fff; opacity:0; mix-blend-mode:overlay; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="8" data-fps="30" data-width="1080" data-height="1920">
+  <div id="bg" class="L"></div>
+  <div id="tint" class="L"></div>
+  <div id="ok" class="L"></div>
+  <div id="wallwrap" class="a"><canvas id="wall" class="a" width="1040" height="3600"></canvas></div>
+  <div id="plate" class="a"></div>
+  <div id="lab" class="a">RETRIES</div>
+  <div id="num" class="a">0</div>
+  <div id="stamp" class="a">STOPPED</div>
+  <div id="bar" class="a">MAX <span>3</span></div>
+  <div id="head" class="a"></div>
+  <div id="chips" class="a"><div class="chip">Max turns</div><div class="chip">Timeout</div><div class="chip">Budget</div></div>
+  <div id="flash" class="L"></div>
+</div>
+<script>
+(function () {
+  var D = window.WR || { totalSec: 8, beats: [{ id: 'b1', s: 0, e: 2.8 }, { id: 'b2', s: 2.8, e: 5.6 }, { id: 'b3', s: 5.6, e: 8 }] };
+  var V = VideoScene, E = V.ease, P = V.prog, lerp = V.lerp;
+  var b1 = D.beats[0], b2 = D.beats[1], b3 = D.beats[2];
+  // SAMPLE numbers for this reference. In a real video every number on screen must come from a brief fact or the narration.
+  var START = 12, PEAK = 47, LIMIT = 3;
+  var el = {}, words = ['Three', 'hard', 'limits'];
+  function counterAt(t) {
+    var k = P(t, b1.s, b2.s - b1.s);
+    if (t < b2.s) return Math.floor(lerp(START, PEAK, 0.35 * k + 0.65 * E.inCubic(k)));   // a loop that keeps speeding up
+    return Math.round(lerp(PEAK, LIMIT, E.outExpo(P(t, b2.s + 0.15, 0.55))));                  // the cap snaps it back
+  }
+  VideoScene.define({
+    duration: D.totalSec, fps: 30, width: 1080, height: 1920,
+    setup: function () {
+      ['tint', 'ok', 'wall', 'plate', 'lab', 'num', 'stamp', 'bar', 'head', 'chips', 'flash'].forEach(function (k) { el[k] = document.getElementById(k); });
+      function drawWall() { return VideoScene.fontsReady(["400 44px 'JetBrains Mono'", "700 44px 'JetBrains Mono'"]).then(function () {
+        var g = el.wall.getContext('2d');
+        g.textBaseline = 'top';
+        for (var i = 0; i < 42; i++) {
+          g.font = "700 44px 'JetBrains Mono'"; g.fillStyle = 'rgba(255,255,255,0.75)';
+          var lead = 'attempt ' + (i + 1); g.fillText(lead, 0, i * 84);
+          g.font = "400 44px 'JetBrains Mono'"; g.fillStyle = 'rgba(255,120,110,0.6)';
+          g.fillText(' · 504 Gateway Timeout · retry', g.measureText(lead).width + 0, i * 84);
+        }
+      }); }
+      el.head.innerHTML = words.map(function (w) { return '<span class="w"><i>' + w + '</i></span>'; }).join('');
+      el.chip = el.chips.children;
+      return drawWall();
+    },
+    render: function (t) {
+      var slam = P(t, b2.s, 0.22), stopped = t >= b2.s;
+      // b1: the loop runs faster and faster: counter, log wall scroll, red pulse, a little shake
+      var n = counterAt(t), speed = stopped ? 0 : E.inCubic(P(t, b1.s, b2.s - b1.s));
+      el.num.textContent = n;
+      var blur = stopped ? Math.max(0, 1 - P(t, b2.s + 0.15, 0.6)) * 18 : speed * 22;
+      el.num.style.textShadow = blur > 0.5 ? '0 ' + (-blur).toFixed(1) + 'px 0 rgba(255,255,255,0.25), 0 ' + (blur).toFixed(1) + 'px 0 rgba(255,255,255,0.18)' : 'none';
+      el.num.style.color = stopped ? '#C6FF00' : '#FFFFFF';
+      var shake = stopped ? 0 : speed * 7;
+      el.num.style.transform = 'translate(' + (Math.sin(t * 61) * shake).toFixed(1) + 'px,' + (Math.cos(t * 47) * shake).toFixed(1) + 'px) scale(' + (stopped ? 1 + 0.12 * (1 - E.outCubic(P(t, b2.s, 0.5))) : 1).toFixed(3) + ')';
+      var scroll = stopped ? lerp(0, 1, E.inCubic(P(b2.s, b1.s, b2.s - b1.s))) : E.inCubic(P(t, b1.s, b2.s - b1.s));
+      el.wall.style.transform = 'rotateX(38deg) translateY(' + (-scroll * 1500 - t * 40 * (stopped ? 0 : 1)).toFixed(1) + 'px)';
+      el.wall.style.opacity = stopped ? (1 - 0.6 * P(t, b2.s, 0.6) - 0.4 * P(t, b3.s, 0.5)).toFixed(3) : 1;
+      el.tint.style.opacity = stopped ? (1 - P(t, b2.s, 0.4)).toFixed(3) : (0.55 + 0.45 * Math.abs(Math.sin(t * (4 + speed * 10)))).toFixed(3);
+      el.ok.style.opacity = P(t, b2.s, 0.5).toFixed(3);
+      el.lab.style.color = stopped ? '#C6FF00' : '#FF6B5E';
+      // b2: the limit bar slams down from above the frame (overshoot), a white flash, the stamp
+      var bs = E.outBack(slam);
+      el.bar.style.transform = 'translateY(' + ((1 - bs) * -1100).toFixed(1) + 'px) scaleY(' + (slam < 1 ? 1 : 1 - 0.08 * Math.sin(P(t, b2.s + 0.22, 0.25) * Math.PI)).toFixed(3) + ')';
+      el.bar.style.opacity = t < b2.s ? 0 : 1;
+      el.flash.style.opacity = (stopped ? 0.55 * (1 - P(t, b2.s + 0.2, 0.25)) * (t >= b2.s + 0.2 ? 1 : 0) : 0).toFixed(3);
+      var st = E.outBack(P(t, b2.s + 0.7, 0.35));
+      el.stamp.style.opacity = Math.min(1, st * 1.5).toFixed(3);
+      el.stamp.style.transform = 'rotate(' + (-12 + 0 * st).toFixed(1) + 'deg) scale(' + (2.2 - 1.2 * st).toFixed(3) + ')';
+      // b3: the payoff: the bar lifts away, words wipe up one by one, three chips stack in with depth
+      // the counter block rises and shrinks to make room; the bar stays as the anchor
+      var lift = E.inOutCubic(P(t, b3.s, 0.6));
+      var up = 'translateY(' + (-lift * 170).toFixed(1) + 'px) scale(' + (1 - 0.22 * lift).toFixed(3) + ')';
+      el.lab.style.transform = up; el.plate.style.transform = up; el.stamp.style.transform += ' translateY(' + (-lift * 170).toFixed(1) + 'px)';
+      if (lift > 0) el.num.style.transform = up;
+      el.bar.style.transform = t >= b3.s ? 'translateY(' + (-lift * 120).toFixed(1) + 'px)' : el.bar.style.transform;
+      var ws = el.head.querySelectorAll('i');
+      for (var i = 0; i < ws.length; i++) { var k = E.outCubic(P(t, b3.s + 0.35 + i * 0.16, 0.45)); ws[i].style.transform = 'translateY(' + ((1 - k) * 110).toFixed(1) + '%)'; }
+      el.head.style.opacity = t >= b3.s ? 1 : 0;
+      for (var j = 0; j < el.chip.length; j++) {
+        var c = E.outBack(P(t, b3.s + 0.9 + j * 0.14, 0.45));
+        el.chip[j].style.opacity = Math.min(1, c * 1.6).toFixed(3);
+        el.chip[j].style.transform = 'perspective(800px) translateY(' + ((1 - c) * 80).toFixed(1) + 'px) rotateX(' + ((1 - c) * 50).toFixed(1) + 'deg)';
+      }
+      el.chips.style.top = (1250 - 0 * lift) + 'px';
+    }
+  });
+})();
+</script>
+</body>
+</html>
